@@ -147,6 +147,51 @@ test("24-hour days next to a 25-hour transition still validate their local bound
 	assert.equal(requests.calls.length, 4);
 });
 
+test("24-hour days before a skipped local midnight still validate their boundary", async () => {
+	const santiago = { name: "圣地亚哥", lat: -33.45, lon: -70.67, timezone: "America/Santiago" };
+	const havana = { name: "哈瓦那", lat: 23.11, lon: -82.37, timezone: "America/Havana" };
+
+	// 2026-09-06 的当地零点被春季调时跳过，但 2026-09-05 仍是完整的 24 小时日。
+	const santiagoRequests = mock({}, Date.UTC(2026, 8, 5, 16));
+	santiagoRequests.handler = async (url) => ({
+		json: url.includes("air-quality")
+			? airQualityFor("2026-09-05", -14_400, "America/Santiago")
+			: weather("2026-09-05", -14_400, "America/Santiago"),
+	});
+	assert.equal((await fetchWeather(santiago, "2026-09-05")).tmax, 12);
+	assert.equal((await fetchAirQuality(santiago, "2026-09-05")).series.pm2_5?.[0], 10);
+
+	// 2026-03-08 的当地零点被跳过，2026-03-07 同样保持 24 小时。
+	const havanaRequests = mock({}, Date.UTC(2026, 2, 7, 16));
+	havanaRequests.handler = async (url) => ({
+		json: url.includes("air-quality")
+			? airQualityFor("2026-03-07", -18_000, "America/Havana")
+			: weather("2026-03-07", -18_000, "America/Havana"),
+	});
+	assert.equal((await fetchWeather(havana, "2026-03-07")).tmax, 12);
+	assert.equal((await fetchAirQuality(havana, "2026-03-07")).series.pm2_5?.[0], 10);
+	assert.equal(santiagoRequests.calls.length, 2);
+	assert.equal(havanaRequests.calls.length, 2);
+});
+
+test("a 24-hour day before a skipped calendar date still validates its boundary", async () => {
+	// 萨摩亚在 2011-12-30 跳过了一整天；2011-12-29 本身仍是完整的 24 小时日。
+	const apia = { name: "阿皮亚", lat: -13.83, lon: -171.77, timezone: "Pacific/Apia" };
+	const requests = mock(
+		weather("2011-12-29", -36_000, "Pacific/Apia"),
+		Date.UTC(2011, 11, 29, 16),
+	);
+	assert.equal((await fetchWeather(apia, "2011-12-29")).tmax, 12);
+	assert.equal(requests.calls.length, 1);
+});
+
+test("a local date skipped by a date-line shift has no verifiable boundary", async () => {
+	const apia = { name: "阿皮亚", lat: -13.83, lon: -171.77, timezone: "Pacific/Apia" };
+	const requests = mock({}, Date.UTC(2011, 11, 29, 16));
+	await assert.rejects(fetchWeather(apia, "2011-12-30"), { kind: "unsupported-local-time" });
+	assert.equal(requests.calls.length, 0);
+});
+
 test("a fixed response offset for the wrong season cannot label the target day", async () => {
 	const date = "2024-01-02";
 	const requests = mock(weather(date, -14_400, "America/New_York"), Date.UTC(2024, 6, 2, 16));

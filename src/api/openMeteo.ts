@@ -154,14 +154,40 @@ function earliestLocalMidnight(zone: Intl.DateTimeFormat, day: number): number |
 	return earliest;
 }
 
+/** 搜索日界终点的上界；超过 26 小时的日期一律无法核实。 */
+const MAX_LOCAL_DAY_MS = 26 * 3_600_000;
+
 /**
- * 提供方按请求时的固定整小时偏移读取日和小时数据，因此只有介于两次当地零点之间、
- * 恰好 24 小时且全程保持同一整小时偏移的日期才能核实。23/25 小时日、重复或缺失的
- * 零点都拒绝，避免把固定 24 小时响应错配到实际日长不同的日期。
+ * 当地日期离开 day 的第一瞬间。下一个零点可能因午夜春季调时或跨日界线跳过整日
+ * 而不存在，但「本地日期不再属于 day」的边界瞬间仍然唯一，可据此推导日界终点。
+ */
+function localDayEnd(zone: Intl.DateTimeFormat, day: number, start: number): number | undefined {
+	const nextDate = day + DAY_MS;
+	let inside = Math.floor(start / 1000);
+	let outside = inside + MAX_LOCAL_DAY_MS / 1000;
+	if (wallClock(zone, outside * 1000) < nextDate) {
+		return undefined;
+	}
+	while (outside - inside > 1) {
+		const middle = Math.floor((inside + outside) / 2);
+		if (wallClock(zone, middle * 1000) < nextDate) {
+			inside = middle;
+		} else {
+			outside = middle;
+		}
+	}
+	return outside * 1000;
+}
+
+/**
+ * 提供方按请求时的固定整小时偏移读取日和小时数据，因此只有介于当地零点与本地日期
+ * 切换瞬间之间、恰好 24 小时且全程保持同一整小时偏移的日期才能核实。23/25 小时日、
+ * 重复零点、缺失的起始零点以及被跳过的日期都拒绝，避免把固定 24 小时响应错配到实际
+ * 日长不同的日期。
  */
 function localDayOffset({ day, zone }: LocalDate): number {
 	const start = earliestLocalMidnight(zone, day);
-	const end = earliestLocalMidnight(zone, day + DAY_MS);
+	const end = start === undefined ? undefined : localDayEnd(zone, day, start);
 	if (start === undefined || end === undefined || end - start !== DAY_MS) {
 		throw new OpenMeteoError("unsupported-local-time", "无法核实该日期的当地日界");
 	}
