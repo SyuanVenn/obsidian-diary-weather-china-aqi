@@ -87,19 +87,42 @@
       ]
     },
     "P3.2": {
-      "status": "READY",
+      "status": "PASS",
       "depends_on": [
         "P3.1"
       ],
-      "attempts": 0,
-      "base_sha": null,
-      "candidate_sha": null,
-      "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "attempts": 1,
+      "base_sha": "9a7ce04",
+      "candidate_sha": "8cb38c77b6aa6d3395a139f842de39d4c621a179",
+      "integrated_sha": "89f080b0d849e6b3912f5b9c2adaec1a715e8554",
+      "evidence": [
+        "docs/audit/evidence/p3-2/worker/tests-before.txt",
+        "docs/audit/evidence/p3-2/worker/npm-ci.txt",
+        "docs/audit/evidence/p3-2/worker/typecheck.txt",
+        "docs/audit/evidence/p3-2/worker/tests.txt",
+        "docs/audit/evidence/p3-2/worker/build.txt",
+        "docs/audit/evidence/p3-2/worker/main.js.sha256",
+        "docs/audit/evidence/p3-2/qa/npm-ci.txt",
+        "docs/audit/evidence/p3-2/qa/typecheck.txt",
+        "docs/audit/evidence/p3-2/qa/tests.txt",
+        "docs/audit/evidence/p3-2/qa/build.txt",
+        "docs/audit/evidence/p3-2/qa/reproduction.txt",
+        "docs/audit/evidence/p3-2/qa/verdict.json",
+        "docs/audit/evidence/p3-2/integration/npm-ci.txt",
+        "docs/audit/evidence/p3-2/integration/typecheck.txt",
+        "docs/audit/evidence/p3-2/integration/tests.txt",
+        "docs/audit/evidence/p3-2/integration/build.txt",
+        "docs/audit/evidence/p3-2/integration/main.js.sha256"
+      ],
+      "blockers": [],
+      "notes": [
+        "QA 确认超时槽位不强制回收是合同要求的语义；两个永久悬挂请求可致并发 2 队列停摆，属可接受残余风险，建议后续监控。",
+        "QA OBSERVE：已中止的调用者在缓存命中时得到缓存值而非取消错误（无网络、无逻辑任务），非违规，建议后续统一 abort 语义。",
+        "Worker 上报两项非阻断决策：队列参数是否开放为用户设置；失败是否加短 TTL 防刷缓存。均记录待维护者决定。"
+      ]
     },
     "P3.3": {
-      "status": "PENDING",
+      "status": "READY",
       "depends_on": [
         "P3.2"
       ],
