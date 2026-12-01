@@ -16,10 +16,10 @@
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/g02/attempt-1/reproduction.txt",
-        "docs/audit/evidence/g02/attempt-1/npm-ci.log",
-        "docs/audit/evidence/g02/attempt-1/typecheck.log",
-        "docs/audit/evidence/g02/attempt-1/tests.log",
-        "docs/audit/evidence/g02/attempt-1/build.log"
+        "docs/audit/evidence/g02/attempt-1/npm-ci.txt",
+        "docs/audit/evidence/g02/attempt-1/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-1/tests.txt",
+        "docs/audit/evidence/g02/attempt-1/build.txt"
       ],
       "blockers": []
     },
