@@ -439,6 +439,9 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	async saveCityChoice(location: CityLocation, setAsDefault: boolean): Promise<boolean> {
+		if (!isPlainObject(this.settings.savedLocations)) {
+			return false;
+		}
 		const change = { name: location.name, location, setAsDefault };
 		if (validateSettings(withCity(this.settings, change)).length > 0) {
 			return false;

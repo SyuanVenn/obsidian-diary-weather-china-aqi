@@ -359,3 +359,20 @@ test("an automatic cache that became stale before starting skips persistence", a
 	assert.deepEqual(Object.keys(plugin.settings.savedLocations), []);
 	assert.equal(requests.weatherCalls().length, 0);
 });
+
+for (const malformed of [null, []]) {
+	test(`manual city selection preserves malformed loaded cache ${JSON.stringify(malformed)}`, async () => {
+		const raw = { defaultCity: "北京", savedLocations: malformed };
+		const before = structuredClone(raw);
+		const { plugin, saved } = await createPlugin(raw);
+		const version = plugin.getSettingsVersion();
+
+		assert.equal(await plugin.saveCityChoice(MANUAL_SHANGHAI, true), false);
+		assert.equal(saved.value, null);
+		assert.equal(plugin.settings.defaultCity, "北京");
+		assert.deepEqual(plugin.settings.savedLocations, before.savedLocations);
+		assert.deepEqual(raw, before);
+		assert.equal(plugin.getSettingsVersion(), version);
+		assert.ok(plugin.getSettingsIssues().some((issue) => issue.field === "savedLocations"));
+	});
+}
