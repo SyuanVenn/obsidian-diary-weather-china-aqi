@@ -31,7 +31,8 @@
         "docs/audit/evidence/g02/attempt-1/phase-1/ci.txt",
         "docs/audit/evidence/g02/attempt-1/phase-1/typecheck.txt",
         "docs/audit/evidence/g02/attempt-1/phase-1/test.txt",
-        "docs/audit/evidence/g02/attempt-1/phase-1/build.txt"
+        "docs/audit/evidence/g02/attempt-1/phase-1/build.txt",
+        "docs/audit/evidence/g02/attempt-1/claude-review.txt"
       ],
       "blockers": [
         "REPAIR-001: A04/A05/A13 写入与缓存竞态"
@@ -230,11 +231,11 @@
       "blockers": []
     },
     "REPAIR-001": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [],
       "attempts": 2,
       "base_sha": "57837fcb032b64ba7222d5ad792054ecf82f9f24",
-      "candidate_sha": null,
+      "candidate_sha": "3b0a8eb58a83a729634a72134b661bd83e4a68e3",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/reports/g02.md",
@@ -250,7 +251,12 @@
         "docs/audit/evidence/repair-001/independent-typecheck.txt",
         "docs/audit/evidence/repair-001/independent-test.txt",
         "docs/audit/evidence/repair-001/independent-build.txt",
-        "docs/audit/evidence/repair-001/attempt-2-contract.md"
+        "docs/audit/evidence/repair-001/attempt-2-contract.md",
+        "docs/audit/evidence/repair-001/attempt-2-worker-tests-before.txt",
+        "docs/audit/evidence/repair-001/attempt-2-worker-npm-ci.txt",
+        "docs/audit/evidence/repair-001/attempt-2-worker-typecheck.txt",
+        "docs/audit/evidence/repair-001/attempt-2-worker-tests.txt",
+        "docs/audit/evidence/repair-001/attempt-2-worker-build.txt"
       ],
       "blockers": [
         "首次候选在有效城市写盘与无效设置并发时产生持久化状态分歧"
