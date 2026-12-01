@@ -22,7 +22,15 @@
         "docs/audit/evidence/g02/attempt-1/typecheck.txt",
         "docs/audit/evidence/g02/attempt-1/tests.txt",
         "docs/audit/evidence/g02/attempt-1/build.txt",
-        "docs/audit/reports/g02.md"
+        "docs/audit/reports/g02.md",
+        "docs/audit/evidence/g02/attempt-1/phase-0/ci.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-0/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-0/test.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-0/build.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-1/ci.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-1/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-1/test.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-1/build.txt"
       ],
       "blockers": [
         "REPAIR-001: A04/A05/A13 写入与缓存竞态"
