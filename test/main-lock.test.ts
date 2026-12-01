@@ -94,5 +94,6 @@ test("renaming a file preserves its mutex and leaves the original path reusable"
 	weather.resolve({ json: weatherResponse("2024-01-01") });
 	assert.deepEqual(await Promise.all([first, sameFile, newFile]), ["conflict", "busy", "success"]);
 	assert.deepEqual(vault.frontmatter("2024-01-02.md"), sources);
-	assert.equal(requests.weatherCalls().length, 2);
+	// P3.2 合并相同 URL 的进行中请求；两个填充任务共用同一次天气请求。
+	assert.equal(requests.weatherCalls().length, 1);
 });

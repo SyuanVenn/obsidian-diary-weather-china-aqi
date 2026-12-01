@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS } from "../../src/settings";
 import type { PluginSettings } from "../../src/settings";
+import { configureRequestQueue, resetRequestQueue } from "../../src/api/requestQueue";
 
 export const SHANGHAI = {
 	name: "上海",
@@ -85,7 +86,7 @@ export function startDateOf(url: string): string {
 	return new URL(url).searchParams.get("start_date") ?? "";
 }
 
-interface TestRequestResponse {
+export interface TestRequestResponse {
 	json: unknown;
 	status?: number;
 	headers?: Record<string, string>;
@@ -95,23 +96,40 @@ export type TestRequestHandler = (url: string) => Promise<TestRequestResponse>;
 
 export class TestRequests {
 	readonly calls: string[] = [];
+	/** Number of handler invocations currently awaiting a response. */
+	active = 0;
+	/** Peak concurrent handler invocations observed by this harness. */
+	maxActive = 0;
 	handler: TestRequestHandler = async () => {
 		throw new Error("Unexpected request in test");
 	};
 
 	install(): void {
+		// Legacy P3.1 tests assert one call per logical request and rely on
+		// replacing handlers between calls. P3.2 retry/cache behaviour gets its
+		// own explicit configuration in the dedicated regression files.
+		resetRequestQueue();
+		configureRequestQueue({ maxAttempts: 1, cacheTtlMs: 0, circuitFailureThreshold: 0 });
+		this.active = 0;
+		this.maxActive = 0;
 		(
 			globalThis as unknown as {
 				__requestUrl?: (options: { url: string }) => Promise<TestRequestResponse>;
 			}
 		).__requestUrl = async (options) => {
 			this.calls.push(options.url);
-			const response = await this.handler(options.url);
-			return {
-				status: response.status ?? 200,
-				headers: response.headers ?? {},
-				get json() { return response.json; },
-			};
+			this.active++;
+			this.maxActive = Math.max(this.maxActive, this.active);
+			try {
+				const response = await this.handler(options.url);
+				return {
+					status: response.status ?? 200,
+					headers: response.headers ?? {},
+					get json() { return response.json; },
+				};
+			} finally {
+				this.active--;
+			}
 		};
 	}
 
