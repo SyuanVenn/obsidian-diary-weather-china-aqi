@@ -73,12 +73,37 @@ function mergeSettingsData(data: unknown): PluginSettings {
 	return result;
 }
 
+interface CitySettingsChange {
+	name: string;
+	location: CityLocation;
+	setAsDefault: boolean;
+}
+
+function copySettings(settings: PluginSettings): PluginSettings {
+	return { ...settings, savedLocations: { ...settings.savedLocations } };
+}
+
+function withCity(settings: PluginSettings, change: CitySettingsChange): PluginSettings {
+	return {
+		...settings,
+		savedLocations: { ...settings.savedLocations, [change.name]: change.location },
+		defaultCity: change.setAsDefault ? change.name : settings.defaultCity,
+	};
+}
+
+function cachedLocation(settings: PluginSettings, name: string): CityLocation | undefined {
+	return Object.prototype.hasOwnProperty.call(settings.savedLocations, name)
+		? settings.savedLocations[name]
+		: undefined;
+}
+
 export default class DiaryWeatherPlugin extends Plugin {
 	settings!: PluginSettings;
 
 	/** 记录正在处理的文件对象，重命名不会释放文件锁。 */
 	private readonly processing = new Set<TFile>();
 	private settingsWrites: Promise<void> = Promise.resolve();
+	private readonly pendingSettingsSnapshots = new Set<PluginSettings>();
 	private readonly autoFillTimers = new Set<number>();
 	private batchRunning = false;
 	private settingsIssues: SettingsValidationIssue[] = [];
@@ -409,34 +434,31 @@ export default class DiaryWeatherPlugin extends Plugin {
 		if (this.settingsIssues.length > 0) {
 			return false;
 		}
-		const snapshot = { ...this.settings, savedLocations: { ...this.settings.savedLocations } };
-		await this.enqueueSettingsWrite(() => this.saveData(snapshot));
+		await this.enqueueSettingsSnapshot((snapshot) => this.saveData(snapshot));
 		return true;
 	}
 
 	async saveCityChoice(location: CityLocation, setAsDefault: boolean): Promise<boolean> {
-		const name = location.name;
-		const savedLocations = { ...this.settings.savedLocations, [name]: location };
-		const defaultCity = setAsDefault ? name : this.settings.defaultCity;
-		const snapshot = { ...this.settings, savedLocations, defaultCity };
-		if (validateSettings(snapshot).length > 0) {
+		const change = { name: location.name, location, setAsDefault };
+		if (validateSettings(withCity(this.settings, change)).length > 0) {
 			return false;
 		}
 
-		const version = ++this.settingsVersion;
-		return this.enqueueSettingsWrite(async () => {
-			if (version !== this.settingsVersion) {
-				return false;
-			}
-			await this.saveData(snapshot);
-			if (version !== this.settingsVersion) {
-				return false;
-			}
-			this.settings.savedLocations = savedLocations;
-			this.settings.defaultCity = defaultCity;
-			this.settingsIssues = [];
+		this.settingsVersion++;
+		await this.enqueueSettingsSnapshot(async (snapshot) => {
+			await this.persistCity(snapshot, change);
+			this.settingsIssues = validateSettings(this.settings);
 			this.settingsVersion++;
-			return true;
+		});
+		return true;
+	}
+
+	private enqueueSettingsSnapshot(write: (snapshot: PluginSettings) => Promise<void>): Promise<void> {
+		const snapshot = copySettings(this.settings);
+		this.pendingSettingsSnapshots.add(snapshot);
+		return this.enqueueSettingsWrite(() => {
+			this.pendingSettingsSnapshots.delete(snapshot);
+			return write(snapshot);
 		});
 	}
 
@@ -446,7 +468,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 		return result;
 	}
 
-	/** 自动缓存只发布当前版本已持久化的地点，不递增配置版本。 */
+	/** 过期任务不会启动自动缓存写入，且不能用已提交缓存继续写笔记。 */
 	private cacheLocation(
 		name: string,
 		location: CityLocation,
@@ -456,19 +478,38 @@ export default class DiaryWeatherPlugin extends Plugin {
 			if (version !== this.settingsVersion) {
 				return null;
 			}
-			if (Object.prototype.hasOwnProperty.call(this.settings.savedLocations, name)) {
-				return this.settings.savedLocations[name];
+			const existing = cachedLocation(this.settings, name);
+			if (existing) {
+				return existing;
 			}
 
-			const savedLocations = { ...this.settings.savedLocations, [name]: location };
-			const snapshot = { ...this.settings, savedLocations };
-			assertValidSettings(snapshot);
-			await this.saveData(snapshot);
-			if (version !== this.settingsVersion) {
-				return null;
-			}
-			this.settings.savedLocations = savedLocations;
-			return location;
+			await this.persistCity(copySettings(this.settings), { name, location, setAsDefault: false });
+			return version === this.settingsVersion ? location : null;
 		});
+	}
+
+	private async persistCity(before: PluginSettings, change: CitySettingsChange): Promise<void> {
+		const snapshot = withCity(before, change);
+		assertValidSettings(snapshot);
+		await this.saveData(snapshot);
+
+		// 只发布落盘的字段。后续队列和实时草稿中显式变更的字段优先。
+		const previousLocation = cachedLocation(before, change.name);
+		let mergeLocation = true;
+		let mergeDefault = change.setAsDefault;
+		for (const settings of [...this.pendingSettingsSnapshots, this.settings]) {
+			mergeLocation &&= isPlainObject(settings.savedLocations) &&
+				cachedLocation(settings, change.name) === previousLocation;
+			if (mergeLocation) {
+				settings.savedLocations = {
+					...settings.savedLocations,
+					[change.name]: change.location,
+				};
+			}
+			mergeDefault &&= settings.defaultCity === before.defaultCity;
+			if (mergeDefault) {
+				settings.defaultCity = change.name;
+			}
+		}
 	}
 }

@@ -220,3 +220,142 @@ test("invalid or unpersisted manual city selections leave existing settings inta
 	assert.deepEqual(structuredClone(plugin.settings), before);
 	assert.deepEqual(plugin.getSettingsIssues(), []);
 });
+
+const MANUAL_SHANGHAI = { name: "上海", lat: 30, lon: 120, timezone: "Asia/Shanghai" };
+const MANUAL_BEIJING = { name: "北京", lat: 39, lon: 116, timezone: "Asia/Shanghai" };
+
+function pauseFirstSave(plugin: DiaryWeatherPlugin, rejectSecond = false) {
+	const started = deferred<void>();
+	const release = deferred<void>();
+	const persisted: Array<typeof plugin.settings> = [];
+	let saves = 0;
+	(plugin as unknown as PluginInternals).saveData = async (data) => {
+		const snapshot = structuredClone(data) as typeof plugin.settings;
+		saves++;
+		if (saves === 1) {
+			started.resolve();
+			await release.promise;
+		} else if (saves === 2 && rejectSecond) {
+			throw new Error("mock disk error");
+		}
+		persisted.push(snapshot);
+	};
+	return { started, release, persisted };
+}
+
+test("a started auto-cache write stays published after a later invalid draft", async () => {
+	const { file, run, plugin, requests, vault } = await setupCacheFill();
+	requests.handler = async (url) =>
+		url.includes("geocoding") ? geocodeResponse() : mockDataResponse(url);
+	const { started, release, persisted } = pauseFirstSave(plugin);
+
+	const pending = run();
+	await started.promise;
+	plugin.settings.weatherKey = "";
+	assert.equal(await plugin.saveSettings(), false);
+	release.resolve();
+	assert.equal(await pending, "conflict");
+
+	assert.equal(persisted.length, 1);
+	assert.equal(persisted[0].weatherKey, "天气");
+	assert.deepEqual(plugin.settings.savedLocations, persisted[0].savedLocations);
+	assert.equal(plugin.settings.savedLocations["上海"].lat, 31);
+	assert.equal(plugin.settings.weatherKey, "");
+	assert.ok(plugin.getSettingsIssues().some((issue) => issue.field === "weatherKey"));
+	assert.deepEqual(vault.frontmatter(file.path), { 地点: "上海" });
+	assert.equal(requests.weatherCalls().length, 0);
+});
+
+test("a started manual choice reports persisted success after a later invalid draft", async () => {
+	const { plugin } = await createPlugin(null);
+	const { started, release, persisted } = pauseFirstSave(plugin);
+	const pending = plugin.saveCityChoice(MANUAL_SHANGHAI, true);
+
+	await started.promise;
+	plugin.settings.weatherKey = "";
+	assert.equal(await plugin.saveSettings(), false);
+	release.resolve();
+
+	assert.equal(await pending, true);
+	assert.equal(persisted.length, 1);
+	assert.equal(persisted[0].weatherKey, "天气");
+	assert.deepEqual(plugin.settings.savedLocations, persisted[0].savedLocations);
+	assert.equal(plugin.settings.defaultCity, persisted[0].defaultCity);
+	assert.equal(plugin.settings.defaultCity, "上海");
+	assert.equal(plugin.settings.weatherKey, "");
+	assert.ok(plugin.getSettingsIssues().some((issue) => issue.field === "weatherKey"));
+});
+
+test("a later rejected manual choice leaves an earlier persisted choice published", async () => {
+	const { plugin } = await createPlugin(null);
+	const { started, release, persisted } = pauseFirstSave(plugin, true);
+	const first = plugin.saveCityChoice(MANUAL_SHANGHAI, true);
+
+	await started.promise;
+	const second = assert.rejects(plugin.saveCityChoice(MANUAL_BEIJING, true), /mock disk error/);
+	release.resolve();
+	await second;
+
+	assert.equal(await first, true);
+	assert.equal(persisted.length, 1);
+	assert.deepEqual(plugin.settings.savedLocations, { 上海: MANUAL_SHANGHAI });
+	assert.deepEqual(plugin.settings.savedLocations, persisted[0].savedLocations);
+	assert.equal(plugin.settings.defaultCity, "上海");
+});
+
+test("successive manual choices retain both cities and apply the newer explicit default", async () => {
+	const { plugin } = await createPlugin({ defaultCity: "北京" });
+	const { started, release, persisted } = pauseFirstSave(plugin);
+	const first = plugin.saveCityChoice(MANUAL_SHANGHAI, true);
+
+	await started.promise;
+	const second = plugin.saveCityChoice(MANUAL_BEIJING, true);
+	release.resolve();
+
+	assert.deepEqual(await Promise.all([first, second]), [true, true]);
+	assert.deepEqual(plugin.settings.savedLocations, { 上海: MANUAL_SHANGHAI, 北京: MANUAL_BEIJING });
+	assert.deepEqual(plugin.settings.savedLocations, persisted[1].savedLocations);
+	assert.equal(plugin.settings.defaultCity, "北京");
+	assert.equal(persisted[1].defaultCity, "北京");
+});
+
+test("a queued general save retains the persisted city and a newer explicit default", async () => {
+	const { plugin } = await createPlugin(null);
+	const { started, release, persisted } = pauseFirstSave(plugin);
+	const city = plugin.saveCityChoice(MANUAL_SHANGHAI, true);
+
+	await started.promise;
+	plugin.settings.defaultCity = "广州";
+	plugin.settings.weatherKey = "新天气";
+	const edited = plugin.saveSettings();
+	release.resolve();
+
+	assert.deepEqual(await Promise.all([city, edited]), [true, true]);
+	assert.deepEqual(plugin.settings.savedLocations, { 上海: MANUAL_SHANGHAI });
+	assert.deepEqual(plugin.settings.savedLocations, persisted[1].savedLocations);
+	assert.equal(plugin.settings.defaultCity, "广州");
+	assert.equal(persisted[1].defaultCity, "广州");
+	assert.equal(persisted[1].weatherKey, "新天气");
+});
+
+test("an automatic cache that became stale before starting skips persistence", async () => {
+	const { run, plugin, requests } = await setupCacheFill();
+	requests.handler = async (url) =>
+		url.includes("geocoding") ? geocodeResponse() : mockDataResponse(url);
+	const { started, release, persisted } = pauseFirstSave(plugin);
+
+	plugin.settings.weatherKey = "新天气";
+	const settingsSave = plugin.saveSettings();
+	await started.promise;
+	const fill = run();
+	await new Promise<void>((resolve) => setImmediate(resolve));
+	assert.equal(requests.geoCalls().length, 1);
+	plugin.settings.weatherKey = "";
+	assert.equal(await plugin.saveSettings(), false);
+	release.resolve();
+
+	assert.deepEqual(await Promise.all([settingsSave, fill]), [true, "conflict"]);
+	assert.equal(persisted.length, 1);
+	assert.deepEqual(Object.keys(plugin.settings.savedLocations), []);
+	assert.equal(requests.weatherCalls().length, 0);
+});
