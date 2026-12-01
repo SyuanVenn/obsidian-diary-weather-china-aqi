@@ -211,7 +211,8 @@ export function roundHalfEven(value: number, decimals = 0): number {
 	const scaled = value * factor;
 	const lower = Math.floor(scaled);
 	const fraction = scaled - lower;
-	const epsilon = 1e-9;
+	// Allow for floating-point noise from averaging and scaling near a tie.
+	const epsilon = 4 * Number.EPSILON * Math.abs(scaled);
 
 	if (fraction > 0.5 + epsilon) {
 		return (lower + 1) / factor;
@@ -254,6 +255,8 @@ export function calcIaqi(
 		}
 	}
 
+	// Beyond the last breakpoint the plugin keeps the top IAQI as a cap.
+	// HJ 633-2026 Table 3 explicitly caps daily O3; other caps are plugin policy.
 	return levels[levels.length - 1];
 }
 
@@ -270,7 +273,7 @@ function categorize(aqi: number): string {
 }
 
 function parseHourLabel(label: string): { dateISO: string; hour: number } | null {
-	const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/.exec(
+	const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):00(?::00(?:\.0+)?)?$/.exec(
 		label,
 	);
 	if (!match) {
@@ -278,9 +281,7 @@ function parseHourLabel(label: string): { dateISO: string; hour: number } | null
 	}
 
 	const hour = Number(match[2]);
-	const minute = Number(match[3]);
-	const second = match[4] === undefined ? 0 : Number(match[4]);
-	if (hour < 0 || hour > 23 || minute !== 0 || second !== 0) {
+	if (hour > 23) {
 		return null;
 	}
 
@@ -329,7 +330,11 @@ function buildTimeIndex(times: readonly string[], dateISO: string): TimeIndex {
 }
 
 function normalizeUnit(unit: string | undefined): string {
-	return (unit ?? "").replace(/μ/g, "µ").replace(/\s+/g, "").toLowerCase();
+	return (unit ?? "")
+		.toLowerCase()
+		.replace(/μ/g, "µ")
+		.replace(/\s+/g, "")
+		.replace(/\/m(?:³|\^3)$/, "/m3");
 }
 
 function unitFactor(
@@ -338,15 +343,16 @@ function unitFactor(
 	unit: string | undefined,
 ): { factor: number; issue?: string } {
 	const normalized = normalizeUnit(unit);
+	const isMicrogramsPerCubicMeter = normalized === "µg/m3" || normalized === "ug/m3";
 
 	if (key === "carbon_monoxide") {
 		if (!normalized) {
 			return { factor: 1, issue: "CO 缺少单位，未参与计算" };
 		}
-		if (normalized.includes("µg/m") || normalized.includes("ug/m")) {
+		if (isMicrogramsPerCubicMeter) {
 			return { factor: 0.001 };
 		}
-		if (normalized.includes("mg/m")) {
+		if (normalized === "mg/m3") {
 			return { factor: 1 };
 		}
 		return { factor: 1, issue: `CO 单位无法识别：${unit}` };
@@ -356,7 +362,7 @@ function unitFactor(
 		// Open-Meteo 空气质量接口的默认单位是 µg/m³；缺失时按接口约定处理并记录。
 		return { factor: 1 };
 	}
-	if (normalized.includes("µg/m") || normalized.includes("ug/m")) {
+	if (isMicrogramsPerCubicMeter) {
 		return { factor: 1 };
 	}
 	return { factor: 1, issue: `${label} 单位无法识别：${unit}` };
