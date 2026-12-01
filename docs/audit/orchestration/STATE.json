@@ -253,7 +253,8 @@
       "integrated_sha": null,
       "evidence": [
         "docs/audit/reports/g02.md",
-        "docs/audit/evidence/repair-002/contract.md"
+        "docs/audit/evidence/repair-002/contract.md",
+        "docs/audit/evidence/repair-002/tests-before.txt"
       ],
       "blockers": []
     }
