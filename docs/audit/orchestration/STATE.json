@@ -8,15 +8,15 @@
   "release_status": "NOT_READY",
   "tasks": {
     "G02": {
-      "status": "REWORK",
+      "status": "PASS",
       "depends_on": [
         "REPAIR-001",
         "REPAIR-002"
       ],
-      "attempts": 1,
+      "attempts": 2,
       "base_sha": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
-      "candidate_sha": "3bdb861b7c6da12f825ebea84a6bfc1f01281dd5",
-      "integrated_sha": null,
+      "candidate_sha": "804140c2545eb2d8e1b30d175a8087b7d50db21a",
+      "integrated_sha": "804140c2545eb2d8e1b30d175a8087b7d50db21a",
       "evidence": [
         "docs/audit/evidence/g02/attempt-1/reproduction.txt",
         "docs/audit/evidence/g02/attempt-1/npm-ci.txt",
@@ -32,14 +32,16 @@
         "docs/audit/evidence/g02/attempt-1/phase-1/typecheck.txt",
         "docs/audit/evidence/g02/attempt-1/phase-1/test.txt",
         "docs/audit/evidence/g02/attempt-1/phase-1/build.txt",
-        "docs/audit/evidence/g02/attempt-1/claude-review.txt"
+        "docs/audit/evidence/g02/attempt-1/claude-review.txt",
+        "docs/audit/evidence/g02/attempt-2/ci.txt",
+        "docs/audit/evidence/g02/attempt-2/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-2/test.txt",
+        "docs/audit/evidence/g02/attempt-2/build.txt"
       ],
-      "blockers": [
-        "REPAIR-001: A04/A05/A13 写入与缓存竞态"
-      ]
+      "blockers": []
     },
     "P3.1": {
-      "status": "PENDING",
+      "status": "READY",
       "depends_on": [
         "G02"
       ],
@@ -231,12 +233,12 @@
       "blockers": []
     },
     "REPAIR-001": {
-      "status": "VERIFYING",
+      "status": "PASS",
       "depends_on": [],
       "attempts": 3,
       "base_sha": "3b0a8eb58a83a729634a72134b661bd83e4a68e3",
       "candidate_sha": "ea4efb331a3263e58f36ecd5e181e3c3a9659ba6",
-      "integrated_sha": null,
+      "integrated_sha": "804140c2545eb2d8e1b30d175a8087b7d50db21a",
       "evidence": [
         "docs/audit/reports/g02.md",
         "docs/audit/evidence/repair-001/contract.md",
@@ -271,11 +273,13 @@
         "docs/audit/evidence/repair-001/attempt-3-independent-typecheck.txt",
         "docs/audit/evidence/repair-001/attempt-3-independent-test.txt",
         "docs/audit/evidence/repair-001/attempt-3-independent-build.txt",
-        "docs/audit/evidence/repair-001/review.md"
+        "docs/audit/evidence/repair-001/review.md",
+        "docs/audit/evidence/g02/attempt-2/ci.txt",
+        "docs/audit/evidence/g02/attempt-2/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-2/test.txt",
+        "docs/audit/evidence/g02/attempt-2/build.txt"
       ],
-      "blockers": [
-        "第二次候选对 null 或数组形式的旧缓存误报手动选城成功"
-      ]
+      "blockers": []
     },
     "REPAIR-002": {
       "status": "PASS",
