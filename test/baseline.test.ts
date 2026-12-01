@@ -3,6 +3,7 @@ import * as assert from "node:assert/strict";
 import type { App, TFile } from "obsidian";
 import { fillNote } from "../src/core/noteProcessor";
 import type { PluginSettings } from "../src/settings";
+import type { PollutantKey } from "../src/types";
 import { FakeClock, installWindow } from "./harness/clock";
 import { deferred } from "./harness/deferred";
 import {
@@ -227,8 +228,8 @@ test("custom templates render weather and AQI placeholders", async () => {
 
 	const fm = h.vault.frontmatter("2024-01-01.md");
 	assert.equal(fm["天气"], "多云|1|10");
-	// Legacy HJ 633-2012 expectation; Phase 1 will revise it with the new standard.
-	assert.equal(fm["AQI"], "131|轻度污染|PM2.5");
+	// HJ 633-2012 IAQI 131.25 is rounded up to 132.
+	assert.equal(fm["AQI"], "132|轻度污染|PM2.5");
 });
 
 test("filename date and default city are used, and location is completed", async () => {
@@ -272,6 +273,91 @@ test("an unparseable date aborts without requests", async () => {
 		/无法解析日期/,
 	);
 	assert.equal(h.requests.calls.length, 0);
+});
+
+function airQualityWith(
+	dateISO: string,
+	overrides: Partial<Record<PollutantKey, ReadonlyArray<number | null>>>,
+): unknown {
+	const times = Array.from(
+		{ length: 24 },
+		(_, hour) => `${dateISO}T${String(hour).padStart(2, "0")}:00`,
+	);
+	const zeros = times.map(() => 0);
+	return {
+		hourly: {
+			time: times,
+			pm2_5: zeros,
+			pm10: zeros,
+			sulphur_dioxide: zeros,
+			nitrogen_dioxide: zeros,
+			carbon_monoxide: zeros,
+			ozone: zeros,
+			...overrides,
+		},
+		hourly_units: {
+			pm2_5: "µg/m³",
+			pm10: "µg/m³",
+			sulphur_dioxide: "µg/m³",
+			nitrogen_dioxide: "µg/m³",
+			carbon_monoxide: "mg/m³",
+			ozone: "µg/m³",
+		},
+	};
+}
+
+test("AQI NA does not write the AQI field but weather is still written", async () => {
+	const h = setup({
+		frontmatter: { 日期: "2024-01-01", 地点: "上海" },
+	});
+
+	const pm25 = Array.from({ length: 24 }, (_, hour) =>
+		hour < 19 ? 60 : null,
+	);
+	h.requests.handler = async (url) => {
+		const date = startDateOf(url);
+		if (url.includes("air-quality")) {
+			return { json: airQualityWith(date, { pm2_5: pm25 }) };
+		}
+		return { json: weatherResponse(date) };
+	};
+
+	const result = await fillNote(h.deps, h.file, false);
+
+	assert.deepEqual(result.updated, ["天气"]);
+	assert.ok(result.notices.some((notice) => notice.includes("AQI 不可用")));
+
+	const fm = h.vault.frontmatter("2024-01-01.md");
+	assert.equal(fm["天气"], "晴（1~10℃）");
+	assert.equal(fm["AQI"], undefined);
+});
+
+test("partial AQI is written with a missing-field notice", async () => {
+	const h = setup({
+		frontmatter: { 日期: "2024-01-01", 地点: "上海" },
+	});
+
+	const pm25 = Array.from({ length: 24 }, (_, hour) =>
+		hour < 19 ? 60 : null,
+	);
+	const pm10 = Array.from({ length: 24 }, () => 250);
+	h.requests.handler = async (url) => {
+		const date = startDateOf(url);
+		if (url.includes("air-quality")) {
+			return { json: airQualityWith(date, { pm2_5: pm25, pm10 }) };
+		}
+		return { json: weatherResponse(date) };
+	};
+
+	const result = await fillNote(h.deps, h.file, false);
+
+	assert.deepEqual(result.updated.sort(), ["AQI", "天气"].sort());
+	assert.ok(
+		result.notices.some((notice) => notice.includes("AQI 为部分结果")),
+	);
+
+	const fm = h.vault.frontmatter("2024-01-01.md");
+	assert.equal(fm["AQI"], "150（轻度污染）");
 });
 
 test("present non-string values are treated as user data and preserved", async () => {

@@ -38,15 +38,54 @@ export interface AirQualityData {
 	units: Record<string, string>;
 }
 
-export interface PollutantDetail {
-	concentration: number;
-	iaqi: number;
+export type AqiStandard = "HJ 633-2026" | "HJ 633-2012" | "unsupported";
+
+export type PollutantAqiStatus = "valid" | "missing";
+
+export interface PollutantAqiResult {
+	label: string;
+	/** 已按适用标准修约的浓度；不可用时为 null。 */
+	concentration: number | null;
+	iaqi: number | null;
+	status: PollutantAqiStatus;
+	validHours: number;
+	expectedHours: number;
+	/** 仅 O3：有效 8 小时窗口数。 */
+	validWindows?: number;
+	expectedWindows?: number;
+	/** 缺失/降级原因，便于接入层说明。 */
+	reason?: string;
 }
 
-/** 按 HJ 633-2012 聚合后的当日 AQI。 */
-export interface AqiData {
-	aqi: number;
-	category: string;
+export interface AqiCoverage {
+	expectedHours: number;
+	o3ValidWindows: number;
+	o3ExpectedWindows: number;
+}
+
+export interface AqiQuality {
+	outOfOrder: boolean;
+	duplicateHours: number;
+	invalidTimestamps: number;
+	crossDayValues: number;
+	lengthMismatch: boolean;
+	negativeValues: number;
+	invalidValues: number;
+	unitIssues: string[];
+	/** Open-Meteo 的空气质量小时值是模式瞬时值，不是实测小时均值。 */
+	providerSampleType: "instantaneous-model";
+}
+
+/** 按适用国标计算后的当日 AQI。value 为 null 表示 AQI 不可用（NA）。 */
+export interface AqiResult {
+	value: number | null;
+	standard: AqiStandard;
+	category: string | null;
 	primaryPollutants: string[];
-	pollutants: Record<string, PollutantDetail>;
+	missing: string[];
+	perPollutant: Record<string, PollutantAqiResult>;
+	coverage: AqiCoverage;
+	quality: AqiQuality;
+	source: "open-meteo-cams-model";
+	notes: string[];
 }

@@ -43,12 +43,25 @@ export function airQualityResponse(dateISO: string, pm25 = 35): unknown {
 		{ length: 24 },
 		(_, hour) => `${dateISO}T${String(hour).padStart(2, "0")}:00`,
 	);
+	const zeros = times.map(() => 0);
 	return {
 		hourly: {
 			time: times,
 			pm2_5: times.map(() => pm25),
+			pm10: zeros,
+			sulphur_dioxide: zeros,
+			nitrogen_dioxide: zeros,
+			carbon_monoxide: zeros,
+			ozone: zeros,
 		},
-		hourly_units: {},
+		hourly_units: {
+			pm2_5: "µg/m³",
+			pm10: "µg/m³",
+			sulphur_dioxide: "µg/m³",
+			nitrogen_dioxide: "µg/m³",
+			carbon_monoxide: "mg/m³",
+			ozone: "µg/m³",
+		},
 	};
 }
 

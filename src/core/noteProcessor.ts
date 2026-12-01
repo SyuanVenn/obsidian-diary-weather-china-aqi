@@ -1,7 +1,7 @@
 import type { App, TFile } from "obsidian";
 import { fetchAirQuality, fetchWeather, geocodeCity } from "../api/openMeteo";
 import type { PluginSettings } from "../settings";
-import type { AqiData, CityLocation, WeatherData } from "../types";
+import type { AqiResult, CityLocation, WeatherData } from "../types";
 import { computeDailyAqi } from "./aqi";
 
 export interface FillDeps {
@@ -77,7 +77,20 @@ export async function fillNote(
 		try {
 			const airQuality = await fetchAirQuality(location, dateISO);
 			const aqi = computeDailyAqi(airQuality, dateISO);
-			aqiText = renderTemplate(settings.aqiTemplate, aqiTemplateValues(aqi));
+			if (aqi.value === null) {
+				notices.push(
+					`AQI 不可用：${aqi.notes.join("；") || "没有可用的污染物数据"}`,
+				);
+			} else {
+				aqiText = renderTemplate(settings.aqiTemplate, aqiTemplateValues(aqi));
+				if (aqi.missing.length > 0) {
+					notices.push(`AQI 为部分结果，缺项：${aqi.missing.join("、")}`);
+				} else {
+					for (const note of aqi.notes) {
+						notices.push(`AQI 说明：${note}`);
+					}
+				}
+			}
 		} catch (error) {
 			notices.push(`AQI 获取失败：${toErrorMessage(error)}`);
 		}
@@ -212,10 +225,10 @@ function weatherTemplateValues(weather: WeatherData): Record<string, string | nu
 	};
 }
 
-function aqiTemplateValues(aqi: AqiData): Record<string, string | number> {
+function aqiTemplateValues(aqi: AqiResult): Record<string, string | number> {
 	return {
-		aqi: aqi.aqi,
-		category: aqi.category,
+		aqi: aqi.value ?? 0,
+		category: aqi.category ?? "未知",
 		primary: aqi.primaryPollutants.length > 0 ? aqi.primaryPollutants.join("/") : "无",
 	};
 }
