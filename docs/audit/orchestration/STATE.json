@@ -231,11 +231,11 @@
       "blockers": []
     },
     "REPAIR-001": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [],
       "attempts": 3,
       "base_sha": "3b0a8eb58a83a729634a72134b661bd83e4a68e3",
-      "candidate_sha": null,
+      "candidate_sha": "ea4efb331a3263e58f36ecd5e181e3c3a9659ba6",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/reports/g02.md",
@@ -261,7 +261,12 @@
         "docs/audit/evidence/repair-001/attempt-2-independent-typecheck.txt",
         "docs/audit/evidence/repair-001/attempt-2-independent-test.txt",
         "docs/audit/evidence/repair-001/attempt-2-independent-build.txt",
-        "docs/audit/evidence/repair-001/attempt-3-contract.md"
+        "docs/audit/evidence/repair-001/attempt-3-contract.md",
+        "docs/audit/evidence/repair-001/attempt-3-worker-tests-before.txt",
+        "docs/audit/evidence/repair-001/attempt-3-worker-npm-ci.txt",
+        "docs/audit/evidence/repair-001/attempt-3-worker-typecheck.txt",
+        "docs/audit/evidence/repair-001/attempt-3-worker-tests.txt",
+        "docs/audit/evidence/repair-001/attempt-3-worker-build.txt"
       ],
       "blockers": [
         "第二次候选对 null 或数组形式的旧缓存误报手动选城成功"
