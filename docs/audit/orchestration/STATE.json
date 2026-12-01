@@ -8,8 +8,10 @@
   "release_status": "NOT_READY",
   "tasks": {
     "G02": {
-      "status": "VERIFYING",
-      "depends_on": [],
+      "status": "REWORK",
+      "depends_on": [
+        "REPAIR-001"
+      ],
       "attempts": 1,
       "base_sha": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
       "candidate_sha": "3bdb861b7c6da12f825ebea84a6bfc1f01281dd5",
@@ -19,9 +21,12 @@
         "docs/audit/evidence/g02/attempt-1/npm-ci.txt",
         "docs/audit/evidence/g02/attempt-1/typecheck.txt",
         "docs/audit/evidence/g02/attempt-1/tests.txt",
-        "docs/audit/evidence/g02/attempt-1/build.txt"
+        "docs/audit/evidence/g02/attempt-1/build.txt",
+        "docs/audit/reports/g02.md"
       ],
-      "blockers": []
+      "blockers": [
+        "REPAIR-001: A04/A05/A13 写入与缓存竞态"
+      ]
     },
     "P3.1": {
       "status": "PENDING",
@@ -213,6 +218,18 @@
       "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [],
+      "blockers": []
+    },
+    "REPAIR-001": {
+      "status": "RUNNING",
+      "depends_on": [],
+      "attempts": 1,
+      "base_sha": "3bdb861b7c6da12f825ebea84a6bfc1f01281dd5",
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [
+        "docs/audit/reports/g02.md"
+      ],
       "blockers": []
     }
   }
