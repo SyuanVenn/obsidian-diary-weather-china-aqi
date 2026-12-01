@@ -1,5 +1,4 @@
-import { TFile } from "obsidian";
-import type { App } from "obsidian";
+import type { App, TFile } from "obsidian";
 import { fetchAirQuality, fetchWeather, geocodeCity } from "../api/openMeteo";
 import type { PluginSettings } from "../settings";
 import type { AqiResult, CityLocation, WeatherData } from "../types";
@@ -13,7 +12,11 @@ export interface FillDeps {
 	app: App;
 	settings: PluginSettings;
 	/** 仅用于写回城市缓存；不得递增配置版本。 */
-	saveSettings: () => Promise<void>;
+	cacheLocation: (
+		name: string,
+		location: CityLocation,
+		configVersion: number,
+	) => Promise<CityLocation | null>;
 	getSettingsVersion: () => number;
 }
 
@@ -65,11 +68,6 @@ interface NoteSnapshot {
 	configVersion: number;
 	dateField: FieldState;
 	locationField: FieldState;
-	weatherField: FieldState;
-	aqiField: FieldState;
-	dateISO: string;
-	locationName: string;
-	location: CityLocation;
 }
 
 interface PlannedField {
@@ -106,7 +104,7 @@ function getFieldState(
 	if (typeof raw === "boolean") {
 		return { kind: "boolean", text: null, raw };
 	}
-	return { kind: "complex", text: null, raw };
+	return { kind: "complex", text: null, raw: stableValue(raw) };
 }
 
 function stableValue(value: unknown): string {
@@ -118,19 +116,7 @@ function stableValue(value: unknown): string {
 }
 
 function sameFieldState(left: FieldState, right: FieldState): boolean {
-	if (left.kind === "blank" || right.kind === "blank") {
-		return left.kind === "blank" && right.kind === "blank";
-	}
-	if (left.kind !== right.kind) {
-		return false;
-	}
-	if (left.kind === "text") {
-		return left.text === right.text;
-	}
-	if (left.kind === "number" || left.kind === "boolean") {
-		return Object.is(left.raw, right.raw);
-	}
-	return stableValue(left.raw) === stableValue(right.raw);
+	return left.kind === right.kind && Object.is(left.raw, right.raw);
 }
 
 function isTextValueWritable(
@@ -138,22 +124,19 @@ function isTextValueWritable(
 	original: FieldState,
 	force: boolean,
 ): boolean {
-	if (current.kind === "number" || current.kind === "boolean" || current.kind === "complex") {
-		return false;
-	}
-
-	if (!force) {
-		return current.kind === "blank" && original.kind === "blank";
-	}
-
-	if (current.kind === "blank") {
-		return original.kind === "blank" || original.kind === "text";
-	}
-
 	return (
-		current.kind === "text" &&
-		original.kind === "text" &&
-		current.text === original.text
+		(current.kind === "blank" || (force && current.kind === "text")) &&
+		sameFieldState(current, original)
+	);
+}
+
+class NoteWriteConflict extends Error {}
+
+function matchesSnapshotFile(app: App, snapshot: NoteSnapshot): boolean {
+	return (
+		snapshot.file.path === snapshot.path &&
+		snapshot.file.basename === snapshot.basename &&
+		app.vault.getAbstractFileByPath(snapshot.path) === snapshot.file
 	);
 }
 
@@ -231,26 +214,20 @@ export async function fillNote(
 	// 网络查询前固定快照：文件身份、配置版本和目标字段原值。
 	const weatherField = getFieldState(frontmatter, settings.weatherKey);
 	const aqiField = getFieldState(frontmatter, settings.aqiKey);
-	const configVersion = deps.getSettingsVersion();
-	const snapshotPath = file.path;
-	const snapshotBasename = file.basename;
-
-	const location = await resolveCityLocation(deps, locationName);
-
 	const snapshot: NoteSnapshot = {
 		file,
-		path: snapshotPath,
-		basename: snapshotBasename,
-		configVersion,
+		path: file.path,
+		basename: file.basename,
+		configVersion: deps.getSettingsVersion(),
 		dateField,
 		locationField,
-		weatherField,
-		aqiField,
-		dateISO,
-		locationName,
-		location,
 	};
 	const notices: string[] = [];
+	const location = await resolveCityLocation(deps, locationName, snapshot.configVersion);
+	if (!location || deps.getSettingsVersion() !== snapshot.configVersion) {
+		return conflictResult(settings, notices, "插件设置在请求期间已变化，未写入");
+	}
+
 	const updated: string[] = [];
 
 	const weatherFetch = shouldFetchTarget(weatherField, force);
@@ -366,26 +343,11 @@ export async function fillNote(
 	}
 
 	// 预检查文件身份与配置版本，避免明显过期时进入 processFrontMatter。
-	const currentFile = app.vault.getAbstractFileByPath(snapshot.path);
-	if (
-		!currentFile ||
-		!(currentFile instanceof TFile) ||
-		currentFile !== snapshot.file ||
-		currentFile.path !== snapshot.path ||
-		currentFile.basename !== snapshot.basename
-	) {
-		return conflictResult(
-			buildFields(settings, initialFields),
-			notices,
-			"笔记已被删除或重命名，未写入",
-		);
+	if (!matchesSnapshotFile(app, snapshot)) {
+		return conflictResult(settings, notices, "笔记已被删除或重命名，未写入");
 	}
 	if (deps.getSettingsVersion() !== snapshot.configVersion) {
-		return conflictResult(
-			buildFields(settings, initialFields),
-			notices,
-			"插件设置在请求期间已变化，未写入",
-		);
+		return conflictResult(settings, notices, "插件设置在请求期间已变化，未写入");
 	}
 
 	const fields: Record<string, FieldResult> = buildFields(settings, {
@@ -400,41 +362,29 @@ export async function fillNote(
 			: initialFields.aqi,
 	});
 
-	let sourceConflict: string | null = null;
-
 	try {
 		await app.fileManager.processFrontMatter(file, (fm) => {
+			// 回调可能排队。在同一事务内检查身份与来源，冲突时中止写回。
+			if (!matchesSnapshotFile(app, snapshot)) {
+				throw new NoteWriteConflict("笔记已被删除或重命名，未写入");
+			}
 			if (deps.getSettingsVersion() !== snapshot.configVersion) {
-				sourceConflict = "插件设置在请求期间已变化，未写入";
-				return;
+				throw new NoteWriteConflict("插件设置在请求期间已变化，未写入");
 			}
 
 			const currentDate = getFieldState(fm, settings.dateKey);
 			const currentLocation = getFieldState(fm, settings.locationKey);
 			if (!sameFieldState(currentDate, snapshot.dateField)) {
-				sourceConflict = "笔记日期属性在请求期间被修改，未写入";
-				return;
+				throw new NoteWriteConflict("笔记日期属性在请求期间被修改，未写入");
 			}
 			if (!sameFieldState(currentLocation, snapshot.locationField)) {
-				sourceConflict = "笔记地点属性在请求期间被修改，未写入";
-				return;
+				throw new NoteWriteConflict("笔记地点属性在请求期间被修改，未写入");
 			}
 
-			if (plan.location && plan.location.original.kind === "blank") {
-				if (currentLocation.kind === "blank") {
-					fm[plan.location.key] = plan.location.value;
-					updated.push(plan.location.key);
-					fields[plan.location.key] = createFieldResult(
-						plan.location.key,
-						"written",
-					);
-				} else {
-					fields[plan.location.key] = createFieldResult(
-						plan.location.key,
-						"conflict",
-						"地点在请求期间被修改",
-					);
-				}
+			if (plan.location) {
+				fm[plan.location.key] = plan.location.value;
+				updated.push(plan.location.key);
+				fields[plan.location.key] = createFieldResult(plan.location.key, "written");
 			}
 
 			if (plan.weather) {
@@ -480,21 +430,24 @@ export async function fillNote(
 					);
 				}
 			}
+			if (updated.length === 0) {
+				throw new NoteWriteConflict();
+			}
 		});
 	} catch (error) {
-		const stillExists = app.vault.getAbstractFileByPath(snapshot.path);
-		if (!stillExists) {
+		if (error instanceof NoteWriteConflict) {
+			if (error.message) {
+				return conflictResult(settings, notices, error.message);
+			}
+		} else if (!matchesSnapshotFile(app, snapshot)) {
 			return conflictResult(
-				fields,
+				settings,
 				notices,
 				`笔记已被删除或重命名：${toErrorMessage(error)}`,
 			);
+		} else {
+			throw error;
 		}
-		throw error;
-	}
-
-	if (sourceConflict !== null) {
-		return conflictResult(fields, notices, sourceConflict);
 	}
 
 	for (const field of Object.values(fields)) {
@@ -567,14 +520,15 @@ function finalizeFillResult(
 }
 
 function conflictResult(
-	fields: Record<string, FieldResult>,
+	settings: PluginSettings,
 	notices: string[],
 	reason: string,
 ): FillResult {
-	const fieldMap: Record<string, FieldResult> = {};
-	for (const key of Object.keys(fields)) {
-		fieldMap[key] = createFieldResult(key, "conflict", reason);
-	}
+	const fieldMap = buildFields(settings, {
+		location: createFieldResult(settings.locationKey, "conflict", reason),
+		weather: createFieldResult(settings.weatherKey, "conflict", reason),
+		aqi: createFieldResult(settings.aqiKey, "conflict", reason),
+	});
 	if (!notices.some((notice) => notice.includes("冲突"))) {
 		notices.push(`冲突：${reason}`);
 	}
@@ -628,7 +582,8 @@ function parseDateValue(value: unknown): string | null {
 async function resolveCityLocation(
 	deps: FillDeps,
 	name: string,
-): Promise<CityLocation> {
+	configVersion: number,
+): Promise<CityLocation | null> {
 	if (isForbiddenObjectKey(name)) {
 		throw new Error(`地点名「${name}」不可用作缓存键`);
 	}
@@ -643,6 +598,9 @@ async function resolveCityLocation(
 	}
 
 	const candidates = await geocodeCity(name);
+	if (deps.getSettingsVersion() !== configVersion) {
+		return null;
+	}
 	const first = candidates[0];
 	if (!first) {
 		throw new Error(`未找到城市「${name}」，请在设置中手动添加该地点`);
@@ -654,14 +612,7 @@ async function resolveCityLocation(
 		lon: first.lon,
 		timezone: first.timezone,
 	};
-	Object.defineProperty(deps.settings.savedLocations, name, {
-		value: location,
-		enumerable: true,
-		configurable: true,
-		writable: true,
-	});
-	await deps.saveSettings();
-	return location;
+	return deps.cacheLocation(name, location, configVersion);
 }
 
 /** 手工改过或旧版本留下的缓存可能缺字段，不可用时就重新查询。 */

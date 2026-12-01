@@ -60,3 +60,39 @@ test("all entries for the same file share one mutex", async () => {
 	assert.equal(requests.weatherCalls().length, 1);
 	assert.equal(requests.airCalls().length, 1);
 });
+
+test("renaming a file preserves its mutex and leaves the original path reusable", async () => {
+	const clock = new FakeClock(new Date(2024, 0, 2, 12, 0, 0));
+	installWindow(clock);
+
+	const requests = new TestRequests();
+	requests.install();
+
+	const originalPath = "2024-01-01.md";
+	const sources = { 地点: "上海" };
+	const vault = new SyntheticVault();
+	const file = vault.createFile(originalPath, sources);
+	const plugin = new DiaryWeatherPlugin(vault.createApp(file), {} as never);
+	await plugin.onload();
+	plugin.settings = testSettings();
+
+	const weather = deferred<{ json: unknown }>();
+	requests.handler = async (url) => {
+		const date = startDateOf(url);
+		return url.includes("air-quality") ? { json: airQualityResponse(date) } : weather.promise;
+	};
+	const run = (plugin as unknown as Runner).runFill.bind(plugin);
+	const first = run(file, false, true);
+	await new Promise<void>((resolve) => setImmediate(resolve));
+
+	vault.renameFile(originalPath, "2024-01-02.md");
+	const sameFile = run(file, false, true);
+	await new Promise<void>((resolve) => setImmediate(resolve));
+	const replacement = vault.createFile(originalPath, sources);
+	const newFile = run(replacement, false, true);
+
+	weather.resolve({ json: weatherResponse("2024-01-01") });
+	assert.deepEqual(await Promise.all([first, sameFile, newFile]), ["conflict", "busy", "success"]);
+	assert.deepEqual(vault.frontmatter("2024-01-02.md"), sources);
+	assert.equal(requests.weatherCalls().length, 2);
+});

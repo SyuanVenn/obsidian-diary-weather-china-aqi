@@ -2,6 +2,7 @@ import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import type { App, TFile } from "obsidian";
 import { fillNote } from "../src/core/noteProcessor";
+import type { FillDeps } from "../src/core/noteProcessor";
 import type { PluginSettings } from "../src/settings";
 import type { PollutantKey } from "../src/types";
 import { FakeClock, installWindow } from "./harness/clock";
@@ -24,7 +25,7 @@ interface Harness {
 	deps: {
 		app: App;
 		settings: PluginSettings;
-		saveSettings: () => Promise<void>;
+		cacheLocation: FillDeps["cacheLocation"];
 		getSettingsVersion: () => number;
 	};
 }
@@ -48,10 +49,10 @@ function setup(options: SetupOptions = {}): Harness {
 	const path = options.path ?? "2024-01-01.md";
 	const file = vault.createFile(path, options.frontmatter ?? {});
 	const settings = testSettings(options.settings);
-	const deps = {
+	const deps: Harness["deps"] = {
 		app: vault.createApp(file),
 		settings,
-		saveSettings: async (): Promise<void> => {},
+		cacheLocation: async (_name, location) => location,
 		getSettingsVersion: () => 1,
 	};
 

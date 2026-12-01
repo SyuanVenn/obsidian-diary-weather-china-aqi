@@ -171,15 +171,10 @@ export class CitySearchModal extends Modal {
 			timezone: candidate.timezone,
 		};
 
-		this.plugin.settings.savedLocations[key] = location;
-		if (this.setAsDefault) {
-			this.plugin.settings.defaultCity = key;
-		}
-
 		try {
-			const saved = await this.plugin.saveSettings();
+			const saved = await this.plugin.saveCityChoice(location, this.setAsDefault);
 			if (!saved) {
-				new Notice("保存城市失败：配置有误，请先在设置页修复。");
+				new Notice("保存城市失败：城市数据或配置无效，或设置已更新。");
 				return;
 			}
 		} catch (error) {

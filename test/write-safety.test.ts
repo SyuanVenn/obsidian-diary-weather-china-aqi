@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import type { App, TFile } from "obsidian";
+import { parse, stringify } from "yaml";
 import { fillNote } from "../src/core/noteProcessor";
 import type { FillDeps } from "../src/core/noteProcessor";
 import type { PluginSettings } from "../src/settings";
@@ -39,7 +40,7 @@ interface Harness {
 	deps: {
 		app: App;
 		settings: PluginSettings;
-		saveSettings: () => Promise<void>;
+		cacheLocation: FillDeps["cacheLocation"];
 		getSettingsVersion: () => number;
 	};
 }
@@ -63,10 +64,10 @@ function setup(
 	const file = vault.createFile(path, frontmatter, content);
 	const settings = testSettings(settingsOverrides);
 	const version = { value: 1 };
-	const deps = {
+	const deps: Harness["deps"] = {
 		app: vault.createApp(file),
 		settings,
-		saveSettings: async (): Promise<void> => {},
+		cacheLocation: async (_name, location) => location,
 		getSettingsVersion: () => version.value,
 	};
 
@@ -535,4 +536,154 @@ test("location is completed from the default city and reported as written", asyn
 	);
 	assert.equal(result.fields?.["地点"]?.outcome, "written");
 	assert.equal(h.vault.frontmatter(h.path)["地点"], "上海");
+});
+
+for (const changedValue of [undefined, "", "  手写天气  "]) {
+	test(`force preserves an in-flight edit to ${JSON.stringify(changedValue)}`, async () => {
+		const h = setup({ ...DEFAULT_FRONTMATTER, 天气: "手写天气" });
+		const weather = deferWeather(h);
+		const { pending } = await startFill(h, true);
+
+		const fm = h.vault.frontmatter(h.path);
+		if (changedValue === undefined) {
+			delete fm["天气"];
+		} else {
+			fm["天气"] = changedValue;
+		}
+		h.vault.setFrontmatter(h.path, fm);
+		weather.resolve({ json: weatherResponse("2024-01-01") });
+		const result = view(await pending);
+
+		assert.equal(result.status, "partial");
+		assert.deepEqual(result.updated, ["AQI"]);
+		assert.equal(result.fields?.["天气"]?.outcome, "conflict");
+		assert.equal(h.vault.frontmatter(h.path)["天气"], changedValue);
+	});
+}
+
+test("blank targets are fillable only while their original value remains unchanged", async () => {
+	const h = setup();
+	const weather = deferWeather(h);
+	const { pending } = await startFill(h);
+
+	setField(h, "天气", null);
+	weather.resolve({ json: weatherResponse("2024-01-01") });
+	const result = view(await pending);
+
+	assert.equal(result.fields?.["天气"]?.outcome, "conflict");
+	assert.equal(h.vault.frontmatter(h.path)["天气"], null);
+	assert.deepEqual(result.updated, ["AQI"]);
+});
+
+for (const change of ["rename", "replace"]) {
+	test(`a ${change} inside the frontmatter transaction aborts the write`, async () => {
+		const sources = { 地点: "上海" };
+		const h = setup(sources);
+		const newPath = change === "rename" ? "2024-01-02.md" : h.path;
+		const process = h.deps.app.fileManager.processFrontMatter;
+		h.deps.app.fileManager.processFrontMatter = async (file, mutate) => {
+			if (change === "rename") {
+				h.vault.renameFile(h.path, newPath);
+			} else {
+				h.vault.deleteFile(h.path);
+				h.vault.createFile(h.path, sources, "replacement");
+			}
+			await process(file, mutate);
+		};
+		const result = view(await callFill(h));
+
+		assert.equal(result.status, "conflict");
+		assert.deepEqual(result.updated, []);
+		assert.deepEqual(h.vault.frontmatter(newPath), sources);
+	});
+}
+
+test("two failed API requests still permit the baseline default-city write", async () => {
+	const h = setup({ 日期: "2024-01-01" }, { defaultCity: "上海" });
+	h.requests.handler = async () => {
+		throw new Error("mock down");
+	};
+
+	const result = view(await callFill(h));
+
+	assert.equal(result.status, "partial");
+	assert.deepEqual(result.updated, ["地点"]);
+	assert.equal(result.fields?.["天气"]?.outcome, "failed");
+	assert.equal(result.fields?.["AQI"]?.outcome, "failed");
+	assert.deepEqual(h.vault.frontmatter(h.path), { 日期: "2024-01-01", 地点: "上海" });
+});
+
+const YAML_NOTE = [
+	"---",
+	"# Frontmatter comment with : and #",
+	'日期: "2024-01-01"',
+	"地点: 上海 # Inline comment",
+	'心情: "平静: # 不解析为注释"',
+	"喜欢: false",
+	"标签: [日记, 旅行]",
+	"---",
+	"# Markdown 正文",
+	"",
+	"---",
+	"保留这段 : 和 #",
+	"",
+].join("\n");
+
+function splitYamlNote(markdown: string) {
+	const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(markdown);
+	assert.ok(match, "test only splits fixtures with an explicit YAML header");
+	return { yaml: match[1], body: match[2] };
+}
+
+function setupYamlNote(settings: Partial<PluginSettings> = {}) {
+	const fixture = splitYamlNote(YAML_NOTE);
+	const h = setup(parse(fixture.yaml) as Record<string, unknown>, settings);
+	let markdown = YAML_NOTE;
+	h.deps.app.fileManager.processFrontMatter = async (_file, mutate) => {
+		const { yaml, body } = splitYamlNote(markdown);
+		const fields = parse(yaml) as Record<string, unknown>;
+		mutate(fields);
+		markdown = `---\n${stringify(fields)}---\n${body}`;
+	};
+	return {
+		...h,
+		getMarkdown: () => markdown,
+		editMarkdown: (edit: (note: string) => string) => { markdown = edit(markdown); },
+	};
+}
+
+test("a representative YAML round-trip preserves fields, special characters and Markdown body", async () => {
+	const h = setupYamlNote({ weatherTemplate: '"{{condition}}": {{tmin}} # {{tmax}}' });
+	const result = view(await callFill(h));
+	const updated = splitYamlNote(h.getMarkdown());
+	const fields = parse(updated.yaml) as Record<string, unknown>;
+
+	assert.equal(result.status, "success");
+	assert.equal(fields["天气"], '"晴": 1 # 10');
+	assert.equal(fields["AQI"], "50（优）");
+	assert.equal(fields["心情"], "平静: # 不解析为注释");
+	assert.equal(fields["喜欢"], false);
+	assert.deepEqual(fields["标签"], ["日记", "旅行"]);
+	assert.equal(updated.body, splitYamlNote(YAML_NOTE).body);
+});
+
+test("a field conflict with no writable targets skips YAML serialization", async () => {
+	const h = setupYamlNote();
+	const weather = deferred<{ json: unknown }>();
+	h.requests.handler = async (url) => {
+		if (url.includes("air-quality")) {
+			throw new Error("mock unavailable");
+		}
+		return weather.promise;
+	};
+	const { pending } = await startFill(h);
+	h.editMarkdown((note) => note.replace("喜欢: false", '天气: "用户: # 新值"\n喜欢: false'));
+	const latest = h.getMarkdown();
+	weather.resolve({ json: weatherResponse("2024-01-01") });
+
+	const result = view(await pending);
+	assert.equal(result.status, "conflict");
+	assert.equal(result.fields?.["天气"]?.outcome, "conflict");
+	assert.equal(result.fields?.["AQI"]?.outcome, "failed");
+	assert.equal(h.getMarkdown(), latest);
 });

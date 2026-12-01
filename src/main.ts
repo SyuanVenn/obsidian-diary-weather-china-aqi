@@ -3,11 +3,13 @@ import type { TAbstractFile } from "obsidian";
 import { fillNote, isFieldBlank, toErrorMessage } from "./core/noteProcessor";
 import type { FillStatus } from "./core/noteProcessor";
 import {
+	assertValidSettings,
 	validateSettings,
 	type SettingsValidationIssue,
 } from "./core/settingsValidation";
 import { DEFAULT_SETTINGS, DiaryWeatherSettingTab } from "./settings";
 import type { PluginSettings } from "./settings";
+import type { CityLocation } from "./types";
 
 const BATCH_DELAY_MS = 500;
 const AUTO_FILL_MIN_DELAY_MS = 500;
@@ -74,8 +76,9 @@ function mergeSettingsData(data: unknown): PluginSettings {
 export default class DiaryWeatherPlugin extends Plugin {
 	settings!: PluginSettings;
 
-	/** 记录正在处理的文件路径，防止连点命令或自动触发重叠。 */
-	private readonly processing = new Set<string>();
+	/** 记录正在处理的文件对象，重命名不会释放文件锁。 */
+	private readonly processing = new Set<TFile>();
+	private settingsWrites: Promise<void> = Promise.resolve();
 	private readonly autoFillTimers = new Set<number>();
 	private batchRunning = false;
 	private settingsIssues: SettingsValidationIssue[] = [];
@@ -208,7 +211,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 		force: boolean,
 		quiet = false,
 	): Promise<FillStatus> {
-		if (this.processing.has(file.path)) {
+		if (this.processing.has(file)) {
 			if (!quiet) {
 				new Notice("该笔记正在处理中，请稍候。");
 			}
@@ -221,13 +224,13 @@ export default class DiaryWeatherPlugin extends Plugin {
 			return "failed";
 		}
 
-		this.processing.add(file.path);
+		this.processing.add(file);
 		try {
 			const result = await fillNote(
 				{
 					app: this.app,
 					settings: this.settings,
-					saveSettings: () => this.saveSettingsData(),
+					cacheLocation: (name, location, version) => this.cacheLocation(name, location, version),
 					getSettingsVersion: () => this.getSettingsVersion(),
 				},
 				file,
@@ -263,7 +266,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 			}
 			return "failed";
 		} finally {
-			this.processing.delete(file.path);
+			this.processing.delete(file);
 		}
 	}
 
@@ -406,21 +409,66 @@ export default class DiaryWeatherPlugin extends Plugin {
 		if (this.settingsIssues.length > 0) {
 			return false;
 		}
-		await this.saveData(this.settings);
+		const snapshot = { ...this.settings, savedLocations: { ...this.settings.savedLocations } };
+		await this.enqueueSettingsWrite(() => this.saveData(snapshot));
 		return true;
 	}
 
-	/** 城市缓存写回：不递增配置版本，避免与正在进行的填充冲突。 */
-	private async saveSettingsData(): Promise<void> {
-		const issues = validateSettings(this.settings);
-		if (issues.length > 0) {
-			this.settingsIssues = issues;
-			throw new Error(
-				`配置有误，未写入城市缓存：${issues
-					.map((issue) => `${issue.field}：${issue.message}`)
-					.join("；")}`,
-			);
+	async saveCityChoice(location: CityLocation, setAsDefault: boolean): Promise<boolean> {
+		const name = location.name;
+		const savedLocations = { ...this.settings.savedLocations, [name]: location };
+		const defaultCity = setAsDefault ? name : this.settings.defaultCity;
+		const snapshot = { ...this.settings, savedLocations, defaultCity };
+		if (validateSettings(snapshot).length > 0) {
+			return false;
 		}
-		await this.saveData(this.settings);
+
+		const version = ++this.settingsVersion;
+		return this.enqueueSettingsWrite(async () => {
+			if (version !== this.settingsVersion) {
+				return false;
+			}
+			await this.saveData(snapshot);
+			if (version !== this.settingsVersion) {
+				return false;
+			}
+			this.settings.savedLocations = savedLocations;
+			this.settings.defaultCity = defaultCity;
+			this.settingsIssues = [];
+			this.settingsVersion++;
+			return true;
+		});
+	}
+
+	private enqueueSettingsWrite<Result>(write: () => Promise<Result>): Promise<Result> {
+		const result = this.settingsWrites.then(write);
+		this.settingsWrites = result.then(() => undefined, () => undefined);
+		return result;
+	}
+
+	/** 自动缓存只发布当前版本已持久化的地点，不递增配置版本。 */
+	private cacheLocation(
+		name: string,
+		location: CityLocation,
+		version: number,
+	): Promise<CityLocation | null> {
+		return this.enqueueSettingsWrite(async () => {
+			if (version !== this.settingsVersion) {
+				return null;
+			}
+			if (Object.prototype.hasOwnProperty.call(this.settings.savedLocations, name)) {
+				return this.settings.savedLocations[name];
+			}
+
+			const savedLocations = { ...this.settings.savedLocations, [name]: location };
+			const snapshot = { ...this.settings, savedLocations };
+			assertValidSettings(snapshot);
+			await this.saveData(snapshot);
+			if (version !== this.settingsVersion) {
+				return null;
+			}
+			this.settings.savedLocations = savedLocations;
+			return location;
+		});
 	}
 }

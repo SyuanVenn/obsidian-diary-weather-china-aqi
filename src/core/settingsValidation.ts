@@ -60,19 +60,20 @@ function validateFolderPath(
 		add("diaryFolder", "必须是字符串");
 		return;
 	}
-	if (value === "" || value === "/") {
-		return;
-	}
 	if (hasControlCharacters(value)) {
 		add("diaryFolder", "不能包含控制字符");
 	}
-	if (value.startsWith("/")) {
+	const path = value.trim();
+	if (path === "" || path === "/") {
+		return;
+	}
+	if (path.startsWith("/")) {
 		add("diaryFolder", "必须是 vault 相对路径");
 	}
-	if (value.includes("\\")) {
+	if (path.includes("\\")) {
 		add("diaryFolder", "路径必须使用 / 分隔");
 	}
-	const segments = value.split("/");
+	const segments = path.split("/");
 	if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
 		add("diaryFolder", "不能包含空段、. 或 ..");
 	}
