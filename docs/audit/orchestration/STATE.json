@@ -10,7 +10,8 @@
     "G02": {
       "status": "REWORK",
       "depends_on": [
-        "REPAIR-001"
+        "REPAIR-001",
+        "REPAIR-002"
       ],
       "attempts": 1,
       "base_sha": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
@@ -33,7 +34,8 @@
         "docs/audit/evidence/g02/attempt-1/phase-1/build.txt"
       ],
       "blockers": [
-        "REPAIR-001: A04/A05/A13 写入与缓存竞态"
+        "REPAIR-001: A04/A05/A13 写入与缓存竞态",
+        "REPAIR-002: A01/A02/A03 污染物单位与断点边界"
       ]
     },
     "P3.1": {
@@ -238,6 +240,19 @@
       "evidence": [
         "docs/audit/reports/g02.md",
         "docs/audit/evidence/repair-001/contract.md"
+      ],
+      "blockers": []
+    },
+    "REPAIR-002": {
+      "status": "RUNNING",
+      "depends_on": [],
+      "attempts": 1,
+      "base_sha": "3bdb861b7c6da12f825ebea84a6bfc1f01281dd5",
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [
+        "docs/audit/reports/g02.md",
+        "docs/audit/evidence/repair-002/contract.md"
       ],
       "blockers": []
     }
