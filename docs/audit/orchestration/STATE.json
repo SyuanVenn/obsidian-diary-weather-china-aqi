@@ -230,11 +230,11 @@
       "blockers": []
     },
     "REPAIR-001": {
-      "status": "VERIFYING",
+      "status": "RUNNING",
       "depends_on": [],
-      "attempts": 1,
-      "base_sha": "3bdb861b7c6da12f825ebea84a6bfc1f01281dd5",
-      "candidate_sha": "57837fcb032b64ba7222d5ad792054ecf82f9f24",
+      "attempts": 2,
+      "base_sha": "57837fcb032b64ba7222d5ad792054ecf82f9f24",
+      "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [
         "docs/audit/reports/g02.md",
@@ -245,9 +245,16 @@
         "docs/audit/evidence/repair-001/worker-tests.txt",
         "docs/audit/evidence/repair-001/worker-build.txt",
         "docs/audit/evidence/repair-001/worker-tests-before-manual.txt",
-        "docs/audit/evidence/repair-001/worker-tests-yaml-before-abort.txt"
+        "docs/audit/evidence/repair-001/worker-tests-yaml-before-abort.txt",
+        "docs/audit/evidence/repair-001/independent-ci.txt",
+        "docs/audit/evidence/repair-001/independent-typecheck.txt",
+        "docs/audit/evidence/repair-001/independent-test.txt",
+        "docs/audit/evidence/repair-001/independent-build.txt",
+        "docs/audit/evidence/repair-001/attempt-2-contract.md"
       ],
-      "blockers": []
+      "blockers": [
+        "首次候选在有效城市写盘与无效设置并发时产生持久化状态分歧"
+      ]
     },
     "REPAIR-002": {
       "status": "PASS",
