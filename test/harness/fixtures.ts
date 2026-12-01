@@ -8,6 +8,13 @@ export const SHANGHAI = {
 	timezone: "Asia/Shanghai",
 };
 
+export const SHANGHAI_API_LOCATION = {
+	latitude: 31.25,
+	longitude: 121.5,
+	timezone: SHANGHAI.timezone,
+	utc_offset_seconds: 28_800,
+};
+
 export function testSettings(
 	overrides: Partial<PluginSettings> = {},
 ): PluginSettings {
@@ -29,6 +36,13 @@ export function weatherResponse(
 	fixture: WeatherFixture = {},
 ): unknown {
 	return {
+		...SHANGHAI_API_LOCATION,
+		daily_units: {
+			time: "iso8601",
+			weather_code: "wmo code",
+			temperature_2m_max: "°C",
+			temperature_2m_min: "°C",
+		},
 		daily: {
 			time: [dateISO],
 			weather_code: [fixture.code ?? 0],
@@ -45,6 +59,7 @@ export function airQualityResponse(dateISO: string, pm25 = 35): unknown {
 	);
 	const zeros = times.map(() => 0);
 	return {
+		...SHANGHAI_API_LOCATION,
 		hourly: {
 			time: times,
 			pm2_5: times.map(() => pm25),
@@ -55,6 +70,7 @@ export function airQualityResponse(dateISO: string, pm25 = 35): unknown {
 			ozone: zeros,
 		},
 		hourly_units: {
+			time: "iso8601",
 			pm2_5: "µg/m³",
 			pm10: "µg/m³",
 			sulphur_dioxide: "µg/m³",
@@ -69,9 +85,13 @@ export function startDateOf(url: string): string {
 	return new URL(url).searchParams.get("start_date") ?? "";
 }
 
-export type TestRequestHandler = (
-	url: string,
-) => Promise<{ json: unknown }>;
+interface TestRequestResponse {
+	json: unknown;
+	status?: number;
+	headers?: Record<string, string>;
+}
+
+export type TestRequestHandler = (url: string) => Promise<TestRequestResponse>;
 
 export class TestRequests {
 	readonly calls: string[] = [];
@@ -82,11 +102,16 @@ export class TestRequests {
 	install(): void {
 		(
 			globalThis as unknown as {
-				__requestUrl?: (options: { url: string }) => Promise<{ json: unknown }>;
+				__requestUrl?: (options: { url: string }) => Promise<TestRequestResponse>;
 			}
 		).__requestUrl = async (options) => {
 			this.calls.push(options.url);
-			return this.handler(options.url);
+			const response = await this.handler(options.url);
+			return {
+				status: response.status ?? 200,
+				headers: response.headers ?? {},
+				get json() { return response.json; },
+			};
 		};
 	}
 

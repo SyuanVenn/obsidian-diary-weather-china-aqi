@@ -13,6 +13,7 @@ import {
 	startDateOf,
 	testSettings,
 	weatherResponse,
+	SHANGHAI_API_LOCATION,
 } from "./harness/fixtures";
 import { SyntheticVault } from "./harness/syntheticVault";
 
@@ -156,7 +157,8 @@ test("weather failure degrades independently and still writes AQI", async () => 
 
 	assert.deepEqual(result.updated, ["AQI"]);
 	assert.equal(result.notices.length, 1);
-	assert.match(result.notices[0], /天气获取失败.*HTTP 500.*boom/);
+	assert.match(result.notices[0], /天气获取失败.*HTTP 500/);
+	assert.doesNotMatch(result.notices[0], /boom/);
 
 	const fm = h.vault.frontmatter("2024-01-01.md");
 	assert.equal(fm["天气"], undefined);
@@ -253,16 +255,58 @@ test("filename date and default city are used, and location is completed", async
 	assert.equal(fm["AQI"], "50（优）");
 });
 
-test("dates more than 15 days ahead are rejected before any request", async () => {
+test("dates beyond both forecast windows produce no data requests or writes", async () => {
 	const h = setup({
 		frontmatter: { 日期: "2024-02-01", 地点: "上海" },
 	});
 
-	await assert.rejects(
-		() => fillNote(h.deps, h.file, false),
-		/超出天气预报日期范围/,
-	);
+	const result = await fillNote(h.deps, h.file, false);
+	assert.equal(result.status, "failed");
+	assert.deepEqual(result.updated, []);
+	assert.ok(result.notices.some((notice) => notice.includes("超出天气预报日期范围")));
+	assert.ok(result.notices.some((notice) => notice.includes("超出空气质量日期范围")));
 	assert.equal(h.requests.calls.length, 0);
+});
+
+test("a date beyond every gateway is rejected before geocoding an uncached city", async () => {
+	const h = setup({
+		frontmatter: { 日期: "2024-02-01", 地点: "未知城市" },
+	});
+
+	const result = await fillNote(h.deps, h.file, false);
+	assert.equal(result.status, "failed");
+	assert.deepEqual(result.updated, []);
+	assert.equal(h.requests.calls.length, 0);
+	assert.equal(h.vault.frontmatter("2024-01-01.md")["地点"], "未知城市");
+});
+
+test("a date beyond every gateway does not complete a cached default location", async () => {
+	const h = setup({
+		path: "2024-02-01.md",
+		frontmatter: { 日期: "2024-02-01" },
+		settings: { defaultCity: "上海" },
+	});
+
+	const result = await fillNote(h.deps, h.file, false);
+	assert.equal(result.status, "failed");
+	assert.deepEqual(result.updated, []);
+	assert.equal(h.requests.calls.length, 0);
+	const fm = h.vault.frontmatter("2024-02-01.md");
+	assert.equal(fm["地点"], undefined);
+	assert.equal(fm["天气"], undefined);
+	assert.equal(fm["AQI"], undefined);
+});
+
+test("a date exclusive to the weather forecast still fills weather", async () => {
+	const h = setup({
+		frontmatter: { 日期: "2024-01-10", 地点: "上海" },
+	});
+
+	const result = await fillNote(h.deps, h.file, false);
+	assert.equal(result.status, "partial");
+	assert.deepEqual(result.updated, ["天气"]);
+	assert.equal(h.requests.weatherCalls().length, 1);
+	assert.equal(h.requests.airCalls().length, 0);
 });
 
 test("an unparseable date aborts without requests", async () => {
@@ -288,6 +332,7 @@ function airQualityWith(
 	);
 	const zeros = times.map(() => 0);
 	return {
+		...SHANGHAI_API_LOCATION,
 		hourly: {
 			time: times,
 			pm2_5: zeros,
@@ -299,6 +344,7 @@ function airQualityWith(
 			...overrides,
 		},
 		hourly_units: {
+			time: "iso8601",
 			pm2_5: "µg/m³",
 			pm10: "µg/m³",
 			sulphur_dioxide: "µg/m³",
