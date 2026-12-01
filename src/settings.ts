@@ -128,6 +128,34 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			"{{aqi}}（{{category}}）",
 		);
 
+		containerEl.createEl("h3", { text: "自动填充" });
+
+		new Setting(containerEl)
+			.setName("新建日记时自动填充")
+			.setDesc("仅对日记文件夹内的 .md 文件生效；需要先填写日记文件夹。")
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.autoFillOnCreate)
+					.onChange(async (value) => {
+						this.plugin.settings.autoFillOnCreate = value;
+						await this.plugin.saveSettings();
+					});
+			});
+
+		new Setting(containerEl)
+			.setName("自动填充延迟")
+			.setDesc("等待日记模板写入完成后再执行，单位毫秒。")
+			.addSlider((slider) => {
+				slider
+					.setLimits(500, 5000, 100)
+					.setValue(this.plugin.settings.autoFillDelayMs)
+					.setDynamicTooltip()
+					.onChange(async (value) => {
+						this.plugin.settings.autoFillDelayMs = value;
+						await this.plugin.saveSettings();
+					});
+			});
+
 		this.renderCachedLocations(containerEl);
 	}
 

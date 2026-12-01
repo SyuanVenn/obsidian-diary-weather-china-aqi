@@ -1,5 +1,37 @@
+# 依赖
 node_modules/
+
+# 构建产物
 main.js
+main.js.map
+
+# 插件本地数据与缓存
 data.json
+
+# 日志与临时文件
 *.log
+npm-debug.log*
+*.tmp
+*.temp
+*.tsbuildinfo
+.eslintcache
+.hotreload
+
+# 环境变量与密钥
+.env
+.env.*
+
+# 测试覆盖率
+coverage/
+
+# 把本目录当作 vault 打开时的本地配置
+.obsidian/
+
+# 编辑器与操作系统文件
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~

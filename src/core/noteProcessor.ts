@@ -87,17 +87,17 @@ export async function fillNote(
 	if (locationMissing || weatherText !== null || aqiText !== null) {
 		await app.fileManager.processFrontMatter(file, (fm) => {
 			// 地点只在为空时补全，强制刷新也保留已有地点。
-			if (isBlank(fm[settings.locationKey])) {
+			if (isFieldBlank(fm[settings.locationKey])) {
 				fm[settings.locationKey] = locationName;
 				updated.push(settings.locationKey);
 			}
 
-			if (weatherText !== null && (force || isBlank(fm[settings.weatherKey]))) {
+			if (weatherText !== null && (force || isFieldBlank(fm[settings.weatherKey]))) {
 				fm[settings.weatherKey] = weatherText;
 				updated.push(settings.weatherKey);
 			}
 
-			if (aqiText !== null && (force || isBlank(fm[settings.aqiKey]))) {
+			if (aqiText !== null && (force || isFieldBlank(fm[settings.aqiKey]))) {
 				fm[settings.aqiKey] = aqiText;
 				updated.push(settings.aqiKey);
 			}
@@ -222,14 +222,14 @@ function aqiTemplateValues(aqi: AqiData): Record<string, string | number> {
 
 function readField(frontmatter: Record<string, unknown>, key: string): string | null {
 	const value = frontmatter[key];
-	if (isBlank(value)) {
+	if (isFieldBlank(value)) {
 		return null;
 	}
 	return String(value).trim();
 }
 
 /** YAML 中 `天气:` 会被解析为 null，也算空值。 */
-function isBlank(value: unknown): boolean {
+export function isFieldBlank(value: unknown): boolean {
 	if (value === undefined || value === null) {
 		return true;
 	}
