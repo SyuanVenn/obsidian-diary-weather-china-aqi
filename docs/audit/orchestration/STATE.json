@@ -41,15 +41,17 @@
       "blockers": []
     },
     "P3.1": {
-      "status": "READY",
+      "status": "RUNNING",
       "depends_on": [
         "G02"
       ],
-      "attempts": 0,
-      "base_sha": null,
+      "attempts": 1,
+      "base_sha": "db75b57d519f2c5da6da36977d428d5191dc1791",
       "candidate_sha": null,
       "integrated_sha": null,
-      "evidence": [],
+      "evidence": [
+        "docs/audit/evidence/p3-1/contract.md"
+      ],
       "blockers": []
     },
     "P3.2": {
