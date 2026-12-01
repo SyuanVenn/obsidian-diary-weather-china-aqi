@@ -188,12 +188,6 @@ export async function fillNote(
 	}
 	const dateISO = dateResolution;
 
-	const day = window.moment(dateISO, "YYYY-MM-DD", true);
-	const today = window.moment().startOf("day");
-	if (day.diff(today, "days") > 15) {
-		throw new Error("超出天气预报日期范围（未来 15 天以外）");
-	}
-
 	const locationField = getFieldState(frontmatter, settings.locationKey);
 	let locationName: string;
 	if (locationField.kind === "text") {
