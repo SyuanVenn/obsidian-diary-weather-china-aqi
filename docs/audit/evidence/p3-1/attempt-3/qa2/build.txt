@@ -1,0 +1,7 @@
+npm notice run diary-weather-china-aqi@0.1.0 build
+npm notice run npm run typecheck && node esbuild.config.mjs production
+npm notice run diary-weather-china-aqi@0.1.0 typecheck
+npm notice run tsc -noEmit -skipLibCheck
+EXIT=0
+
+artifact: main.js size=81037 sha256=f9f477974198e049d4b47a4bd8014cb0bde41d76dec4422c176c62a8860a4236 (npm run build plus direct esbuild rebuild are byte-identical)
