@@ -41,17 +41,22 @@
       "blockers": []
     },
     "P3.1": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "G02"
       ],
       "attempts": 1,
       "base_sha": "db75b57d519f2c5da6da36977d428d5191dc1791",
-      "candidate_sha": null,
+      "candidate_sha": "a68356c5ef258d7b447cada50920690ac8998967",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p3-1/contract.md",
-        "docs/audit/evidence/p3-1/primary-sources.md"
+        "docs/audit/evidence/p3-1/primary-sources.md",
+        "docs/audit/evidence/p3-1/worker-tests-before.txt",
+        "docs/audit/evidence/p3-1/worker-npm-ci.txt",
+        "docs/audit/evidence/p3-1/worker-typecheck.txt",
+        "docs/audit/evidence/p3-1/worker-tests.txt",
+        "docs/audit/evidence/p3-1/worker-build.txt"
       ],
       "blockers": []
     },
