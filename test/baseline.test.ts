@@ -25,6 +25,7 @@ interface Harness {
 		app: App;
 		settings: PluginSettings;
 		saveSettings: () => Promise<void>;
+		getSettingsVersion: () => number;
 	};
 }
 
@@ -51,6 +52,7 @@ function setup(options: SetupOptions = {}): Harness {
 		app: vault.createApp(file),
 		settings,
 		saveSettings: async (): Promise<void> => {},
+		getSettingsVersion: () => 1,
 	};
 
 	requests.handler = async (url) => {

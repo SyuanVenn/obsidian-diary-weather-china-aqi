@@ -47,6 +47,33 @@ export class SyntheticVault {
 		this.record(path).frontmatter = { ...frontmatter };
 	}
 
+	content(path: string): string {
+		return this.record(path).content;
+	}
+
+	deleteFile(path: string): boolean {
+		return this.records.delete(path);
+	}
+
+	renameFile(oldPath: string, newPath: string): TFile {
+		const record = this.record(oldPath);
+		this.records.delete(oldPath);
+		const file = record.file as unknown as {
+			path: string;
+			name: string;
+			basename: string;
+			extension: string;
+		};
+		const name = newPath.split("/").pop() ?? newPath;
+		const dot = name.lastIndexOf(".");
+		file.path = newPath;
+		file.name = name;
+		file.basename = dot > 0 ? name.slice(0, dot) : name;
+		file.extension = dot > 0 ? name.slice(dot + 1) : "";
+		this.records.set(newPath, record);
+		return record.file;
+	}
+
 	getFileCache(file: TFile): { frontmatter: Record<string, unknown> } | null {
 		const record = this.records.get(file.path);
 		if (!record) {

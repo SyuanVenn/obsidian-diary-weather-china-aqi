@@ -1,0 +1,250 @@
+import type { PluginSettings } from "../settings";
+
+export interface SettingsValidationIssue {
+	field: string;
+	message: string;
+}
+
+export class SettingsValidationError extends Error {
+	readonly issues: SettingsValidationIssue[];
+
+	constructor(issues: SettingsValidationIssue[]) {
+		super(
+			`配置有误：${issues
+				.map((issue) => `${issue.field}：${issue.message}`)
+				.join("；")}`,
+		);
+		this.name = "SettingsValidationError";
+		this.issues = issues;
+	}
+}
+
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const DAILY_FILL_MIN_DELAY_MS = 500;
+const DAILY_FILL_MAX_DELAY_MS = 5000;
+
+export function isForbiddenObjectKey(value: string): boolean {
+	return FORBIDDEN_KEYS.has(value);
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	if (
+		typeof value !== "object" ||
+		value === null ||
+		Array.isArray(value)
+	) {
+		return false;
+	}
+	const prototype = Object.getPrototypeOf(value);
+	return prototype === Object.prototype || prototype === null;
+}
+
+function hasControlCharacters(value: string): boolean {
+	return /[\u0000-\u001f\u007f]/.test(value);
+}
+
+function isValidTimezone(value: string): boolean {
+	try {
+		new Intl.DateTimeFormat("en-US", { timeZone: value });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+function validateFolderPath(
+	value: unknown,
+	add: (field: string, message: string) => void,
+): void {
+	if (typeof value !== "string") {
+		add("diaryFolder", "必须是字符串");
+		return;
+	}
+	if (value === "" || value === "/") {
+		return;
+	}
+	if (hasControlCharacters(value)) {
+		add("diaryFolder", "不能包含控制字符");
+	}
+	if (value.startsWith("/")) {
+		add("diaryFolder", "必须是 vault 相对路径");
+	}
+	if (value.includes("\\")) {
+		add("diaryFolder", "路径必须使用 / 分隔");
+	}
+	const segments = value.split("/");
+	if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
+		add("diaryFolder", "不能包含空段、. 或 ..");
+	}
+}
+
+function validatePropertyKey(
+	field: string,
+	value: unknown,
+	add: (field: string, message: string) => void,
+): string | null {
+	if (typeof value !== "string") {
+		add(field, "必须是字符串");
+		return null;
+	}
+	if (value.length === 0 || value.trim().length === 0) {
+		add(field, "不能为空");
+		return null;
+	}
+	if (value !== value.trim()) {
+		add(field, "不能有首尾空白");
+		return null;
+	}
+	if (hasControlCharacters(value)) {
+		add(field, "不能包含控制字符");
+		return null;
+	}
+	if (FORBIDDEN_KEYS.has(value)) {
+		add(field, "不能使用 __proto__、constructor 或 prototype");
+		return null;
+	}
+	return value;
+}
+
+function validateCoordinate(
+	field: string,
+	value: unknown,
+	min: number,
+	max: number,
+	add: (field: string, message: string) => void,
+): void {
+	if (typeof value !== "number" || !Number.isFinite(value)) {
+		add(field, "必须是有限数字");
+		return;
+	}
+	if (value < min || value > max) {
+		add(field, `必须在 ${min} 到 ${max} 之间`);
+	}
+}
+
+function validateSavedLocations(
+	value: unknown,
+	add: (field: string, message: string) => void,
+): void {
+	if (!isPlainObject(value)) {
+		add("savedLocations", "必须是城市对象");
+		return;
+	}
+
+	for (const [name, entry] of Object.entries(value)) {
+		const field = `savedLocations.${name}`;
+		if (name.length === 0 || name.trim().length === 0) {
+			add(field, "城市名不能为空");
+		}
+		if (FORBIDDEN_KEYS.has(name)) {
+			add(field, "城市名不能使用危险对象键");
+		}
+		if (!isPlainObject(entry)) {
+			add(field, "城市缓存必须是对象");
+			continue;
+		}
+
+		if (typeof entry.name !== "string" || entry.name.trim().length === 0) {
+			add(`${field}.name`, "城市名必须是非空字符串");
+		}
+		validateCoordinate(`${field}.lat`, entry.lat, -90, 90, add);
+		validateCoordinate(`${field}.lon`, entry.lon, -180, 180, add);
+		if (typeof entry.timezone !== "string" || entry.timezone.trim().length === 0) {
+			add(`${field}.timezone`, "时区必须是非空字符串");
+		} else if (!isValidTimezone(entry.timezone)) {
+			add(`${field}.timezone`, `时区无效：${entry.timezone}`);
+		}
+	}
+}
+
+/**
+ * 运行时校验插件配置。返回空数组表示可安全执行写入。
+ * 不修改传入对象；原始 data.json 由调用方保留。
+ */
+export function validateSettings(
+	settings: PluginSettings,
+): SettingsValidationIssue[] {
+	const issues: SettingsValidationIssue[] = [];
+	const add = (field: string, message: string): void => {
+		issues.push({ field, message });
+	};
+
+	if (!isPlainObject(settings)) {
+		add("settings", "设置数据必须是对象");
+		return issues;
+	}
+
+	validateFolderPath(settings.diaryFolder, add);
+
+	if (typeof settings.dateFormat !== "string" || settings.dateFormat.trim().length === 0) {
+		add("dateFormat", "必须是非空字符串");
+	} else if (hasControlCharacters(settings.dateFormat)) {
+		add("dateFormat", "不能包含控制字符");
+	}
+
+	if (typeof settings.defaultCity !== "string") {
+		add("defaultCity", "必须是字符串");
+	} else if (hasControlCharacters(settings.defaultCity)) {
+		add("defaultCity", "不能包含控制字符");
+	}
+
+	const propertyKeys: Array<[string, unknown]> = [
+		["dateKey", settings.dateKey],
+		["locationKey", settings.locationKey],
+		["weatherKey", settings.weatherKey],
+		["aqiKey", settings.aqiKey],
+	];
+	const seenKeys = new Map<string, string[]>();
+	for (const [field, value] of propertyKeys) {
+		const key = validatePropertyKey(field, value, add);
+		if (key !== null) {
+			const existing = seenKeys.get(key) ?? [];
+			existing.push(field);
+			seenKeys.set(key, existing);
+		}
+	}
+	for (const [key, fields] of seenKeys) {
+		if (fields.length > 1) {
+			for (const field of fields) {
+				add(field, `属性名「${key}」与另一个属性名重复`);
+			}
+		}
+	}
+
+	for (const [field, value] of [
+		["weatherTemplate", settings.weatherTemplate],
+		["aqiTemplate", settings.aqiTemplate],
+	] as Array<[string, unknown]>) {
+		if (typeof value !== "string" || value.trim().length === 0) {
+			add(field, "必须是非空字符串");
+		}
+	}
+
+	if (typeof settings.autoFillOnCreate !== "boolean") {
+		add("autoFillOnCreate", "必须是布尔值");
+	}
+
+	if (
+		typeof settings.autoFillDelayMs !== "number" ||
+		!Number.isFinite(settings.autoFillDelayMs) ||
+		!Number.isInteger(settings.autoFillDelayMs) ||
+		settings.autoFillDelayMs < DAILY_FILL_MIN_DELAY_MS ||
+		settings.autoFillDelayMs > DAILY_FILL_MAX_DELAY_MS
+	) {
+		add(
+			"autoFillDelayMs",
+			`必须是 ${DAILY_FILL_MIN_DELAY_MS} 到 ${DAILY_FILL_MAX_DELAY_MS} 之间的整数`,
+		);
+	}
+
+	validateSavedLocations(settings.savedLocations, add);
+
+	return issues;
+}
+
+export function assertValidSettings(settings: PluginSettings): void {
+	const issues = validateSettings(settings);
+	if (issues.length > 0) {
+		throw new SettingsValidationError(issues);
+	}
+}

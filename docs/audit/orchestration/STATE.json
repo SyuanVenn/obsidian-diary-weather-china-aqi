@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "reported_phases": {
+    "0": "REPORTED_COMPLETE",
+    "1": "REPORTED_COMPLETE",
+    "2": "REPORTED_COMPLETE"
+  },
+  "release_status": "NOT_READY",
+  "tasks": {
+    "G02": {
+      "status": "READY",
+      "depends_on": [],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P3.1": {
+      "status": "PENDING",
+      "depends_on": [
+        "G02"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P3.2": {
+      "status": "PENDING",
+      "depends_on": [
+        "P3.1"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P3.3": {
+      "status": "PENDING",
+      "depends_on": [
+        "P3.2"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "G3": {
+      "status": "PENDING",
+      "depends_on": [
+        "P3.3"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P4.1": {
+      "status": "PENDING",
+      "depends_on": [
+        "G3"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P4.2": {
+      "status": "PENDING",
+      "depends_on": [
+        "P4.1"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P4.3": {
+      "status": "PENDING",
+      "depends_on": [
+        "P4.2"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "G4": {
+      "status": "PENDING",
+      "depends_on": [
+        "P4.3"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P5.1": {
+      "status": "PENDING",
+      "depends_on": [
+        "G4"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P5.2": {
+      "status": "PENDING",
+      "depends_on": [
+        "P5.1"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P5.3": {
+      "status": "PENDING",
+      "depends_on": [
+        "P5.2"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "G5": {
+      "status": "PENDING",
+      "depends_on": [
+        "P5.3"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P6.1": {
+      "status": "PENDING",
+      "depends_on": [
+        "G5"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "P6.2": {
+      "status": "PENDING",
+      "depends_on": [
+        "P6.1"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "G6": {
+      "status": "PENDING",
+      "depends_on": [
+        "P6.2"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "G7": {
+      "status": "PENDING",
+      "depends_on": [
+        "G6"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    }
+  }
+}

@@ -1,6 +1,11 @@
 import { Notice, Plugin, TFile, normalizePath } from "obsidian";
 import type { TAbstractFile } from "obsidian";
 import { fillNote, isFieldBlank, toErrorMessage } from "./core/noteProcessor";
+import type { FillStatus } from "./core/noteProcessor";
+import {
+	validateSettings,
+	type SettingsValidationIssue,
+} from "./core/settingsValidation";
 import { DEFAULT_SETTINGS, DiaryWeatherSettingTab } from "./settings";
 import type { PluginSettings } from "./settings";
 
@@ -9,8 +14,6 @@ const AUTO_FILL_MIN_DELAY_MS = 500;
 const AUTO_FILL_MAX_DELAY_MS = 5000;
 const METADATA_WAIT_TIMEOUT_MS = 3000;
 const METADATA_POLL_MS = 200;
-
-type FillOutcome = "updated" | "unchanged" | "failed" | "busy";
 
 function sleep(ms: number): Promise<void> {
 	return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -23,6 +26,51 @@ function isPathInFolder(path: string, folder: string): boolean {
 	return path.startsWith(`${folder}/`);
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	if (
+		typeof value !== "object" ||
+		value === null ||
+		Array.isArray(value)
+	) {
+		return false;
+	}
+	const prototype = Object.getPrototypeOf(value);
+	return prototype === Object.prototype || prototype === null;
+}
+
+function mergeSettingsData(data: unknown): PluginSettings {
+	const result: PluginSettings = {
+		...DEFAULT_SETTINGS,
+		savedLocations: {},
+	};
+
+	if (!isPlainObject(data)) {
+		return result;
+	}
+
+	for (const key of Object.keys(DEFAULT_SETTINGS) as Array<keyof PluginSettings>) {
+		if (!Object.prototype.hasOwnProperty.call(data, key)) {
+			continue;
+		}
+		if (key === "savedLocations") {
+			const value = data[key];
+			if (isPlainObject(value)) {
+				const copy = Object.create(null) as Record<string, unknown>;
+				for (const [name, entry] of Object.entries(value)) {
+					copy[name] = entry;
+				}
+				result.savedLocations = copy as PluginSettings["savedLocations"];
+			} else {
+				result.savedLocations = value as PluginSettings["savedLocations"];
+			}
+		} else {
+			(result as unknown as Record<string, unknown>)[key] = data[key];
+		}
+	}
+
+	return result;
+}
+
 export default class DiaryWeatherPlugin extends Plugin {
 	settings!: PluginSettings;
 
@@ -30,6 +78,8 @@ export default class DiaryWeatherPlugin extends Plugin {
 	private readonly processing = new Set<string>();
 	private readonly autoFillTimers = new Set<number>();
 	private batchRunning = false;
+	private settingsIssues: SettingsValidationIssue[] = [];
+	private settingsVersion = 1;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -64,6 +114,20 @@ export default class DiaryWeatherPlugin extends Plugin {
 			}
 			this.autoFillTimers.clear();
 		});
+
+		if (this.settingsIssues.length > 0) {
+			new Notice(
+				"配置有误，天气/AQI 写入已禁用。请在插件设置中修复后重试。",
+			);
+		}
+	}
+
+	getSettingsIssues(): SettingsValidationIssue[] {
+		return this.settingsIssues.map((issue) => ({ ...issue }));
+	}
+
+	getSettingsVersion(): number {
+		return this.settingsVersion;
 	}
 
 	private handleCommand(checking: boolean, force: boolean): boolean {
@@ -78,6 +142,9 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	private handleFileCreated(file: TAbstractFile): void {
+		if (this.settingsIssues.length > 0) {
+			return;
+		}
 		if (!this.settings.autoFillOnCreate) {
 			return;
 		}
@@ -104,7 +171,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 
 	private async autoFillCreatedFile(file: TFile): Promise<void> {
 		// 延迟期间设置可能被改动，触发时再确认一次。
-		if (!this.settings.autoFillOnCreate) {
+		if (this.settingsIssues.length > 0 || !this.settings.autoFillOnCreate) {
 			return;
 		}
 		const folder = this.getDiaryFolderPath();
@@ -140,12 +207,18 @@ export default class DiaryWeatherPlugin extends Plugin {
 		file: TFile,
 		force: boolean,
 		quiet = false,
-	): Promise<FillOutcome> {
+	): Promise<FillStatus> {
 		if (this.processing.has(file.path)) {
 			if (!quiet) {
 				new Notice("该笔记正在处理中，请稍候。");
 			}
 			return "busy";
+		}
+		if (this.settingsIssues.length > 0) {
+			if (!quiet) {
+				new Notice("配置有误，天气/AQI 写入已禁用。请先在设置页修复。");
+			}
+			return "failed";
 		}
 
 		this.processing.add(file.path);
@@ -154,7 +227,8 @@ export default class DiaryWeatherPlugin extends Plugin {
 				{
 					app: this.app,
 					settings: this.settings,
-					saveSettings: () => this.saveSettings(),
+					saveSettings: () => this.saveSettingsData(),
+					getSettingsVersion: () => this.getSettingsVersion(),
 				},
 				file,
 				force,
@@ -170,12 +244,15 @@ export default class DiaryWeatherPlugin extends Plugin {
 				}
 				if (result.updated.length > 0) {
 					new Notice(`已写入：${result.updated.join("、")}`);
-				} else if (result.notices.length === 0) {
+				} else if (
+					result.status === "unchanged" &&
+					result.notices.length === 0
+				) {
 					new Notice("天气与 AQI 已有内容，无需更新。");
 				}
 			}
 
-			return result.updated.length > 0 ? "updated" : "unchanged";
+			return result.status;
 		} catch (error) {
 			if (quiet) {
 				console.error(
@@ -191,6 +268,21 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	private async runBatch(): Promise<void> {
+		if (this.settingsIssues.length > 0) {
+			new Notice("配置有误，批量补全已取消。请先在设置页修复。");
+			return;
+		}
+		const issues = validateSettings(this.settings);
+		if (issues.length > 0) {
+			this.settingsIssues = issues;
+			new Notice(
+				`配置有误，批量补全已取消：${issues
+					.map((issue) => `${issue.field}：${issue.message}`)
+					.join("；")}`,
+			);
+			return;
+		}
+
 		const folder = this.getDiaryFolderPath();
 		if (!folder) {
 			new Notice("请先在插件设置中填写日记文件夹。");
@@ -209,22 +301,34 @@ export default class DiaryWeatherPlugin extends Plugin {
 
 		this.batchRunning = true;
 		const progress = new Notice(`正在补全：0/${files.length}…`, 0);
-		let updated = 0;
+		let success = 0;
+		let partial = 0;
 		let failed = 0;
+		let conflict = 0;
 		let skipped = 0;
+		let unchanged = 0;
+		let cancelled = 0;
 
 		try {
 			for (let i = 0; i < files.length; i++) {
 				const file = files[i];
 				progress.setMessage(`正在补全：${i + 1}/${files.length}…`);
 
-				const outcome = await this.runFill(file, false, true);
-				if (outcome === "updated") {
-					updated++;
-				} else if (outcome === "failed") {
+				const status = await this.runFill(file, false, true);
+				if (status === "success") {
+					success++;
+				} else if (status === "partial") {
+					partial++;
+				} else if (status === "failed") {
 					failed++;
-				} else if (outcome === "busy") {
+				} else if (status === "conflict") {
+					conflict++;
+				} else if (status === "busy") {
 					skipped++;
+				} else if (status === "unchanged") {
+					unchanged++;
+				} else if (status === "cancelled") {
+					cancelled++;
 				}
 
 				if (i < files.length - 1) {
@@ -236,9 +340,8 @@ export default class DiaryWeatherPlugin extends Plugin {
 			progress.hide();
 		}
 
-		const unchanged = files.length - updated - failed - skipped;
 		new Notice(
-			`批量补全完成：更新 ${updated} 篇，失败 ${failed} 篇，跳过 ${skipped} 篇，无需更新 ${unchanged} 篇。`,
+			`批量补全完成：成功 ${success} 篇，部分 ${partial} 篇，失败 ${failed} 篇，冲突 ${conflict} 篇，跳过 ${skipped} 篇，取消 ${cancelled} 篇，无需更新 ${unchanged} 篇。`,
 			8000,
 		);
 	}
@@ -283,15 +386,41 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	private async loadSettings(): Promise<void> {
-		const data = (await this.loadData()) as Partial<PluginSettings> | null;
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, data ?? {});
-		this.settings.savedLocations = Object.assign(
-			{},
-			data?.savedLocations ?? {},
-		);
+		const data = await this.loadData();
+		this.settingsIssues = [];
+		if (data !== null && !isPlainObject(data)) {
+			this.settingsIssues.push({
+				field: "settings",
+				message: "设置数据必须是对象",
+			});
+		}
+		this.settings = mergeSettingsData(data);
+		this.settingsIssues.push(...validateSettings(this.settings));
+		this.settingsVersion = 1;
 	}
 
-	async saveSettings(): Promise<void> {
+	/** 设置页调用：先递增配置版本，再校验；无效时不覆盖已有 data.json。 */
+	async saveSettings(): Promise<boolean> {
+		this.settingsVersion++;
+		this.settingsIssues = validateSettings(this.settings);
+		if (this.settingsIssues.length > 0) {
+			return false;
+		}
+		await this.saveData(this.settings);
+		return true;
+	}
+
+	/** 城市缓存写回：不递增配置版本，避免与正在进行的填充冲突。 */
+	private async saveSettingsData(): Promise<void> {
+		const issues = validateSettings(this.settings);
+		if (issues.length > 0) {
+			this.settingsIssues = issues;
+			throw new Error(
+				`配置有误，未写入城市缓存：${issues
+					.map((issue) => `${issue.field}：${issue.message}`)
+					.join("；")}`,
+			);
+		}
 		await this.saveData(this.settings);
 	}
 }

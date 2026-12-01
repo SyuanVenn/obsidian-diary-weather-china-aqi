@@ -177,7 +177,11 @@ export class CitySearchModal extends Modal {
 		}
 
 		try {
-			await this.plugin.saveSettings();
+			const saved = await this.plugin.saveSettings();
+			if (!saved) {
+				new Notice("保存城市失败：配置有误，请先在设置页修复。");
+				return;
+			}
 		} catch (error) {
 			new Notice(`保存城市失败：${toErrorMessage(error)}`);
 			return;

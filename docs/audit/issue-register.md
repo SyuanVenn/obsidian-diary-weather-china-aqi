@@ -15,16 +15,16 @@
 | A01 | Phase 1 | 仍使用 HJ 633-2012 断点，未按日期选择 2026 版标准 | IMPLEMENTED (pending review) |
 | A02 | Phase 1 | 覆盖小时数、IAQI 修约、缺失污染物与 NA 规则不符新要求 | IMPLEMENTED (pending review) |
 | A03 | Phase 1 | 小时数据未正规化；缺测/重复/跨日/负值策略不足 | IMPLEMENTED (pending review) |
-| A04 | Phase 2 | 设置缺少键名、模板、坐标、路径与危险键校验 | OPEN |
-| A05 | Phase 2 | 无读取快照与提交前冲突重验；force 可覆盖等待期间的用户修改 | OPEN |
+| A04 | Phase 2 | 设置缺少键名、模板、坐标、路径与危险键校验 | IMPLEMENTED (pending review) |
+| A05 | Phase 2 | 无读取快照与提交前冲突重验；force 可覆盖等待期间的用户修改 | IMPLEMENTED (pending review) |
 | A06 | Phase 4 | 无 per-field provenance | OPEN |
 | A07 | Phase 4 | 无 forecast/provisional/archive 生命周期与更新策略 | OPEN |
-| A08 | Phase 2 | absent/空/null 与 false/0/复杂值区分不完整，非字符串会被强转 | PARTIAL |
+| A08 | Phase 2 | absent/空/null 与 false/0/复杂值区分不完整，非字符串会被强转 | IMPLEMENTED (pending review) |
 | A09 | Phase 3 | 网络无 abort、重试、429/Retry-After、并发队列与 capability 表 | OPEN |
 | A10 | Phase 5 | 无取消令牌；卸载后批量与在途写入不会被取消 | OPEN |
 | A11 | Phase 3 | 城市以名称为键、自动取第一条，无 provider ID/地区/别名 | OPEN |
 | A12 | Phase 5 | 固定延迟 + 缓存存在检查不能证明模板完成；批量无 dry run | PARTIAL |
-| A13 | Phase 2/5 | 结果状态过粗，无 partial/conflict/cancelled/per-field | PARTIAL |
+| A13 | Phase 2/5 | 结果状态过粗，无 partial/conflict/cancelled/per-field | IMPLEMENTED (pending review) |
 | A14 | Phase 6 | 隐私文档未覆盖连接元数据、批量风险、缓存清除 | OPEN |
 | A15 | Phase 6 | manifest 作者为空、无 LICENSE、无上游署名/条款说明 | OPEN |
 | A16 | Phase 6 | 无 CI、无依赖扫描流程 | OPEN |
@@ -71,28 +71,32 @@
 - **证据**：`src/settings.ts:69`、`88`、`139`、`153`、`217` 均直接把输入写入设置；没有非空、互异、类型、模板、路径、坐标范围或时区校验。`src/core/noteProcessor.ts:88-103` 直接使用这些键名写入 Frontmatter。
 - **复现**：把 `dateKey`、`locationKey`、`weatherKey`、`aqiKey` 设为同一个字符串，设置页不报错，写入时属性互相覆盖；把模板设为空字符串会写入空值；`__proto__`、`constructor` 等危险键没有显式防护（实际写入结果取决于 Obsidian/YAML 实现，本阶段未在真实 Obsidian 验证，不得假定安全）。
 - **影响**：配置错误可导致字段丢失、错误写入或难以恢复的状态；错误没有明确提示，原配置也没有隔离保存。
-- **状态**：OPEN。Phase 2 处理。
+- **状态**：IMPLEMENTED (pending review)。Phase 2 新增 `src/core/settingsValidation.ts`：属性名非空/互异/危险键、模板、日记路径、坐标范围、时区、自动填充延迟与布尔值校验；`src/main.ts:388-425` 在加载与保存时运行校验，无效时不覆盖 `data.json`，`runFill`/`runBatch`/自动填充在修复前拒绝写入；设置页列出错误。测试覆盖畸形/危险缓存、空/重复键、非法路径/坐标/时区与无效类型。
+- **剩余风险**：设置页错误列表不会在单次按键保存失败后自动刷新；模板未校验占位符是否已知；时区依赖运行环境 `Intl`。
 
 ### A05 — 快照、提交与冲突
 
 - **证据**：`src/core/noteProcessor.ts:31` 读取 Frontmatter 快照；`53` 解析地点；`64`、`76` 发起请求；`88-103` 才在 `processFrontMatter` 中重新检查空值与 force。提交时没有重新验证日期、地点、配置版本或用户是否在等待期间修改。
 - **复现（计划）**：强制刷新时用 deferred 挂起天气请求，期间用户修改 `天气`；请求返回后 `force` 分支仍会覆盖该值。地点字段若在等待期间被清空/修改，提交使用旧快照的解析结果。Phase 2 必须先建立失败测试再修改。
 - **影响**：可能覆盖用户在请求窗口内的人工编辑；地点写入与当前笔记不一致；文件重命名/删除没有明确的冲突策略。
-- **状态**：OPEN。Phase 2 处理。
+- **状态**：IMPLEMENTED (pending review)。Phase 2 将 `fillNote` 拆为快照 → 查询 → 计划 → 提交（`src/core/noteProcessor.ts:189-510`）；快照包含文件路径/基名、日期与地点原值、天气/AQI 原值、配置版本；提交前检查文件身份与配置版本，`processFrontMatter` 回调内重新验证日期/地点源字段与目标字段；force 只在当前文本仍等于快照文本时覆盖，不覆盖等待期间的新编辑；文件删除/重命名返回 conflict。笔记地点名中的 `__proto__` 等危险键在请求与缓存前被拒绝。测试覆盖日期/地点/目标/配置/文件变化与 force 冲突。
+- **剩余风险**：预检查与 `processFrontMatter` 之间仍有极小重命名竞态；`processFrontMatter` 可能重排 YAML 格式（未声称字节级保持）；取消/卸载在 Phase 5。
 
 ### A08 — 值类型与空值语义
 
 - **证据**：`src/core/noteProcessor.ts:223-229` 的 `readField` 对任意非空值执行 `String(value).trim()`；`232` 的 `isFieldBlank` 只把 `undefined`、`null`、空白字符串视为空。
 - **复现**：`地点: {name: 上海}` 会被转换成 `"[object Object]"` 后用于地理编码；`天气: []` 被视为非空值保留。`0` 与 `false` 当前被保留（基线测试 11），这一点符合“不要覆盖用户数据”的方向，但 absent、空字符串、null、false、0、数组/对象仍未区分。
 - **影响**：非预期类型可能被当作地点或跳过；Phase 2 无法据此报告字段级状态。
-- **状态**：PARTIAL。`0`/`false` 不覆盖已具备，类型与 absent 语义未处理。
+- **状态**：IMPLEMENTED (pending review)。Phase 2 用 `getFieldState` 区分 blank/text/number/boolean/complex（`src/core/noteProcessor.ts:84-130`）：absent、null、空字符串可写；`false`/`0` 视为用户数据保留；数组/对象不覆盖且在 force 下也保留；地点非文本直接报错而不 `String()` 强转。测试覆盖 null/空串、0/false、复杂值与 force。
+- **剩余风险**：复杂值只做保留，不做类型迁移或规范化；非文本地点会中止整篇写入。
 
 ### A13 — 结果状态与并发语义
 
 - **证据**：`src/main.ts:13` 只有 `updated | unchanged | failed | busy`；`runFill` 在任字段写入时返回 `updated`（`178`），批量只累计更新/失败/跳过（`221-239`）。文件级锁存在（`main.ts:30`、`144-151`），批量锁存在（`32`、`199`）。
 - **复现**：天气失败但 AQI 成功时，基线测试 4 得到 `updated: ["AQI"]`、outcome `updated`；没有 `partial`、`conflict`、`cancelled` 或每字段结果。
 - **影响**：用户与批量汇总无法区分完全成功、部分成功和冲突；后续取消/冲突阶段缺少状态基础。
-- **状态**：PARTIAL。互斥锁已存在，状态分类不满足任务书。
+- **状态**：IMPLEMENTED (pending review)。Phase 2 新增 `FillResult.status`（success/partial/unchanged/failed/conflict/busy/cancelled）与逐字段 `fields`（`src/core/noteProcessor.ts:39-60,544-600`）；主入口统一经 `runFill` 的路径互斥锁，批量汇总区分成功/部分/失败/冲突/跳过/取消/无需更新（`src/main.ts:206-360`）。测试覆盖双任务并发、逐字段状态与各汇总状态。
+- **剩余风险**：`cancelled` 类型已预留，取消令牌与卸载取消在 Phase 5；文件锁以路径为键，重命名瞬间的新路径可能暂时不受旧锁约束。
 
 ---
 

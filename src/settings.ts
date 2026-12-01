@@ -59,13 +59,29 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 
 		containerEl.createEl("h2", { text: "Diary Weather & China AQI" });
 
+		const issues = this.plugin.getSettingsIssues();
+		if (issues.length > 0) {
+			const warning = containerEl.createDiv({
+				cls: "diary-weather-settings-error",
+			});
+			warning.createEl("strong", {
+				text: "配置有误，天气/AQI 写入已禁用：",
+			});
+			const list = warning.createEl("ul");
+			for (const issue of issues) {
+				list.createEl("li", {
+					text: `${issue.field}：${issue.message}`,
+				});
+			}
+		}
+
 		new Setting(containerEl)
 			.setName("日记文件夹")
 			.setDesc("批量补全与新建日记自动填充的目标文件夹，留空则仅允许手动命令。")
 			.addText((text) => {
 				text
 					.setPlaceholder("例如：20_Areas/日记")
-					.setValue(this.plugin.settings.diaryFolder)
+					.setValue(asDisplayText(this.plugin.settings.diaryFolder))
 					.onChange(async (value) => {
 						this.plugin.settings.diaryFolder = value;
 						await this.plugin.saveSettings();
@@ -84,7 +100,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			.addText((text) => {
 				text
 					.setPlaceholder("例如：上海")
-					.setValue(this.plugin.settings.defaultCity)
+					.setValue(asDisplayText(this.plugin.settings.defaultCity))
 					.onChange(async (value) => {
 						this.plugin.settings.defaultCity = value;
 						await this.plugin.saveSettings();
@@ -135,7 +151,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			.setDesc("仅对日记文件夹内的 .md 文件生效；需要先填写日记文件夹。")
 			.addToggle((toggle) => {
 				toggle
-					.setValue(this.plugin.settings.autoFillOnCreate)
+					.setValue(this.plugin.settings.autoFillOnCreate === true)
 					.onChange(async (value) => {
 						this.plugin.settings.autoFillOnCreate = value;
 						await this.plugin.saveSettings();
@@ -148,7 +164,12 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			.addSlider((slider) => {
 				slider
 					.setLimits(500, 5000, 100)
-					.setValue(this.plugin.settings.autoFillDelayMs)
+					.setValue(
+						typeof this.plugin.settings.autoFillDelayMs === "number" &&
+							Number.isFinite(this.plugin.settings.autoFillDelayMs)
+							? this.plugin.settings.autoFillDelayMs
+							: DEFAULT_SETTINGS.autoFillDelayMs,
+					)
 					.setDynamicTooltip()
 					.onChange(async (value) => {
 						this.plugin.settings.autoFillDelayMs = value;
@@ -162,7 +183,20 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 	private renderCachedLocations(containerEl: HTMLElement): void {
 		containerEl.createEl("h3", { text: "已缓存的城市" });
 
-		const entries = Object.entries(this.plugin.settings.savedLocations).sort(
+		const savedLocations = this.plugin.settings.savedLocations;
+		if (
+			typeof savedLocations !== "object" ||
+			savedLocations === null ||
+			Array.isArray(savedLocations)
+		) {
+			containerEl.createEl("p", {
+				cls: "diary-weather-locations-empty",
+				text: "城市缓存格式无效，已在配置错误中列出。",
+			});
+			return;
+		}
+
+		const entries = Object.entries(savedLocations).sort(
 			([a], [b]) => a.localeCompare(b, "zh"),
 		);
 
@@ -196,10 +230,24 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 		}
 	}
 
-	private describeLocation(location: CityLocation): string {
-		const lat = Number.isFinite(location.lat) ? location.lat.toFixed(4) : "?";
-		const lon = Number.isFinite(location.lon) ? location.lon.toFixed(4) : "?";
-		return `${lat}, ${lon} · ${location.timezone || "未知时区"}`;
+	private describeLocation(location: unknown): string {
+		if (typeof location !== "object" || location === null) {
+			return "无效的城市缓存";
+		}
+		const record = location as Partial<CityLocation>;
+		const lat =
+			typeof record.lat === "number" && Number.isFinite(record.lat)
+				? record.lat.toFixed(4)
+				: "?";
+		const lon =
+			typeof record.lon === "number" && Number.isFinite(record.lon)
+				? record.lon.toFixed(4)
+				: "?";
+		const timezone =
+			typeof record.timezone === "string" && record.timezone
+				? record.timezone
+				: "未知时区";
+		return `${lat}, ${lon} · ${timezone}`;
 	}
 
 	private addText(
@@ -213,11 +261,15 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			.setDesc(desc)
 			.addText((text) => {
 				text.setPlaceholder(placeholder)
-					.setValue(this.plugin.settings[key])
+					.setValue(asDisplayText(this.plugin.settings[key]))
 					.onChange(async (value) => {
 						this.plugin.settings[key] = value;
 						await this.plugin.saveSettings();
 					});
 			});
 	}
+}
+
+function asDisplayText(value: unknown): string {
+	return typeof value === "string" ? value : String(value ?? "");
 }

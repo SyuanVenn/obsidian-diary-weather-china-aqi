@@ -37,3 +37,17 @@
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 }
+
+.diary-weather-settings-error {
+	margin: 12px 0;
+	padding: 8px 12px;
+	color: var(--text-error);
+	background: var(--background-primary);
+	border: 1px solid var(--text-error);
+	border-radius: var(--radius-s);
+}
+
+.diary-weather-settings-error ul {
+	margin: 6px 0 0;
+	padding-left: 20px;
+}
