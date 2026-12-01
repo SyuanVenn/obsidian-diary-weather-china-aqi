@@ -135,17 +135,60 @@ function checkDateRange(
 	}
 }
 
+const MAX_LOCAL_OFFSET_HOURS = 14;
+
+/** 当地零点在夏令时回拨时会重复；这里取该日最早的一次日界。 */
+function earliestLocalMidnight(zone: Intl.DateTimeFormat, day: number): number | undefined {
+	let earliest: number | undefined;
+	for (let hours = -MAX_LOCAL_OFFSET_HOURS; hours <= MAX_LOCAL_OFFSET_HOURS; hours++) {
+		const offset = hours * 3600;
+		const candidate = day - offset * 1000;
+		if (
+			wallClock(zone, candidate) === day &&
+			offsetAt(zone, candidate) === offset &&
+			(earliest === undefined || candidate < earliest)
+		) {
+			earliest = candidate;
+		}
+	}
+	return earliest;
+}
+
+/**
+ * 提供方按请求时的固定整小时偏移读取日和小时数据，因此只有介于两次当地零点之间、
+ * 恰好 24 小时且全程保持同一整小时偏移的日期才能核实。23/25 小时日、重复或缺失的
+ * 零点都拒绝，避免把固定 24 小时响应错配到实际日长不同的日期。
+ */
 function localDayOffset({ day, zone }: LocalDate): number {
-	const offset = offsetAt(zone, day + DAY_MS / 2);
-	const midnight = day - offset * 1000;
-	if (
-		!Number.isFinite(offset) || offset % 3600 !== 0 ||
-		offsetAt(zone, midnight) !== offset ||
-		offsetAt(zone, midnight + DAY_MS - 1000) !== offset
-	) {
+	const start = earliestLocalMidnight(zone, day);
+	const end = earliestLocalMidnight(zone, day + DAY_MS);
+	if (start === undefined || end === undefined || end - start !== DAY_MS) {
 		throw new OpenMeteoError("unsupported-local-time", "无法核实该日期的当地日界");
 	}
+	const offset = offsetAt(zone, start);
+	if (!Number.isFinite(offset) || offset % 3600 !== 0) {
+		throw new OpenMeteoError("unsupported-local-time", "无法核实该日期的当地日界");
+	}
+	for (let timestamp = start; timestamp < end; timestamp += 3_600_000) {
+		if (offsetAt(zone, timestamp) !== offset) {
+			throw new OpenMeteoError("unsupported-local-time", "无法核实该日期的当地日界");
+		}
+	}
 	return offset;
+}
+
+/**
+ * 不看地点，仅用预测接口的 UTC 外界限判断日期是否对天气和空气质量都已确定越界。
+ * 天气窗口最宽（UTC 当天起 16 天），归档下限是 1940-01-01；两者之外无需城市即可拒绝。
+ */
+export function isDateBeyondAllForecastGateways(dateISO: string): boolean {
+	const day = dateStamp(dateISO);
+	if (!Number.isFinite(day)) {
+		return false;
+	}
+	const utcToday = Math.floor(window.moment().valueOf() / DAY_MS) * DAY_MS;
+	const latestForecastDay = utcToday + (WEATHER_FORECAST_DAYS - 1) * DAY_MS;
+	return day < dateStamp(FIRST_ARCHIVE_DATE) || day > latestForecastDay;
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {

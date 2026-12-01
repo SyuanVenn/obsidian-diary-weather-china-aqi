@@ -268,6 +268,35 @@ test("dates beyond both forecast windows produce no data requests or writes", as
 	assert.equal(h.requests.calls.length, 0);
 });
 
+test("a date beyond every gateway is rejected before geocoding an uncached city", async () => {
+	const h = setup({
+		frontmatter: { 日期: "2024-02-01", 地点: "未知城市" },
+	});
+
+	const result = await fillNote(h.deps, h.file, false);
+	assert.equal(result.status, "failed");
+	assert.deepEqual(result.updated, []);
+	assert.equal(h.requests.calls.length, 0);
+	assert.equal(h.vault.frontmatter("2024-01-01.md")["地点"], "未知城市");
+});
+
+test("a date beyond every gateway does not complete a cached default location", async () => {
+	const h = setup({
+		path: "2024-02-01.md",
+		frontmatter: { 日期: "2024-02-01" },
+		settings: { defaultCity: "上海" },
+	});
+
+	const result = await fillNote(h.deps, h.file, false);
+	assert.equal(result.status, "failed");
+	assert.deepEqual(result.updated, []);
+	assert.equal(h.requests.calls.length, 0);
+	const fm = h.vault.frontmatter("2024-02-01.md");
+	assert.equal(fm["地点"], undefined);
+	assert.equal(fm["天气"], undefined);
+	assert.equal(fm["AQI"], undefined);
+});
+
 test("a date exclusive to the weather forecast still fills weather", async () => {
 	const h = setup({
 		frontmatter: { 日期: "2024-01-10", 地点: "上海" },

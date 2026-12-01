@@ -38,6 +38,21 @@ function hourly(times: string[] = [`${DATE}T00:00`, `${DATE}T01:00`]) {
 	};
 }
 
+function airQualityFor(date: string, offset: number, timezone: string) {
+	const times = Array.from(
+		{ length: 24 },
+		(_, hour) => `${date}T${String(hour).padStart(2, "0")}:00`,
+	);
+	return {
+		latitude: 31.25,
+		longitude: 121.5,
+		timezone,
+		utc_offset_seconds: offset,
+		hourly_units: { time: "iso8601", pm2_5: "μg/m³" },
+		hourly: { time: times, pm2_5: times.map(() => 10) },
+	};
+}
+
 function mock(body: unknown, at = Date.UTC(2024, 0, 2, 2)): TestRequests {
 	installWindow(new FakeClock(at));
 	const requests = new TestRequests();
@@ -86,6 +101,50 @@ test("a DST transition cannot be mistaken for a fixed 24-hour local day", async 
 	await assert.rejects(fetchWeather(city, date), { kind: "unsupported-local-time" });
 	await assert.rejects(fetchAirQuality(city, date), { kind: "unsupported-local-time" });
 	assert.equal(requests.calls.length, 0);
+});
+
+test("a 25-hour day with a repeated midnight cannot be read as fixed 24 hours", async () => {
+	const city = { name: "哈瓦那", lat: 23.11, lon: -82.37, timezone: "America/Havana" };
+	const requests = mock({}, Date.UTC(2026, 10, 1, 16));
+	requests.handler = async (url) => ({
+		json: url.includes("air-quality")
+			? airQualityFor("2026-11-01", -18_000, "America/Havana")
+			: weather("2026-11-01", -18_000, "America/Havana"),
+	});
+	await assert.rejects(fetchWeather(city, "2026-11-01"), { kind: "unsupported-local-time" });
+	await assert.rejects(fetchAirQuality(city, "2026-11-01"), { kind: "unsupported-local-time" });
+	assert.equal(requests.calls.length, 0);
+});
+
+test("a 25-hour day with a repeated final hour cannot be read as fixed 24 hours", async () => {
+	const city = { name: "圣地亚哥", lat: -33.45, lon: -70.67, timezone: "America/Santiago" };
+	const requests = mock({}, Date.UTC(2026, 3, 4, 12));
+	requests.handler = async (url) => ({
+		json: url.includes("air-quality")
+			? airQualityFor("2026-04-04", -10_800, "America/Santiago")
+			: weather("2026-04-04", -10_800, "America/Santiago"),
+	});
+	await assert.rejects(fetchWeather(city, "2026-04-04"), { kind: "unsupported-local-time" });
+	await assert.rejects(fetchAirQuality(city, "2026-04-04"), { kind: "unsupported-local-time" });
+	assert.equal(requests.calls.length, 0);
+});
+
+test("24-hour days next to a 25-hour transition still validate their local boundary", async () => {
+	const requests = mock(
+		weather("2026-10-31", -14_400, "America/Havana"),
+		Date.UTC(2026, 10, 1, 16),
+	);
+	const havana = { name: "哈瓦那", lat: 23.11, lon: -82.37, timezone: "America/Havana" };
+	const santiago = { name: "圣地亚哥", lat: -33.45, lon: -70.67, timezone: "America/Santiago" };
+
+	assert.equal((await fetchWeather(havana, "2026-10-31")).tmax, 12);
+	requests.handler = async () => ({ json: weather("2026-11-02", -18_000, "America/Havana") });
+	assert.equal((await fetchWeather(havana, "2026-11-02")).tmax, 12);
+	requests.handler = async () => ({ json: weather("2026-04-03", -10_800, "America/Santiago") });
+	assert.equal((await fetchWeather(santiago, "2026-04-03")).tmax, 12);
+	requests.handler = async () => ({ json: weather("2026-04-05", -14_400, "America/Santiago") });
+	assert.equal((await fetchWeather(santiago, "2026-04-05")).tmax, 12);
+	assert.equal(requests.calls.length, 4);
 });
 
 test("a fixed response offset for the wrong season cannot label the target day", async () => {

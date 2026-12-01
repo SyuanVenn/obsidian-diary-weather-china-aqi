@@ -1,5 +1,10 @@
 import type { App, TFile } from "obsidian";
-import { fetchAirQuality, fetchWeather, geocodeCity } from "../api/openMeteo";
+import {
+	fetchAirQuality,
+	fetchWeather,
+	geocodeCity,
+	isDateBeyondAllForecastGateways,
+} from "../api/openMeteo";
 import type { PluginSettings } from "../settings";
 import type { AqiResult, CityLocation, WeatherData } from "../types";
 import { computeDailyAqi } from "./aqi";
@@ -187,6 +192,13 @@ export async function fillNote(
 		);
 	}
 	const dateISO = dateResolution;
+	const notices: string[] = [];
+
+	// 城市未知时也能确定：超出天气和空气质量共同外界限的日期既无法取数，
+	// 也不应为了补写默认地点而先提交地理编码。地点级范围仍由各接口独立判定。
+	if (isDateBeyondAllForecastGateways(dateISO)) {
+		return allGatewaysOutOfRangeResult(settings, notices);
+	}
 
 	const locationField = getFieldState(frontmatter, settings.locationKey);
 	let locationName: string;
@@ -216,16 +228,15 @@ export async function fillNote(
 		dateField,
 		locationField,
 	};
-	const notices: string[] = [];
+	const weatherFetch = shouldFetchTarget(weatherField, force);
+	const aqiFetch = shouldFetchTarget(aqiField, force);
+
 	const location = await resolveCityLocation(deps, locationName, snapshot.configVersion);
 	if (!location || deps.getSettingsVersion() !== snapshot.configVersion) {
 		return conflictResult(settings, notices, "插件设置在请求期间已变化，未写入");
 	}
 
 	const updated: string[] = [];
-
-	const weatherFetch = shouldFetchTarget(weatherField, force);
-	const aqiFetch = shouldFetchTarget(aqiField, force);
 
 	let weatherText: string | null = null;
 	let aqiText: string | null = null;
@@ -511,6 +522,29 @@ function finalizeFillResult(
 	}
 
 	return { status, updated, fields, notices };
+}
+
+/** 日期已确定超出所有预测接口的 UTC 外界限：不查城市、不发起请求、不写入。 */
+function allGatewaysOutOfRangeResult(
+	settings: PluginSettings,
+	notices: string[],
+): FillResult {
+	const weatherReason = "超出天气预报日期范围";
+	const aqiReason = "超出空气质量日期范围";
+	notices.push(`天气获取失败：${weatherReason}`, `AQI 获取失败：${aqiReason}`);
+	return finalizeFillResult(
+		buildFields(settings, {
+			location: createFieldResult(
+				settings.locationKey,
+				"preserved",
+				"日期超出全部预测接口范围，未查询地点",
+			),
+			weather: createFieldResult(settings.weatherKey, "failed", weatherReason),
+			aqi: createFieldResult(settings.aqiKey, "failed", aqiReason),
+		}),
+		[],
+		notices,
+	);
 }
 
 function conflictResult(
