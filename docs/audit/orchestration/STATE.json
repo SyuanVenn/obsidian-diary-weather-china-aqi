@@ -231,11 +231,11 @@
       "blockers": []
     },
     "REPAIR-001": {
-      "status": "VERIFYING",
+      "status": "RUNNING",
       "depends_on": [],
-      "attempts": 2,
-      "base_sha": "57837fcb032b64ba7222d5ad792054ecf82f9f24",
-      "candidate_sha": "3b0a8eb58a83a729634a72134b661bd83e4a68e3",
+      "attempts": 3,
+      "base_sha": "3b0a8eb58a83a729634a72134b661bd83e4a68e3",
+      "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [
         "docs/audit/reports/g02.md",
@@ -260,10 +260,11 @@
         "docs/audit/evidence/repair-001/attempt-2-independent-ci.txt",
         "docs/audit/evidence/repair-001/attempt-2-independent-typecheck.txt",
         "docs/audit/evidence/repair-001/attempt-2-independent-test.txt",
-        "docs/audit/evidence/repair-001/attempt-2-independent-build.txt"
+        "docs/audit/evidence/repair-001/attempt-2-independent-build.txt",
+        "docs/audit/evidence/repair-001/attempt-3-contract.md"
       ],
       "blockers": [
-        "首次候选在有效城市写盘与无效设置并发时产生持久化状态分歧"
+        "第二次候选对 null 或数组形式的旧缓存误报手动选城成功"
       ]
     },
     "REPAIR-002": {
