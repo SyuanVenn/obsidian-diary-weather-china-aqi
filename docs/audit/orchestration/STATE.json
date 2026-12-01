@@ -48,7 +48,7 @@
       "attempts": 3,
       "base_sha": "a68356c5ef258d7b447cada50920690ac8998967",
       "candidate_sha": "bf845ee68e096cc528724f0862e7f7f4076d5914",
-      "integrated_sha": "298d20f",
+      "integrated_sha": "298d20f551f304a32fff1e4d832b65ed2caa9aed",
       "evidence": [
         "docs/audit/evidence/p3-1/contract.md",
         "docs/audit/evidence/p3-1/primary-sources.md",
