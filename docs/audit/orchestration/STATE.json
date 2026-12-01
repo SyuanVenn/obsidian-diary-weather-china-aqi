@@ -258,7 +258,11 @@
         "docs/audit/evidence/repair-002/worker-ci.txt",
         "docs/audit/evidence/repair-002/worker-typecheck.txt",
         "docs/audit/evidence/repair-002/worker-test.txt",
-        "docs/audit/evidence/repair-002/worker-build.txt"
+        "docs/audit/evidence/repair-002/worker-build.txt",
+        "docs/audit/evidence/repair-002/independent-ci.txt",
+        "docs/audit/evidence/repair-002/independent-typecheck.txt",
+        "docs/audit/evidence/repair-002/independent-test.txt",
+        "docs/audit/evidence/repair-002/independent-build.txt"
       ],
       "blockers": []
     }
