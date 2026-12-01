@@ -50,7 +50,8 @@
       "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [
-        "docs/audit/evidence/p3-1/contract.md"
+        "docs/audit/evidence/p3-1/contract.md",
+        "docs/audit/evidence/p3-1/primary-sources.md"
       ],
       "blockers": []
     },
