@@ -266,7 +266,12 @@
         "docs/audit/evidence/repair-001/attempt-3-worker-npm-ci.txt",
         "docs/audit/evidence/repair-001/attempt-3-worker-typecheck.txt",
         "docs/audit/evidence/repair-001/attempt-3-worker-tests.txt",
-        "docs/audit/evidence/repair-001/attempt-3-worker-build.txt"
+        "docs/audit/evidence/repair-001/attempt-3-worker-build.txt",
+        "docs/audit/evidence/repair-001/attempt-3-independent-ci.txt",
+        "docs/audit/evidence/repair-001/attempt-3-independent-typecheck.txt",
+        "docs/audit/evidence/repair-001/attempt-3-independent-test.txt",
+        "docs/audit/evidence/repair-001/attempt-3-independent-build.txt",
+        "docs/audit/evidence/repair-001/review.md"
       ],
       "blockers": [
         "第二次候选对 null 或数组形式的旧缓存误报手动选城成功"
