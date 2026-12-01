@@ -8,13 +8,19 @@
   "release_status": "NOT_READY",
   "tasks": {
     "G02": {
-      "status": "READY",
+      "status": "VERIFYING",
       "depends_on": [],
-      "attempts": 0,
-      "base_sha": null,
-      "candidate_sha": null,
+      "attempts": 1,
+      "base_sha": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
+      "candidate_sha": "3bdb861b7c6da12f825ebea84a6bfc1f01281dd5",
       "integrated_sha": null,
-      "evidence": [],
+      "evidence": [
+        "docs/audit/evidence/g02/attempt-1/reproduction.txt",
+        "docs/audit/evidence/g02/attempt-1/npm-ci.log",
+        "docs/audit/evidence/g02/attempt-1/typecheck.log",
+        "docs/audit/evidence/g02/attempt-1/tests.log",
+        "docs/audit/evidence/g02/attempt-1/build.log"
+      ],
       "blockers": []
     },
     "P3.1": {

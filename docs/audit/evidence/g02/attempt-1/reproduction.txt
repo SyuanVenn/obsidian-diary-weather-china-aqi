@@ -1,0 +1,16 @@
+Candidate commit: 3bdb861b7c6da12f825ebea84a6bfc1f01281dd5
+Candidate tree: f88768b7431429d9f887629e517921d4786a9bee
+Phase 2 recorded base: 0721ae91332eb3cc5d62cd08d3c635298497ff7a
+Runtime: Node v26.13.1, npm 12.2.3
+
+Snapshot type: independent local clone at the recorded base with the candidate staged.
+The source tree hash matched the isolated integration candidate before and after testing.
+
+npm ci: exit 0
+npm run typecheck: exit 0
+npm test: exit 0 (73 pass, 0 fail)
+npm run build: exit 0
+main.js: 69382 bytes
+main.js SHA256: d7180dc4bab9556ae55deb51a499535ab24272ff9ea777dcf203f0a91b65bc33
+git diff --cached --check: exit 0
+Claude Code review attempt: exited 1 with application error `Not logged in`; no review result.
