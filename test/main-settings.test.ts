@@ -109,7 +109,11 @@ async function setupCacheFill() {
 }
 
 function geocodeResponse(latitude = 31, timezone = "Asia/Shanghai") {
-	return { json: { results: [{ name: "上海", latitude, longitude: 121, timezone }] } };
+	return {
+		json: {
+			results: [{ id: 1796236, name: "上海", latitude, longitude: 121, timezone }],
+		},
+	};
 }
 
 function mockDataResponse(url: string) {
@@ -132,13 +136,24 @@ test("late automatic geocoding preserves a manually saved city", async () => {
 
 	const pending = run();
 	await new Promise<void>((resolve) => setImmediate(resolve));
-	const manual = { name: "上海", lat: 30, lon: 120, timezone: "Asia/Shanghai" };
+	const manual = {
+		id: 1796236,
+		name: "上海",
+		lat: 30,
+		lon: 120,
+		timezone: "Asia/Shanghai",
+	};
 	const modal = new CitySearchModal(plugin.app, plugin, { setAsDefault: false });
 	await (modal as unknown as { choose(candidate: GeoCandidate): Promise<void> }).choose(manual);
 	geo.resolve(geocodeResponse());
 	assert.equal(await pending, "conflict");
 
-	assert.deepEqual(plugin.settings.savedLocations["上海"], manual);
+	assert.deepEqual(plugin.settings.savedLocations["上海"], {
+		name: "上海",
+		lat: 30,
+		lon: 120,
+		timezone: "Asia/Shanghai",
+	});
 	assert.equal(persisted.length, 1);
 	assert.equal(requests.weatherCalls().length, 0);
 	assert.deepEqual(vault.frontmatter(file.path), { 地点: "上海" });
@@ -151,11 +166,11 @@ test("invalid geocoding and rejected cache saves leave live settings usable", as
 		url.includes("geocoding") ? geo : mockDataResponse(url);
 	const save = plugin as unknown as PluginInternals;
 
-	assert.equal(await run(), "failed");
+	assert.equal(await run(), "skipped");
 	assert.deepEqual(Object.keys(plugin.settings.savedLocations), []);
 	assert.deepEqual(plugin.getSettingsIssues(), []);
 	geo = geocodeResponse(31, "Bad/Timezone");
-	assert.equal(await run(), "failed");
+	assert.equal(await run(), "skipped");
 	assert.deepEqual(Object.keys(plugin.settings.savedLocations), []);
 	assert.deepEqual(plugin.getSettingsIssues(), []);
 
@@ -208,7 +223,13 @@ test("invalid or unpersisted manual city selections leave existing settings inta
 	const before = structuredClone(plugin.settings);
 	const modal = new CitySearchModal(plugin.app, plugin);
 	const chooser = modal as unknown as { choose(candidate: GeoCandidate): Promise<void> };
-	const attempted = { name: "上海", lat: 91, lon: 121, timezone: "Asia/Shanghai" };
+	const attempted = {
+		id: 1796236,
+		name: "上海",
+		lat: 91,
+		lon: 121,
+		timezone: "Asia/Shanghai",
+	};
 
 	await chooser.choose({ ...attempted, name: "__proto__", lat: 31 });
 	await chooser.choose(attempted);

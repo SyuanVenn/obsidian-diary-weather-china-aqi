@@ -271,12 +271,16 @@ test("air-quality accepts partial and null samples while rejecting malformed tim
 test("geocoding validates result containers, coordinates and optional place metadata", async () => {
 	const requests = mock({});
 	assert.deepEqual(await geocodeCity("上海"), []);
-	const city = { name: "上海", latitude: 31.2, longitude: 121.5, timezone: "Asia/Shanghai" };
+	const city = { id: 1796236, name: "上海", latitude: 31.2, longitude: 121.5, timezone: "Asia/Shanghai" };
 	requests.handler = async () => ({ json: { results: [city] } });
 	const [expected] = await geocodeCity("上海");
 	assert.equal(expected.timezone, "Asia/Shanghai");
+	assert.equal(expected.id, 1796236);
 	for (const bad of [
 		{ results: {} },
+		{ results: [{ ...city, id: undefined }] },
+		{ results: [{ ...city, id: "1796236" }] },
+		{ results: [{ ...city, id: 1.5 }] },
 		{ results: [{ ...city, longitude: -181 }] },
 		{ results: [{ ...city, timezone: "Bad/Timezone" }] },
 		{ results: [{ ...city, country: false }] },

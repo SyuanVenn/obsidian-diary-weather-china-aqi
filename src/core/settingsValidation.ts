@@ -158,6 +158,101 @@ function validateSavedLocations(
 	}
 }
 
+function validateCityRecords(
+	value: unknown,
+	add: (field: string, message: string) => void,
+): void {
+	if (!isPlainObject(value)) {
+		add("cityRecords", "必须是城市记录对象");
+		return;
+	}
+	for (const [key, entry] of Object.entries(value)) {
+		const field = `cityRecords.${key}`;
+		if (key.length === 0 || FORBIDDEN_KEYS.has(key)) {
+			add(field, "城市记录键无效");
+		}
+		if (!isPlainObject(entry)) {
+			add(field, "城市记录必须是对象");
+			continue;
+		}
+		if (typeof entry.provider !== "string" || entry.provider.trim().length === 0) {
+			add(`${field}.provider`, "提供方必须是非空字符串");
+		}
+		if (
+			typeof entry.providerId !== "number" ||
+			!Number.isInteger(entry.providerId) ||
+			entry.providerId < 0
+		) {
+			add(`${field}.providerId`, "提供方 ID 必须是非负整数");
+		}
+		if (typeof entry.name !== "string" || entry.name.trim().length === 0) {
+			add(`${field}.name`, "城市名必须是非空字符串");
+		}
+		validateCoordinate(`${field}.lat`, entry.lat, -90, 90, add);
+		validateCoordinate(`${field}.lon`, entry.lon, -180, 180, add);
+		if (typeof entry.timezone !== "string" || entry.timezone.trim().length === 0) {
+			add(`${field}.timezone`, "时区必须是非空字符串");
+		} else if (!isValidTimezone(entry.timezone)) {
+			add(`${field}.timezone`, `时区无效：${entry.timezone}`);
+		}
+		if (entry.admin1 !== undefined && typeof entry.admin1 !== "string") {
+			add(`${field}.admin1`, "行政区必须是字符串");
+		}
+		if (entry.country !== undefined && typeof entry.country !== "string") {
+			add(`${field}.country`, "国家必须是字符串");
+		}
+	}
+}
+
+function validateCityAliases(
+	value: unknown,
+	add: (field: string, message: string) => void,
+): void {
+	if (!isPlainObject(value)) {
+		add("cityAliases", "必须是别名对象");
+		return;
+	}
+	for (const [alias, key] of Object.entries(value)) {
+		const field = `cityAliases.${alias}`;
+		if (alias.length === 0 || alias.trim().length === 0) {
+			add(field, "别名不能为空");
+		}
+		if (FORBIDDEN_KEYS.has(alias)) {
+			add(field, "别名不能使用危险对象键");
+		}
+		if (typeof key !== "string" || key.trim().length === 0) {
+			add(field, "必须指向城市记录键");
+		}
+	}
+}
+
+function validateCityCacheBackup(
+	value: unknown,
+	add: (field: string, message: string) => void,
+): void {
+	if (value === null) {
+		return;
+	}
+	if (!isPlainObject(value)) {
+		add("cityCacheBackup", "必须是对象或 null");
+		return;
+	}
+	if (
+		!isPlainObject(value.savedLocations) ||
+		!isPlainObject(value.cityRecords) ||
+		!isPlainObject(value.cityAliases)
+	) {
+		add("cityCacheBackup", "快照必须包含城市缓存对象");
+	}
+	if (
+		typeof value.cityCacheVersion !== "number" ||
+		!Number.isInteger(value.cityCacheVersion) ||
+		value.cityCacheVersion < 0
+	) {
+		add("cityCacheBackup.cityCacheVersion", "版本必须是非负整数");
+	}
+}
+
 /**
  * 运行时校验插件配置。返回空数组表示可安全执行写入。
  * 不修改传入对象；原始 data.json 由调用方保留。
@@ -239,6 +334,17 @@ export function validateSettings(
 	}
 
 	validateSavedLocations(settings.savedLocations, add);
+
+	if (
+		typeof settings.cityCacheVersion !== "number" ||
+		!Number.isInteger(settings.cityCacheVersion) ||
+		settings.cityCacheVersion < 0
+	) {
+		add("cityCacheVersion", "必须是非负整数");
+	}
+	validateCityRecords(settings.cityRecords, add);
+	validateCityAliases(settings.cityAliases, add);
+	validateCityCacheBackup(settings.cityCacheBackup, add);
 
 	return issues;
 }

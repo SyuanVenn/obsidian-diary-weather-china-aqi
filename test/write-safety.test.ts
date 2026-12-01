@@ -315,6 +315,7 @@ test("settings version is snapshotted before geocoding", async () => {
 		json: {
 			results: [
 				{
+					id: 1796236,
 					name: SHANGHAI.name,
 					latitude: SHANGHAI.lat,
 					longitude: SHANGHAI.lon,

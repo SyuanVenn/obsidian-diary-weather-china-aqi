@@ -3,6 +3,15 @@ import type { TAbstractFile } from "obsidian";
 import { fillNote, isFieldBlank, toErrorMessage } from "./core/noteProcessor";
 import type { FillStatus } from "./core/noteProcessor";
 import {
+	cityIdentityKey,
+	cityLocationFromRecord,
+	cityRecordFromLocation,
+	cloneCityCacheSnapshot,
+	planCityMigration,
+	rollbackCityCache,
+	withCitySelection,
+} from "./core/cityCache";
+import {
 	assertValidSettings,
 	validateSettings,
 	type SettingsValidationIssue,
@@ -54,16 +63,20 @@ function mergeSettingsData(data: unknown): PluginSettings {
 		if (!Object.prototype.hasOwnProperty.call(data, key)) {
 			continue;
 		}
-		if (key === "savedLocations") {
+		if (
+			key === "savedLocations" ||
+			key === "cityRecords" ||
+			key === "cityAliases"
+		) {
 			const value = data[key];
 			if (isPlainObject(value)) {
 				const copy = Object.create(null) as Record<string, unknown>;
 				for (const [name, entry] of Object.entries(value)) {
 					copy[name] = entry;
 				}
-				result.savedLocations = copy as PluginSettings["savedLocations"];
+				(result as unknown as Record<string, unknown>)[key] = copy;
 			} else {
-				result.savedLocations = value as PluginSettings["savedLocations"];
+				(result as unknown as Record<string, unknown>)[key] = value;
 			}
 		} else {
 			(result as unknown as Record<string, unknown>)[key] = data[key];
@@ -79,15 +92,17 @@ interface CitySettingsChange {
 	setAsDefault: boolean;
 }
 
-function copySettings(settings: PluginSettings): PluginSettings {
-	return { ...settings, savedLocations: { ...settings.savedLocations } };
+function copyMap<T>(value: Record<string, T>): Record<string, T> {
+	return isPlainObject(value) ? { ...value } : value;
 }
 
-function withCity(settings: PluginSettings, change: CitySettingsChange): PluginSettings {
+function copySettings(settings: PluginSettings): PluginSettings {
 	return {
 		...settings,
-		savedLocations: { ...settings.savedLocations, [change.name]: change.location },
-		defaultCity: change.setAsDefault ? change.name : settings.defaultCity,
+		savedLocations: copyMap(settings.savedLocations),
+		cityRecords: copyMap(settings.cityRecords),
+		cityAliases: copyMap(settings.cityAliases),
+		cityCacheBackup: cloneCityCacheSnapshot(settings.cityCacheBackup),
 	};
 }
 
@@ -108,6 +123,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 	private batchRunning = false;
 	private settingsIssues: SettingsValidationIssue[] = [];
 	private settingsVersion = 1;
+	private cityCacheMigrationConflicts: string[] = [];
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -357,6 +373,8 @@ export default class DiaryWeatherPlugin extends Plugin {
 					unchanged++;
 				} else if (status === "cancelled") {
 					cancelled++;
+				} else if (status === "skipped") {
+					skipped++;
 				}
 
 				if (i < files.length - 1) {
@@ -423,8 +441,71 @@ export default class DiaryWeatherPlugin extends Plugin {
 			});
 		}
 		this.settings = mergeSettingsData(data);
+		await this.migrateCityCache();
 		this.settingsIssues.push(...validateSettings(this.settings));
 		this.settingsVersion = 1;
+	}
+
+	/**
+	 * 一次性迁移旧 savedLocations 到 provider 身份记录 + 别名索引。
+	 * 迁移前快照写入 cityCacheBackup；写入失败时保留原设置并报告错误。
+	 * 只处理插件自身的城市缓存，不触碰任何笔记。
+	 */
+	private async migrateCityCache(): Promise<void> {
+		// 其他配置无效时保持 data.json 原样，等待用户修复后再迁移。
+		if (validateSettings(this.settings).length > 0) {
+			return;
+		}
+		const plan = planCityMigration(this.settings);
+		this.cityCacheMigrationConflicts = plan.conflicts;
+		if (!plan.applied) {
+			return;
+		}
+
+		const before = copySettings(this.settings);
+		Object.assign(this.settings, plan.next);
+		try {
+			await this.saveData(copySettings(this.settings));
+		} catch (error) {
+			Object.assign(this.settings, before);
+			this.settingsIssues.push({
+				field: "cityCache",
+				message: `城市缓存迁移失败，已保留原数据：${toErrorMessage(error)}`,
+			});
+			try {
+				await this.saveData(copySettings(before));
+			} catch {
+				// 原数据仍在内存中；再次写入失败时保持旧状态，等待下次加载重试。
+			}
+		}
+	}
+
+	getCityCacheMigrationConflicts(): string[] {
+		return [...this.cityCacheMigrationConflicts];
+	}
+
+	/** 恢复迁移前快照；仅用于城市缓存字段，不触碰笔记。 */
+	async rollbackCityCacheMigration(): Promise<boolean> {
+		const restored = rollbackCityCache(this.settings);
+		if (!restored) {
+			return false;
+		}
+		const before = copySettings(this.settings);
+		Object.assign(this.settings, restored);
+		const issues = validateSettings(this.settings);
+		if (issues.length > 0) {
+			Object.assign(this.settings, before);
+			return false;
+		}
+		try {
+			await this.saveData(copySettings(this.settings));
+		} catch {
+			Object.assign(this.settings, before);
+			return false;
+		}
+		this.settingsVersion++;
+		this.settingsIssues = issues;
+		return true;
 	}
 
 	/** 设置页调用：先递增配置版本，再校验；无效时不覆盖已有 data.json。 */
@@ -439,11 +520,20 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	async saveCityChoice(location: CityLocation, setAsDefault: boolean): Promise<boolean> {
-		if (!isPlainObject(this.settings.savedLocations)) {
+		if (
+			!isPlainObject(this.settings.savedLocations) ||
+			!isPlainObject(this.settings.cityRecords) ||
+			!isPlainObject(this.settings.cityAliases)
+		) {
 			return false;
 		}
 		const change = { name: location.name, location, setAsDefault };
-		if (validateSettings(withCity(this.settings, change)).length > 0) {
+		const next = withCitySelection(this.settings, {
+			alias: change.name,
+			location,
+			setAsDefault,
+		});
+		if (validateSettings(next).length > 0) {
 			return false;
 		}
 
@@ -492,11 +582,17 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	private async persistCity(before: PluginSettings, change: CitySettingsChange): Promise<void> {
-		const snapshot = withCity(before, change);
+		const snapshot = withCitySelection(before, {
+			alias: change.name,
+			location: change.location,
+			setAsDefault: change.setAsDefault,
+		});
 		assertValidSettings(snapshot);
 		await this.saveData(snapshot);
 
 		// 只发布落盘的字段。后续队列和实时草稿中显式变更的字段优先。
+		const record = cityRecordFromLocation(change.name, change.location);
+		const key = cityIdentityKey(record);
 		const previousLocation = cachedLocation(before, change.name);
 		let mergeLocation = true;
 		let mergeDefault = change.setAsDefault;
@@ -506,8 +602,30 @@ export default class DiaryWeatherPlugin extends Plugin {
 			if (mergeLocation) {
 				settings.savedLocations = {
 					...settings.savedLocations,
-					[change.name]: change.location,
+					[change.name]: cityLocationFromRecord(record),
 				};
+				if (isPlainObject(settings.cityRecords)) {
+					settings.cityRecords = { ...settings.cityRecords };
+					Object.defineProperty(settings.cityRecords, key, {
+						value: record,
+						enumerable: true,
+						configurable: true,
+						writable: true,
+					});
+				}
+				if (isPlainObject(settings.cityAliases)) {
+					settings.cityAliases = { ...settings.cityAliases };
+					Object.defineProperty(settings.cityAliases, change.name, {
+						value: key,
+						enumerable: true,
+						configurable: true,
+						writable: true,
+					});
+				}
+				settings.cityCacheVersion = Math.max(
+					settings.cityCacheVersion ?? 0,
+					1,
+				);
 			}
 			mergeDefault &&= settings.defaultCity === before.defaultCity;
 			if (mergeDefault) {

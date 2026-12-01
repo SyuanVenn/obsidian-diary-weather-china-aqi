@@ -425,8 +425,9 @@ export async function geocodeCity(
 			const candidates: GeoCandidate[] = [];
 			for (const entry of data.results) {
 				const result = objectField(entry, "地理编码候选");
-				const { name, latitude, longitude, timezone, admin1, country } = result;
+				const { id, name, latitude, longitude, timezone, admin1, country } = result;
 				if (
+					typeof id !== "number" || !Number.isInteger(id) || id < 1 ||
 					typeof name !== "string" || !name.trim() ||
 					!numericRange(latitude, -90, 90) || !numericRange(longitude, -180, 180) ||
 					(admin1 !== undefined && typeof admin1 !== "string") ||
@@ -440,7 +441,15 @@ export async function geocodeCity(
 				if (typeof timezone !== "string" || !formatterFor(timezone)) {
 					return invalidResponse("地理编码候选时区");
 				}
-				candidates.push({ name, lat: latitude, lon: longitude, timezone, admin1, country });
+				candidates.push({
+					id,
+					name,
+					lat: latitude,
+					lon: longitude,
+					timezone,
+					admin1,
+					country,
+				});
 			}
 			return candidates;
 		},

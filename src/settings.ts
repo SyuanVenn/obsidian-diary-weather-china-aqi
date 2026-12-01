@@ -1,7 +1,8 @@
 import { PluginSettingTab, Setting } from "obsidian";
 import type { App } from "obsidian";
 import type DiaryWeatherPlugin from "./main";
-import type { CityLocation } from "./types";
+import type { CityCacheSnapshot, CityLocation, CityRecord } from "./types";
+import { removeCityAlias } from "./core/cityCache";
 import { CitySearchModal } from "./ui/citySearchModal";
 import { FolderSuggest } from "./ui/folderSuggest";
 
@@ -10,7 +11,16 @@ export interface PluginSettings {
 	diaryFolder: string;
 	dateFormat: string;
 	defaultCity: string;
+	/** 旧版别名缓存镜像；保留以兼容旧数据与设置页读取。 */
 	savedLocations: Record<string, CityLocation>;
+	/** 规范化城市记录，键为 provider + providerId + 地区/国家 + 坐标。 */
+	cityRecords: Record<string, CityRecord>;
+	/** 别名（用户输入城市名）到城市记录键的独立映射。 */
+	cityAliases: Record<string, string>;
+	/** 0 表示旧格式待迁移，1 表示已规范化。 */
+	cityCacheVersion: number;
+	/** 一次性迁移前的快照；迁移成功或无需迁移时为 null。 */
+	cityCacheBackup: CityCacheSnapshot | null;
 	dateKey: string;
 	locationKey: string;
 	weatherKey: string;
@@ -26,6 +36,10 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	dateFormat: "YYYY-MM-DD",
 	defaultCity: "",
 	savedLocations: {},
+	cityRecords: {},
+	cityAliases: {},
+	cityCacheVersion: 0,
+	cityCacheBackup: null,
 	dateKey: "日期",
 	locationKey: "地点",
 	weatherKey: "天气",
@@ -219,7 +233,10 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 						.setIcon("trash-2")
 						.setTooltip("删除缓存")
 						.onClick(async () => {
-							delete this.plugin.settings.savedLocations[key];
+							const next = removeCityAlias(this.plugin.settings, key);
+							this.plugin.settings.savedLocations = next.savedLocations;
+							this.plugin.settings.cityRecords = next.cityRecords;
+							this.plugin.settings.cityAliases = next.cityAliases;
 							if (isDefault) {
 								this.plugin.settings.defaultCity = "";
 							}

@@ -1,13 +1,41 @@
-/** 城市坐标。savedLocations 以用户输入的城市名（或设置里的默认城市）为键。 */
+/** 地理编码提供方标识。城市记录以提供方 ID 为身份来源。 */
+export const CITY_PROVIDER = "open-meteo-geocoding";
+
+/**
+ * 城市坐标。savedLocations 仍以用户输入的城市名（别名）为键，作为旧版读取镜像。
+ * provider/providerId/admin1/country 只在显式选择或新写入时存在。
+ */
 export interface CityLocation {
 	name: string;
 	lat: number;
 	lon: number;
 	timezone: string;
+	/** 记录来自哪个提供方；缺省表示旧缓存或手工写入。 */
+	provider?: string;
+	/** 提供方城市 ID（Open-Meteo 地理编码即 GeoNames ID）。 */
+	providerId?: number;
+	admin1?: string;
+	country?: string;
+}
+
+/** 城市缓存记录：身份由 provider + providerId + 地区/国家 + 坐标共同确定。 */
+export interface CityRecord extends CityLocation {
+	provider: string;
+	providerId: number;
+}
+
+/** 迁移前快照，用于失败回滚。 */
+export interface CityCacheSnapshot {
+	savedLocations: Record<string, CityLocation>;
+	cityRecords: Record<string, CityRecord>;
+	cityAliases: Record<string, string>;
+	cityCacheVersion: number;
 }
 
 /** Geocoding API 的候选结果，保留行政区与国家用于之后的城市搜索弹窗。 */
 export interface GeoCandidate extends CityLocation {
+	/** GeoNames 提供方 ID；缺失或非法时整条响应按解析失败处理。 */
+	id: number;
 	admin1?: string;
 	country?: string;
 }

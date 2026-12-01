@@ -1,13 +1,15 @@
 import type { App, TFile } from "obsidian";
 import {
+	OpenMeteoError,
 	fetchAirQuality,
 	fetchWeather,
 	geocodeCity,
 	isDateBeyondAllForecastGateways,
 } from "../api/openMeteo";
 import type { PluginSettings } from "../settings";
-import type { AqiResult, CityLocation, WeatherData } from "../types";
+import type { AqiResult, CityLocation, GeoCandidate, WeatherData } from "../types";
 import { computeDailyAqi } from "./aqi";
+import { CITY_PROVIDER, resolveCachedCity } from "./cityCache";
 import {
 	assertValidSettings,
 	isForbiddenObjectKey,
@@ -32,14 +34,17 @@ export type FillStatus =
 	| "failed"
 	| "conflict"
 	| "busy"
-	| "cancelled";
+	| "cancelled"
+	/** 后台/批量场景遇到城市歧义（多候选、零结果、解析失败）时整篇跳过。 */
+	| "skipped";
 
 export type FieldOutcome =
 	| "written"
 	| "preserved"
 	| "missing"
 	| "failed"
-	| "conflict";
+	| "conflict"
+	| "skipped";
 
 export interface FieldResult {
 	key: string;
@@ -231,10 +236,22 @@ export async function fillNote(
 	const weatherFetch = shouldFetchTarget(weatherField, force);
 	const aqiFetch = shouldFetchTarget(aqiField, force);
 
-	const location = await resolveCityLocation(deps, locationName, snapshot.configVersion);
-	if (!location || deps.getSettingsVersion() !== snapshot.configVersion) {
+	const resolution = await resolveCityLocation(
+		deps,
+		locationName,
+		snapshot.configVersion,
+	);
+	if (
+		resolution.kind === "conflict" ||
+		deps.getSettingsVersion() !== snapshot.configVersion
+	) {
 		return conflictResult(settings, notices, "插件设置在请求期间已变化，未写入");
 	}
+	if (resolution.kind === "skipped") {
+		notices.push(`已跳过城市「${locationName}」：${resolution.reason}`);
+		return skippedResult(settings, notices, resolution.reason);
+	}
+	const location = resolution.location;
 
 	const updated: string[] = [];
 
@@ -511,8 +528,11 @@ function finalizeFillResult(
 	const hasConflict = outcomes.some((outcome) => outcome === "conflict");
 
 	let status: FillStatus;
+	const hasSkipped = outcomes.some((outcome) => outcome === "skipped");
 	if (updated.length > 0) {
 		status = hasFailure || hasConflict ? "partial" : "success";
+	} else if (hasSkipped) {
+		status = "skipped";
 	} else if (hasConflict) {
 		status = "conflict";
 	} else if (hasFailure) {
@@ -541,6 +561,23 @@ function allGatewaysOutOfRangeResult(
 			),
 			weather: createFieldResult(settings.weatherKey, "failed", weatherReason),
 			aqi: createFieldResult(settings.aqiKey, "failed", aqiReason),
+		}),
+		[],
+		notices,
+	);
+}
+
+/** 城市歧义时整篇跳过：不缓存、不请求天气/AQI、不写任何字段。 */
+function skippedResult(
+	settings: PluginSettings,
+	notices: string[],
+	reason: string,
+): FillResult {
+	return finalizeFillResult(
+		buildFields(settings, {
+			location: createFieldResult(settings.locationKey, "skipped", reason),
+			weather: createFieldResult(settings.weatherKey, "skipped", reason),
+			aqi: createFieldResult(settings.aqiKey, "skipped", reason),
 		}),
 		[],
 		notices,
@@ -606,52 +643,81 @@ function parseDateValue(value: unknown): string | null {
 	return parsed.isValid() ? parsed.format("YYYY-MM-DD") : null;
 }
 
-/** 先查本地缓存；未命中则调用 Geocoding 取第一条结果并写回缓存。 */
+type CityResolution =
+	| { kind: "found"; location: CityLocation }
+	| { kind: "conflict" }
+	| { kind: "skipped"; reason: string };
+
+/**
+ * 先查别名索引与旧镜像；未命中才调用 Geocoding。
+ * 这里没有交互上下文，因此多候选、零结果或无法解析的响应一律跳过，
+ * 绝不静默选择第一个候选。人工选择只通过城市搜索弹窗完成。
+ */
 async function resolveCityLocation(
 	deps: FillDeps,
 	name: string,
 	configVersion: number,
-): Promise<CityLocation | null> {
+): Promise<CityResolution> {
 	if (isForbiddenObjectKey(name)) {
 		throw new Error(`地点名「${name}」不可用作缓存键`);
 	}
 
-	const hasCached = Object.prototype.hasOwnProperty.call(
-		deps.settings.savedLocations,
-		name,
-	);
-	const cached = hasCached ? deps.settings.savedLocations[name] : undefined;
-	if (isUsableLocation(cached)) {
-		return cached;
+	const cached = resolveCachedCity(deps.settings, name);
+	if (cached) {
+		return { kind: "found", location: cached };
 	}
 
-	const candidates = await geocodeCity(name);
 	if (deps.getSettingsVersion() !== configVersion) {
-		return null;
-	}
-	const first = candidates[0];
-	if (!first) {
-		throw new Error(`未找到城市「${name}」，请在设置中手动添加该地点`);
+		return { kind: "conflict" };
 	}
 
+	let candidates: GeoCandidate[];
+	try {
+		candidates = await geocodeCity(name);
+	} catch (error) {
+		if (deps.getSettingsVersion() !== configVersion) {
+			return { kind: "conflict" };
+		}
+		if (
+			error instanceof OpenMeteoError &&
+			(error.kind === "invalid-response" || error.kind === "no-data")
+		) {
+			return {
+				kind: "skipped",
+				reason: `地理编码结果无法解析（${error.message}）`,
+			};
+		}
+		throw error;
+	}
+	if (deps.getSettingsVersion() !== configVersion) {
+		return { kind: "conflict" };
+	}
+	if (candidates.length === 0) {
+		return { kind: "skipped", reason: "地理编码没有返回候选" };
+	}
+	if (candidates.length > 1) {
+		return {
+			kind: "skipped",
+			reason: `地理编码返回 ${candidates.length} 个候选，请在设置中手动选择城市`,
+		};
+	}
+
+	const [first] = candidates;
 	const location: CityLocation = {
 		name: first.name || name,
 		lat: first.lat,
 		lon: first.lon,
 		timezone: first.timezone,
+		provider: CITY_PROVIDER,
+		providerId: first.id,
+		...(first.admin1 !== undefined ? { admin1: first.admin1 } : {}),
+		...(first.country !== undefined ? { country: first.country } : {}),
 	};
-	return deps.cacheLocation(name, location, configVersion);
-}
-
-/** 手工改过或旧版本留下的缓存可能缺字段，不可用时就重新查询。 */
-function isUsableLocation(value: CityLocation | undefined): value is CityLocation {
-	return (
-		value !== undefined &&
-		Number.isFinite(value.lat) &&
-		Number.isFinite(value.lon) &&
-		typeof value.timezone === "string" &&
-		value.timezone.trim().length > 0
-	);
+	const cachedLocation = await deps.cacheLocation(name, location, configVersion);
+	if (!cachedLocation) {
+		return { kind: "conflict" };
+	}
+	return { kind: "found", location: cachedLocation };
 }
 
 /** 替换 {{placeholder}}；未知占位符原样保留。 */
