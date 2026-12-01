@@ -1,0 +1,165 @@
+/**
+ * Minimal runtime stand-ins for the Obsidian API.
+ *
+ * TypeScript still resolves the real `obsidian` package; esbuild aliases
+ * `obsidian` to this file only when building the offline test bundle.
+ */
+
+export interface TestRequestHandler {
+	(options: { url: string }): Promise<{ json: unknown }>;
+}
+
+export async function requestUrl(options: { url: string }): Promise<{ json: unknown }> {
+	const handler = (globalThis as unknown as { __requestUrl?: TestRequestHandler })
+		.__requestUrl;
+	if (!handler) {
+		throw new Error("Test requestUrl handler is not installed");
+	}
+	return handler(options);
+}
+
+export class TFile {
+	path: string;
+	name: string;
+	basename: string;
+	extension: string;
+
+	constructor(path: string) {
+		this.path = path;
+		this.name = path.split("/").pop() ?? path;
+		const dot = this.name.lastIndexOf(".");
+		this.basename = dot > 0 ? this.name.slice(0, dot) : this.name;
+		this.extension = dot > 0 ? this.name.slice(dot + 1) : "";
+	}
+}
+
+export class TFolder {
+	path: string;
+
+	constructor(path: string) {
+		this.path = path;
+	}
+
+	isRoot(): boolean {
+		return this.path === "/" || this.path === "";
+	}
+}
+
+export class Notice {
+	static instances: Notice[] = [];
+
+	message: string | DocumentFragment;
+	duration?: number;
+	hidden = false;
+
+	constructor(message: string | DocumentFragment, duration?: number) {
+		this.message = message;
+		this.duration = duration;
+		Notice.instances.push(this);
+	}
+
+	setMessage(message: string | DocumentFragment): this {
+		this.message = message;
+		return this;
+	}
+
+	hide(): void {
+		this.hidden = true;
+	}
+}
+
+export class Plugin {
+	app: unknown;
+	manifest: unknown;
+
+	constructor(app?: unknown, manifest?: unknown) {
+		this.app = app;
+		this.manifest = manifest;
+	}
+
+	addSettingTab(): void {}
+	addCommand(): void {}
+	registerEvent(): void {}
+	register(): void {}
+
+	async loadData(): Promise<unknown> {
+		return null;
+	}
+
+	async saveData(): Promise<void> {}
+}
+
+export class PluginSettingTab {
+	app: unknown;
+	plugin: unknown;
+
+	constructor(app?: unknown, plugin?: unknown) {
+		this.app = app;
+		this.plugin = plugin;
+	}
+}
+
+export class Setting {
+	setName(): this {
+		return this;
+	}
+
+	setDesc(): this {
+		return this;
+	}
+
+	addText(): this {
+		return this;
+	}
+
+	addButton(): this {
+		return this;
+	}
+
+	addToggle(): this {
+		return this;
+	}
+
+	addSlider(): this {
+		return this;
+	}
+
+	addExtraButton(): this {
+		return this;
+	}
+}
+
+export class Modal {
+	app: unknown;
+	contentEl: HTMLElement | null = null;
+
+	constructor(app?: unknown) {
+		this.app = app;
+	}
+
+	open(): void {}
+	close(): void {}
+}
+
+export class AbstractInputSuggest<T> {
+	app: unknown;
+	limit = 100;
+
+	constructor(app?: unknown) {
+		this.app = app;
+	}
+
+	setValue(): void {}
+	close(): void {}
+}
+
+export function normalizePath(path: string): string {
+	if (path === "/") {
+		return "/";
+	}
+	return path
+		.replace(/\\/g, "/")
+		.replace(/\/+/g, "/")
+		.replace(/^\/+/, "")
+		.replace(/\/+$/, "");
+}

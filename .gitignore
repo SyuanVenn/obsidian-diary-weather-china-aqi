@@ -5,6 +5,9 @@ node_modules/
 main.js
 main.js.map
 
+# 测试打包产物
+.test-dist/
+
 # 插件本地数据与缓存
 data.json
 

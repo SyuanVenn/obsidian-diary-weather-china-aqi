@@ -169,8 +169,6 @@ src/
     └── citySearchModal.ts  # 城市搜索与缓存
 ```
 
-`weather.py` 是早期 Python 参考实现，插件运行不依赖它。
-
 ## 开发约束
 
 - 所有网络请求必须使用 `requestUrl`，不得使用原生 `fetch` 或第三方 HTTP 库。
