@@ -2,6 +2,8 @@ import { PluginSettingTab, Setting } from "obsidian";
 import type { App } from "obsidian";
 import type DiaryWeatherPlugin from "./main";
 import type { CityLocation } from "./types";
+import { CitySearchModal } from "./ui/citySearchModal";
+import { FolderSuggest } from "./ui/folderSuggest";
 
 export interface PluginSettings {
 	/** 留空时仅允许手动命令，不启用自动填充与批量扫描。 */
@@ -35,9 +37,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 };
 
 type TextSettingKey =
-	| "diaryFolder"
 	| "dateFormat"
-	| "defaultCity"
 	| "dateKey"
 	| "locationKey"
 	| "weatherKey"
@@ -59,23 +59,51 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 
 		containerEl.createEl("h2", { text: "Diary Weather & China AQI" });
 
-		this.addText(
-			"日记文件夹",
-			"批量补全与新建日记自动填充的目标文件夹，留空则仅允许手动命令。",
-			"diaryFolder",
-			"例如：20_Areas/日记",
-		);
+		new Setting(containerEl)
+			.setName("日记文件夹")
+			.setDesc("批量补全与新建日记自动填充的目标文件夹，留空则仅允许手动命令。")
+			.addText((text) => {
+				text
+					.setPlaceholder("例如：20_Areas/日记")
+					.setValue(this.plugin.settings.diaryFolder)
+					.onChange(async (value) => {
+						this.plugin.settings.diaryFolder = value;
+						await this.plugin.saveSettings();
+					});
+
+				new FolderSuggest(this.app, text.inputEl, (folder) => {
+					this.plugin.settings.diaryFolder = folder.path;
+					text.setValue(folder.path);
+					void this.plugin.saveSettings();
+				});
+			});
+
+		new Setting(containerEl)
+			.setName("默认城市")
+			.setDesc("笔记没有地点属性时使用；未收录的城市会在首次使用时自动查询并缓存。")
+			.addText((text) => {
+				text
+					.setPlaceholder("例如：上海")
+					.setValue(this.plugin.settings.defaultCity)
+					.onChange(async (value) => {
+						this.plugin.settings.defaultCity = value;
+						await this.plugin.saveSettings();
+					});
+			})
+			.addButton((button) => {
+				button.setButtonText("搜索城市").onClick(() => {
+					new CitySearchModal(this.app, this.plugin, {
+						setAsDefault: true,
+						onChanged: () => this.display(),
+					}).open();
+				});
+			});
+
 		this.addText(
 			"文件名日期格式",
 			"按 Moment.js 格式严格解析文件名中的日期。",
 			"dateFormat",
 			"YYYY-MM-DD",
-		);
-		this.addText(
-			"默认城市",
-			"笔记没有地点属性时使用；未收录的城市会在首次使用时自动查询并缓存。",
-			"defaultCity",
-			"例如：上海",
 		);
 
 		containerEl.createEl("h3", { text: "Frontmatter 属性名" });
@@ -99,6 +127,51 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			"aqiTemplate",
 			"{{aqi}}（{{category}}）",
 		);
+
+		this.renderCachedLocations(containerEl);
+	}
+
+	private renderCachedLocations(containerEl: HTMLElement): void {
+		containerEl.createEl("h3", { text: "已缓存的城市" });
+
+		const entries = Object.entries(this.plugin.settings.savedLocations).sort(
+			([a], [b]) => a.localeCompare(b, "zh"),
+		);
+
+		if (entries.length === 0) {
+			containerEl.createEl("p", {
+				cls: "diary-weather-locations-empty",
+				text: "暂无缓存。点击上方「搜索城市」添加。",
+			});
+			return;
+		}
+
+		for (const [key, location] of entries) {
+			const isDefault = this.plugin.settings.defaultCity === key;
+
+			new Setting(containerEl)
+				.setName(isDefault ? `${key}（默认）` : key)
+				.setDesc(this.describeLocation(location))
+				.addExtraButton((button) => {
+					button
+						.setIcon("trash-2")
+						.setTooltip("删除缓存")
+						.onClick(async () => {
+							delete this.plugin.settings.savedLocations[key];
+							if (isDefault) {
+								this.plugin.settings.defaultCity = "";
+							}
+							await this.plugin.saveSettings();
+							this.display();
+						});
+				});
+		}
+	}
+
+	private describeLocation(location: CityLocation): string {
+		const lat = Number.isFinite(location.lat) ? location.lat.toFixed(4) : "?";
+		const lon = Number.isFinite(location.lon) ? location.lon.toFixed(4) : "?";
+		return `${lat}, ${lon} · ${location.timezone || "未知时区"}`;
 	}
 
 	private addText(

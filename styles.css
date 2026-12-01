@@ -1,0 +1,39 @@
+.diary-weather-city-status {
+	margin-top: 12px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.diary-weather-city-results {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-top: 8px;
+}
+
+.diary-weather-city-result {
+	display: block;
+	width: 100%;
+	padding: 8px 10px;
+	text-align: left;
+	white-space: normal;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.diary-weather-city-result:hover {
+	background: var(--background-modifier-hover);
+}
+
+.diary-weather-city-meta {
+	margin-top: 2px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.diary-weather-locations-empty {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}

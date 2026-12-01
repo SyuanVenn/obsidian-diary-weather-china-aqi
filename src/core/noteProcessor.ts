@@ -161,7 +161,7 @@ async function resolveCityLocation(
 	name: string,
 ): Promise<CityLocation> {
 	const cached = deps.settings.savedLocations[name];
-	if (cached) {
+	if (isUsableLocation(cached)) {
 		return cached;
 	}
 
@@ -180,6 +180,17 @@ async function resolveCityLocation(
 	deps.settings.savedLocations[name] = location;
 	await deps.saveSettings();
 	return location;
+}
+
+/** 手工改过或旧版本留下的缓存可能缺字段，不可用时就重新查询。 */
+function isUsableLocation(value: CityLocation | undefined): value is CityLocation {
+	return (
+		value !== undefined &&
+		Number.isFinite(value.lat) &&
+		Number.isFinite(value.lon) &&
+		typeof value.timezone === "string" &&
+		value.timezone.trim().length > 0
+	);
 }
 
 /** 替换 {{placeholder}}；未知占位符原样保留。 */
