@@ -111,14 +111,14 @@ test at .test-dist/main-lock.test.cjs:6737:27
 ✖ renaming a file preserves its mutex and leaves the original path reusable (6.591999ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
     [
       'conflict',
   +   'partial',
       'busy',
   -   'success'
     ]
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-lock.test.cjs:6763:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -133,9 +133,9 @@ test at .test-dist/main-lock.test.cjs:6737:27
 test at .test-dist/main-settings.test.cjs:6749:27
 ✖ path validation rejects absolute input even when surrounded by spaces (0.866625ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   true !== false
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6752:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -151,7 +151,7 @@ test at .test-dist/main-settings.test.cjs:6776:27
 ✖ late automatic geocoding preserves a manually saved city (11.031803ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
     {
   +   lat: 31,
   +   lon: 121,
@@ -160,7 +160,7 @@ test at .test-dist/main-settings.test.cjs:6776:27
       name: '上海',
       timezone: 'Asia/Shanghai'
     }
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6792:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -176,12 +176,12 @@ test at .test-dist/main-settings.test.cjs:6797:27
 ✖ invalid geocoding and rejected cache saves leave live settings usable (2.789189ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
   + [
   +   '上海'
   + ]
   - []
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6803:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -197,13 +197,13 @@ test at .test-dist/main-settings.test.cjs:6822:27
 ✖ concurrent cache saves publish only persisted locations in order (4.363812ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
   + [
   +   '上海',
   +   '北京'
   + ]
   - []
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6842:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -219,10 +219,10 @@ test at .test-dist/write-safety.test.cjs:6336:29
 ✖ force preserves an in-flight edit to undefined (3.015914ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'success'
   - 'partial'
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6349:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -238,10 +238,10 @@ test at .test-dist/write-safety.test.cjs:6336:29
 ✖ force preserves an in-flight edit to "" (2.015058ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'success'
   - 'partial'
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6349:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -257,10 +257,10 @@ test at .test-dist/write-safety.test.cjs:6336:29
 ✖ force preserves an in-flight edit to "  手写天气  " (0.831128ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'success'
   - 'partial'
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6349:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -276,10 +276,10 @@ test at .test-dist/write-safety.test.cjs:6355:27
 ✖ blank targets are fillable only while their original value remains unchanged (0.726482ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'written'
   - 'conflict'
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6362:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -295,10 +295,10 @@ test at .test-dist/write-safety.test.cjs:6367:29
 ✖ a rename inside the frontmatter transaction aborts the write (0.591208ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'success'
   - 'conflict'
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6382:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -314,10 +314,10 @@ test at .test-dist/write-safety.test.cjs:6367:29
 ✖ a replace inside the frontmatter transaction aborts the write (0.472827ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'success'
   - 'conflict'
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6382:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

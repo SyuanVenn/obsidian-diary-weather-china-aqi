@@ -113,7 +113,7 @@ test at .test-dist/main-settings.test.cjs:6820:27
 ✖ invalid or unpersisted manual city selections leave existing settings intact (2.065101ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
     {
       aqiKey: 'AQI',
       aqiTemplate: '{{aqi}}（{{category}}）',
@@ -137,7 +137,7 @@ test at .test-dist/main-settings.test.cjs:6820:27
           lon: 116,
           name: '北京',
           timezone: 'Asia/Shanghai'
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6830:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -153,7 +153,7 @@ test at .test-dist/write-safety.test.cjs:13737:27
 ✖ a field conflict with no writable targets skips YAML serialization (3.764628ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
     '---\n' +
   +   '日期: 2024-01-01\n' +
   +   '地点: 上海\n' +
@@ -172,7 +172,7 @@ test at .test-dist/write-safety.test.cjs:13737:27
       '\n' +
       '---\n' +
       '保留这段 : 和 #\n'
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:13754:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

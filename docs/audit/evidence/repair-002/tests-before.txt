@@ -102,9 +102,9 @@ npm notice run node scripts/build-tests.mjs && node --test .test-dist
 test at .test-dist/aqi-standards.test.cjs:907:27
 ✖ concentrations on either side of a decimal tie keep their rounding direction (0.816801ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   62 !== 61
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-002/.test-dist/aqi-standards.test.cjs:910:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -123,9 +123,9 @@ test at .test-dist/aqi-standards.test.cjs:907:27
 test at .test-dist/aqi-standards.test.cjs:1028:27
 ✖ fractional seconds only count as on the hour when they are all zero (0.359564ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-002/.test-dist/aqi-standards.test.cjs:1037:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -144,9 +144,9 @@ test at .test-dist/aqi-standards.test.cjs:1028:27
 test at .test-dist/aqi-standards.test.cjs:1115:27
 ✖ malformed or dimensionally incorrect pollutant units are rejected (0.406592ms)
   AssertionError [ERR_ASSERTION]: mg/m²
-  
+
   'valid' !== 'missing'
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-002/.test-dist/aqi-standards.test.cjs:1122:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)

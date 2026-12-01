@@ -256,7 +256,11 @@
         "docs/audit/evidence/repair-001/attempt-2-worker-npm-ci.txt",
         "docs/audit/evidence/repair-001/attempt-2-worker-typecheck.txt",
         "docs/audit/evidence/repair-001/attempt-2-worker-tests.txt",
-        "docs/audit/evidence/repair-001/attempt-2-worker-build.txt"
+        "docs/audit/evidence/repair-001/attempt-2-worker-build.txt",
+        "docs/audit/evidence/repair-001/attempt-2-independent-ci.txt",
+        "docs/audit/evidence/repair-001/attempt-2-independent-typecheck.txt",
+        "docs/audit/evidence/repair-001/attempt-2-independent-test.txt",
+        "docs/audit/evidence/repair-001/attempt-2-independent-build.txt"
       ],
       "blockers": [
         "首次候选在有效城市写盘与无效设置并发时产生持久化状态分歧"

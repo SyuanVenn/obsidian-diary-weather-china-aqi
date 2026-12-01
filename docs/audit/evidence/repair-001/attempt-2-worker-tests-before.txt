@@ -119,7 +119,7 @@ test at .test-dist/main-settings.test.cjs:6885:27
 ✖ a started auto-cache write stays published after a later invalid draft (1.652979ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
   + {}
   - {
   -   '上海': {
@@ -129,7 +129,7 @@ test at .test-dist/main-settings.test.cjs:6885:27
   -     timezone: 'Asia/Shanghai'
   -   }
   - }
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6897:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -144,9 +144,9 @@ test at .test-dist/main-settings.test.cjs:6885:27
 test at .test-dist/main-settings.test.cjs:6904:27
 ✖ a started manual choice reports persisted success after a later invalid draft (1.331817ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   false !== true
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6912:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -161,9 +161,9 @@ test at .test-dist/main-settings.test.cjs:6904:27
 test at .test-dist/main-settings.test.cjs:6921:27
 ✖ a later rejected manual choice leaves an earlier persisted choice published (1.20592ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   false !== true
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6929:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -179,13 +179,13 @@ test at .test-dist/main-settings.test.cjs:6935:27
 ✖ successive manual choices retain both cities and apply the newer explicit default (0.475832ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
     [
   +   false,
       true,
   -   true
     ]
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6942:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -201,13 +201,13 @@ test at .test-dist/main-settings.test.cjs:6948:27
 ✖ a queued general save retains the persisted city and a newer explicit default (0.355195ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
     [
   +   false,
       true,
   -   true
     ]
-  
+
       at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6957:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
