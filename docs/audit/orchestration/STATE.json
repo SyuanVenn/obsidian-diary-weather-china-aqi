@@ -245,16 +245,20 @@
       "blockers": []
     },
     "REPAIR-002": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [],
       "attempts": 1,
       "base_sha": "3bdb861b7c6da12f825ebea84a6bfc1f01281dd5",
-      "candidate_sha": null,
+      "candidate_sha": "b577f656ca924a6a328602626c23515eefa5290f",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/reports/g02.md",
         "docs/audit/evidence/repair-002/contract.md",
-        "docs/audit/evidence/repair-002/tests-before.txt"
+        "docs/audit/evidence/repair-002/tests-before.txt",
+        "docs/audit/evidence/repair-002/worker-ci.txt",
+        "docs/audit/evidence/repair-002/worker-typecheck.txt",
+        "docs/audit/evidence/repair-002/worker-test.txt",
+        "docs/audit/evidence/repair-002/worker-build.txt"
       ],
       "blockers": []
     }
