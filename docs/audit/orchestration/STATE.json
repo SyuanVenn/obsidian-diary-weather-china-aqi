@@ -166,7 +166,7 @@
       "attempts": 3,
       "base_sha": "1a3acdd40112f15b1aab69a03b1703a7a10b7493",
       "candidate_sha": "d4bcb1deb53631d163c03262686b4b226bbaecfe",
-      "integrated_sha": null,
+      "integrated_sha": "a0d554f19f3d6e39384fa79d0d1ef0f21edc67d0",
       "evidence": [
         "docs/audit/designs/phase-4-provenance-draft.md",
         "docs/audit/evidence/p4-design-prep/decisions.json",
@@ -179,7 +179,8 @@
         "docs/audit/evidence/p4-1/attempt-3/qa/verdict.json",
         "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement/contract.md",
         "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement/supplement.json",
-        "docs/audit/designs/phase-4-decision-brief.md"
+        "docs/audit/designs/phase-4-decision-brief.md",
+        "docs/audit/reports/orchestrator-phase4-resume.md"
       ],
       "blockers": [
         "HUMAN_DECISION: Phase 4 persistence/defaults D1-D9 await explicit approval; user authorization preserves human gates."

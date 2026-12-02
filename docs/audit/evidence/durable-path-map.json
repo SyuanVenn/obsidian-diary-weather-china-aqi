@@ -10,6 +10,19 @@
     "/tmp/diary-g3-resume-evidence": "docs/audit/evidence/g3",
     "/tmp/diary-repair003-evidence": "docs/audit/evidence/repair-003/worker",
     "/tmp/diary-repair003-qa-evidence": "docs/audit/evidence/repair-003/qa",
-    "/tmp/diary-repair003-integration-evidence": "docs/audit/evidence/repair-003/integration"
+    "/tmp/diary-repair003-integration-evidence": "docs/audit/evidence/repair-003/integration",
+    "/tmp/diary-p41-technical-review-evidence": "docs/audit/evidence/p4-1/technical-review",
+    "/tmp/diary-p41-design-w2-evidence": "docs/audit/evidence/p4-1/attempt-2/worker",
+    "/tmp/diary-p41-review2-evidence": "docs/audit/evidence/p4-1/attempt-2/qa",
+    "/tmp/diary-p41-design-w3-evidence": "docs/audit/evidence/p4-1/attempt-3/worker",
+    "/tmp/diary-p41-review3-evidence": "docs/audit/evidence/p4-1/attempt-3/qa",
+    "/tmp/diary-p41-ownedkeys-supplement": "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement",
+    "/tmp/diary-repair004-evidence": "docs/audit/evidence/repair-004/attempt-1/worker",
+    "/tmp/diary-repair004-qa-evidence": "docs/audit/evidence/repair-004/attempt-1/qa",
+    "/tmp/diary-repair004-w2-evidence": "docs/audit/evidence/repair-004/attempt-2/worker",
+    "/tmp/diary-repair004-qa2-evidence": "docs/audit/evidence/repair-004/attempt-2/qa",
+    "/tmp/diary-repair004-w3-evidence": "docs/audit/evidence/repair-004/attempt-3/worker",
+    "/tmp/diary-repair004-qa3-evidence": "docs/audit/evidence/repair-004/attempt-3/qa",
+    "/tmp/diary-repair004-integration-evidence": "docs/audit/evidence/repair-004/integration"
   }
 }
