@@ -240,14 +240,14 @@
       "rework_round": 1
     },
     "P4.3": {
-      "status": "VERIFYING",
+      "status": "PASS",
       "depends_on": [
         "P4.2"
       ],
       "attempts": 3,
       "base_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
       "candidate_sha": "a91af30181cbe5406c5f228cf083cd79d1bb3593",
-      "integrated_sha": null,
+      "integrated_sha": "25ead71f1e8d437ffe550940834fad600440bcd0",
       "evidence": [
         "docs/audit/evidence/p4-3/contract.md",
         "docs/audit/evidence/p4-3/worker/result.json",
@@ -263,12 +263,12 @@
         "docs/audit/evidence/p4-3/attempt-2/qa/verdict.json",
         "docs/audit/evidence/p4-3/attempt-3/contract.md",
         "docs/audit/evidence/p4-3/attempt-3/worker/result.json",
-        "docs/audit/evidence/p4-3/attempt-3/qa/contract.md"
+        "docs/audit/evidence/p4-3/attempt-3/qa/contract.md",
+        "docs/audit/evidence/p4-3/attempt-3/qa/verdict.json",
+        "docs/audit/evidence/p4-3/integration/checks.json",
+        "docs/audit/evidence/p4-3/integration/reviewed-tree-comparison.json"
       ],
-      "blockers": [
-        "P4.3-QA2-B1 final rework worker-reported fixed; FINAL independent review pending",
-        "OriginalQA2-2CaseB diagnostic fails without actualrevertassignment; independent contract adjudication required, not autoignored"
-      ],
+      "blockers": [],
       "worker_session": "agy:327007",
       "worktree": "/tmp/diary-p43-r2",
       "qa_session": "agy:330878",
@@ -282,11 +282,12 @@
       "worker_evidence_dir": "/tmp/diary-p43-r2-evidence",
       "last_reviewed_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
       "notes": [
-        "Independent QA2 confirms former B1-B4 and NB2 resolved; original2b correction justified by approved4.7.4(e)/T2 and corrected19/19 passes. New9-case adversarial suite has2failures exposing remaining retry interaction; no candidate integrated."
+        "Independent QA2 confirms former B1-B4 and NB2 resolved; original2b correction justified by approved4.7.4(e)/T2 and corrected19/19 passes. New9-case adversarial suite has2failures exposing remaining retry interaction; no candidate integrated.",
+        "Final independentQA3 PASS at a91af30: allfindingstatusesRESOLVED,316tests in2TZ,13/7/18/19/9 correctedcontract suites and5newQA3 probes pass in2TZ. Three originaldiagnostic fixture failures preserved with independentcontractadjudication, notsilentlyignored. Integration product/source/test/build/docs identical except audit orchestration; cleaninstall/typecheck/test/build exit0 and a97d441bc6f568a569ff317b6aa6edc3a23c148ec2df5bbc432a70c793381997 hashmatches."
       ]
     },
     "G4": {
-      "status": "PENDING",
+      "status": "READY",
       "depends_on": [
         "P4.3"
       ],

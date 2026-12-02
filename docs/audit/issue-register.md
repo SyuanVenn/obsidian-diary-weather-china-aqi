@@ -17,8 +17,8 @@
 | A03 | Phase 1 | 小时数据未正规化；缺测/重复/跨日/负值策略不足 | PASS (G02) |
 | A04 | Phase 2 | 设置缺少键名、模板、坐标、路径与危险键校验 | PASS (G02) |
 | A05 | Phase 2 | 无读取快照与提交前冲突重验；force 可覆盖等待期间的用户修改 | PASS (G02) |
-| A06 | Phase 4 | 无 per-field provenance | OPEN |
-| A07 | Phase 4 | 无 forecast/provisional/archive 生命周期与更新策略 | OPEN |
+| A06 | Phase 4 | 无 per-field provenance | IMPLEMENTED (pending G4) |
+| A07 | Phase 4 | 无 forecast/provisional/archive 生命周期与更新策略 | IMPLEMENTED (pending G4) |
 | A08 | Phase 2 | absent/空/null 与 false/0/复杂值区分不完整，非字符串会被强转 | PASS (G02) |
 | A09 | Phase 3 | 网络无 abort、重试、429/Retry-After、并发队列与 capability 表 | PASS (G3) |
 | A10 | Phase 5 | 无取消令牌；卸载后批量与在途写入不会被取消 | OPEN |
@@ -247,10 +247,14 @@ R004-P1 最终处置：85f7faf 将设置版本失效移到回滚屏障等待之�
 - **P4.2-QA-N1–N4**：AQI 无效开关、既有字段新增长度限制、adopted-match 信任标记及空地点处理一并按原权限范围复核。未以候选内部问题替代已通过基线的状态。
 
 - P4.2 最终独立复审 [PASS](evidence/p4-2/attempt-2/qa/verdict.json)：`7b7117f` 修复 B1 与 N1–N4，262 项项目测试、原13+7及新增18项独立检查通过。集成 `1af0d33` 源码/测试/构建输入与审查提交一致，全套安装/检查/测试/构建通过，产物 SHA256 一致。
-- **P4.2-QA2-NB1 / OPEN、非阻断、归 P4.3**：来源 endpoint/state 及采用标记与记录间的语义一致性需进一步加固。现有不一致天气记录会在自动更新前被跳过，未复现自动覆盖。新增采用/回滚入口必须补齐一致性与 producer 清理，保留对缺采用标记的不可信兼容处理。
+- **P4.2-QA2-NB1 / RESOLVED（P4.3 QA3）**：来源 endpoint/state 及采用标记与记录间的语义一致性需进一步加固。现有不一致天气记录会在自动更新前被跳过，未复现自动覆盖。新增采用/回滚入口必须补齐一致性与 producer 清理，保留对缺采用标记的不可信兼容处理。
 
 ## P4.3 independent QA blockers (candidate only, not integrated)
 
 At ef02bb4 AGY independent review FAIL: 305 repository tests and prior13+7+18 valid-fixture probes pass, but new19-case suite has6failures exposing B1(default-city intent), B2(rollback ownedKeys/projection), B3(adoption pre-await snapshot), B4(rollback date/location guards). All four are blocking major findings; root dispatched rework1/max2 at same candidate, worktree/tmp/diary-p43-r1, AGY worker316265. Evidence: [verdict](evidence/p4-3/qa/agy-retry/verdict.json). Existing accepted integration remains unchanged; dependent G4–G7 remainPENDING. Minor NB1(failure recovery contract) and NB2(cache return alias) included in same scoped rework.
 
-P4.3 QA2 at c647871: formerB1-B4 and NB2 independentlyRESOLVED; original2b correction independently justified and corrected19/19pass. New **P4.3-QA2-B1 / OPEN、major/blocking、candidate-only**: pendingRetryPatch retry plus concurrent save reverts retryvalue and desynchronizes live/disk, with later resurrection. Evidence [QA2 verdict](evidence/p4-3/attempt-2/qa/verdict.json), new9probes7pass2fail. Finalauthorized rework2/2 dispatched AGY327007, scope main.ts +settings-migration.test.ts (+truthful docs only). NoP4.3source integrated.
+P4.3 QA2 at c647871: formerB1-B4 and NB2 independentlyRESOLVED; original2b correction independently justified and corrected19/19pass. New **P4.3-QA2-B1 / RESOLVED（P4.3 QA3，failed candidates never integrated）**: pendingRetryPatch retry plus concurrent save reverts retryvalue and desynchronizes live/disk, with later resurrection. Evidence [QA2 verdict](evidence/p4-3/attempt-2/qa/verdict.json), new9probes7pass2fail. Finalauthorized rework2/2 dispatched AGY327007, scope main.ts +settings-migration.test.ts (+truthful docs only). NoP4.3source integrated.
+
+## Current P4.3 closure (final QA3)
+
+P4.3-QA-B1/B2/B3/B4, P4.3-QA-NB1/NB2, P4.2-QA2-NB1, P4.3-QA2-B1 all independentlyRESOLVED at a91af30; [QA3 PASS](evidence/p4-3/attempt-3/qa/verdict.json) includes fixtureadjudication and5new adversarialprobes. OnlythisfinalPASSsource integrated at25ead71 with identical product/source/test/build/doc tree and matchinghash/fullchecks. EarlierFAIL candidates neverintegrated. Phase4 finalA06/A07 status stillawaits G4 originalphasegate, notimplied byP4.3PASS.

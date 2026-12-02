@@ -37,6 +37,7 @@
     "/tmp/diary-p43-r1-evidence": "docs/audit/evidence/p4-3/attempt-2/worker",
     "/tmp/diary-p43-qa2-agy-evidence": "docs/audit/evidence/p4-3/attempt-2/qa",
     "/tmp/diary-p43-r2-evidence": "docs/audit/evidence/p4-3/attempt-3/worker",
-    "/tmp/diary-p43-qa3-agy-evidence": "docs/audit/evidence/p4-3/attempt-3/qa"
+    "/tmp/diary-p43-qa3-agy-evidence": "docs/audit/evidence/p4-3/attempt-3/qa",
+    "/tmp/diary-p43-integration-evidence": "docs/audit/evidence/p4-3/integration"
   }
 }
