@@ -157,3 +157,10 @@ test("accepts custom valid values and coordinate boundaries", () => {
 	);
 	assert.deepEqual(result, []);
 });
+
+test("the property-key length cap applies only to the provenance key", () => {
+	const longKey = "k".repeat(129);
+	assert.deepEqual(validateSettings(testSettings({ dateKey: longKey })), []);
+	assert.deepEqual(validateSettings(testSettings({ weatherKey: longKey })), []);
+	assert.ok(issues({ provenanceKey: longKey }).includes("provenanceKey"));
+});

@@ -120,6 +120,21 @@ interface LocalDate {
 	zone: Intl.DateTimeFormat;
 }
 
+/**
+ * 地点当地的“今天”（YYYY-MM-DD）。状态/归档资格必须用它，而不是设备日期。
+ * 时区来自解析出的城市记录；与请求路由使用同一套当地日界计算。
+ */
+export function localTodayISO(location: CityLocation): string {
+	const zone = formatterFor(location.timezone);
+	if (!zone || !hasCoordinates(location.lat, location.lon)) {
+		throw new OpenMeteoError("invalid-input", "地点坐标或时区无效");
+	}
+	const now = window.moment().valueOf();
+	return new Date(Math.floor(wallClock(zone, now) / DAY_MS) * DAY_MS)
+		.toISOString()
+		.slice(0, 10);
+}
+
 function localDate(location: CityLocation, date: string): LocalDate {
 	const zone = formatterFor(location.timezone);
 	const day = dateStamp(date);
@@ -476,16 +491,22 @@ function finiteSeries(value: unknown, length: number, label: string): readonly (
 	return value;
 }
 
+export interface WeatherFetchResult extends WeatherData {
+	/** 实际请求使用的端点；provenance 只根据它写 source，不做请求后推断。 */
+	route: "forecast" | "archive";
+}
+
 export async function fetchWeather(
 	location: CityLocation,
 	dateISO: string,
 	options: OpenMeteoRequestOptions = {},
-): Promise<WeatherData> {
+): Promise<WeatherFetchResult> {
 	const date = localDate(location, dateISO);
 	checkDateRange(date, FIRST_ARCHIVE_DATE, WEATHER_FORECAST_DAYS, "天气预报");
 	const offset = localDayOffset(date);
 	// 保留既有五天归档分界，基于地点日历而非设备日历。
 	const url = date.day < date.today - FORECAST_PAST_DAYS * DAY_MS ? ARCHIVE_URL : FORECAST_URL;
+	const route: WeatherFetchResult["route"] = url === ARCHIVE_URL ? "archive" : "forecast";
 	return requestJson(
 		url,
 		{
@@ -526,6 +547,7 @@ export async function fetchWeather(
 				condition: describeWeatherCode(code),
 				tmax: Math.round(tmax),
 				tmin: Math.round(tmin),
+				route,
 			};
 		},
 		options,

@@ -1,6 +1,11 @@
 import { Notice, Plugin, TFile, normalizePath } from "obsidian";
 import type { TAbstractFile } from "obsidian";
-import { fillNote, isFieldBlank, toErrorMessage } from "./core/noteProcessor";
+import {
+	autoUpdateWeatherNote,
+	fillNote,
+	isFieldBlank,
+	toErrorMessage,
+} from "./core/noteProcessor";
 import type { FillStatus } from "./core/noteProcessor";
 import {
 	cityIdentityKey,
@@ -235,6 +240,14 @@ export default class DiaryWeatherPlugin extends Plugin {
 			callback: () => void this.runBatch(),
 		});
 
+		// P4.2 最小可操作触发：只处理当前笔记、只评估一次、复用文件对象锁。
+		// 不添加定时器、批量扫描或打开笔记触发。
+		this.addCommand({
+			id: "update-current-note-archived-weather",
+			name: "更新当前笔记的归档天气来源",
+			checkCallback: (checking: boolean) => this.handleArchiveCommand(checking),
+		});
+
 		this.registerEvent(
 			this.app.vault.on("create", (file) => this.handleFileCreated(file)),
 		);
@@ -270,6 +283,80 @@ export default class DiaryWeatherPlugin extends Plugin {
 			void this.runFill(file, force);
 		}
 		return true;
+	}
+
+	private handleArchiveCommand(checking: boolean): boolean {
+		const file = this.app.workspace.getActiveFile();
+		if (!file || file.extension !== "md") {
+			return false;
+		}
+		if (!checking) {
+			void this.runArchiveUpdate(file);
+		}
+		return true;
+	}
+
+	/**
+	 * 单笔记天气归档自动更新入口。与手动填充共用文件对象锁，因此同一文件
+	 * 不会同时被两条路径写入；关闭开关时只返回 skipped，不发起请求。
+	 */
+	async runArchiveUpdate(
+		file: TFile,
+		quiet = false,
+	): Promise<"updated" | "unchanged" | "skipped" | "failed" | "conflict" | "busy"> {
+		if (this.processing.has(file)) {
+			if (!quiet) {
+				new Notice("该笔记正在处理中，请稍候。");
+			}
+			return "busy";
+		}
+		if (this.settingsIssues.length > 0) {
+			if (!quiet) {
+				new Notice("配置有误，天气/AQI 写入已禁用。请先在设置页修复。");
+			}
+			return "failed";
+		}
+
+		this.processing.add(file);
+		try {
+			const result = await autoUpdateWeatherNote(
+				{
+					app: this.app,
+					settings: this.settings,
+					cacheLocation: (name, location, version) =>
+						this.cacheLocation(name, location, version),
+					getSettingsVersion: () => this.getSettingsVersion(),
+				},
+				file,
+			);
+
+			if (quiet) {
+				for (const notice of result.notices) {
+					console.warn(`[Diary Weather] ${file.path}: ${notice}`);
+				}
+			} else {
+				for (const notice of result.notices) {
+					new Notice(notice);
+				}
+				if (result.status === "updated") {
+					new Notice(
+						`已更新归档天气：${result.updated.join("、")}`,
+					);
+				}
+			}
+			return result.status;
+		} catch (error) {
+			if (quiet) {
+				console.error(
+					`[Diary Weather] ${file.path}: ${toErrorMessage(error)}`,
+				);
+			} else {
+				new Notice(`天气归档更新失败：${toErrorMessage(error)}`);
+			}
+			return "failed";
+		} finally {
+			this.processing.delete(file);
+		}
 	}
 
 	private handleFileCreated(file: TAbstractFile): void {

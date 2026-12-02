@@ -117,3 +117,111 @@ export interface AqiResult {
 	source: "open-meteo-cams-model";
 	notes: string[];
 }
+
+/* --------------------------------------------------------------------------
+ * Phase 4 provenance（字段来源）
+ * 这些类型只描述写入笔记 Frontmatter 的持久化结构；不包含明文坐标。
+ * ------------------------------------------------------------------------ */
+
+export type ProvenanceState = "forecast" | "provisional" | "historical-model";
+
+export type ProvenanceOrigin = "observed" | "adopted-match";
+
+/** 地点身份：alias 是请求时使用的地点文本/默认城市名；identity 是带时区的 SHA-256 摘要。 */
+export interface ProvenanceLocation {
+	alias: string;
+	/** 请求解析时的来源，不是“字段当前是否仍为空”。 */
+	resolvedFrom: "note" | "default";
+	name: string;
+	provider: string;
+	providerId: number;
+	admin1?: string;
+	country?: string;
+	timezone: string;
+	identity: string;
+}
+
+/** 能诚实写出的来源事实。model 恒为 null：响应未报告具体模型。 */
+export interface ProvenanceSource {
+	provider: "open-meteo";
+	endpoint: "forecast" | "archive" | "air-quality";
+	dataset: "weather" | "cams";
+	model: null;
+	sampleType: "daily-model" | "instantaneous-model";
+	measurement: "model";
+}
+
+export interface WeatherProvenanceCoverage {
+	kind: "weather-daily";
+	expectedDays: 1;
+	validDays: 1;
+	fields: string[];
+}
+
+export interface AqiProvenanceCoverage {
+	kind: "aqi-daily";
+	expectedHours: number;
+	o3ValidWindows: number;
+	o3ExpectedWindows: number;
+	missing: string[];
+	perPollutant: Record<
+		string,
+		{ validHours: number; expectedHours: number; status: "valid" | "missing" }
+	>;
+}
+
+export type ProvenanceCoverage =
+	| WeatherProvenanceCoverage
+	| AqiProvenanceCoverage;
+
+export interface ProvenancePending {
+	since: string;
+	lastAttemptAt: string;
+	reasonKind: string;
+}
+
+/** 仅 adopted-match 记录：证明“本次新抓取值与旧字段匹配”，不证明原始来源。 */
+export interface AdoptedMatch {
+	endpoint: "forecast" | "archive" | "air-quality";
+	fetchedAt: string;
+	date: string;
+	identity: string;
+	value: string;
+}
+
+export interface FieldProvenance {
+	fieldKey: string;
+	value: string;
+	valueSha256?: string;
+	date: string;
+	location: ProvenanceLocation;
+	source: ProvenanceSource;
+	standard: string | null;
+	fetchedAt: string;
+	state: ProvenanceState;
+	stateBasis: "plugin-policy" | "endpoint+plugin-policy";
+	coverage: ProvenanceCoverage;
+	templateSha256: string;
+	provenanceOrigin: ProvenanceOrigin;
+	adoptedAt?: string;
+	matchedAgainst?: AdoptedMatch;
+	pending?: ProvenancePending;
+	previous?: Omit<FieldProvenance, "previous" | "pending">;
+	/** 自动归档更新回滚后写入，阻止下一次自动更新立刻覆盖回滚结果。 */
+	rollbackSuppressedAt?: string;
+	/** 允许保留未来版本/用户添加的未知键。 */
+	[key: string]: unknown;
+}
+
+export interface ProvenanceNamespace {
+	schemaVersion: number;
+	writer: typeof PROVENANCE_WRITER;
+	writerVersion?: string;
+	weather?: FieldProvenance;
+	aqi?: FieldProvenance;
+	[key: string]: unknown;
+}
+
+export const PROVENANCE_WRITER = "diary-weather-china-aqi";
+export const PROVENANCE_WRITER_VERSION = "0.1.0";
+export const CURRENT_PROVENANCE_SCHEMA = 1;

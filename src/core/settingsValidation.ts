@@ -83,6 +83,7 @@ function validatePropertyKey(
 	field: string,
 	value: unknown,
 	add: (field: string, message: string) => void,
+	maxLength?: number,
 ): string | null {
 	if (typeof value !== "string") {
 		add(field, "必须是字符串");
@@ -102,6 +103,12 @@ function validatePropertyKey(
 	}
 	if (FORBIDDEN_KEYS.has(value)) {
 		add(field, "不能使用 __proto__、constructor 或 prototype");
+		return null;
+	}
+	// 历史字段名从未有长度上限；只对新增的 provenanceKey 施加建议上限，
+	// 避免升级后把原本可用的旧配置判为无效。
+	if (maxLength !== undefined && value.length > maxLength) {
+		add(field, `不能超过 ${maxLength} 个字符`);
 		return null;
 	}
 	return value;
@@ -289,10 +296,16 @@ export function validateSettings(
 		["locationKey", settings.locationKey],
 		["weatherKey", settings.weatherKey],
 		["aqiKey", settings.aqiKey],
+		["provenanceKey", settings.provenanceKey],
 	];
 	const seenKeys = new Map<string, string[]>();
 	for (const [field, value] of propertyKeys) {
-		const key = validatePropertyKey(field, value, add);
+		const key = validatePropertyKey(
+			field,
+			value,
+			add,
+			field === "provenanceKey" ? 128 : undefined,
+		);
 		if (key !== null) {
 			const existing = seenKeys.get(key) ?? [];
 			existing.push(field);
@@ -318,6 +331,27 @@ export function validateSettings(
 
 	if (typeof settings.autoFillOnCreate !== "boolean") {
 		add("autoFillOnCreate", "必须是布尔值");
+	}
+
+	if (typeof settings.provenanceEnabled !== "boolean") {
+		add("provenanceEnabled", "必须是布尔值");
+	}
+	if (typeof settings.autoUpdateWeatherArchive !== "boolean") {
+		add("autoUpdateWeatherArchive", "必须是布尔值");
+	}
+	if (typeof settings.autoUpdateAqiArchive !== "boolean") {
+		add("autoUpdateAqiArchive", "必须是布尔值");
+	}
+	if (
+		(settings.autoUpdateWeatherArchive === true ||
+			settings.autoUpdateAqiArchive === true) &&
+		settings.provenanceEnabled !== true
+	) {
+		const field =
+			settings.autoUpdateWeatherArchive === true
+				? "autoUpdateWeatherArchive"
+				: "autoUpdateAqiArchive";
+		add(field, "开启自动归档更新前必须先开启来源记录");
 	}
 
 	if (
