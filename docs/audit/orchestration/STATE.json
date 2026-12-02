@@ -157,14 +157,14 @@
       "blockers": []
     },
     "P4.1": {
-      "status": "REWORK",
+      "status": "RUNNING",
       "depends_on": [
         "G3",
         "REPAIR-003",
         "RESUME-G02-G3"
       ],
-      "attempts": 1,
-      "base_sha": "3f5f5b3",
+      "attempts": 2,
+      "base_sha": "cf401fc",
       "candidate_sha": "3f5f5b3",
       "integrated_sha": null,
       "evidence": [
@@ -172,7 +172,8 @@
         "docs/audit/evidence/p4-design-prep/decisions.json",
         "docs/audit/evidence/p4-1/technical-review/contract.md",
         "docs/audit/evidence/p4-1/technical-review/verdict.json",
-        "docs/audit/evidence/p4-1/technical-review/report.md"
+        "docs/audit/evidence/p4-1/technical-review/report.md",
+        "docs/audit/evidence/p4-1/attempt-2/contract.md"
       ],
       "blockers": [
         "Independent technical design review FAIL: P4.1-B1 through B5; product approval also remains pending."
@@ -181,7 +182,9 @@
         "REPAIR-003 PASS; reviewed design prepared; waiting for explicit user approval of D1-D8 product semantics, requested asynchronously this turn. No Phase 4 implementation dispatched."
       ],
       "qa_session": "b3e08332",
-      "qa_worktree": "/tmp/diary-p41-design-qa"
+      "qa_worktree": "/tmp/diary-p41-design-qa",
+      "worker_session": "51f12435",
+      "worktree": "/tmp/diary-p41-design-w2"
     },
     "P4.2": {
       "status": "PENDING",
@@ -454,24 +457,27 @@
       ]
     },
     "REPAIR-004": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "REPAIR-003",
         "RESUME-G02-G3"
       ],
       "attempts": 1,
       "base_sha": "9260790",
-      "candidate_sha": null,
+      "candidate_sha": "0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4",
       "integrated_sha": null,
       "worker_session": "6efaafbf",
       "worktree": "/tmp/diary-repair004-worker",
       "evidence": [
-        "docs/audit/evidence/repair-004/contract.md"
+        "docs/audit/evidence/repair-004/contract.md",
+        "docs/audit/evidence/repair-004/qa-contract.md"
       ],
       "blockers": [],
       "notes": [
         "Independent existing rollback-race fix while product approval is pending. Does not implement provenance or change persistence defaults. Parallel only with read-only P4.1 design review; isolated branch."
-      ]
+      ],
+      "qa_session": "f0a1f79a",
+      "qa_worktree": "/tmp/diary-repair004-qa"
     }
   },
   "product_decisions": {
@@ -481,7 +487,8 @@
       "approval_required_by": [
         "docs/audit/orchestration/ORCHESTRATOR.md",
         "docs/audit/orchestration/QUEUE.md"
-      ]
+      ],
+      "note": "Original draft failed technical review; targeted revision in progress. Any pending answer must be reconciled with revised proposal, especially durable rollback semantics. No product approval inferred."
     }
   },
   "orchestrator_authorization": {
