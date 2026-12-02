@@ -105,15 +105,33 @@ export class SyntheticVault {
 	on(
 		event: string,
 		listener: (file: TFile) => void,
-	): { event: string; listener: (file: TFile) => void } {
+	): { event: string; listener: (file: TFile) => void; off: () => void } {
 		if (event === "create") {
 			this.createListeners.push(listener);
 		}
-		return { event, listener };
+		const ref = {
+			event,
+			listener,
+			off: () => this.offref(ref),
+		};
+		return ref;
+	}
+
+	offref(ref: { event?: string; listener?: (file: TFile) => void }): void {
+		if (ref.event === "create" && ref.listener) {
+			const idx = this.createListeners.indexOf(ref.listener);
+			if (idx >= 0) {
+				this.createListeners.splice(idx, 1);
+			}
+		}
+	}
+
+	listenerCount(event = "create"): number {
+		return event === "create" ? this.createListeners.length : 0;
 	}
 
 	emitCreate(file: TFile): void {
-		for (const listener of this.createListeners) {
+		for (const listener of [...this.createListeners]) {
 			listener(file);
 		}
 	}
@@ -123,6 +141,8 @@ export class SyntheticVault {
 			vault: {
 				on: (event: string, listener: (file: TFile) => void) =>
 					this.on(event, listener),
+				offref: (ref: { event?: string; listener?: (file: TFile) => void }) =>
+					this.offref(ref),
 				getMarkdownFiles: () => this.getMarkdownFiles(),
 				getAbstractFileByPath: (path: string) =>
 					this.getAbstractFileByPath(path),
