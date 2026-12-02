@@ -468,37 +468,50 @@
       ]
     },
     "P6.1": {
-      "status": "VERIFYING",
+      "status": "REWORK",
       "depends_on": [
         "G5"
       ],
-      "attempts": 1,
-      "base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
-      "candidate_sha": "d1c38e2c1236219a85ca0ca52355fee39defedcb",
+      "attempts": 2,
+      "base_sha": "d1c38e2c1236219a85ca0ca52355fee39defedcb",
+      "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p6-1/contract.md",
         "docs/audit/evidence/p6-1/launch.json",
         "docs/audit/evidence/p6-1/worker/result.json",
         "docs/audit/evidence/p6-1/worker/report.md",
-        "docs/audit/evidence/p6-1/qa/contract.md"
+        "docs/audit/evidence/p6-1/qa/contract.md",
+        "docs/audit/evidence/p6-1/qa/verdict.json",
+        "docs/audit/evidence/p6-1/qa/report.md",
+        "docs/audit/evidence/p6-1/attempt-2/contract.md"
       ],
-      "blockers": [],
-      "rework_round": 0,
+      "blockers": [
+        "P61-QA-B1 server-license scope/operational gate precision",
+        "P61-QA-B2 neutral license terminology",
+        "P61-QA-B3 unapproved governance/publish restrictions and excessive decision gates",
+        "P61-QA-B4 privacy logging/timezone/bodyserialization claims",
+        "P61-QA-B5 exact PRD request parameters",
+        "P61-QA-B6 AQI rounding/fallback documentation"
+      ],
+      "rework_round": 1,
       "worker_provider": "agy",
-      "worker_session": "agy:413113",
-      "worktree": "/tmp/diary-p61-worker",
-      "worker_evidence_dir": "/tmp/diary-p61-evidence",
+      "worker_session": "agy:418450",
+      "worktree": "/tmp/diary-p61-r1",
+      "worker_evidence_dir": "/tmp/diary-p61-r1-evidence",
       "notes": [
         "Docs-only P6.1 preparation authorized; all license/author/version human decisions remain unmade. Worker must prepare concrete reviewable docs/source tables/decision brief before root asks necessary decisions; no taskPASS implied by candidate delivery.",
-        "Candidate d1c38e2 docs-only7paths/clean/diffcheck0;393tests/buildhash unchanged perworker. Fresh independent QA416014 audits all sourceclaims/officialsources/decisiongate scope. Separatetechnicalverdict and humanacceptancegaps; no prematuretaskPASS/dependentP6.2/nointegration."
+        "Candidate d1c38e2 docs-only7paths/clean/diffcheck0;393tests/buildhash unchanged perworker. Fresh independent QA416014 audits all sourceclaims/officialsources/decisiongate scope. Separatetechnicalverdict and humanacceptancegaps; no prematuretaskPASS/dependentP6.2/nointegration.",
+        "Independent QA1 technicalFAIL atd1c38e2,6concrete doc defects;393tests/build/linkchecks/sourceonly scope pass. Rework1/2 docs-only dispatched beforehumanquestion; genuineLICENSE/author remainunmade, unnecessarydescription/terms approvals and postREADYpublishconflation mustremove. P6.1notintegrated, P6.2pendingdependency."
       ],
-      "worker_conversation_id": "2dbd74d2-3199-4edf-9813-3eb0ab12e397",
+      "worker_conversation_id": null,
       "qa_provider": "agy",
       "qa_session": "agy:416014",
       "qa_worktree": "/tmp/diary-p61-qa",
       "qa_evidence_dir": "/tmp/diary-p61-qa-evidence",
-      "qa_conversation_id": "d8eb4abb-3060-47e0-875a-abb1bb7d4c22"
+      "qa_conversation_id": "d8eb4abb-3060-47e0-875a-abb1bb7d4c22",
+      "phase_base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
+      "last_reviewed_sha": "d1c38e2c1236219a85ca0ca52355fee39defedcb"
     },
     "P6.2": {
       "status": "PENDING",
@@ -761,12 +774,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P6.1-reviewer-agy-1796233678298",
+      "watch_id": "P6.1-worker-agy-1796234250458",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 416015
+      "agy_exit_watch_pid": 418451
     },
     "provider_reset": {
       "status": "COMPLETED",
