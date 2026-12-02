@@ -96,8 +96,8 @@ $$IAQI = \left\lfloor \frac{I_{hi} - I_{lo}}{BP_{hi} - BP_{lo}} \times (C - BP_{
 
 
 * **新建日记自动填充（可开关）：**
-* 监听 `vault.on('create')`，仅当新文件位于指定日记文件夹内且扩展名为 `.md` 时触发。
-* **防冲突延迟：** 检测到文件创建后延迟 `autoFillDelayMs`（默认 `1500ms`）再执行，确保核心日记插件或 Templater 已完成模板写入。
+* 监听 `vault.on('create')` 与 `metadataCache.on('changed')`，仅当新文件位于指定日记文件夹内且扩展名为 `.md` 时建立去重就绪上下文（留空禁用，排除兄弟前缀目录与非 `.md` 文件）。
+* **有界静默观测：** 收到真实 `metadataCache` 更新且日期、地点与必要元数据有效后，等待 `autoFillDelayMs`（默认 `1500ms`，范围 `500~5000ms`）静默窗口并受有界总超时上限（`8~15s`）约束。静默观测不保证任意第三方模板插件已完成；未就绪或超时则跳过且零网络/零写入，可手动重试（详见 [docs/auto-fill-readiness.md](docs/auto-fill-readiness.md)）。
 
 
 
@@ -125,7 +125,7 @@ $$IAQI = \left\lfloor \frac{I_{hi} - I_{lo}}{BP_{hi} - BP_{lo}} \times (C - BP_{
 | `weatherTemplate` | 文本输入框 | `"{{condition}}（{{tmin}}~{{tmax}}℃）"` | 天气输出格式 |
 | `aqiTemplate` | 文本输入框 | `"{{aqi}}（{{category}}）"` | AQI 输出格式 |
 | `autoFillOnCreate` | 开关（Toggle） | `false` | 新建日记时自动填充 |
-| `autoFillDelayMs` | 滑块/数字输入 | `1500` | 自动填充延迟毫秒数（范围 500~5000） |
+| `autoFillDelayMs` | 滑块/数字输入 | `1500` | 元数据更新后的有界静默稳定窗口毫秒数（范围 500~5000） |
 | `provenanceEnabled` | 开关（Toggle） | `false` | 在实际写入的天气/AQI 旁维护来源命名空间；关闭不删除已有信息 |
 | `provenanceKey` | 文本输入框 | `"diary_weather_meta"` | 来源命名空间属性名，须与四个字段属性名互异 |
 | `autoUpdateWeatherArchive` | 开关（Toggle） | `false` | 天气达到归档资格后自动更新匹配记录；需要来源记录开启 |

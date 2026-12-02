@@ -70,6 +70,7 @@ test("onunload clears auto-fill timers and detaches create listener without touc
 	plugin.onunload();
 	assert.equal(clock.pendingTimers(), 0);
 	assert.equal(vault.listenerCount("create"), 0);
+	assert.equal(vault.metadataListenerCount("changed"), 0);
 
 	clock.advance(5000);
 	await tick();
@@ -521,13 +522,22 @@ test("duplicate create events keep file lock intact and cancelActiveTasks clears
 	const file = vault.createFile("日记/2024-01-01.md", { 地点: "上海" });
 	vault.emitCreate(file);
 	vault.emitCreate(file);
-	assert.equal(clock.pendingTimers(), 2);
+	// P5.2 deduplicates duplicate create events into a single bounded readiness controller/timer.
+	assert.equal(clock.pendingTimers(), 1);
+	assert.equal(plugin.getActiveTaskCount(), 1);
 
+	// Advancing 500ms without an actual metadataCache 'changed' event must NOT dispatch.
 	clock.advance(500);
 	await tick();
-	// Only one fill reaches network because the second respects the TFile object lock ("busy").
+	assert.equal(requests.weatherCalls().length, 0);
+
+	// Drive metadataCache 'changed' + quiet window (500ms) -> single auto-fill acquires TFile lock.
+	vault.emitMetadataChanged(file);
+	clock.advance(500);
+	await tick();
 	assert.equal(requests.weatherCalls().length, 1);
 	assert.equal(plugin.getActiveTaskCount(), 1);
+	assert.equal(await (plugin as unknown as PluginInternals).runFill(file, false, true), "busy");
 
 	assert.equal(plugin.cancelActiveTasks(), 1);
 	assert.equal(clock.pendingTimers(), 0);

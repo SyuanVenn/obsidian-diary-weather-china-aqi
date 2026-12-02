@@ -262,6 +262,36 @@ export class TaskToken implements RequestSignal {
 			});
 		});
 	}
+
+	/**
+	 * 注册受令牌管理的单次定时器：取消或销毁令牌时自动清除，防止泄漏。
+	 * 返回可幂等调用的取消函数。
+	 */
+	scheduleTimeout(fn: () => void, ms: number): () => void {
+		if (this.aborted || this._disposed) {
+			return () => {};
+		}
+		let done = false;
+		const timer = scheduleTimer(() => {
+			if (done) {
+				return;
+			}
+			done = true;
+			this.ownedTimers.delete(timer);
+			if (!this.aborted && !this._disposed) {
+				fn();
+			}
+		}, Math.max(0, ms));
+		this.ownedTimers.add(timer);
+		return () => {
+			if (done) {
+				return;
+			}
+			done = true;
+			cancelTimer(timer);
+			this.ownedTimers.delete(timer);
+		};
+	}
 }
 
 /**

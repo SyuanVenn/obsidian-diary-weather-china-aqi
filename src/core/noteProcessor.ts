@@ -934,6 +934,15 @@ function conflictResult(
 	};
 }
 
+/** 按文件名格式严格解析日期，返回 YYYY-MM-DD；无效则返回 null。 */
+export function resolveFilenameDate(
+	basename: string,
+	dateFormat: string,
+): string | null {
+	const fromFilename = window.moment(basename, dateFormat, true);
+	return fromFilename.isValid() ? fromFilename.format("YYYY-MM-DD") : null;
+}
+
 /** 优先读 Frontmatter 日期字段，其次按文件名格式严格解析。 */
 function resolveNoteDate(
 	file: TFile,
@@ -945,11 +954,11 @@ function resolveNoteDate(
 		return fromFrontmatter;
 	}
 
-	const fromFilename = window.moment(file.basename, settings.dateFormat, true);
-	return fromFilename.isValid() ? fromFilename.format("YYYY-MM-DD") : null;
+	return resolveFilenameDate(file.basename, settings.dateFormat);
 }
 
-function parseDateValue(value: unknown): string | null {
+/** 解析 Frontmatter 日期值（YYYY-MM-DD、ISO_8601 或 Date 实例）。 */
+export function parseDateValue(value: unknown): string | null {
 	if (value === undefined || value === null) {
 		return null;
 	}
