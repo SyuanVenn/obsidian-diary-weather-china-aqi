@@ -199,13 +199,13 @@
       "approval_sha": "7720b60350d37ffc9618790e630b3151fe87fb03"
     },
     "P4.2": {
-      "status": "VERIFYING",
+      "status": "REWORK",
       "depends_on": [
         "P4.1",
         "REPAIR-004"
       ],
-      "attempts": 1,
-      "base_sha": "7720b60350d37ffc9618790e630b3151fe87fb03",
+      "attempts": 2,
+      "base_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
       "candidate_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
       "integrated_sha": null,
       "evidence": [
@@ -215,11 +215,15 @@
         "docs/audit/evidence/p4-2/provider-recovery.json",
         "docs/audit/evidence/p4-2/worker/result.json",
         "docs/audit/evidence/p4-2/worker/report.md",
-        "docs/audit/evidence/p4-2/qa/contract.md"
+        "docs/audit/evidence/p4-2/qa/contract.md",
+        "docs/audit/evidence/p4-2/qa/verdict.json",
+        "docs/audit/evidence/p4-2/attempt-2/contract.md"
       ],
-      "blockers": [],
-      "worker_session": "9c9823d4",
-      "worktree": "/tmp/diary-p42-worker",
+      "blockers": [
+        "P4.2-QA-B1: malformed known provenance fields accepted and overwritten; candidate NOT integrated"
+      ],
+      "worker_session": "984a3ed4",
+      "worktree": "/tmp/diary-p42-r1",
       "notes": [
         "Initial implementation in progress; baseline 190 tests passed. Upstream identified Promise-flattening in new test helper (test harness only) and sent source-safety preview notes via the same Claude background session before candidate delivery; no extra worker or rework round started.",
         "Claude stopped with 402 before delivery. User topped up; original session resumed successfully (new model response observed). Temporary fallback agent stopped with no tracked edits. Future 402 must switch to agy as user explicitly instructed."
@@ -227,7 +231,8 @@
       "worker_provider": "claude-code",
       "qa_session": "d5af932d",
       "qa_worktree": "/tmp/diary-p42-qa",
-      "qa_provider": "claude-code"
+      "qa_provider": "claude-code",
+      "rework_round": 1
     },
     "P4.3": {
       "status": "PENDING",
@@ -547,5 +552,15 @@
     "scope": "Same task contract, worktree, safety and independent review gates; no credential/account or persistent configuration changes.",
     "agy_executable": "/home/primeverose/.local/bin/agy",
     "model_selection": "Inherit provider defaults; no override requested."
+  },
+  "automation_supervisor": {
+    "status": "SETTING_UP",
+    "provider": "agy",
+    "pid": 280880,
+    "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
+    "runtime": "/tmp/diary-agy-supervisor",
+    "target_thread": "01a234b4-cb09-7460-abaa-0b4e059389d8",
+    "purpose": "Monitor actual Codex five-hour usage limit, resume same thread after exhausted window resets; do not duplicate workers",
+    "authorization": "User: 我去睡觉了 交给你了 弄个小agy监控一下五小时限制 重置了就继续工作。"
   }
 }
