@@ -1,0 +1,61 @@
+=== manifest.json ===
+{
+  "id": "diary-weather-china-aqi",
+  "name": "Diary Weather & China AQI",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Fill diary notes with daily weather and China AQI (HJ 633-2012) from Open-Meteo. No API key required.",
+  "author": "",
+  "isDesktopOnly": false
+}
+=== versions.json ===
+{
+  "0.1.0": "1.5.0"
+}
+=== package.json ===
+{
+  "name": "diary-weather-china-aqi",
+  "version": "0.1.0",
+  "description": "Fill diary notes with daily weather and China AQI (HJ 633-2012) from Open-Meteo.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "typecheck": "tsc -noEmit -skipLibCheck",
+    "test": "node scripts/build-tests.mjs && node --test .test-dist",
+    "build": "npm run typecheck && node esbuild.config.mjs production"
+  },
+  "keywords": [
+    "obsidian",
+    "weather",
+    "aqi"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "builtin-modules": "^4.0.0",
+    "esbuild": "^0.25.0",
+    "moment": "2.31.0",
+    "obsidian": "latest",
+    "tslib": "^2.8.1",
+    "typescript": "^5.7.3",
+    "yaml": "2.9.1"
+  }
+}
+=== LICENSE check ===
+ls: cannot access 'LICENSE': No such file or directory
+=== release assets ===
+-rw-rw-rw- 1 primeverose primeverose 367137 Dec  3 01:44 main.js
+-rw-r--r-- 1 primeverose primeverose    291 Dec  3 01:33 manifest.json
+-rw-r--r-- 1 primeverose primeverose   2507 Dec  3 01:33 styles.css
+=== main.js requires ===
+31:var import_obsidian10 = require("obsidian");
+642:var import_obsidian = require("obsidian");
+3679:var import_obsidian4 = require("obsidian");
+3682:var import_obsidian2 = require("obsidian");
+3826:var import_obsidian3 = require("obsidian");
+5649:var import_obsidian6 = require("obsidian");
+5652:var import_obsidian5 = require("obsidian");
+7327:var import_obsidian7 = require("obsidian");
+7667:var import_obsidian8 = require("obsidian");
+8876:var import_obsidian9 = require("obsidian");

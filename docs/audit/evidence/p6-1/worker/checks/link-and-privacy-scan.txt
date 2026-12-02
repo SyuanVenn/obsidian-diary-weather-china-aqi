@@ -1,0 +1,3 @@
+Checked 7 files, 35 internal links.
+Link errors: 0
+Sensitive hits: 0

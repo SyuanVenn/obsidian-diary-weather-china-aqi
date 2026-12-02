@@ -1,0 +1,11 @@
+{
+  "pid": 413113,
+  "startedAt": 1796232803579,
+  "provider": "agy",
+  "cwd": "/tmp/diary-p61-worker",
+  "contract": "/tmp/diary-p61-contract.md",
+  "evidenceDir": "/tmp/diary-p61-evidence",
+  "role": "worker",
+  "taskId": "P6.1",
+  "conversationId": null
+}
