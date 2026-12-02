@@ -3,7 +3,9 @@ import type { App, CachedMetadata, TAbstractFile } from "obsidian";
 import type { PluginSettings } from "../settings";
 import {
 	createBoundedFrontmatterSnapshot,
+	createBoundedFrontmatterSnapshotWithFields,
 	createBoundedValueSnapshot,
+	readVerifiedFrontmatterField,
 } from "./boundedSnapshot";
 import {
 	isFieldBlank,
@@ -67,18 +69,6 @@ interface PendingAutoFillEntry {
 	lastReason: string;
 	cancelTimer: () => void;
 	unsubscribeCancel: () => void;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-	if (typeof value !== "object" || value === null || Array.isArray(value)) {
-		return false;
-	}
-	const prototype = Object.getPrototypeOf(value);
-	return prototype === Object.prototype || prototype === null;
-}
-
-function hasOwn(target: object, key: string): boolean {
-	return Object.prototype.hasOwnProperty.call(target, key);
 }
 
 /** 将 autoFillDelayMs 钳位到受支持的静默观测窗口范围 [500, 5000]。 */
@@ -186,132 +176,188 @@ export function assessNoteAutoFillReadiness(
 	if (file.extension !== "md") {
 		return { status: "not-ready", reason: "not-markdown" };
 	}
-	if (!cache || !isPlainObject(cache.frontmatter)) {
+	if (!cache) {
 		return { status: "not-ready", reason: "missing-frontmatter" };
 	}
-	const snap = createBoundedFrontmatterSnapshot(cache.frontmatter);
-	if (!snap.ok) {
+	let rawFrontmatter: unknown;
+	try {
+		rawFrontmatter = cache.frontmatter;
+	} catch {
 		return { status: "not-ready", reason: "unsafe-frontmatter" };
 	}
-	const frontmatter = cache.frontmatter;
+	if (rawFrontmatter === undefined || rawFrontmatter === null) {
+		return { status: "not-ready", reason: "missing-frontmatter" };
+	}
+	const snap = createBoundedFrontmatterSnapshotWithFields(rawFrontmatter);
+	if (!snap.ok || !snap.topLevelCanonicals) {
+		return { status: "not-ready", reason: "unsafe-frontmatter" };
+	}
 
-	// 1. 日期事实：若 dateKey 非空，必须本身合法且不含模板标记，绝不静默回退文件名。
-	const rawDate = hasOwn(frontmatter, settings.dateKey)
-		? frontmatter[settings.dateKey]
-		: undefined;
-	let dateISO: string;
-	let dateSource: "frontmatter" | "filename";
-	if (!isFieldBlank(rawDate)) {
-		if (hasUnresolvedTemplateMarker(rawDate)) {
-			return { status: "not-ready", reason: "unresolved-template-date" };
-		}
-		const parsedDate = parseDateValue(rawDate);
-		if (!parsedDate) {
-			return { status: "not-ready", reason: "invalid-date-field" };
-		}
-		dateISO = parsedDate;
-		dateSource = "frontmatter";
-	} else {
-		const fromFilename = resolveFilenameDate(
-			file.basename,
-			settings.dateFormat,
+	try {
+		const frontmatter = rawFrontmatter as Record<string, unknown>;
+		const topLevelCanonicals = snap.topLevelCanonicals;
+
+		const dateRead = readVerifiedFrontmatterField(
+			frontmatter,
+			settings.dateKey,
+			topLevelCanonicals,
 		);
-		if (!fromFilename) {
-			return { status: "not-ready", reason: "missing-or-invalid-date" };
-		}
-		dateISO = fromFilename;
-		dateSource = "filename";
-	}
+		const locationRead = readVerifiedFrontmatterField(
+			frontmatter,
+			settings.locationKey,
+			topLevelCanonicals,
+		);
+		const weatherRead = readVerifiedFrontmatterField(
+			frontmatter,
+			settings.weatherKey,
+			topLevelCanonicals,
+		);
+		const aqiRead = readVerifiedFrontmatterField(
+			frontmatter,
+			settings.aqiKey,
+			topLevelCanonicals,
+		);
+		const provFieldRead = settings.provenanceEnabled
+			? readVerifiedFrontmatterField(
+					frontmatter,
+					settings.provenanceKey,
+					topLevelCanonicals,
+			  )
+			: null;
 
-	// 2. 地点事实：若 locationKey 非空，必须是合法非模板字符串；仅空白时允许 defaultCity。
-	const rawLocation = hasOwn(frontmatter, settings.locationKey)
-		? frontmatter[settings.locationKey]
-		: undefined;
-	let locationName: string;
-	let locationSource: "note" | "default";
-	if (!isFieldBlank(rawLocation)) {
-		if (typeof rawLocation !== "string") {
-			return { status: "not-ready", reason: "invalid-location-type" };
-		}
-		if (hasUnresolvedTemplateMarker(rawLocation)) {
-			return { status: "not-ready", reason: "unresolved-template-location" };
-		}
-		const trimmed = rawLocation.trim();
-		if (!trimmed || isForbiddenObjectKey(trimmed)) {
-			return { status: "not-ready", reason: "invalid-location" };
-		}
-		locationName = trimmed;
-		locationSource = "note";
-	} else {
-		const defaultCity = settings.defaultCity.trim();
-		if (!defaultCity) {
-			return { status: "not-ready", reason: "missing-location" };
-		}
 		if (
-			hasUnresolvedTemplateMarker(defaultCity) ||
-			isForbiddenObjectKey(defaultCity)
+			!dateRead.ok ||
+			!locationRead.ok ||
+			!weatherRead.ok ||
+			!aqiRead.ok ||
+			(provFieldRead !== null && !provFieldRead.ok)
 		) {
-			return { status: "not-ready", reason: "invalid-default-location" };
+			return { status: "not-ready", reason: "unsafe-frontmatter" };
 		}
-		locationName = defaultCity;
-		locationSource = "default";
-	}
 
-	// 3. 目标字段与来源字段：未解析模板标记或损坏来源不得就绪。
-	const rawWeather = hasOwn(frontmatter, settings.weatherKey)
-		? frontmatter[settings.weatherKey]
-		: undefined;
-	if (hasUnresolvedTemplateMarker(rawWeather)) {
-		return { status: "not-ready", reason: "unresolved-template-weather" };
-	}
-
-	const rawAqi = hasOwn(frontmatter, settings.aqiKey)
-		? frontmatter[settings.aqiKey]
-		: undefined;
-	if (hasUnresolvedTemplateMarker(rawAqi)) {
-		return { status: "not-ready", reason: "unresolved-template-aqi" };
-	}
-
-	if (settings.provenanceEnabled) {
-		const rawProv = hasOwn(frontmatter, settings.provenanceKey)
-			? frontmatter[settings.provenanceKey]
-			: undefined;
-		if (hasUnresolvedTemplateMarker(rawProv)) {
-			return { status: "not-ready", reason: "unresolved-template-provenance" };
+		// 1. 日期事实：若 dateKey 非空，必须本身合法且不含模板标记，绝不静默回退文件名。
+		const rawDate = dateRead.value;
+		let dateISO: string;
+		let dateSource: "frontmatter" | "filename";
+		if (!isFieldBlank(rawDate)) {
+			if (hasUnresolvedTemplateMarker(rawDate)) {
+				return { status: "not-ready", reason: "unresolved-template-date" };
+			}
+			const parsedDate = parseDateValue(rawDate);
+			if (!parsedDate) {
+				return { status: "not-ready", reason: "invalid-date-field" };
+			}
+			dateISO = parsedDate;
+			dateSource = "frontmatter";
+		} else {
+			const fromFilename = resolveFilenameDate(
+				file.basename,
+				settings.dateFormat,
+			);
+			if (!fromFilename) {
+				return { status: "not-ready", reason: "missing-or-invalid-date" };
+			}
+			dateISO = fromFilename;
+			dateSource = "filename";
 		}
-		if (rawProv !== undefined) {
-			const provRead = readProvenance(frontmatter, settings.provenanceKey);
-			if (provRead.kind !== "absent" && provRead.kind !== "plugin") {
-				return { status: "not-ready", reason: "invalid-provenance" };
+
+		// 2. 地点事实：若 locationKey 非空，必须是合法非模板字符串；仅空白时允许 defaultCity。
+		const rawLocation = locationRead.value;
+		let locationName: string;
+		let locationSource: "note" | "default";
+		if (!isFieldBlank(rawLocation)) {
+			if (typeof rawLocation !== "string") {
+				return { status: "not-ready", reason: "invalid-location-type" };
+			}
+			if (hasUnresolvedTemplateMarker(rawLocation)) {
+				return { status: "not-ready", reason: "unresolved-template-location" };
+			}
+			const trimmed = rawLocation.trim();
+			if (!trimmed || isForbiddenObjectKey(trimmed)) {
+				return { status: "not-ready", reason: "invalid-location" };
+			}
+			locationName = trimmed;
+			locationSource = "note";
+		} else {
+			const defaultCity = settings.defaultCity.trim();
+			if (!defaultCity) {
+				return { status: "not-ready", reason: "missing-location" };
+			}
+			if (
+				hasUnresolvedTemplateMarker(defaultCity) ||
+				isForbiddenObjectKey(defaultCity)
+			) {
+				return { status: "not-ready", reason: "invalid-default-location" };
+			}
+			locationName = defaultCity;
+			locationSource = "default";
+		}
+
+		// 3. 目标字段与来源字段：未解析模板标记或损坏来源不得就绪。
+		const rawWeather = weatherRead.value;
+		if (hasUnresolvedTemplateMarker(rawWeather)) {
+			return { status: "not-ready", reason: "unresolved-template-weather" };
+		}
+
+		const rawAqi = aqiRead.value;
+		if (hasUnresolvedTemplateMarker(rawAqi)) {
+			return { status: "not-ready", reason: "unresolved-template-aqi" };
+		}
+
+		if (provFieldRead !== null) {
+			const rawProv = provFieldRead.value;
+			if (hasUnresolvedTemplateMarker(rawProv)) {
+				return {
+					status: "not-ready",
+					reason: "unresolved-template-provenance",
+				};
+			}
+			if (rawProv !== undefined) {
+				const detachedProvContainer: Record<string, unknown> = {};
+				Object.defineProperty(detachedProvContainer, settings.provenanceKey, {
+					value: rawProv,
+					enumerable: true,
+					configurable: true,
+					writable: true,
+				});
+				const provRead = readProvenance(
+					detachedProvContainer,
+					settings.provenanceKey,
+				);
+				if (provRead.kind !== "absent" && provRead.kind !== "plugin") {
+					return { status: "not-ready", reason: "invalid-provenance" };
+				}
 			}
 		}
-	}
 
-	const needsWeather = isFieldBlank(rawWeather);
-	const needsAqi = isFieldBlank(rawAqi);
-	if (!needsWeather && !needsAqi) {
+		const needsWeather = isFieldBlank(rawWeather);
+		const needsAqi = isFieldBlank(rawAqi);
+		if (!needsWeather && !needsAqi) {
+			return {
+				status: "already-filled",
+				reason: "already-filled",
+				dateISO,
+				dateSource,
+				locationName,
+				locationSource,
+				needsWeather: false,
+				needsAqi: false,
+			};
+		}
+
 		return {
-			status: "already-filled",
-			reason: "already-filled",
+			status: "ready",
+			reason: "ready",
 			dateISO,
 			dateSource,
 			locationName,
 			locationSource,
-			needsWeather: false,
-			needsAqi: false,
+			needsWeather,
+			needsAqi,
 		};
+	} catch {
+		return { status: "not-ready", reason: "unsafe-frontmatter" };
 	}
-
-	return {
-		status: "ready",
-		reason: "ready",
-		dateISO,
-		dateSource,
-		locationName,
-		locationSource,
-		needsWeather,
-		needsAqi,
-	};
 }
 
 export function describeAutoFillSkipReason(reason: string): string {
@@ -458,13 +504,29 @@ export class AutoFillReadinessCoordinator {
 			return;
 		}
 
-		const snap = createBoundedFrontmatterSnapshot(cache?.frontmatter);
-		const canonical = snap.ok ? snap.canonical : null;
-		const assessment = assessNoteAutoFillReadiness(
-			file,
-			cache,
-			this.deps.getSettings(),
-		);
+		let canonical: string | null = null;
+		let assessment: AutoFillReadinessAssessment;
+		try {
+			const settings = this.deps.getSettings();
+			if (!cache) {
+				assessment = assessNoteAutoFillReadiness(file, cache, settings);
+			} else {
+				const rawFm = cache.frontmatter;
+				const snap = createBoundedFrontmatterSnapshot(rawFm);
+				assessment = assessNoteAutoFillReadiness(
+					file,
+					{ frontmatter: rawFm } as CachedMetadata,
+					settings,
+				);
+				canonical =
+					snap.ok && assessment.reason !== "unsafe-frontmatter"
+						? snap.canonical
+						: null;
+			}
+		} catch {
+			canonical = null;
+			assessment = { status: "not-ready", reason: "unsafe-frontmatter" };
+		}
 		const isFirstEvent = !entry.hasSeenMetadataChanged;
 		const factsChanged =
 			isFirstEvent ||
@@ -597,18 +659,37 @@ export class AutoFillReadinessCoordinator {
 			return;
 		}
 
-		const latestCache = this.deps.app.metadataCache.getFileCache(entry.file);
-		const latestSnap = createBoundedFrontmatterSnapshot(
-			latestCache?.frontmatter,
-		);
-		const latestCanonical = latestSnap.ok ? latestSnap.canonical : null;
-		const latestAssessment = assessNoteAutoFillReadiness(
-			entry.file,
-			latestCache,
-			this.deps.getSettings(),
-		);
+		let latestSnapOk = false;
+		let latestCanonical: string | null = null;
+		let latestAssessment: AutoFillReadinessAssessment;
+		try {
+			const settings = this.deps.getSettings();
+			const latestCache = this.deps.app.metadataCache.getFileCache(entry.file);
+			if (!latestCache) {
+				latestAssessment = assessNoteAutoFillReadiness(
+					entry.file,
+					latestCache,
+					settings,
+				);
+			} else {
+				const latestRawFm = latestCache.frontmatter;
+				const latestSnap = createBoundedFrontmatterSnapshot(latestRawFm);
+				latestAssessment = assessNoteAutoFillReadiness(
+					entry.file,
+					{ frontmatter: latestRawFm } as CachedMetadata,
+					settings,
+				);
+				latestSnapOk =
+					latestSnap.ok && latestAssessment.reason !== "unsafe-frontmatter";
+				latestCanonical = latestSnapOk ? latestSnap.canonical : null;
+			}
+		} catch {
+			latestSnapOk = false;
+			latestCanonical = null;
+			latestAssessment = { status: "not-ready", reason: "unsafe-frontmatter" };
+		}
 
-		if (!latestSnap.ok || latestCanonical === null) {
+		if (!latestSnapOk || latestCanonical === null) {
 			entry.lastFrontmatterCanonical = null;
 			entry.lastRelevantChangeAt = now;
 			entry.lastStatus = latestAssessment.status;

@@ -1,14 +1,16 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
+import type { CachedMetadata } from "obsidian";
 import {
 	computeBatchEstimateSummary,
 	planBatchFill,
+	revalidateBatchRowFrontmatter,
 	revalidateBatchRowPrecondition,
 	validateBatchCityResolution,
 } from "../src/core/batchPlanner";
 import type { BatchRowPrecondition } from "../src/core/batchPlanner";
 import { TaskLifecycleManager } from "../src/core/taskLifecycle";
-import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER } from "../src/types";
+import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER, PROVENANCE_WRITER_VERSION } from "../src/types";
 import { FakeClock, installWindow } from "./harness/clock";
 import { SHANGHAI, TestRequests, testSettings } from "./harness/fixtures";
 import { SyntheticVault } from "./harness/syntheticVault";
@@ -451,6 +453,172 @@ test("validateBatchCityResolution enforces alias match, full identity+timezone i
 			config: planRes.plan.config,
 			precondition: rowPre,
 			batchResolvedCities: batchMap,
+		}),
+		null,
+	);
+});
+
+test("planBatchFill and revalidator fail closed on Proxy traps, throwing cache/field getters, and 2nd-read drift while continuing valid rows", async () => {
+	const clock = new FakeClock(Date.UTC(2024, 0, 10, 12, 0, 0));
+	installWindow(clock);
+	const requests = new TestRequests();
+	requests.install();
+	requests.handler = async () => {
+		throw new Error("Network must never be called during planning");
+	};
+
+	const vault = new SyntheticVault();
+	const good1 = vault.createFile("日记/2024-01-01.md", { 日期: "2024-01-01", 地点: "上海" });
+	const badGetCache = vault.createFile("日记/2024-01-02.md", {});
+	const badCacheGetter = vault.createFile("日记/2024-01-03.md", {});
+	const badRootProxy = vault.createFile("日记/2024-01-04.md", {});
+	const badSecondRead = vault.createFile("日记/2024-01-05.md", {});
+	const badNestedProv = vault.createFile("日记/2024-01-06.md", {});
+	const badValueDrift = vault.createFile("日记/2024-01-07.md", {});
+	const good2 = vault.createFile("日记/2024-01-08.md", { 日期: "2024-01-08", 地点: "上海" });
+
+	const app = vault.createApp();
+	let processCalls = 0;
+	const origProcess = app.fileManager.processFrontMatter;
+	app.fileManager.processFrontMatter = async (...args) => {
+		processCalls++;
+		return origProcess(...args);
+	};
+
+	const throwingCacheGetter = {} as CachedMetadata;
+	Object.defineProperty(throwingCacheGetter, "frontmatter", {
+		enumerable: true,
+		get() {
+			throw new Error("cache.frontmatter getter boom");
+		},
+	});
+	const rootProtoProxy = new Proxy({}, { getPrototypeOf() { throw new Error("root proto boom"); } });
+
+	let secondGets = 0;
+	const secondBoomFm: Record<string, unknown> = { 地点: "上海" };
+	Object.defineProperty(secondBoomFm, "日期", {
+		enumerable: true,
+		get() {
+			secondGets++;
+			if (secondGets > 1) {
+				throw new Error("planner second date getter boom");
+			}
+			return "2024-01-05";
+		},
+	});
+
+	const nestedProvProxy = new Proxy(
+		{
+			schemaVersion: CURRENT_PROVENANCE_SCHEMA,
+			writer: PROVENANCE_WRITER,
+			writerVersion: PROVENANCE_WRITER_VERSION,
+		},
+		{
+			ownKeys() {
+				throw new Error("nested provenance ownKeys boom");
+			},
+		},
+	);
+
+	let driftGets = 0;
+	const driftFm: Record<string, unknown> = { 地点: "上海" };
+	Object.defineProperty(driftFm, "日期", {
+		enumerable: true,
+		get() {
+			driftGets++;
+			return driftGets === 1 ? "2024-01-07" : "2024-01-09";
+		},
+	});
+
+	const origGetFileCache = app.metadataCache.getFileCache.bind(app.metadataCache);
+	app.metadataCache.getFileCache = (file) => {
+		if (file === badGetCache) {
+			throw new Error("getFileCache boom");
+		}
+		if (file === badCacheGetter) {
+			return throwingCacheGetter;
+		}
+		if (file === badRootProxy) {
+			return { frontmatter: rootProtoProxy } as CachedMetadata;
+		}
+		if (file === badSecondRead) {
+			return { frontmatter: secondBoomFm } as CachedMetadata;
+		}
+		if (file === badNestedProv) {
+			return {
+				frontmatter: { 日期: "2024-01-06", 地点: "上海", diary_weather_meta: nestedProvProxy },
+			} as CachedMetadata;
+		}
+		if (file === badValueDrift) {
+			return { frontmatter: driftFm } as CachedMetadata;
+		}
+		return origGetFileCache(file);
+	};
+
+	const settings = testSettings({ diaryFolder: "日记", provenanceEnabled: true });
+	const lifecycle = new TaskLifecycleManager();
+	const gen = lifecycle.startGeneration();
+	const res = await planBatchFill({
+		app,
+		settings,
+		getSettingsVersion: () => 1,
+		generation: gen,
+	});
+
+	assert.equal(res.status, "ready");
+	if (res.status !== "ready") return;
+	assert.equal(requests.calls.length, 0);
+	assert.equal(processCalls, 0);
+	assert.equal(res.plan.rows.length, 8);
+
+	const byPath = new Map(res.plan.rows.map((r) => [r.path, r]));
+	assert.equal(byPath.get(good1.path)?.disposition, "eligible");
+	assert.equal(byPath.get(good2.path)?.disposition, "eligible");
+	for (const badFile of [badGetCache, badCacheGetter, badRootProxy, badSecondRead, badNestedProv, badValueDrift]) {
+		const row = byPath.get(badFile.path);
+		assert.equal(row?.disposition, "conflict");
+		assert.equal(row?.eligible, false);
+		assert.equal(row?.reasonCode, "unsafe-frontmatter");
+	}
+
+	// Revalidator fail-closed checks on dynamic Proxy / throwing getter frontmatter
+	const goodPre = byPath.get(good1.path)!.precondition!;
+	assert.notEqual(
+		revalidateBatchRowFrontmatter(rootProtoProxy as Record<string, unknown>, res.plan.config, goodPre),
+		null,
+	);
+	let revalSecondGets = 0;
+	const revalSecondBoomFm: Record<string, unknown> = { 地点: "上海" };
+	Object.defineProperty(revalSecondBoomFm, "日期", {
+		enumerable: true,
+		get() {
+			revalSecondGets++;
+			if (revalSecondGets > 1) {
+				throw new Error("revalidator second getter boom");
+			}
+			return "2024-01-01";
+		},
+	});
+	assert.notEqual(
+		revalidateBatchRowFrontmatter(revalSecondBoomFm, res.plan.config, goodPre),
+		null,
+	);
+	assert.notEqual(
+		revalidateBatchRowFrontmatter(
+			{ 日期: "2024-01-01", 地点: "上海", diary_weather_meta: nestedProvProxy },
+			res.plan.config,
+			goodPre,
+		),
+		null,
+	);
+	assert.notEqual(
+		revalidateBatchRowPrecondition({
+			app,
+			settings,
+			settingsVersion: 1,
+			config: res.plan.config,
+			precondition: { ...goodPre, file: badGetCache, path: badGetCache.path, basename: badGetCache.basename },
+			batchResolvedCities: new Map(),
 		}),
 		null,
 	);

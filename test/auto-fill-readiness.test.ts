@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import type { CachedMetadata, TFile } from "obsidian";
+import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER, PROVENANCE_WRITER_VERSION } from "../src/types";
 import {
 	AUTO_FILL_MAX_ABSOLUTE_DEADLINE_MS,
 	AUTO_FILL_MIN_ABSOLUTE_DEADLINE_MS,
@@ -491,4 +492,242 @@ test("boundedSnapshot covers root Proxy traps without throwing and enforces budg
 	// Exact char boundary check (UTF-16 code units)
 	assert.equal(createBoundedValueSnapshot("abc", { maxChars: 5 }).ok, true);
 	assert.equal(createBoundedValueSnapshot("abcd", { maxChars: 5 }).status, "size-limit");
+});
+
+test("assessNoteAutoFillReadiness fails closed on root/nested Proxy traps, throwing getters, and 2nd-read drift", () => {
+	const clock = new FakeClock(Date.UTC(2024, 0, 2, 12, 0, 0));
+	installWindow(clock);
+	const vault = new SyntheticVault();
+	const f1 = vault.createFile("日记/2024-01-05.md", {});
+	const settings = testSettings({ diaryFolder: "日记", provenanceEnabled: true });
+
+	// Absent frontmatter keeps missing-frontmatter
+	assert.equal(assessNoteAutoFillReadiness(f1, null, settings).reason, "missing-frontmatter");
+	assert.equal(
+		assessNoteAutoFillReadiness(f1, { frontmatter: undefined } as CachedMetadata, settings).reason,
+		"missing-frontmatter",
+	);
+
+	// Throwing cache.frontmatter getter
+	const throwingCache = {} as CachedMetadata;
+	Object.defineProperty(throwingCache, "frontmatter", {
+		enumerable: true,
+		get() {
+			throw new Error("cache.frontmatter getter boom");
+		},
+	});
+	const getterRes = assessNoteAutoFillReadiness(f1, throwingCache, settings);
+	assert.equal(getterRes.status, "not-ready");
+	assert.equal(getterRes.reason, "unsafe-frontmatter");
+
+	// Root Proxy traps (getPrototypeOf, ownKeys, get)
+	for (const proxyFm of [
+		new Proxy({}, { getPrototypeOf() { throw new Error("root proto boom"); } }),
+		new Proxy({}, { ownKeys() { throw new Error("root ownKeys boom"); } }),
+		new Proxy({ 日期: "2024-01-05" }, { get() { throw new Error("root get boom"); } }),
+	]) {
+		const res = assessNoteAutoFillReadiness(f1, { frontmatter: proxyFm } as CachedMetadata, settings);
+		assert.equal(res.status, "not-ready");
+		assert.equal(res.reason, "unsafe-frontmatter");
+	}
+
+	// Nested Proxy inside provenance object
+	const nestedProvProxy = new Proxy(
+		{
+			schemaVersion: CURRENT_PROVENANCE_SCHEMA,
+			writer: PROVENANCE_WRITER,
+			writerVersion: PROVENANCE_WRITER_VERSION,
+		},
+		{
+			getPrototypeOf() {
+				throw new Error("nested prov proto boom");
+			},
+		},
+	);
+	const nestedRes = assessNoteAutoFillReadiness(
+		f1,
+		{ frontmatter: { 日期: "2024-01-05", 地点: "上海", diary_weather_meta: nestedProvProxy } } as CachedMetadata,
+		settings,
+	);
+	assert.equal(nestedRes.status, "not-ready");
+	assert.equal(nestedRes.reason, "unsafe-frontmatter");
+
+	// Field getter throwing on 2nd read (after snapshot succeeds on 1st read)
+	let secondReadGets = 0;
+	const secondBoomFm: Record<string, unknown> = { 地点: "上海" };
+	Object.defineProperty(secondBoomFm, "日期", {
+		enumerable: true,
+		get() {
+			secondReadGets++;
+			if (secondReadGets > 1) {
+				throw new Error("second date getter boom");
+			}
+			return "2024-01-05";
+		},
+	});
+	const secondBoomRes = assessNoteAutoFillReadiness(f1, { frontmatter: secondBoomFm } as CachedMetadata, settings);
+	assert.equal(secondBoomRes.status, "not-ready");
+	assert.equal(secondBoomRes.reason, "unsafe-frontmatter");
+
+	// Non-throwing 2nd-read value drift (no reread-after-validation gap)
+	let driftGets = 0;
+	const driftFm: Record<string, unknown> = { 地点: "上海" };
+	Object.defineProperty(driftFm, "日期", {
+		enumerable: true,
+		get() {
+			driftGets++;
+			return driftGets === 1 ? "2024-01-05" : "2024-01-06";
+		},
+	});
+	const driftRes = assessNoteAutoFillReadiness(f1, { frontmatter: driftFm } as CachedMetadata, settings);
+	assert.equal(driftRes.status, "not-ready");
+	assert.equal(driftRes.reason, "unsafe-frontmatter");
+});
+
+test("AutoFillReadinessCoordinator handles unsafe metadata/timer throws, recovers on valid metadata, and cleans up on cancel/timeout", async () => {
+	const clock = new FakeClock(Date.UTC(2024, 0, 10, 12, 0, 0));
+	installWindow(clock);
+	const settings = testSettings({ diaryFolder: "日记", autoFillOnCreate: true, autoFillDelayMs: 1000 });
+	const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+	// 1. Unsafe metadata event recovers on subsequent valid metadata event before deadline
+	{
+		const vault = new SyntheticVault();
+		const f1 = vault.createFile("日记/2024-01-05.md", {});
+		const app = vault.createApp();
+		const lifecycle = new TaskLifecycleManager();
+		lifecycle.startGeneration();
+		const dispatched: string[] = [];
+		const skipped: Array<{ path: string; reason: string }> = [];
+		const coordinator = new AutoFillReadinessCoordinator({
+			app,
+			lifecycle,
+			getSettings: () => settings,
+			getSettingsVersion: () => 1,
+			hasSettingsIssues: () => false,
+			getDiaryFolderPath: () => "日记",
+			onDispatch: async (file) => {
+				dispatched.push(file.path);
+			},
+			onSkip: (file, reason) => {
+				skipped.push({ path: file.path, reason });
+			},
+		});
+
+		const rootProtoProxy = new Proxy({}, { getPrototypeOf() { throw new Error("root proto boom"); } });
+		coordinator.handleCreate(f1);
+		coordinator.handleMetadataChanged(f1, "", { frontmatter: rootProtoProxy } as CachedMetadata);
+		assert.equal(coordinator.pendingCount(), 1);
+
+		// Now valid metadata arrives before deadline
+		clock.advance(500);
+		vault.setFrontmatter(f1.path, { 日期: "2024-01-05", 地点: "上海" });
+		coordinator.handleMetadataChanged(f1, "", vault.getFileCache(f1));
+		clock.advance(1000);
+		await tick();
+		assert.deepEqual(dispatched, ["日记/2024-01-05.md"]);
+		assert.deepEqual(skipped, []);
+		assert.equal(coordinator.pendingCount(), 0);
+		assert.equal(clock.pendingTimers(), 0);
+		assert.equal(lifecycle.activeTaskCount(), 0);
+		coordinator.reset();
+	}
+
+	// 2. Timer wake after previously valid event when getFileCache / cache.frontmatter throws -> skips cleanly at deadline
+	{
+		const vault = new SyntheticVault();
+		const f1 = vault.createFile("日记/2024-01-06.md", { 日期: "2024-01-06", 地点: "上海" });
+		const app = vault.createApp();
+		const lifecycle = new TaskLifecycleManager();
+		lifecycle.startGeneration();
+		const dispatched: string[] = [];
+		const skipped: Array<{ path: string; reason: string }> = [];
+		const coordinator = new AutoFillReadinessCoordinator({
+			app,
+			lifecycle,
+			getSettings: () => settings,
+			getSettingsVersion: () => 1,
+			hasSettingsIssues: () => false,
+			getDiaryFolderPath: () => "日记",
+			onDispatch: async (file) => {
+				dispatched.push(file.path);
+			},
+			onSkip: (file, reason) => {
+				skipped.push({ path: file.path, reason });
+			},
+		});
+
+		coordinator.handleCreate(f1);
+		coordinator.handleMetadataChanged(f1, "", vault.getFileCache(f1));
+
+		// Before quiet wake fires, metadataCache.getFileCache throws
+		app.metadataCache.getFileCache = () => {
+			throw new Error("getFileCache boom on wake");
+		};
+		clock.advance(1000);
+		await tick();
+		assert.deepEqual(dispatched, []);
+		assert.equal(coordinator.pendingCount(), 1);
+
+		// Swap to throwing cache.frontmatter getter and advance to absolute deadline -> must skip with unsafe-frontmatter
+		const throwingCache = {} as CachedMetadata;
+		Object.defineProperty(throwingCache, "frontmatter", {
+			enumerable: true,
+			get() {
+				throw new Error("wake frontmatter getter boom");
+			},
+		});
+		app.metadataCache.getFileCache = () => throwingCache;
+		clock.advance(AUTO_FILL_MAX_ABSOLUTE_DEADLINE_MS);
+		await tick();
+		assert.deepEqual(dispatched, []);
+		assert.deepEqual(skipped, [{ path: f1.path, reason: "unsafe-frontmatter" }]);
+		assert.equal(coordinator.pendingCount(), 0);
+		assert.equal(clock.pendingTimers(), 0);
+		assert.equal(lifecycle.activeTaskCount(), 0);
+		coordinator.reset();
+	}
+
+	// 3. Cancellation/unload cleanup while pending after unsafe metadata event
+	{
+		const vault = new SyntheticVault();
+		const f1 = vault.createFile("日记/2024-01-07.md", {});
+		const app = vault.createApp();
+		const lifecycle = new TaskLifecycleManager();
+		lifecycle.startGeneration();
+		const dispatched: string[] = [];
+		const coordinator = new AutoFillReadinessCoordinator({
+			app,
+			lifecycle,
+			getSettings: () => settings,
+			getSettingsVersion: () => 1,
+			hasSettingsIssues: () => false,
+			getDiaryFolderPath: () => "日记",
+			onDispatch: async (file) => {
+				dispatched.push(file.path);
+			},
+		});
+
+		const throwingCache = {} as CachedMetadata;
+		Object.defineProperty(throwingCache, "frontmatter", {
+			enumerable: true,
+			get() {
+				throw new Error("event frontmatter getter boom");
+			},
+		});
+		coordinator.handleCreate(f1);
+		coordinator.handleMetadataChanged(f1, "", throwingCache);
+		assert.equal(coordinator.pendingCount(), 1);
+		assert.equal(clock.pendingTimers(), 1);
+
+		coordinator.invalidatePending("user-cancelled");
+		lifecycle.invalidateAndUnload();
+		coordinator.reset();
+		clock.advance(AUTO_FILL_MAX_ABSOLUTE_DEADLINE_MS + 1000);
+		await tick();
+		assert.deepEqual(dispatched, []);
+		assert.equal(coordinator.pendingCount(), 0);
+		assert.equal(clock.pendingTimers(), 0);
+		assert.equal(lifecycle.activeTaskCount(), 0);
+	}
 });

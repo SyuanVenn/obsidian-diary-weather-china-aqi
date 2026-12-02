@@ -30,7 +30,7 @@ This document defines the metadata-driven automatic-create readiness contract in
 Readiness uses **no network or geocoding** and requires **all** of the following:
 
 1. **Actual `metadataCache` `"changed"` event**: A non-null `getFileCache(file)` without at least one observed `"changed"` event for that newly created `TFile` never triggers dispatch and times out at `deadlineAt`.
-2. **Valid Frontmatter metadata object**: `cache` and `cache.frontmatter` must be present and a plain object (`missing-frontmatter` otherwise).
+2. **Valid Frontmatter metadata object**: `cache` and `cache.frontmatter` must be present (`missing-frontmatter` when absent/`null`/`undefined`) and a safe, bounded plain object (`unsafe-frontmatter` if non-plain, Proxy/getter throws, reread drift occurs, or snapshot bounds are exceeded).
 3. **Date fact**:
    - If `frontmatter[dateKey]` is non-blank: must not match unresolved template markers (`{{`, `}}`, `<%`, `%>`, `${`) and must parse via `parseDateValue()` (`YYYY-MM-DD`, `ISO_8601`, or valid `Date`). Invalid/unresolved `dateKey` **never** falls back to `file.basename`.
    - If `frontmatter[dateKey]` is blank/absent: `file.basename` must strictly parse under `settings.dateFormat`.
