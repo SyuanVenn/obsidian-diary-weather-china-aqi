@@ -239,3 +239,9 @@ REPAIR-004 的 0deeb2b/4025c84 候选在 pending rollback 时延迟 saveSettings
 
 
 R004-P1 最终处置：85f7faf 将设置版本失效移到回滚屏障等待之前，经[第三轮独立 QA](evidence/repair-004/attempt-3/qa/verdict.json) PASS。190 项测试、27 项顺序探针、5 项版本时机探针及 8 项新独立反例通过。3e8ecda 集成后干净安装/类型检查/测试/构建全部通过，产物哈希与候选一致。失败候选从未集成；该 P1 已关闭。
+
+## P4.2 独立审查发现（候选未集成）
+
+- **P4.2-QA-B1 / OPEN、阻断 P4.2**：候选 `4c3d65a` 对已知 provenance 字段校验不完整，错误时间、错误 optional 类型及不一致 source/coverage 可被认作插件所有，并被普通填充/归档覆盖。独立 7 项反例失败，项目 254 项及独立 13 项正常路径通过；以反例为准，未通过验收、未集成。
+- 证据：[独立审查](evidence/p4-2/qa/verdict.json)、[失败反例](evidence/p4-2/qa/independent/adversarial.txt)。已发第 1 轮定向返工（attempt 2）；修复后须独立重审完整候选。
+- **P4.2-QA-N1–N4**：AQI 无效开关、既有字段新增长度限制、adopted-match 信任标记及空地点处理一并按原权限范围复核。未以候选内部问题替代已通过基线的状态。
