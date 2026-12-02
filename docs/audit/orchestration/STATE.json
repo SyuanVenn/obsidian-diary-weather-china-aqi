@@ -240,7 +240,7 @@
       "rework_round": 1
     },
     "P4.3": {
-      "status": "BLOCKED",
+      "status": "VERIFYING",
       "depends_on": [
         "P4.2"
       ],
@@ -254,18 +254,18 @@
         "docs/audit/evidence/p4-3/qa/contract.md",
         "docs/audit/evidence/p4-3/qa/agy/contract.md",
         "docs/audit/evidence/p4-3/qa/agy/provider-recovery.json",
-        "docs/audit/evidence/p4-3/qa/agy/authentication-blocker.json"
+        "docs/audit/evidence/p4-3/qa/agy/authentication-blocker.json",
+        "docs/audit/evidence/p4-3/qa/agy-retry/contract.md"
       ],
-      "blockers": [
-        "AUTH-AGY: Claude reviewer HTTP402; authorized AGY fallback requires local login, both fresh/resumed sessions timed out; no independent verdict."
-      ],
+      "blockers": [],
       "worker_session": "3828ee48",
       "worktree": "/tmp/diary-p43-worker",
-      "qa_session": "agy:303951",
+      "qa_session": "agy:311186",
       "qa_worktree": "/tmp/diary-p43-qa",
       "qa_provider": "agy",
-      "qa_evidence_dir": "/tmp/diary-p43-qa-agy-evidence",
-      "previous_qa_session": "007da02a"
+      "qa_evidence_dir": "/tmp/diary-p43-qa-agy-retry-evidence",
+      "previous_qa_session": "007da02a",
+      "qa_conversation_id": "b8f2a6b3-a95f-4533-9f76-7af0e60b60e6"
     },
     "G4": {
       "status": "PENDING",
@@ -575,7 +575,7 @@
     "model_selection": "Inherit provider defaults; no override requested."
   },
   "automation_supervisor": {
-    "status": "WAITING_HUMAN",
+    "status": "RUNNING",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -583,33 +583,36 @@
     "target_thread": "01a234b4-cb09-7460-abaa-0b4e059389d8",
     "purpose": "Monitor actual Codex five-hour usage limit, resume same thread after exhausted window resets; do not duplicate workers",
     "authorization": "User: 我去睡觉了 交给你了 弄个小agy监控一下五小时限制 重置了就继续工作。",
-    "daemon_pid": 286035,
-    "inhibitor_pid": 286032,
+    "daemon_pid": 311723,
+    "inhibitor_pid": 311712,
     "interval_seconds": 45,
     "reset_buffer_seconds": 60,
-    "reset_timestamp": 1796204775,
-    "primary_used_percent": 81,
+    "reset_timestamp": 1796215299,
+    "primary_used_percent": 1,
     "tests": "13/13 deterministic tests PASS; independent root review",
     "evidence": "docs/audit/evidence/automation-supervisor/root-deployment.md",
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "WAITING_HUMAN",
-      "daemon_pid": 300696,
+      "status": "RUNNING",
+      "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "p43-qa-agy-1796195857293",
+      "watch_id": "p43-qa-agy-login-1796197360209",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
-      "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified"
+      "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
+      "agy_exit_watch_pid": 311855
     }
   },
   "human_gate": {
-    "active": true,
+    "active": false,
     "id": "AUTH-AGY",
     "reason": "Independent review cannot continue until local AGY login is restored",
     "required_action": "Log in to AGY locally then request continuation",
-    "scope": "P4.3 and dependent phases; no code PASS/integration claimed"
+    "scope": "P4.3 and dependent phases; no code PASS/integration claimed",
+    "resolved_by": "User logged in and requested continuation; AGY observed reading evidence",
+    "resolved_on": "2026-12-02T07:43:18.883Z"
   }
 }
