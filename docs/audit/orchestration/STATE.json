@@ -240,16 +240,20 @@
       "rework_round": 1
     },
     "P4.3": {
-      "status": "READY",
+      "status": "RUNNING",
       "depends_on": [
         "P4.2"
       ],
-      "attempts": 0,
-      "base_sha": null,
+      "attempts": 1,
+      "base_sha": "05f8f96e6d8e0c4b5c64e7dd876e8e35b957980a",
       "candidate_sha": null,
       "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "docs/audit/evidence/p4-3/contract.md"
+      ],
+      "blockers": [],
+      "worker_session": "3828ee48",
+      "worktree": "/tmp/diary-p43-worker"
     },
     "G4": {
       "status": "PENDING",
