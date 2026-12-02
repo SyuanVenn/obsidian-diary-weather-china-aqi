@@ -240,7 +240,7 @@
       "rework_round": 1
     },
     "P4.3": {
-      "status": "VERIFYING",
+      "status": "BLOCKED",
       "depends_on": [
         "P4.2"
       ],
@@ -253,12 +253,15 @@
         "docs/audit/evidence/p4-3/worker/result.json",
         "docs/audit/evidence/p4-3/qa/contract.md",
         "docs/audit/evidence/p4-3/qa/agy/contract.md",
-        "docs/audit/evidence/p4-3/qa/agy/provider-recovery.json"
+        "docs/audit/evidence/p4-3/qa/agy/provider-recovery.json",
+        "docs/audit/evidence/p4-3/qa/agy/authentication-blocker.json"
       ],
-      "blockers": [],
+      "blockers": [
+        "AUTH-AGY: Claude reviewer HTTP402; authorized AGY fallback requires local login, both fresh/resumed sessions timed out; no independent verdict."
+      ],
       "worker_session": "3828ee48",
       "worktree": "/tmp/diary-p43-worker",
-      "qa_session": "agy:303019",
+      "qa_session": "agy:303951",
       "qa_worktree": "/tmp/diary-p43-qa",
       "qa_provider": "agy",
       "qa_evidence_dir": "/tmp/diary-p43-qa-agy-evidence",
@@ -572,7 +575,7 @@
     "model_selection": "Inherit provider defaults; no override requested."
   },
   "automation_supervisor": {
-    "status": "RUNNING",
+    "status": "WAITING_HUMAN",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -591,7 +594,7 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "RUNNING",
+      "status": "WAITING_HUMAN",
       "daemon_pid": 300696,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
@@ -601,5 +604,12 @@
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified"
     }
+  },
+  "human_gate": {
+    "active": true,
+    "id": "AUTH-AGY",
+    "reason": "Independent review cannot continue until local AGY login is restored",
+    "required_action": "Log in to AGY locally then request continuation",
+    "scope": "P4.3 and dependent phases; no code PASS/integration claimed"
   }
 }
