@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "daemon": {
+    "pid": 286035,
+    "running": true,
+    "startedAtMs": 1796193431643,
+    "lastPollAtMs": 1796193431643,
+    "stoppedAtMs": null,
+    "stopReason": null
+  },
+  "reader": {
+    "inode": 856514,
+    "dev": 46,
+    "offset": 7371169,
+    "sourceMissing": false,
+    "malformedLines": 0
+  },
+  "latestQuota": {
+    "observedAtMs": 1796193431645,
+    "eventTsMs": 1796193431618,
+    "eventTimestamp": "2026-12-02T06:37:11.618Z",
+    "primary": {
+      "usedPercent": 81,
+      "resetsAt": 1796204775,
+      "windowMinutes": 300
+    },
+    "secondary": {
+      "usedPercent": 13,
+      "resetsAt": 1796791575,
+      "windowMinutes": 10080
+    },
+    "rateLimitReachedType": null
+  },
+  "activeArm": null,
+  "wokenResets": {},
+  "requestFileDigestSeen": null,
+  "lastInvalidRequestDigest": null,
+  "lastStopEvaluation": {
+    "atMs": 1796193431644,
+    "shouldStop": false,
+    "reason": "active_tasks_present",
+    "details": {
+      "activeTasks": [
+        {
+          "taskId": "P4.2",
+          "status": "VERIFYING"
+        }
+      ]
+    }
+  }
+}

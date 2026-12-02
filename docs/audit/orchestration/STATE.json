@@ -556,13 +556,22 @@
     "model_selection": "Inherit provider defaults; no override requested."
   },
   "automation_supervisor": {
-    "status": "SETTING_UP",
+    "status": "RUNNING",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
     "runtime": "/tmp/diary-agy-supervisor",
     "target_thread": "01a234b4-cb09-7460-abaa-0b4e059389d8",
     "purpose": "Monitor actual Codex five-hour usage limit, resume same thread after exhausted window resets; do not duplicate workers",
-    "authorization": "User: 我去睡觉了 交给你了 弄个小agy监控一下五小时限制 重置了就继续工作。"
+    "authorization": "User: 我去睡觉了 交给你了 弄个小agy监控一下五小时限制 重置了就继续工作。",
+    "daemon_pid": 286035,
+    "inhibitor_pid": 286032,
+    "interval_seconds": 45,
+    "reset_buffer_seconds": 60,
+    "reset_timestamp": 1796204775,
+    "primary_used_percent": 81,
+    "tests": "13/13 deterministic tests PASS; independent root review",
+    "evidence": "docs/audit/evidence/automation-supervisor/root-deployment.md",
+    "actual_reset_resume_observed": false
   }
 }

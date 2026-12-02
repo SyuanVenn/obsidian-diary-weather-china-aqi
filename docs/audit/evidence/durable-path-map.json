@@ -23,6 +23,11 @@
     "/tmp/diary-repair004-qa2-evidence": "docs/audit/evidence/repair-004/attempt-2/qa",
     "/tmp/diary-repair004-w3-evidence": "docs/audit/evidence/repair-004/attempt-3/worker",
     "/tmp/diary-repair004-qa3-evidence": "docs/audit/evidence/repair-004/attempt-3/qa",
-    "/tmp/diary-repair004-integration-evidence": "docs/audit/evidence/repair-004/integration"
+    "/tmp/diary-repair004-integration-evidence": "docs/audit/evidence/repair-004/integration",
+    "/tmp/diary-p42-evidence": "docs/audit/evidence/p4-2/worker",
+    "/tmp/diary-p42-qa-evidence": "docs/audit/evidence/p4-2/qa",
+    "/tmp/diary-p42-r1-evidence": "docs/audit/evidence/p4-2/attempt-2/worker",
+    "/tmp/diary-p42-qa2-evidence": "docs/audit/evidence/p4-2/attempt-2/qa",
+    "/tmp/diary-agy-supervisor": "docs/audit/evidence/automation-supervisor"
   }
 }

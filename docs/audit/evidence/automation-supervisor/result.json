@@ -1,0 +1,46 @@
+{
+  "status": "CANDIDATE_READY_FOR_REVIEW",
+  "daemon_started": false,
+  "daemon_pid": null,
+  "target_thread_id": "01a234b4-cb09-7460-abaa-0b4e059389d8",
+  "authoritative_jsonl": "/home/primeverose/.codex/sessions/2026/12/02/rollout-2026-12-02T11-03-13-01a234b4-cb09-7460-abaa-0b4e059389d8.jsonl",
+  "integration_state_path": "/tmp/diary-g02.Was4HG/integration/docs/audit/orchestration/STATE.json",
+  "workspace_dir": "/tmp/diary-agy-supervisor",
+  "deliverables": {
+    "monitor": "/tmp/diary-agy-supervisor/monitor.mjs",
+    "config": "/tmp/diary-agy-supervisor/config.json",
+    "state": "/tmp/diary-agy-supervisor/state.json",
+    "events": "/tmp/diary-agy-supervisor/events.jsonl",
+    "pid": "/tmp/diary-agy-supervisor/daemon.pid (not created; daemon not started)",
+    "tests": "/tmp/diary-agy-supervisor/monitor.test.mjs",
+    "test_log": "/tmp/diary-agy-supervisor/tests.txt",
+    "root_review_test": "/tmp/diary-agy-supervisor/root-review.test.mjs",
+    "root_review_after_log": "/tmp/diary-agy-supervisor/root-review-after.txt",
+    "report": "/tmp/diary-agy-supervisor/report.md",
+    "result": "/tmp/diary-agy-supervisor/result.json"
+  },
+  "root_review_fix": {
+    "issue": "task_complete/task_started previously cleared usage_limit_error arm without fresh below-100% quota evidence",
+    "resolution": "Removed task_complete/task_started arm clearing in processJsonlLine; added parseCliArgs and --config path validation",
+    "root_test_passed": true
+  },
+  "verification": {
+    "command": "node --test --test-reporter=spec /tmp/diary-agy-supervisor/monitor.test.mjs /tmp/diary-agy-supervisor/root-review.test.mjs",
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "root_review_command": "node --test --test-reporter=spec /tmp/diary-agy-supervisor/root-review.test.mjs",
+    "root_review_passed": 1,
+    "root_review_failed": 0
+  },
+  "constraints_verified": {
+    "no_test_continuation_sent": true,
+    "no_project_code_or_state_modified": true,
+    "no_credentials_or_vault_touched": true,
+    "no_publish_or_push": true,
+    "no_detached_launch_attempted_after_review_directive": true
+  },
+  "limitations": [
+    "Host machine must remain awake (no reboot, suspend, or hibernation); /tmp/diary-agy-supervisor is volatile across reboots and no systemd unit was installed."
+  ]
+}
