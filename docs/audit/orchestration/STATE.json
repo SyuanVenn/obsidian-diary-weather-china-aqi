@@ -351,16 +351,22 @@
       ]
     },
     "P5.2": {
-      "status": "READY",
+      "status": "RUNNING",
       "depends_on": [
         "P5.1"
       ],
-      "attempts": 0,
-      "base_sha": null,
+      "attempts": 1,
+      "base_sha": "ec59eade361ea7b98553e0b2f73d9d98f1270d54",
       "candidate_sha": null,
       "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "docs/audit/evidence/p5-2/contract.md"
+      ],
+      "blockers": [],
+      "worker_provider": "agy",
+      "worker_session": "agy:364865",
+      "worktree": "/tmp/diary-p52-worker",
+      "worker_evidence_dir": "/tmp/diary-p52-evidence"
     },
     "P5.3": {
       "status": "PENDING",
@@ -659,12 +665,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P5.1-reviewer-agy-1796214479943",
+      "watch_id": "P5.2-worker-agy-1796215412790",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 361416
+      "agy_exit_watch_pid": 364866
     },
     "provider_reset": {
       "status": "COMPLETED",
