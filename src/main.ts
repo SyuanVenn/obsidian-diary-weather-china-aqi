@@ -121,6 +121,15 @@ function copySettings(settings: PluginSettings): PluginSettings {
 	};
 }
 
+/** 只恢复城市缓存字段，保留回滚期间用户对其它设置的就地编辑。 */
+function restoreCityCacheFields(target: PluginSettings, source: PluginSettings): void {
+	target.savedLocations = source.savedLocations;
+	target.cityRecords = source.cityRecords;
+	target.cityAliases = source.cityAliases;
+	target.cityCacheVersion = source.cityCacheVersion;
+	target.cityCacheBackup = cloneCityCacheSnapshot(source.cityCacheBackup);
+}
+
 function cachedLocation(settings: PluginSettings, name: string): CityLocation | undefined {
 	return Object.prototype.hasOwnProperty.call(settings.savedLocations, name)
 		? settings.savedLocations[name]
@@ -197,6 +206,11 @@ export default class DiaryWeatherPlugin extends Plugin {
 	private cityCacheMigrationConflicts: string[] = [];
 	/** 显式回滚后，本会话不再自动补跑旧缓存迁移，避免立刻抵消回滚。 */
 	private cityCacheMigrationSuppressed = false;
+	/**
+	 * 排队中的回滚屏障。回滚在队列内执行，晚于它的快照必须等回滚落盘后再创建，
+	 * 否则会用回滚前的设置覆盖磁盘。
+	 */
+	private pendingSettingsRollback: Promise<void> | null = null;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -557,29 +571,48 @@ export default class DiaryWeatherPlugin extends Plugin {
 		return [...this.cityCacheMigrationConflicts];
 	}
 
-	/** 恢复迁移前快照；仅用于城市缓存字段，不触碰笔记。 */
+	/**
+	 * 恢复迁移前快照；仅用于城市缓存字段，不触碰笔记。
+	 * 回滚本身也进入设置写入队列：它严格排在已入队快照之后执行，
+	 * 从而保证旧快照不可能在回滚落盘之后再把迁移结果写回磁盘。
+	 */
 	async rollbackCityCacheMigration(): Promise<boolean> {
-		const restored = rollbackCityCache(this.settings);
-		if (!restored) {
-			return false;
-		}
-		const before = copySettings(this.settings);
-		Object.assign(this.settings, restored);
-		const issues = validateSettings(this.settings);
-		if (issues.length > 0) {
-			Object.assign(this.settings, before);
-			return false;
-		}
-		try {
-			await this.saveData(copySettings(this.settings));
-		} catch {
-			Object.assign(this.settings, before);
-			return false;
-		}
-		this.settingsVersion++;
-		this.settingsIssues = issues;
-		this.cityCacheMigrationSuppressed = true;
-		return true;
+		const rollback = this.enqueueSettingsWrite(async () => {
+			// 在队列内读取当前设置，已完成的迁移（包括排队期间落盘的迁移）都可回滚。
+			const restored = rollbackCityCache(this.settings);
+			if (!restored) {
+				return false;
+			}
+			const issues = validateSettings(restored);
+			if (issues.length > 0) {
+				return false;
+			}
+			const before = copySettings(this.settings);
+			Object.assign(this.settings, restored);
+			try {
+				await this.saveData(copySettings(this.settings));
+			} catch {
+				restoreCityCacheFields(this.settings, before);
+				return false;
+			}
+			this.settingsVersion++;
+			this.settingsIssues = issues;
+			this.cityCacheMigrationSuppressed = true;
+			return true;
+		});
+
+		// 回滚失败不是未捕获异常：同步保存调用只需等待它结束，再按当前状态快照。
+		const barrier = rollback.then(
+			() => undefined,
+			() => undefined,
+		);
+		this.pendingSettingsRollback = barrier;
+		void barrier.then(() => {
+			if (this.pendingSettingsRollback === barrier) {
+				this.pendingSettingsRollback = null;
+			}
+		});
+		return rollback;
 	}
 
 	/**
@@ -626,7 +659,14 @@ export default class DiaryWeatherPlugin extends Plugin {
 
 	/** 设置页调用：先递增配置版本，再校验；无效时不覆盖已有 data.json。 */
 	async saveSettings(): Promise<boolean> {
+		// 版本在调用时同步递增：排队回滚的落盘可能很慢，而缓存命中的填充不经过
+		// 设置队列，只能靠版本号失效。等待屏障只推迟快照创建，不推迟失效。
 		this.settingsVersion++;
+		// 只在确实存在排队回滚时让步。普通保存必须保持同步递增版本并立即入队，
+		// 否则同一同步轮内先发出的保存会被随后登记的回滚抢先，旧快照反而最后落盘。
+		while (this.pendingSettingsRollback) {
+			await this.pendingSettingsRollback;
+		}
 		this.settingsIssues = validateSettings(this.settings);
 		if (this.settingsIssues.length > 0) {
 			return false;
@@ -642,12 +682,20 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	async saveCityChoice(location: CityLocation, setAsDefault: boolean): Promise<boolean> {
+		// 结构损坏时必须保持原版本（与既有语义一致），因此先做纯同步的结构检查。
 		if (
 			!isPlainObject(this.settings.savedLocations) ||
 			!isPlainObject(this.settings.cityRecords) ||
 			!isPlainObject(this.settings.cityAliases)
 		) {
 			return false;
+		}
+		// 版本在调用时同步递增：与 saveSettings 相同，等待回滚屏障只推迟快照创建，
+		// 不得推迟在途填充对设置变化的感知。
+		this.settingsVersion++;
+		// 无待执行回滚时不得多让出一个 microtask。
+		while (this.pendingSettingsRollback) {
+			await this.pendingSettingsRollback;
 		}
 		const change = { name: location.name, location, setAsDefault };
 		const next = withCitySelection(this.settings, {
@@ -659,7 +707,6 @@ export default class DiaryWeatherPlugin extends Plugin {
 			return false;
 		}
 
-		this.settingsVersion++;
 		await this.enqueueSettingsSnapshot(async (snapshot) => {
 			await this.persistCity(snapshot, change);
 			this.settingsIssues = validateSettings(this.settings);
