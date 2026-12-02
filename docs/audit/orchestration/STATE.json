@@ -240,12 +240,12 @@
       "rework_round": 1
     },
     "P4.3": {
-      "status": "VERIFYING",
+      "status": "REWORK",
       "depends_on": [
         "P4.2"
       ],
-      "attempts": 1,
-      "base_sha": "05f8f96e6d8e0c4b5c64e7dd876e8e35b957980a",
+      "attempts": 2,
+      "base_sha": "ef02bb4918caf546e4ea978ad3fd127475f2e3f3",
       "candidate_sha": "ef02bb4918caf546e4ea978ad3fd127475f2e3f3",
       "integrated_sha": null,
       "evidence": [
@@ -255,17 +255,27 @@
         "docs/audit/evidence/p4-3/qa/agy/contract.md",
         "docs/audit/evidence/p4-3/qa/agy/provider-recovery.json",
         "docs/audit/evidence/p4-3/qa/agy/authentication-blocker.json",
-        "docs/audit/evidence/p4-3/qa/agy-retry/contract.md"
+        "docs/audit/evidence/p4-3/qa/agy-retry/contract.md",
+        "docs/audit/evidence/p4-3/qa/agy-retry/verdict.json",
+        "docs/audit/evidence/p4-3/attempt-2/contract.md"
       ],
-      "blockers": [],
-      "worker_session": "3828ee48",
-      "worktree": "/tmp/diary-p43-worker",
+      "blockers": [
+        "P4.3-QA-B1: pending city default selection overwritten by unrelated saves",
+        "P4.3-QA-B2: rollback barrier writes non-cache keys invisibly",
+        "P4.3-QA-B3: adoption snapshots settings after awaits",
+        "P4.3-QA-B4: rollback omits current date/location identity guards"
+      ],
+      "worker_session": "agy:316265",
+      "worktree": "/tmp/diary-p43-r1",
       "qa_session": "agy:311186",
       "qa_worktree": "/tmp/diary-p43-qa",
       "qa_provider": "agy",
       "qa_evidence_dir": "/tmp/diary-p43-qa-agy-retry-evidence",
       "previous_qa_session": "007da02a",
-      "qa_conversation_id": "b8f2a6b3-a95f-4533-9f76-7af0e60b60e6"
+      "qa_conversation_id": "b8f2a6b3-a95f-4533-9f76-7af0e60b60e6",
+      "rework_round": 1,
+      "worker_provider": "agy",
+      "worker_evidence_dir": "/tmp/diary-p43-r1-evidence"
     },
     "G4": {
       "status": "PENDING",
@@ -598,12 +608,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "p43-qa-agy-login-1796197360209",
+      "watch_id": "P4.3-worker-agy-1796198116666",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 311855
+      "agy_exit_watch_pid": 316266
     }
   },
   "human_gate": {

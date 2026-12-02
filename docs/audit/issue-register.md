@@ -248,3 +248,7 @@ R004-P1 最终处置：85f7faf 将设置版本失效移到回滚屏障等待之�
 
 - P4.2 最终独立复审 [PASS](evidence/p4-2/attempt-2/qa/verdict.json)：`7b7117f` 修复 B1 与 N1–N4，262 项项目测试、原13+7及新增18项独立检查通过。集成 `1af0d33` 源码/测试/构建输入与审查提交一致，全套安装/检查/测试/构建通过，产物 SHA256 一致。
 - **P4.2-QA2-NB1 / OPEN、非阻断、归 P4.3**：来源 endpoint/state 及采用标记与记录间的语义一致性需进一步加固。现有不一致天气记录会在自动更新前被跳过，未复现自动覆盖。新增采用/回滚入口必须补齐一致性与 producer 清理，保留对缺采用标记的不可信兼容处理。
+
+## P4.3 independent QA blockers (candidate only, not integrated)
+
+At ef02bb4 AGY independent review FAIL: 305 repository tests and prior13+7+18 valid-fixture probes pass, but new19-case suite has6failures exposing B1(default-city intent), B2(rollback ownedKeys/projection), B3(adoption pre-await snapshot), B4(rollback date/location guards). All four are blocking major findings; root dispatched rework1/max2 at same candidate, worktree/tmp/diary-p43-r1, AGY worker316265. Evidence: [verdict](evidence/p4-3/qa/agy-retry/verdict.json). Existing accepted integration remains unchanged; dependent G4–G7 remainPENDING. Minor NB1(failure recovery contract) and NB2(cache return alias) included in same scoped rework.
