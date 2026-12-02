@@ -157,7 +157,7 @@
       "blockers": []
     },
     "P4.1": {
-      "status": "VERIFYING",
+      "status": "REWORK",
       "depends_on": [
         "G3",
         "REPAIR-003",
@@ -170,10 +170,12 @@
       "evidence": [
         "docs/audit/designs/phase-4-provenance-draft.md",
         "docs/audit/evidence/p4-design-prep/decisions.json",
-        "docs/audit/evidence/p4-1/technical-review/contract.md"
+        "docs/audit/evidence/p4-1/technical-review/contract.md",
+        "docs/audit/evidence/p4-1/technical-review/verdict.json",
+        "docs/audit/evidence/p4-1/technical-review/report.md"
       ],
       "blockers": [
-        "Human product decision D1-D8 is still AWAITING_USER; orchestration authority does not select persistence defaults."
+        "Independent technical design review FAIL: P4.1-B1 through B5; product approval also remains pending."
       ],
       "notes": [
         "REPAIR-003 PASS; reviewed design prepared; waiting for explicit user approval of D1-D8 product semantics, requested asynchronously this turn. No Phase 4 implementation dispatched."
