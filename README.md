@@ -1,23 +1,23 @@
 # Diary Weather & China AQI
 
-一款 Obsidian 插件：为日记笔记自动填充天气与中国国标空气质量指数（AQI）。数据来自 [Open-Meteo](https://open-meteo.com/)，无需 API Key，支持桌面端与移动端。
+一款 Obsidian 插件：为日记笔记自动填充天气与中国国标空气质量指数（AQI）。数据来自 [Open-Meteo](https://open-meteo.com/)，无需 API Key，按跨平台（无 Node.js 运行时依赖）架构实现（真实桌面与移动端实机验证待完成）。
 
 ## 功能亮点
 
-- **免 API Key**：直接调用 Open-Meteo 公共接口，无需注册账号或配置密钥。
-- **中国国标 AQI**：按 HJ 633-2012 的污染物断点与 IAQI 算法计算，而不是照搬上游返回的欧美标准 AQI；AQI 大于 50 时同时记录首要污染物。
-- **历史回填**：目标日期早于今天 5 天时自动切换历史归档接口，可补全旧日记；支持按日记文件夹批量补全。
-- **全平台**：`manifest.json` 设置 `isDesktopOnly: false`；所有请求通过 Obsidian `requestUrl`，不依赖任何 Node.js 内置模块，iOS 与 Android 均可运行。
-- **多种触发方式**：填充当前笔记、强制刷新、批量补全、新建日记自动填充。
+- **免 API Key（非商业免费接口）**：直接调用 Open-Meteo 免费公开接口，无需注册账号或配置密钥；依据 Open-Meteo 条款，免费端点仅限非商业用途（详见 [docs/attribution.md](docs/attribution.md)）。
+- **中国国标 AQI**：按笔记日期自动选择 **HJ 633-2026**（`2026-03-01` 起）或 **HJ 633-2012**（`2016-01-01` 至 `2026-02-28`）断点与 IAQI 算法本地计算，而非照搬上游欧美标准 AQI；AQI 大于 50 时同时记录首要污染物。数据基于 CAMS 数值模式，非地面监测站实测。
+- **历史回填**：目标日期早于地点当地今天 5 天时自动切换历史归档接口，可补全旧日记；支持按日记文件夹先干跑预览再批量补全。
+- **跨平台无 Node 依赖**：`manifest.json` 设置 `isDesktopOnly: false`；所有请求通过 Obsidian `requestUrl`，构建产物 `main.js` 不依赖任何 Node.js 内置模块（桌面端与 iOS / Android 实机签字待 Phase 7 完成，未实测前不宣称已通过实机验证）。
+- **多种触发方式**：填充当前笔记、强制刷新、批量补全（只读干跑预览 + 逐篇复验）、新建日记自动填充、任务取消与来源记录管理。
 - **模板化输出**：天气与 AQI 的写入格式均可自定义。
-- **安全写入**：通过 `processFrontMatter` 修改属性；天气与 AQI 独立请求、独立降级，失败时不会写入空值。
+- **安全写入**：通过 `processFrontMatter` 修改属性，结合快照校验与 `TFile` 对象锁；天气与 AQI 独立请求、独立降级，失败时不会写入空值。
 
 ## 工作原理
 
 1. 从笔记的 Frontmatter 日期字段或文件名解析日期。
-2. 从 Frontmatter 地点字段或插件默认城市确定地点，必要时调用 Geocoding 接口并缓存坐标。
-3. 根据日期选择 Open-Meteo 预报或历史归档接口获取天气。
-4. 获取逐小时污染物浓度，按 HJ 633-2012 聚合为当日 AQI。
+2. 从 Frontmatter 地点字段或插件默认城市确定地点，未命中缓存时调用 Geocoding 接口（仅唯一候选时自动写入缓存）。
+3. 根据日期与地点时区选择 Open-Meteo 预报或历史归档接口获取天气。
+4. 获取逐小时污染物浓度，按适用中国国标（HJ 633-2026 / HJ 633-2012）聚合为当日 AQI。
 5. 按模板渲染后，通过 `processFrontMatter` 写入笔记属性。
 
 ## 安装
@@ -29,20 +29,22 @@
 3. 重启 Obsidian，或执行命令「重新加载应用而不保存」。
 4. 打开 设置 → 第三方插件，关闭受限模式并启用 **Diary Weather & China AQI**。
 
-移动端可将同一插件目录同步到 vault 的对应位置，无需额外原生依赖。
+移动端可将同一插件目录放入对应 vault 插件目录，无需额外原生依赖；**注：当前尚未在真实桌面端或 iOS / Android 设备上执行实机测试，实际可用性待 Phase 7 设备签字确认。**
 
 ### 从源码构建
 
-需要 Node.js 18+ 与 npm：
+需要 Node.js 18+ 与 npm（当前离线构建与测试在 Node `v26.13.1` / npm `12.2.3` 下验证）：
 
 ```bash
-npm install
+npm ci
+npm run typecheck
+npm test
 npm run build
 ```
 
-构建产物为项目根目录的 `main.js`。`npm run build` 会先执行 `tsc -noEmit` 类型检查，再由 esbuild 打包。开发时可运行 `npm run dev` 进入 watch 模式。
+构建产物为项目根目录的 `main.js`。`npm run build` 会先执行 `npm run typecheck`（`tsc -noEmit -skipLibCheck`），再由 esbuild 打包；`npm test` 执行纯离线合成测试。开发时可运行 `npm run dev` 进入 watch 模式。
 
-最低 Obsidian 版本：1.5.0。
+最低 Obsidian 版本：`1.5.0`（当前 `manifest.json` 声明值；发布前版本与最低版本确认见 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
 
 ## 配置
 
@@ -53,7 +55,7 @@ npm run build
 | 日记文件夹 (`diaryFolder`) | 空 | 批量补全与新建自动填充的目标目录，使用 vault 相对路径并支持子目录。留空时仅保留手动命令。 |
 | 文件名日期格式 (`dateFormat`) | `YYYY-MM-DD` | Moment.js 格式，用于从文件名解析日期。 |
 | 默认城市 (`defaultCity`) | 空 | 笔记没有地点字段时使用。 |
-| 已缓存的城市 (`savedLocations`) | `{}` | 城市名到经纬度、时区的缓存。设置页提供搜索、查看和删除，无需手工编辑。 |
+| 已缓存的城市 (`savedLocations` / `cityRecords` / `cityAliases`) | `{}` | 规范化城市身份（提供方 ID、地区/国家、坐标、时区）与别名映射；`savedLocations` 作为兼容镜像保留。设置页支持搜索、查看与逐条删除（详见 [docs/privacy.md](docs/privacy.md#5-如何查看与清除本地缓存)）。 |
 | 日期字段 (`dateKey`) | `日期` | 优先读取的 Frontmatter 日期属性名。 |
 | 地点字段 (`locationKey`) | `地点` | Frontmatter 地点属性名。 |
 | 天气字段 (`weatherKey`) | `天气` | 天气写入的属性名。 |
@@ -72,7 +74,7 @@ npm run build
 - `{{tmin}}`、`{{tmax}}`：当日最低、最高气温，整数。
 - `{{primary}}`：首要污染物，多个时以 `/` 分隔；AQI 不大于 50 时输出「无」。
 
-城市缓存可在设置页通过「搜索城市」添加。首次在笔记中使用未缓存的城市时，插件会自动调用 Geocoding 并取第一条匹配结果写入缓存。
+城市缓存可在设置页通过「搜索城市」手动点选添加。非交互填充时遇到未缓存城市会自动调用 Geocoding：**仅当返回唯一（1 条）有效候选时自动写入缓存**；若返回多个候选（同名城市歧义）或零结果，插件会跳过该笔记并提示用户在设置页手动选择，绝不静默取第一条结果覆盖。
 
 ## 使用
 
@@ -83,6 +85,7 @@ npm run build
 | 填充当前笔记的天气与 AQI | 仅写入为空的字段，保留已有值。 |
 | 强制刷新当前笔记的天气与 AQI | 覆盖天气与 AQI，保留地点字段。 |
 | 批量补全日记文件夹缺失的天气与 AQI | 先执行只读干跑预检并打开预览弹窗，展示路径、日期、地点、拟写字段、估算请求数与冲突/跳过原因；确认后逐篇复验、显示进度并支持取消。 |
+| 取消正在进行的天气与 AQI 任务 | 取消当前进行中的手动、自动或批量任务（底层 `requestUrl` 无法物理中止，仅取消逻辑等待并阻止后续写入；已提交写入不回滚，详见 [docs/task-lifecycle.md](docs/task-lifecycle.md)）。 |
 | 更新当前笔记的归档天气来源 | 单笔记、只在天气来源记录开启且归档资格满足时，重新请求归档端点并更新匹配记录。 |
 | 采用当前笔记旧字段的来源记录（预览后确认） | 单笔记、逐字段预览；只有新抓取值与旧字段完全相等时才写入 `adopted-match` 记录，不修改用户字段。 |
 | 回滚当前笔记的来源记录（预览后确认） | 仅在当前值仍匹配、命名空间未变化且存在一层 `previous` 时恢复旧值与旧记录，并抑制后续自动更新。 |
@@ -98,8 +101,8 @@ npm run build
 
 1. 优先读取 Frontmatter 中配置的地点字段。
 2. 字段为空时使用插件默认城市，并在写入时补全地点字段。
-3. 地点不在缓存中时自动调用 Geocoding，取第一条结果写入缓存。
-4. 查询不到时弹出提示，可在设置页通过「搜索城市」手动添加。
+3. 地点不在缓存中时调用 Geocoding：仅唯一（1 条）有效候选时自动写入缓存；返回多个候选或零结果时跳过该笔记，不写缓存。
+4. 无法自动确定城市时弹出提示，可在设置页通过「搜索城市」手动点选添加。
 
 ### 新建日记自动填充
 
@@ -116,7 +119,7 @@ npm run build
 
 ### 边界行为
 
-- 日期晚于今天 15 天以上时直接提示「超出天气预报日期范围」，不发出无效请求。
+- 日期超出全部预测接口外边界（`< 1940-01-01` 或 `> UTC 今天 + 15 天`）时直接提示超出范围，不发出地理编码与天气/AQI 请求；确定地点后天气与 AQI 各自按地点当地日期独立校验范围。
 - 天气与 AQI 独立请求、独立降级：天气成功而 AQI 无历史数据时，仍正常写入天气。
 - 默认模式不会覆盖已有字段；强制刷新与批量任务也不会向属性写入 `undefined`、`null` 或 `NaN`。
 - 同一笔记正在处理时，重复触发会被忽略并提示。
@@ -138,21 +141,24 @@ npm run build
 
 ## AQI 计算
 
-采用 HJ 633-2012 的断点与 IAQI 算法。
+按目标日期自动选择适用中国国家标准（基于 Open-Meteo 提供的 **CAMS 模式**逐小时估算浓度在本地计算，非中国官方监测站实测日报；详见 [docs/attribution.md](docs/attribution.md)）：
 
-| 污染物 | 日浓度聚合 | 浓度断点（µg/m³；CO 为 mg/m³） |
-| --- | --- | --- |
-| PM2.5 | 24 小时算术均值 | 0, 35, 75, 115, 150, 250, 350, 500 |
-| PM10 | 24 小时算术均值 | 0, 50, 150, 250, 350, 420, 500, 600 |
-| SO2 | 24 小时算术均值 | 0, 50, 150, 475, 800, 1600, 2100, 2620 |
-| NO2 | 24 小时算术均值 | 0, 40, 80, 180, 280, 565, 750, 940 |
-| CO | 24 小时算术均值 | 0, 2, 4, 14, 24, 36, 48, 60 |
-| O3 | 连续 8 小时滑动平均的最大值 | 0, 100, 160, 215, 265, 800 |
+- **`2026-03-01` 及之后**：适用 **HJ 633-2026**（6 项指标，含 O3 日最大 8 小时；日均值按 GB/T 8170 四舍六入五成双修约一次：CO 保留 1 位小数，其余保留整数）。
+- **`2016-01-01` 至 `2026-02-28`**：适用 **HJ 633-2012**（含 `O3-1h` 共 7 项指标，日均保留未修约浓度）。
+- **早于 `2016-01-01`**：无适用标准，返回不可用（NA，不写成 `0`）。
 
-- 24 小时均值要求有效小时数不少于 18；O3 的 8 小时滑动平均要求有效小时数不少于 8。
-- CO 返回单位为 µg/m³ 时先换算为 mg/m³。
-- IAQI = `floor((I_hi - I_lo) / (BP_hi - BP_lo) × (C - BP_lo) + I_lo + 0.5 + 1e-9)`；超过最高断点时取最高档位上限。
-- 当日 AQI 取所有有效污染物 IAQI 的最大值：
+| 污染物 | 日浓度聚合 | HJ 633-2026 断点（µg/m³；CO 为 mg/m³） | HJ 633-2012 差异 |
+| --- | --- | --- | --- |
+| PM2.5 | 24 小时算术均值 | 0, 35, 60, 115, 150, 250, 350, 500 | 第三档断点为 `75` |
+| PM10 | 24 小时算术均值 | 0, 50, 120, 250, 350, 420, 500, 600 | 第三档断点为 `150` |
+| SO2 | 24 小时算术均值 | 0, 50, 150, 475, 800, 1600, 2100, 2620 | 同左 |
+| NO2 | 24 小时算术均值 | 0, 40, 80, 180, 280, 565, 750, 940 | 同左 |
+| CO | 24 小时算术均值 | 0, 2, 4, 14, 24, 36, 48, 60 | 同左 |
+| O3 | 连续 8 小时滑动平均最大值 | 0, 100, 160, 215, 265, 800（上限 IAQI 300） | 另有 `O3-1h`（断点 0, 160, 200, 300, 400, 800, 1000, 1200） |
+
+- **有效小时与窗口**：24 小时均值项目要求至少 `20` 个有效小时；O3 日最大 8 小时在当日 17 个连续 8 小时窗口中要求单窗至少 `6` 个有效小时、全日至少 `14` 个有效窗口（不足 14 窗但日最大 8h 浓度 `> 160 µg/m³` 时按 HJ 663 6.1.2 例外有效）。负值与非有限值视为无效，`0` 为有效值。
+- **单位与修约**：CO 返回 `µg/m³` 时先除以 `1000` 换算为 `mg/m³`；无法识别的单位拒绝参与计算。
+- **IAQI 取整与缺失规则**：`IAQI = ceil((I_hi - I_lo) / (BP_hi - BP_lo) × (C - BP_lo) + I_lo - 1e-9)`；超过最高断点时取最高档位上限。所有污染物缺项则 AQI 为 NA；存在缺项时仅当可用污染物最大 IAQI `> 100` 才返回部分结果并标明缺项，若最大 IAQI `<= 100` 则 AQI 为 NA（不写 `0`）。
 
 | AQI | 级别 |
 | --- | --- |
@@ -165,49 +171,73 @@ npm run build
 
 AQI 大于 50 时，所有 IAQI 等于 AQI 的污染物并列记录为首要污染物。
 
-## 数据源与隐私
+## 数据源、隐私与署名
 
-- 地理编码：`https://geocoding-api.open-meteo.com/v1/search`
-- 天气预报：`https://api.open-meteo.com/v1/forecast`
-- 历史天气：`https://archive-api.open-meteo.com/v1/archive`
-- 空气质量：`https://air-quality-api.open-meteo.com/v1/air-quality`
+- 地理编码：`https://geocoding-api.open-meteo.com/v1/search`（仅发送搜索/城市名、数量与语言参数）
+- 天气预报：`https://api.open-meteo.com/v1/forecast`（仅发送经纬度、日期与时区，不发送城市名）
+- 历史天气：`https://archive-api.open-meteo.com/v1/archive`（仅发送经纬度、日期与时区，不发送城市名）
+- 空气质量：`https://air-quality-api.open-meteo.com/v1/air-quality`（仅发送经纬度、日期与时区，不发送城市名）
 
-插件仅向上述地址发起请求，不包含遥测或统计上报。城市缓存、模板与属性名等配置保存在插件目录的 `data.json` 中。
+插件**不读取或上传笔记正文**，**不包含客户端遥测或广告**，但 HTTPS 请求会按网络协议向 Open-Meteo 暴露连接元数据（IP 地址、请求时间戳与客户端请求头）。配置与城市缓存保存在 `<vault>/.obsidian/plugins/diary-weather-china-aqi/data.json`，可选来源记录保存于笔记 Frontmatter（不含明文经纬度）。
+
+- 完整网络请求、批处理风险、物理取消限制与缓存清除步骤见 [docs/privacy.md](docs/privacy.md)。
+- Open-Meteo（CC BY 4.0 / 免费非商业条款）、Copernicus CAMS / C3S 与 GeoNames 署名及模型限制见 [docs/attribution.md](docs/attribution.md)。
+- 任务生命周期与取消语义见 [docs/task-lifecycle.md](docs/task-lifecycle.md)。
 
 ## 代码结构
 
 ```text
 src/
-├── main.ts                 # 生命周期、命令、自动填充与批量任务
-├── settings.ts             # 设置接口、默认值与设置页
-├── types.ts                # 城市、天气、AQI 类型
-├── globals.d.ts            # window.moment 类型声明
+├── main.ts                        # 生命周期、命令、设置持久化与任务调度
+├── settings.ts                    # 设置接口、默认值与设置页 UI
+├── types.ts                       # 城市、天气、AQI 与来源记录类型
+├── globals.d.ts                   # window.moment 类型声明
 ├── api/
-│   └── openMeteo.ts        # Geocoding / Weather / AirQuality 请求封装
+│   ├── openMeteo.ts               # Geocoding / Weather / AirQuality 请求与校验
+│   └── requestQueue.ts            # 全局并发队列、Retry-After、熔断与内存 LRU 缓存
 ├── core/
-│   ├── weatherCodes.ts     # WMO 天气码中文映射
-│   ├── aqi.ts              # HJ 633-2012 纯函数计算
-│   └── noteProcessor.ts    # 日期/地点解析、模板渲染、Frontmatter 写入
+│   ├── aqi.ts                     # HJ 633-2026 / HJ 633-2012 纯函数计算
+│   ├── autoFillReadiness.ts       # 新建笔记元数据就绪观测与有界静默窗口
+│   ├── batchPlanner.ts            # 批量只读干跑规划与行前条件快照
+│   ├── batchRunner.ts             # 有界批量执行器与逐篇复验
+│   ├── boundedSnapshot.ts         # 有界深层 Frontmatter 序列化与摘要
+│   ├── cityCache.ts               # 城市身份记录、别名索引与缓存迁移/回滚
+│   ├── noteProcessor.ts           # 快照、日期/地点解析、模板与 processFrontMatter 写入
+│   ├── provenance.ts              # 每字段来源校验与所有权判定
+│   ├── provenanceActions.ts       # 采用、回滚、移除与单篇来源迁移
+│   ├── provenanceHash.ts          # 跨平台 SHA-256 摘要
+│   ├── settingsMigration.ts       # data.json 配置 schema 迁移规划
+│   ├── settingsValidation.ts      # 设置与危险键运行时校验
+│   ├── taskLifecycle.ts           # 世代令牌、取消信号与 TFile 对象锁
+│   └── weatherCodes.ts            # WMO 天气码中文映射
 └── ui/
-    ├── folderSuggest.ts    # 日记文件夹路径补全
-    └── citySearchModal.ts  # 城市搜索与缓存
+    ├── batchPreviewModal.ts       # 批量干跑分页预览弹窗
+    ├── batchProgressModal.ts      # 批量进度与取消弹窗
+    ├── citySearchModal.ts         # 城市搜索与多候选人工选择弹窗
+    ├── folderSuggest.ts           # 日记文件夹路径补全
+    └── provenancePreviewModal.ts  # 采用/回滚/移除确认弹窗
 ```
+
+Python 维护策略：插件本体与测试均不使用 Python，早期 `weather.py` 已按维护者决定移除；详见 [docs/python-maintenance.md](docs/python-maintenance.md)。
 
 ## 开发约束
 
 - 所有网络请求必须使用 `requestUrl`，不得使用原生 `fetch` 或第三方 HTTP 库。
 - Frontmatter 修改必须使用 `processFrontMatter`，不得手写解析或覆盖文件内容。
-- 不得引入 `fs`、`path`、`os`、`http` 等 Node.js 内置模块，以保证移动端兼容。
+- 不得引入 `fs`、`path`、`os`、`http` 等 Node.js 内置模块，以保持移动端兼容。
 - 日期处理使用 Obsidian 内置的 `window.moment`。
 - 构建配置只生成 `main.js`，运行时依赖仅 `obsidian`。
 
 ## 限制
 
-- 历史空气质量数据的可用范围取决于 Open-Meteo 上游；较早日期可能只有天气、没有 AQI。
-- 城市缓存以城市名称为键，同名城市会互相覆盖；搜索时可依据省份/国家区分。
-- 批量补全只识别文件名符合日期格式的笔记。
-- 插件只修改 Frontmatter，不改变笔记正文。
+- 历史天气与空气质量数据的实际可用范围取决于 Open-Meteo 上游；较早日期可能无 AQI 数据或早于 `2016-01-01` 无适用 AQI 标准。
+- 城市缓存以提供方 ID、地区/国家与坐标作为身份键，用户输入名称作为独立别名索引；非交互场景遇到同名多候选会跳过并提示在设置页手动选择。
+- 批量补全只识别目标日记文件夹内文件名符合 `dateFormat` 的 `.md` 笔记。
+- 插件只修改 Frontmatter，不改变笔记正文（`processFrontMatter` 不保证 YAML 字节级排版完全不变）。
+- 本文与相关文档结论基于源码审查与离线合成测试；真实 Obsidian 桌面端、iOS/Android 移动端、真实 Vault 与实时 Open-Meteo 端点尚未实机验收。
 
-## 许可
+## 许可与发布门禁
 
-MIT
+- **插件代码许可证（待定）**：当前仓库根目录**尚无 `LICENSE` 文件**（`package.json` 历史字段包含 `"license": "MIT"`，但尚无维护者正式授权决定）。代码许可证、作者署名与发布版本均在 [docs/maintainer-decisions.md](docs/maintainer-decisions.md) 待决，当前不可正式发布。
+- **上游数据许可**：天气、空气质量与地名数据依赖 Open-Meteo（CC BY 4.0，免费端点限非商业用途）、Copernicus CAMS/C3S 与 GeoNames，详见 [docs/attribution.md](docs/attribution.md)。
+- **发布检查清单**：见 [docs/release-checklist.md](docs/release-checklist.md)。
