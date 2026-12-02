@@ -1,0 +1,442 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/note-provenance.test.cjs           1.9mb ⚠️
+  .test-dist/write-safety.test.cjs              1.9mb ⚠️
+  .test-dist/city-cache.test.cjs                1.2mb ⚠️
+  .test-dist/main-settings.test.cjs             1.2mb ⚠️
+  .test-dist/settings-version-race.test.cjs     1.2mb ⚠️
+  .test-dist/main-provenance.test.cjs           1.2mb ⚠️
+  .test-dist/main-lock.test.cjs                 1.2mb ⚠️
+  .test-dist/provenance-lifecycle.test.cjs      1.1mb ⚠️
+  .test-dist/baseline.test.cjs                  1.0mb ⚠️
+  .test-dist/open-meteo.test.cjs              773.4kb
+  .test-dist/open-meteo-requests.test.cjs     755.9kb
+  .test-dist/settings-rollback-race.test.cjs  702.7kb
+  .test-dist/request-queue.test.cjs           624.9kb
+  .test-dist/settings-validation.test.cjs     220.3kb
+  .test-dist/provenance.test.cjs              162.7kb
+  .test-dist/aqi-standards.test.cjs           146.0kb
+
+⚡ Done in 64ms
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (14.657952ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (1.123988ms)
+✔ breakpoint boundaries are inclusive and rounded up (5.152931ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.603581ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (6.414656ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (9.027465ms)
+✔ all interior breakpoints have correct below/above values (33.103214ms)
+✔ positive lower-edge and upper-edge concentrations use the expected IAQI (4.284213ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.411962ms)
+✔ legacy IAQI is rounded up, not to nearest (0.402094ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.642835ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.468268ms)
+✔ concentrations on either side of a decimal tie keep their rounding direction (1.254081ms)
+✔ new CO is rounded to one decimal before interpolation (1.036874ms)
+✔ daily pollutants require 20 valid hours (1.104671ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.788679ms)
+✔ all pollutants missing is AQI NA, not zero (0.367138ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.578354ms)
+✔ each O3 window needs at least 6 valid hours (0.29873ms)
+✔ negative and non-finite values are excluded from coverage (0.270998ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.32527ms)
+✔ fractional seconds only count as on the hour when they are all zero (0.37899ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (2.479969ms)
+✔ CO units are converted or rejected without guessing (1.374617ms)
+✔ supported mass-per-volume aliases retain their scale (3.762734ms)
+✔ malformed or dimensionally incorrect pollutant units are rejected (1.204959ms)
+✔ missing CO units exclude CO while other missing units preserve provider defaults (0.671159ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.517591ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.556924ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.673542ms)
+✔ dates before 2016-01-01 have no applicable standard (0.555611ms)
+✔ default mode preserves existing weather/AQI and sends no requests (22.015135ms)
+✔ default mode fills only the missing field (14.469598ms)
+✔ force refresh overwrites weather/AQI and preserves location (6.168605ms)
+✔ weather failure degrades independently and still writes AQI (23.82604ms)
+✔ AQI failure degrades independently and still writes weather (9.815432ms)
+✔ both upstream failures write nothing and report both notices (5.272515ms)
+✔ custom templates render weather and AQI placeholders (10.392083ms)
+✔ filename date and default city are used, and location is completed (10.722333ms)
+✔ dates beyond both forecast windows produce no data requests or writes (1.298916ms)
+✔ a date beyond every gateway is rejected before geocoding an uncached city (2.102432ms)
+✔ a date beyond every gateway does not complete a cached default location (1.23772ms)
+✔ a date exclusive to the weather forecast still fills weather (5.118667ms)
+✔ an unparseable date aborts without requests (1.328922ms)
+✔ AQI NA does not write the AQI field but weather is still written (4.103964ms)
+✔ partial AQI is written with a missing-field notice (6.386965ms)
+✔ present non-string values are treated as user data and preserved (0.99225ms)
+✔ same-name cities are cached by provider identity while one alias can be re-pointed (25.552137ms)
+✔ background fill skips a city with multiple geocoding candidates (16.293778ms)
+✔ background fill skips a city with no geocoding results (2.933019ms)
+✔ background fill skips a city whose geocoding payload cannot be parsed (1.539065ms)
+✔ location timezone comes from the selected provider record, not the device or legacy mirror (13.422916ms)
+✔ legacy cache migration is idempotent and leaves old keys readable (1.080787ms)
+✔ a migration conflict keeps the existing mapping instead of overwriting it (1.165235ms)
+✔ rollback restores the pre-migration snapshot (1.041653ms)
+✔ plugin load migrates legacy cache, stores a snapshot, and persists it once (3.12041ms)
+✔ migration leaves data.json untouched while another setting is invalid (3.483751ms)
+✔ a failed migration write rolls back in memory and reports the failure (2.129122ms)
+✔ same-session settings fix migrates before a city selection (NB-1) (8.684933ms)
+✔ a settings save after the fix completes the deferred migration (5.037565ms)
+✔ deferred migration keeps conflicting mappings and reports them (2.479969ms)
+✔ a failed deferred-migration write keeps the legacy cache recoverable (7.406486ms)
+✔ rollback is not undone by a later settings save or city selection (3.789394ms)
+✔ concurrent deferred save and city selection never persist a backup-less version 1 (4.790421ms)
+✔ a queued settings save picks up a concurrent deferred migration and city write (4.844563ms)
+✔ all entries for the same file share one mutex (32.361994ms)
+[Diary Weather] 2024-01-02.md: 冲突：笔记已被删除或重命名，未写入
+✔ renaming a file preserves its mutex and leaves the original path reusable (16.815637ms)
+✔ the archive command is registered without changing existing command ids (3.6486ms)
+✔ the command is wired to the single-note archive path (9.096304ms)
+✔ invoking the command updates only a matching archived record (74.716754ms)
+✔ provenance settings default off and persist with unknown keys intact (2.187011ms)
+✔ invalid provenance settings are rejected and never persisted (1.504782ms)
+✔ the archive path is a no-op when the feature switches are off (9.815392ms)
+✔ malformed saved settings are reported and never overwritten (21.594797ms)
+✔ non-object saved settings are reported (2.138249ms)
+✔ invalid settings edits are not persisted; fixing them re-enables saving (0.843181ms)
+✔ a settings version bump is observable even when saving fails (0.925615ms)
+✔ path validation rejects absolute input even when surrounded by spaces (4.115857ms)
+✔ late automatic geocoding preserves a manually saved city (32.286022ms)
+✔ invalid geocoding and rejected cache saves leave live settings usable (25.440247ms)
+✔ concurrent cache saves publish only persisted locations in order (16.761776ms)
+✔ invalid or unpersisted manual city selections leave existing settings intact (2.979216ms)
+✔ a started auto-cache write stays published after a later invalid draft (2.150302ms)
+✔ a started manual choice reports persisted success after a later invalid draft (2.210585ms)
+✔ a later rejected manual choice leaves an earlier persisted choice published (2.240291ms)
+✔ successive manual choices retain both cities and apply the newer explicit default (3.007619ms)
+✔ a queued general save retains the persisted city and a newer explicit default (1.609307ms)
+✔ an automatic cache that became stale before starting skips persistence (4.94424ms)
+✔ manual city selection preserves malformed loaded cache null (0.377528ms)
+✔ manual city selection preserves malformed loaded cache [] (0.177663ms)
+✔ settings writes preserve unknown top-level keys (0.899817ms)
+✔ A1: provenance disabled keeps the exact baseline note shape (44.086697ms)
+✔ A2: enabled provenance records exact values and honest source facts (46.537311ms)
+✔ A3: custom field keys and templates are reflected in provenance (10.065762ms)
+✔ A4: unknown template placeholders stay literal and match provenance (11.027415ms)
+✔ A5: provenance survives a YAML round-trip and Date normalization (28.44507ms)
+✔ A6/A7: provenance stays strongly hashed without WebCrypto and leaks no coordinates (2.782708ms)
+✔ B1-B3: weather state follows the actual route and local day boundary (10.171229ms)
+✔ B4: AQI states classify future/today/past without claiming final observations (7.57366ms)
+✔ B5: AQI standard boundary matches the computed standard (4.398807ms)
+✔ B6: fetchedAt is UTC and state uses the location timezone, not the device (3.981084ms)
+✔ B7: legacy, manual and default-city resolutions keep stable identities (8.397885ms)
+✔ B8: coverage is copied from the real result without invented values (2.794629ms)
+✔ D2: array namespace is a collision and blocks every write (0.599153ms)
+✔ D2: number namespace is a collision and blocks every write (0.293531ms)
+✔ D2: string namespace is a collision and blocks every write (0.227607ms)
+✔ D3: a foreign writer namespace blocks writes (0.292649ms)
+✔ D4: damaged namespace or invalid schemaVersion blocks writes (1.142593ms)
+✔ D5: a newer schemaVersion is never downgraded (0.242885ms)
+✔ D6: unknown namespace and record keys survive updates (6.913582ms)
+✔ D7: provenanceKey may not equal a field key (0.818124ms)
+✔ D8: invalid provenance keys are rejected and keep the original settings (1.141821ms)
+✔ D9: provenance disabled leaves an existing namespace completely untouched (1.545959ms)
+✔ F1: a namespace change during the request aborts every write (3.126833ms)
+✔ F2: a failing processFrontMatter commits neither value nor namespace (2.500598ms)
+✔ partial failure records only the field that was actually written (7.377662ms)
+✔ a whitespace edit during a force refresh is preserved and gets no record (2.369292ms)
+✔ a settings version change during a provenance fill writes nothing (1.915872ms)
+✖ damaged known provenance fields block normal and force fill without rewriting (5.546008ms)
+✔ HTTP 400 and other 4xx responses are never retried (26.454168ms)
+✔ 429 Retry-After in seconds delays the retry and the whole queue (13.134675ms)
+✔ 429 Retry-After as an HTTP date is honoured (8.935182ms)
+✔ 429 Retry-After pauses other queued requests too (8.954608ms)
+✔ 429 retries are bounded and keep status, Retry-After and attempt count (4.51742ms)
+✔ 5xx responses are retried with bounded backoff and no jitter surprises (2.786744ms)
+✔ network failures are retried a finite number of times and report attempts (3.193458ms)
+✔ a timed-out request keeps its slot until the late response settles (14.424544ms)
+✔ simultaneous identical requests share one network call (7.658889ms)
+✔ successful validated responses are cached for a bounded TTL (22.581767ms)
+✔ failed responses are not cached (2.762709ms)
+✔ cancellation before dispatch makes no network call and says it is logical only (2.380022ms)
+✔ cancellation in flight rejects logically while the network call keeps its slot (5.79772ms)
+✔ consecutive transport failures open the circuit and recovery is gradual (10.449832ms)
+✔ weather and air quality enforce separate date ranges before requesting data (22.93488ms)
+✔ weather archive selection follows the current calendar date at the location (2.87494ms)
+✔ forecast dates must also fit the provider's UTC gateway window (3.083251ms)
+✔ fractional offset labels cannot verify the provider's whole-hour read window (1.710327ms)
+✔ a DST transition cannot be mistaken for a fixed 24-hour local day (5.055108ms)
+✔ a 25-hour day with a repeated midnight cannot be read as fixed 24 hours (4.961752ms)
+✔ a 25-hour day with a repeated final hour cannot be read as fixed 24 hours (2.006963ms)
+✔ 24-hour days next to a 25-hour transition still validate their local boundary (8.798756ms)
+✔ 24-hour days before a skipped local midnight still validate their boundary (8.606345ms)
+✔ a 24-hour day before a skipped calendar date still validates its boundary (1.698324ms)
+✔ a local date skipped by a date-line shift has no verifiable boundary (1.363476ms)
+✔ a fixed response offset for the wrong season cannot label the target day (4.076152ms)
+✔ non-2xx HTTP status survives without exposing provider content (4.081782ms)
+✔ JSON decoding, response objects and upstream envelopes have distinct safe failures (10.396552ms)
+✔ weather distinguishes a missing daily value from malformed dates, arrays and units (14.044251ms)
+✔ air-quality accepts partial and null samples while rejecting malformed time and units (15.104128ms)
+✔ geocoding validates result containers, coordinates and optional place metadata (3.214777ms)
+✔ C1: a legacy handwritten field with no provenance is skipped (19.829107ms)
+✔ B9: a default-city note stays fixed after defaultCity changes (64.352262ms)
+✔ B10: after default-city fixation, editing the note location skips without geocoding (9.349459ms)
+✔ C3: a matching forecast record is archived with one-layer previous (16.426728ms)
+✔ C4: archive failure keeps the old value and records only a sanitized pending (22.073154ms)
+✔ C5: a user edit is never overwritten and its provenance is not rewritten (4.160931ms)
+✔ C5b: a whitespace-only edit also blocks automatic overwrite (2.517841ms)
+✔ C6: a changed location skips without geocoding or overwriting (4.61356ms)
+✔ C7: a date edit during the archive request aborts with a conflict (4.372147ms)
+✔ C8: a changed template skips automatic updates (3.887288ms)
+✔ C10: eligibility flips exactly at T-5 / T-6 (6.088996ms)
+✔ C11: a settings version change during the archive request aborts (4.150952ms)
+✔ hash-window settings change is a conflict, not a stale acceptance (2.463188ms)
+✔ hash-window note rename is a conflict, not a stale filename-date write (2.808756ms)
+✔ hash-window namespace change is a conflict, not an orphan record (2.535253ms)
+✔ C12: a future forecast updates only after reaching archive eligibility (6.125895ms)
+✔ rollback suppression and untrusted adopted records block automatic updates (4.378309ms)
+✔ a disabled switch performs no request and touches nothing (2.317374ms)
+✔ a non-matching cached identity skips without rewriting metadata (2.924062ms)
+✔ a note without provenance is left alone (2.046527ms)
+✖ damaged known weather records block automatic archive updates without requests (5.88881ms)
+✖ a whitespace-only location uses the blank/default-city rule (3.55753ms)
+✔ pure SHA-256 matches NIST vectors and the WebCrypto implementation (39.033332ms)
+✔ SHA-256 falls back to the pure implementation without WebCrypto (1.715496ms)
+✔ city identity digest includes timezone and never exposes coordinates (10.063938ms)
+✔ readProvenance classifies absent, plugin, foreign, invalid, newer and collision (3.532102ms)
+✖ timestamp and date parsers fail closed on garbage (2.219792ms)
+✖ readProvenance rejects malformed known fields and incoherent records (1.023048ms)
+✔ strict validation accepts coherent AQI records and one-layer previous (0.926787ms)
+✔ ownership requires exact value, matching field key and a trusted origin (0.692759ms)
+✖ adopted-match without markers is valid but cannot authorize ownership or rollback (1.014091ms)
+✔ a whitespace-only edit is never treated as plugin-owned (0.66164ms)
+✔ merge preserves unknown namespace and record keys while overwriting known ones (2.113142ms)
+✔ weather and AQI states use the location-local day boundary (1.0458ms)
+✔ Date and ISO round-trips normalize without losing ownership (8.34759ms)
+✔ one-layer previous and rollback suppression are pure and value-guarded (0.701565ms)
+✔ canonical JSON is order-insensitive and safe for dangerous keys (0.182322ms)
+✔ queue never exceeds the configured concurrency (11.985211ms)
+✔ in-flight requests with the same key are merged (1.758758ms)
+✔ cache entries expire after their TTL and then refetch (1.621079ms)
+✔ cache evicts the least recently used entry at capacity (1.62163ms)
+✔ failures are not cached (2.400881ms)
+✔ bounded retries are dispatched and recorded (3.435561ms)
+✔ circuit breaker rejects new work, probes once, then closes (3.46685ms)
+✔ cancelling a waiter before dispatch performs no work (0.907521ms)
+✔ cancelling an in-flight waiter does not free its slot before the network settles (2.558777ms)
+✔ Retry-After accepts both delta seconds and HTTP dates (2.77333ms)
+✔ rollback is not undone by an in-flight settings save (QA-NB-1) (31.924965ms)
+✔ rollback is not undone by an in-flight city selection (5.206671ms)
+✔ rollback is not undone by an in-flight automatic cache write (2.268684ms)
+✔ a settings edit made after rollback starts is persisted after the rollback (3.809001ms)
+✔ a settings edit made after rollback starts survives a queued city selection (6.286386ms)
+✔ consecutive rollbacks only apply while a snapshot still exists (1.044338ms)
+✔ a settings save queued during a failed rollback waits for a queued retry (2.687288ms)
+✔ concurrent rollback calls have a deterministic single winner (2.243827ms)
+✔ a failed rollback write restores state, then retry succeeds (5.589299ms)
+✔ rollback still applies after an in-flight settings save fails (6.795861ms)
+✔ rollback preserves unrelated and unknown settings keys (2.104636ms)
+✔ a same-turn settings save cannot be overtaken by a rollback (3.023108ms)
+✔ a same-turn city selection cannot be overtaken by a rollback (8.609332ms)
+✔ two same-turn rollbacks still win over a save started before them (3.322249ms)
+✔ a same-turn save after a rollback keeps its edit and lands after the rollback (2.535173ms)
+✔ a one-microtask-later rollback still lands after the earlier save (2.006432ms)
+✔ a same-turn save queued behind an in-flight write still precedes the rollback (2.623068ms)
+✔ a failed same-turn rollback still lets the earlier save land and a retry apply (3.041312ms)
+✔ a save without a pending rollback bumps the version synchronously (1.767143ms)
+✔ default test settings are valid (18.72702ms)
+✔ rejects empty and duplicate Frontmatter keys (2.058239ms)
+✔ rejects dangerous object property names (2.957796ms)
+✔ rejects empty templates and invalid types (3.059306ms)
+✔ rejects unsafe or absolute diary folders (1.300849ms)
+✔ rejects malformed savedLocations and dangerous location keys (1.170885ms)
+✔ rejects invalid auto-fill configuration (1.137673ms)
+✔ accepts custom valid values and coordinate boundaries (0.558467ms)
+✖ the property-key length cap applies only to the provenance key (2.725079ms)
+✔ saveSettings invalidates a cached-city fill while a rollback is writing (45.157053ms)
+✔ saveCityChoice invalidates a cached-city fill while a rollback is writing (10.815808ms)
+✔ saveSettings without a rollback still invalidates a cached-city fill (6.54977ms)
+✔ geocoding fills stay protected by the settings queue during a rollback (8.458729ms)
+✔ a save registered during a blocked rollback still lands after the rollback (1.346434ms)
+✔ a save waiting on a failed rollback still lands before a successful retry (1.146399ms)
+✔ dangerous location names are rejected before geocoding or caching (15.751111ms)
+✔ invalid settings abort before any request or write (1.0297ms)
+✔ default fill reports success and per-field writes (5.881436ms)
+✔ existing text values are unchanged and preserved (0.654046ms)
+✔ force overwrites text targets and preserves location (2.535844ms)
+✔ force does not overwrite a user edit made while the request is in flight (7.40828ms)
+✔ default mode keeps a user value added while weather is in flight (2.567403ms)
+✔ changing the date field during a request aborts all writes (3.006336ms)
+✔ adding a location while default city is in use aborts all writes (2.20819ms)
+✔ settings version is snapshotted before geocoding (1.223123ms)
+✔ a settings version change during a request aborts all writes (2.058649ms)
+✔ deleting the note during a request aborts with a conflict (3.700798ms)
+✔ renaming the note during a request aborts with a conflict (2.006501ms)
+✔ renaming a note that supplies the filename date aborts all writes (2.092443ms)
+✔ false and zero values are treated as user data, not blanks (0.51169ms)
+✔ force does not overwrite non-text or complex values (0.500167ms)
+✔ both API failures produce failed status and no writes (2.64003ms)
+✔ one API failure produces partial status and writes the other field (3.175895ms)
+✔ AQI NA is reported as missing, while weather is still written (3.138254ms)
+✔ special characters and body/unrelated fields survive the write (2.609162ms)
+✔ null and empty-string targets are writable (1.539145ms)
+✔ location is completed from the default city and reported as written (1.52518ms)
+✔ force preserves an in-flight edit to undefined (4.085219ms)
+✔ force preserves an in-flight edit to "" (3.889162ms)
+✔ force preserves an in-flight edit to "  手写天气  " (2.670216ms)
+✔ blank targets are fillable only while their original value remains unchanged (3.102497ms)
+✔ a rename inside the frontmatter transaction aborts the write (1.716158ms)
+✔ a replace inside the frontmatter transaction aborts the write (1.425583ms)
+✔ two failed API requests still permit the baseline default-city write (1.394444ms)
+✔ a representative YAML round-trip preserves fields, special characters and Markdown body (9.695418ms)
+✔ a field conflict with no writable targets skips YAML serialization (4.297888ms)
+ℹ tests 262
+ℹ suites 0
+ℹ pass 255
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 386.753168
+
+✖ failing tests:
+
+test at .test-dist/note-provenance.test.cjs:15739:27
+✖ damaged known provenance fields block normal and force fill without rewriting (5.546008ms)
+  AssertionError [ERR_ASSERTION]: fetchedAt force=false
+  + actual - expected
+  
+  + 'unchanged'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-r1/.test-dist/note-provenance.test.cjs:15767:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unchanged',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/provenance-lifecycle.test.cjs:8512:27
+✖ damaged known weather records block automatic archive updates without requests (5.88881ms)
+  AssertionError [ERR_ASSERTION]: fetchedAt
+      at TestContext.<anonymous> (/tmp/diary-p42-r1/.test-dist/provenance-lifecycle.test.cjs:8551:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'updated',
+    expected: 'updated',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/provenance-lifecycle.test.cjs:8558:27
+✖ a whitespace-only location uses the blank/default-city rule (3.55753ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'skipped'
+  - 'updated'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-r1/.test-dist/provenance-lifecycle.test.cjs:8572:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'skipped',
+    expected: 'updated',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/provenance.test.cjs:839:27
+✖ timestamp and date parsers fail closed on garbage (2.219792ms)
+  AssertionError [ERR_ASSERTION]: not-a-timestamp
+  + actual - expected
+  
+  + 'not-a-timestamp'
+  - null
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-r1/.test-dist/provenance.test.cjs:847:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'not-a-timestamp',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/provenance.test.cjs:864:27
+✖ readProvenance rejects malformed known fields and incoherent records (1.023048ms)
+  AssertionError [ERR_ASSERTION]: {"fetchedAt":"not-a-timestamp"}
+  + actual - expected
+  
+  + 'plugin'
+  - 'invalid'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-r1/.test-dist/provenance.test.cjs:970:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'plugin',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/provenance.test.cjs:1043:27
+✖ adopted-match without markers is valid but cannot authorize ownership or rollback (1.014091ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'plugin' !== 'user'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-r1/.test-dist/provenance.test.cjs:1047:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'plugin',
+    expected: 'user',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/settings-validation.test.cjs:1117:27
+✖ the property-key length cap applies only to the provenance key (2.725079ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     field: 'dateKey',
+  +     message: '不能超过 128 个字符'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-r1/.test-dist/settings-validation.test.cjs:1119:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { field: 'dateKey', message: '不能超过 128 个字符' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit=1

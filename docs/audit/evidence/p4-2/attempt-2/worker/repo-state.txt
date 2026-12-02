@@ -1,0 +1,13 @@
+branch: audit/p4-2-r1
+base_sha: 4c3d65a1a239dd6590b0362f87d0a5872463d23f
+head_before_commit: 4c3d65a1a239dd6590b0362f87d0a5872463d23f
+worktree: /tmp/diary-p42-r1
+status:
+ M src/core/noteProcessor.ts
+ M src/core/provenance.ts
+ M src/core/settingsValidation.ts
+ M src/settings.ts
+ M test/note-provenance.test.ts
+ M test/provenance-lifecycle.test.ts
+ M test/provenance.test.ts
+ M test/settings-validation.test.ts

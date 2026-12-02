@@ -199,14 +199,14 @@
       "approval_sha": "7720b60350d37ffc9618790e630b3151fe87fb03"
     },
     "P4.2": {
-      "status": "REWORK",
+      "status": "VERIFYING",
       "depends_on": [
         "P4.1",
         "REPAIR-004"
       ],
       "attempts": 2,
       "base_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
-      "candidate_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
+      "candidate_sha": "7b7117fe8b31b984bc3c0e1db6bb314ba11f2573",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p4-2/contract.md",
@@ -217,10 +217,12 @@
         "docs/audit/evidence/p4-2/worker/report.md",
         "docs/audit/evidence/p4-2/qa/contract.md",
         "docs/audit/evidence/p4-2/qa/verdict.json",
-        "docs/audit/evidence/p4-2/attempt-2/contract.md"
+        "docs/audit/evidence/p4-2/attempt-2/contract.md",
+        "docs/audit/evidence/p4-2/attempt-2/worker/result.json",
+        "docs/audit/evidence/p4-2/attempt-2/qa/contract.md"
       ],
       "blockers": [
-        "P4.2-QA-B1: malformed known provenance fields accepted and overwritten; candidate NOT integrated"
+        "P4.2-QA-B1: worker reports fixed; awaiting independent re-review, not integrated"
       ],
       "worker_session": "984a3ed4",
       "worktree": "/tmp/diary-p42-r1",
@@ -229,8 +231,8 @@
         "Claude stopped with 402 before delivery. User topped up; original session resumed successfully (new model response observed). Temporary fallback agent stopped with no tracked edits. Future 402 must switch to agy as user explicitly instructed."
       ],
       "worker_provider": "claude-code",
-      "qa_session": "d5af932d",
-      "qa_worktree": "/tmp/diary-p42-qa",
+      "qa_session": "a25c507e",
+      "qa_worktree": "/tmp/diary-p42-qa2",
       "qa_provider": "claude-code",
       "rework_round": 1
     },
