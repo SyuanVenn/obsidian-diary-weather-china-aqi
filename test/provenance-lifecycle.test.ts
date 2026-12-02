@@ -56,6 +56,7 @@ function setup(
 	settingsOverrides: Record<string, unknown> = {},
 	clock = CLOCK,
 	date = DATE,
+	frontmatter: Record<string, unknown> = { 日期: date, 地点: "上海" },
 ): Harness {
 	const clockInstance = new FakeClock(clock);
 	installWindow(clockInstance);
@@ -63,7 +64,7 @@ function setup(
 	requests.install();
 	const vault = new SyntheticVault();
 	const path = `${date}.md`;
-	const file = vault.createFile(path, { 日期: date, 地点: "上海" }, "正文");
+	const file = vault.createFile(path, frontmatter, "正文");
 	const settings = testSettings({
 		provenanceEnabled: true,
 		autoUpdateWeatherArchive: true,
@@ -126,6 +127,61 @@ async function seedEligible(
 	assert.equal(h.requests.weatherCalls().length, 1);
 	return h;
 }
+
+test("C1: a legacy handwritten field with no provenance is skipped", async () => {
+	const h = setup();
+	const fm = fmOf(h);
+	fm["天气"] = "手写天气";
+	h.vault.setFrontmatter(h.path, fm);
+	h.clock.advance(6 * DAY_MS);
+	const calls = h.requests.weatherCalls().length;
+	const result = await autoUpdateWeatherNote(h.deps, h.file);
+	assert.equal(result.status, "skipped");
+	assert.equal(h.requests.weatherCalls().length, calls);
+	assert.equal(fmOf(h)["天气"], "手写天气");
+});
+
+test("B9: a default-city note stays fixed after defaultCity changes", async () => {
+	const h = setup(
+		{ defaultCity: "上海" },
+		CLOCK,
+		DATE,
+		{ 日期: DATE },
+	);
+	await seed(h);
+	assert.equal(fmOf(h)["地点"], "上海");
+	assert.equal(weatherRecordOf(h)?.location.resolvedFrom, "default");
+	h.clock.advance(6 * DAY_MS);
+
+	// 地点字段已被正常填充为固定文本；之后改默认城市不阻止这条笔记。
+	h.settings.defaultCity = "北京";
+	h.version.value++;
+	const result = await autoUpdateWeatherNote(h.deps, h.file);
+	assert.equal(result.status, "updated");
+	assert.equal(weatherRecordOf(h)?.state, "historical-model");
+	assert.equal(fmOf(h)["地点"], "上海");
+});
+
+test("B10: after default-city fixation, editing the note location skips without geocoding", async () => {
+	const h = setup(
+		{ defaultCity: "上海" },
+		CLOCK,
+		DATE,
+		{ 日期: DATE },
+	);
+	await seed(h);
+	h.clock.advance(6 * DAY_MS);
+	const fm = fmOf(h);
+	fm["地点"] = "北京";
+	h.vault.setFrontmatter(h.path, fm);
+	const geo = h.requests.geoCalls().length;
+	const calls = h.requests.weatherCalls().length;
+	const result = await autoUpdateWeatherNote(h.deps, h.file);
+	assert.equal(result.status, "skipped");
+	assert.equal(h.requests.geoCalls().length, geo);
+	assert.equal(h.requests.weatherCalls().length, calls);
+	assert.equal(fmOf(h)["地点"], "北京");
+});
 
 test("C3: a matching forecast record is archived with one-layer previous", async () => {
 	const h = await seedEligible();
