@@ -1353,39 +1353,54 @@ export default class DiaryWeatherPlugin extends Plugin {
 		}
 	}
 
+	private hasNewerPendingPatchOwner(key: string, seq: number): boolean {
+		return this.pendingIntents.some(
+			(intent) =>
+				intent.seq > seq &&
+				intent.patch !== undefined &&
+				hasOwn(intent.patch, key),
+		);
+	}
+
 	/**
 	 * 4.7.4(e) 失败恢复：
 	 * - owned 系统键若仍等于暂存值，回退为执行前基线值；
+	 * - 若已有更新的排队显式意图拥有同一用户键，则不覆盖其草稿或重试值；
 	 * - owned 用户补丁键若仍等于暂存值（失败窗口内无更新的 live 编辑），回退为执行前基线值
 	 *   并在 `pendingRetryPatch` 保留显式待重试意图；
 	 * - 若失败窗口内用户已在 live 写入更新的值，保留 live 更新值并清除该键旧重试值。
 	 */
 	private recoverOwnedKeys(
-		staged: PluginSettings,
+		seq: number,
+		stagedSystem: PluginSettings,
+		stagedPatch: PluginSettings,
 		base: PluginSettings,
-		liveAtCall: PluginSettings,
 		patchKeys: readonly string[],
 	): void {
-		this.recoverSystemKeys(staged, base);
+		this.recoverSystemKeys(stagedSystem, base);
 		for (const key of patchKeys) {
+			if (this.hasNewerPendingPatchOwner(key, seq)) {
+				continue;
+			}
 			const typed = key as keyof PluginSettings;
-			if (settingValueEqual(this.settings[typed], staged[typed])) {
+			if (settingValueEqual(this.settings[typed], stagedPatch[typed])) {
 				(this.settings as unknown as Record<string, unknown>)[key] =
 					cloneSettingValue(base[typed]);
-				this.pendingRetryPatch[key] = cloneSettingValue(staged[typed]);
-			} else if (
-				settingValueEqual(this.settings[typed], liveAtCall[typed])
-			) {
-				this.pendingRetryPatch[key] = cloneSettingValue(staged[typed]);
+				this.pendingRetryPatch[key] = cloneSettingValue(stagedPatch[typed]);
 			} else {
 				delete this.pendingRetryPatch[key];
 			}
 		}
 	}
 
+	/**
+	 * 合成包含待重试意图的用户设置视图；当 `stageIntoLive` 为真（校验已通过，
+	 * 即将入队执行显式重试）时，同步把未被更新草稿覆盖的重试值暂存进 `this.settings`，
+	 * 使并发操作把其视为当前已暂存意图而非“用户回退到基线”。
+	 */
 	private resolveEffectiveLiveSettings(
 		patchBaseline: PluginSettings,
-		commitConsumeRetry: boolean,
+		stageIntoLive: boolean,
 	): PluginSettings {
 		const effectiveLive = copySettings(this.settings);
 		for (const key of USER_PATCH_KEYS) {
@@ -1393,24 +1408,38 @@ export default class DiaryWeatherPlugin extends Plugin {
 				continue;
 			}
 			if (!settingValueEqual(this.settings[key], patchBaseline[key])) {
-				if (commitConsumeRetry) {
+				if (stageIntoLive) {
 					delete this.pendingRetryPatch[key];
 				}
 				continue;
 			}
+			const stagedValue = cloneSettingValue(this.pendingRetryPatch[key]);
 			(effectiveLive as unknown as Record<string, unknown>)[key] =
-				cloneSettingValue(this.pendingRetryPatch[key]);
+				stagedValue;
+			if (stageIntoLive) {
+				(this.settings as unknown as Record<string, unknown>)[key] =
+					cloneSettingValue(stagedValue);
+			}
 		}
 		return effectiveLive;
 	}
 
-	private clearCommittedRetryPatch(patch: Record<string, unknown>): void {
-		for (const [key, value] of Object.entries(patch)) {
-			if (
-				hasOwn(this.pendingRetryPatch, key) &&
-				settingValueEqual(this.pendingRetryPatch[key], value)
-			) {
-				delete this.pendingRetryPatch[key];
+	private clearCommittedRetryPatch(keys: readonly string[]): void {
+		for (const key of keys) {
+			delete this.pendingRetryPatch[key];
+		}
+	}
+
+	private publishPatchKeys(
+		patch: Record<string, unknown>,
+		next: PluginSettings,
+		liveAtCall: PluginSettings,
+	): void {
+		for (const key of Object.keys(patch)) {
+			const typed = key as keyof PluginSettings;
+			if (settingValueEqual(this.settings[typed], liveAtCall[typed])) {
+				(this.settings as unknown as Record<string, unknown>)[key] =
+					cloneSettingValue(next[typed]);
 			}
 		}
 	}
@@ -1426,14 +1455,18 @@ export default class DiaryWeatherPlugin extends Plugin {
 			this.lastCommittedSettings,
 			this.pendingIntents,
 		);
+		const previewLive = this.resolveEffectiveLiveSettings(
+			patchBaseline,
+			false,
+		);
+		this.settingsIssues = validateSettings(previewLive);
+		if (this.settingsIssues.length > 0) {
+			return false;
+		}
 		const effectiveLive = this.resolveEffectiveLiveSettings(
 			patchBaseline,
 			true,
 		);
-		this.settingsIssues = validateSettings(effectiveLive);
-		if (this.settingsIssues.length > 0) {
-			return false;
-		}
 
 		const seq = this.reserveSettingsSeq();
 		const fullBaseline = projectPendingIntents(
@@ -1555,9 +1588,10 @@ export default class DiaryWeatherPlugin extends Plugin {
 			await this.saveData(copySettings(next));
 		} catch (error) {
 			this.recoverOwnedKeys(
+				entry.seq,
+				next,
 				next,
 				base,
-				entry.liveAtCall,
 				Object.keys(entry.patch),
 			);
 			if (cityPlan) {
@@ -1569,7 +1603,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 			throw error;
 		}
 		this.lastCommittedSettings = copySettings(next);
-		this.clearCommittedRetryPatch(entry.patch);
+		this.clearCommittedRetryPatch(Object.keys(entry.patch));
 		if (entry.epochAtCall > this.committedBarrierEpoch) {
 			this.committedBarrierEpoch = entry.epochAtCall;
 		}
@@ -1596,13 +1630,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 		cityPlan: CityCacheMigrationPlan | null,
 		schemaChanged: boolean,
 	): void {
-		for (const key of Object.keys(patch)) {
-			const typed = key as keyof PluginSettings;
-			if (settingValueEqual(this.settings[typed], liveAtCall[typed])) {
-				(this.settings as unknown as Record<string, unknown>)[key] =
-					cloneSettingValue(next[typed]);
-			}
-		}
+		this.publishPatchKeys(patch, next, liveAtCall);
 		if (cityPlan?.applied) {
 			mergeCityMigrationInto(this.settings, cityPlan.next);
 		}
@@ -1637,9 +1665,10 @@ export default class DiaryWeatherPlugin extends Plugin {
 			await this.saveData(copySettings(next));
 		} catch (error) {
 			this.recoverOwnedKeys(
+				entry.seq,
 				next,
+				withPatch,
 				base,
-				entry.liveAtCall,
 				Object.keys(entry.patch),
 			);
 			if (cityPlan) {
@@ -1651,17 +1680,14 @@ export default class DiaryWeatherPlugin extends Plugin {
 			throw error;
 		}
 		this.lastCommittedSettings = copySettings(next);
-		this.clearCommittedRetryPatch(entry.patch);
+		const committedKeys = entry.change.setAsDefault
+			? [...Object.keys(entry.patch), "defaultCity"]
+			: Object.keys(entry.patch);
+		this.clearCommittedRetryPatch(committedKeys);
 		if (entry.epochAtCall > this.committedBarrierEpoch) {
 			this.committedBarrierEpoch = entry.epochAtCall;
 		}
-		for (const key of Object.keys(entry.patch)) {
-			const typed = key as keyof PluginSettings;
-			if (settingValueEqual(this.settings[typed], entry.liveAtCall[typed])) {
-				(this.settings as unknown as Record<string, unknown>)[key] =
-					cloneSettingValue(next[typed]);
-			}
-		}
+		this.publishPatchKeys(entry.patch, next, entry.liveAtCall);
 		this.publishCityChange(entry.change, next, base, entry.liveAtCall, cityPlan);
 		this.publishMigrationConflicts([
 			...(cityPlan?.conflicts ?? []),
