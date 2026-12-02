@@ -44,7 +44,7 @@ Readiness uses **no network or geocoding** and requires **all** of the following
    - When `provenanceEnabled` is `true`, `provenanceKey` must not contain unresolved template markers or foreign/corrupted/unsupported-version provenance structure.
 6. **Deep Canonical Stability & Dispatch Revalidation**:
    - Frontmatter snapshots are serialized deeply via `canonicalFrontmatterSnapshot()` (not compared by object reference), detecting nested and in-place mutations across events and revalidating `app.metadataCache.getFileCache(file)` at wake time.
-   - Body-only/identical Frontmatter `"changed"` events and `"changed"` events for other files never dispatch the pending note.
+   - The first post-create `"changed"` event has no pre-event diff in Obsidian. If the note already has valid readiness facts, this first event starts the quiet window even if the edit only changed the body. Later events with identical Frontmatter do not reset that window; events for other files never dispatch the pending note. This remains bounded observation, not proof that a third-party template has finished.
    - At dispatch, file identity (`TFile` object identity, `initialPath`, `initialBasename`), normalized folder membership, `extension === "md"`, `settingsVersion`, `autoFillOnCreate`, `settingsIssues`, config digest, and `TaskToken` / generation validity are revalidated synchronously right before `runFill()`, preserving existing `NoteSnapshot` and `processFrontMatter` callback guards.
 
 ## Deduplication, Boundaries & Lifecycle
@@ -53,3 +53,7 @@ Readiness uses **no network or geocoding** and requires **all** of the following
 - **Duplicate Storms & Weak History**: Pending controllers are keyed by `TFile` identity (`Map<TFile, PendingAutoFillEntry>`). Duplicate `create` events do not create extra controllers/timers and never extend `deadlineAt`. Dispatched/already-filled files are recorded in a per-generation `WeakSet<TFile>` (bounded, GC-friendly, no whole-vault scan), preventing duplicate triggers or rescheduling from own `processFrontMatter` `"changed"` events.
 - **Rename / Delete / Replace / Move**: Renaming, deleting, replacing at the same path with a new `TFile`, or moving outside `diaryFolder` cancels/aborts the old pending context with zero stale writes.
 - **Cancel / Config Change / Unload / Reload**: `cancelActiveTasks()`, disabling `autoFillOnCreate`, `saveSettings()`, `saveCityChoice()`, `rollbackCityCacheMigration()`, and `onunload()`/`unload()` immediately cancel pending controllers, clear timers, and detach listeners with no resurrection on re-enable or reload.
+
+## Complex YAML template values
+
+Unquoted template syntax such as `天气: {{weather}}` can parse as a complex YAML value. Such values remain protected user data and are never overwritten or inferred as plugin output. Readiness marker detection applies to strings; after the template resolves to ordinary text, the normal metadata-event and stable-fact checks apply.
