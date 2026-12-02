@@ -51,6 +51,7 @@
     "/tmp/diary-p53-r1-evidence": "docs/audit/evidence/p5-3/attempt-2/worker",
     "/tmp/diary-p53-qa2-evidence": "docs/audit/evidence/p5-3/attempt-2/qa",
     "/tmp/diary-p53-r2-evidence": "docs/audit/evidence/p5-3/attempt-3/worker",
-    "/tmp/diary-p53-qa3-evidence": "docs/audit/evidence/p5-3/attempt-3/qa"
+    "/tmp/diary-p53-qa3-evidence": "docs/audit/evidence/p5-3/attempt-3/qa",
+    "/tmp/diary-p53-integration-evidence": "docs/audit/evidence/p5-3/integration"
   }
 }

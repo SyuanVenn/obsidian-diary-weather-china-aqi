@@ -1,0 +1,8 @@
+{
+  "reviewed_sha": "0c1f6339ca522d4d26bb801330896e783f167e03",
+  "integrated_sha": "8c3e32f5b1f5fcc099a3e4b2f5e7d5b1f0f21002",
+  "product_tree_equal": true,
+  "excluded": "docs/audit/** (orchestration/evidence only)",
+  "comparison_exit_code": 0,
+  "main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6"
+}
