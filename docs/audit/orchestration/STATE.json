@@ -320,18 +320,21 @@
       ]
     },
     "P5.1": {
-      "status": "VERIFYING",
+      "status": "PASS",
       "depends_on": [
         "G4"
       ],
       "attempts": 1,
       "base_sha": "646fde0a4dc3f90d933c52d7be00a47228364a90",
       "candidate_sha": "929951d2b6b5bca399fd2f25afe8635ed77efca4",
-      "integrated_sha": null,
+      "integrated_sha": "ad768e51e9524873d2b982213329bd04415cd5d6",
       "evidence": [
         "docs/audit/evidence/p5-1/contract.md",
         "docs/audit/evidence/p5-1/worker/result.json",
-        "docs/audit/evidence/p5-1/qa/contract.md"
+        "docs/audit/evidence/p5-1/qa/contract.md",
+        "docs/audit/evidence/p5-1/qa/verdict.json",
+        "docs/audit/evidence/p5-1/integration/checks.json",
+        "docs/audit/evidence/p5-1/integration/reviewed-tree-comparison.json"
       ],
       "blockers": [],
       "worker_provider": "agy",
@@ -343,11 +346,12 @@
       "qa_worktree": "/tmp/diary-p51-qa",
       "qa_evidence_dir": "/tmp/diary-p51-qa-evidence",
       "notes": [
-        "Workerreports348tests default+LA/typecheck/buildPASS; candidateclean and15changedpathswithinallowlist. gitdiffcheckexit2 solely blankEOF test/main-lifecycle.test.ts559, minorQA item. Independent functional/lifecycle review pending; sourceNOTintegrated."
+        "Workerreports348tests default+LA/typecheck/buildPASS; candidateclean and15changedpathswithinallowlist. gitdiffcheckexit2 solely blankEOF test/main-lifecycle.test.ts559, minorQA item. Independent functional/lifecycle review pending; sourceNOTintegrated.",
+        "IndependentPASS at929951d:348tests in2TZ,8newindependentprobes andpriorG4/P4.2/P4.3 suites pass. RootonlyremovedknownblankEOF testline; reviewedrawdiff, allnonblankproducttreeidentical, cleaninstall/typecheck348tests/buildPASS and0c0527d09b2a9e356379fc537f1f1dc9dd57bfd8bd5696ad5b6cb98e26c097db matched. NB-P51-1RESOLVED."
       ]
     },
     "P5.2": {
-      "status": "PENDING",
+      "status": "READY",
       "depends_on": [
         "P5.1"
       ],

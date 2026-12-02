@@ -21,7 +21,7 @@
 | A07 | Phase 4 | 无 forecast/provisional/archive 生命周期与更新策略 | PASS (G4) |
 | A08 | Phase 2 | absent/空/null 与 false/0/复杂值区分不完整，非字符串会被强转 | PASS (G02) |
 | A09 | Phase 3 | 网络无 abort、重试、429/Retry-After、并发队列与 capability 表 | PASS (G3) |
-| A10 | Phase 5 | 无取消令牌；卸载后批量与在途写入不会被取消 | OPEN |
+| A10 | Phase 5 | 无取消令牌；卸载后批量与在途写入不会被取消 | IMPLEMENTED (P5.1 PASS; pending G5) |
 | A11 | Phase 3 | 城市以名称为键、自动取第一条，无 provider ID/地区/别名 | PASS (G3; NB-1 follow-up) |
 | A12 | Phase 5 | 固定延迟 + 缓存存在检查不能证明模板完成；批量无 dry run | PARTIAL |
 | A13 | Phase 2/5 | 结果状态过粗，无 partial/conflict/cancelled/per-field | PASS (G02) |
@@ -260,3 +260,5 @@ P4.3 QA2 at c647871: formerB1-B4 and NB2 independentlyRESOLVED; original2b corre
 P4.3-QA-B1/B2/B3/B4, P4.3-QA-NB1/NB2, P4.2-QA2-NB1, P4.3-QA2-B1 all independentlyRESOLVED at a91af30; [QA3 PASS](evidence/p4-3/attempt-3/qa/verdict.json) includes fixtureadjudication and5new adversarialprobes. OnlythisfinalPASSsource integrated at25ead71 with identical product/source/test/build/doc tree and matchinghash/fullchecks. EarlierFAIL candidates neverintegrated. Phase4 finalA06/A07 status stillawaits G4 originalphasegate, notimplied byP4.3PASS.
 
 G4 independentPASS at1e4b5ca closes A06/A07. All originalPhase4 requirements+8newE2E cases passin2TZ; code unchanged fromacceptedP4.3. [Gate verdict](evidence/g4/verdict.json) and [scope/limits](evidence/g4/report.md). Realdevices/Sync/liveAPI/remoteCI remain unclaimed downstreamgates, not waived.
+
+P5.1 independentPASS at929951d, integratedad768e5 withroot-onlyknownEOFblanklineremoval (NB-P51-1RESOLVED). 348tests+8newindependentcancellationprobesin2TZ andpriorregressionspass; integrationcleanchecks/hashmatch. [Review](evidence/p5-1/qa/verdict.json), [integrationdiff/checks](evidence/p5-1/integration/reviewed-tree-comparison.json). A10finalclosurewaitsG5; P5.2template-readiness andP5.3batchpreview remainpending.
