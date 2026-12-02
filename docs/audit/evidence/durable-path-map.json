@@ -44,6 +44,7 @@
     "/tmp/diary-p51-qa-evidence": "docs/audit/evidence/p5-1/qa",
     "/tmp/diary-p51-integration-evidence": "docs/audit/evidence/p5-1/integration",
     "/tmp/diary-p52-evidence": "docs/audit/evidence/p5-2/worker",
-    "/tmp/diary-p52-qa-evidence": "docs/audit/evidence/p5-2/qa"
+    "/tmp/diary-p52-qa-evidence": "docs/audit/evidence/p5-2/qa",
+    "/tmp/diary-p52-integration-evidence": "docs/audit/evidence/p5-2/integration"
   }
 }
