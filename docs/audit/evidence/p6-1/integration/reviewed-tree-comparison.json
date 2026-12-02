@@ -1,0 +1,14 @@
+{
+  "reviewed_sha": "dfa9c3ec8c539b7dd9ed410339979ec54c7a2028",
+  "integrated_documentation_sha": "f2e46f745266708e8d44cadd682cb9033b7d86b8",
+  "product_tree_equal": true,
+  "comparison_excluded": "docs/audit/** (root evidence/status only)",
+  "technical_verdict": "PASS",
+  "overall_task_status": "BLOCKED",
+  "human_gates": [
+    "HD-1 license/SPDX/copyright holder/year",
+    "HD-2 publicauthor"
+  ],
+  "does_not_waive_p62_dependency": true,
+  "main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6"
+}

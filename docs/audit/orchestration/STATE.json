@@ -468,7 +468,7 @@
       ]
     },
     "P6.1": {
-      "status": "VERIFYING",
+      "status": "BLOCKED",
       "depends_on": [
         "G5"
       ],
@@ -490,15 +490,16 @@
         "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
         "docs/audit/evidence/p6-1/attempt-2/worker/result.json",
         "docs/audit/evidence/p6-1/attempt-2/worker/report.md",
-        "docs/audit/evidence/p6-1/attempt-2/qa/contract.md"
+        "docs/audit/evidence/p6-1/attempt-2/qa/contract.md",
+        "docs/audit/evidence/p6-1/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/p6-1/attempt-2/qa/report.md",
+        "docs/audit/evidence/p6-1/integration/checks.json",
+        "docs/audit/evidence/p6-1/integration/reviewed-tree-comparison.json",
+        "docs/audit/reports/p6-1-human-gate.md"
       ],
       "blockers": [
-        "P61-QA-B1 server-license scope/operational gate precision",
-        "P61-QA-B2 neutral license terminology",
-        "P61-QA-B3 unapproved governance/publish restrictions and excessive decision gates",
-        "P61-QA-B4 privacy logging/timezone/bodyserialization claims",
-        "P61-QA-B5 exact PRD request parameters",
-        "P61-QA-B6 AQI rounding/fallback documentation"
+        "HD-1: maintainer-selected SPDX license plus copyright year and holder required; root LICENSE missing",
+        "HD-2: exact public author string required for manifest.json/package.json; currently empty"
       ],
       "rework_round": 1,
       "worker_provider": "agy",
@@ -511,7 +512,8 @@
         "Independent QA1 technicalFAIL atd1c38e2,6concrete doc defects;393tests/build/linkchecks/sourceonly scope pass. Rework1/2 docs-only dispatched beforehumanquestion; genuineLICENSE/author remainunmade, unnecessarydescription/terms approvals and postREADYpublishconflation mustremove. P6.1notintegrated, P6.2pendingdependency.",
         "Worker418450 exited actual provider429 Individualquota/reset3h28m57s before edits; operational FAILED receipt not taskFAIL. Sameconversation quota recovery scheduled, attempts2/rework1 unchanged. No candidate or docs integrated.",
         "Scheduled reset actually queued root21:29:51Z; root reconciled no old actor and unchanged cleanworktree, renamed operational receipt/launch/exitwatch withtimestamps before resuming SAMEworkerconversation atPID433867. Attempt2/rework1 unchanged; waiting actual continuedtools/delivery.",
-        "Rework1 delivereddfa9c3e, six scoped docchanges/clean/diffcheck0; protectedsource/tests/metadata unchanged. Author393tests/buildhash retained and sixfindings fixed; fresh independent QA435179 will distinguish technicalPASS vs unresolvedhumanBLOCKED. No integration/taskPASS/P6.2yet."
+        "Rework1 delivereddfa9c3e, six scoped docchanges/clean/diffcheck0; protectedsource/tests/metadata unchanged. Author393tests/buildhash retained and sixfindings fixed; fresh independent QA435179 will distinguish technicalPASS vs unresolvedhumanBLOCKED. No integration/taskPASS/P6.2yet.",
+        "IndependentQA2 technicalPASS/overallhumanBLOCKED; six findings closed. Reviewed partial docs integratedf2e46f7 with identical product/doc tree and full clean integration checks/hash match. NOT full P6.1PASS: mandatoryLICENSE/author pending, P6.2/G6/G7 remainPENDING. Humanblock doesnotconsume rework round1/2. Existingversion0.1.0/min1.5.0 preserved; no extra approval sought for routinecleanup; postREADYpublish approval not requested."
       ],
       "worker_conversation_id": "beb9406a-5cdd-4d1f-ba0a-65e811cd9d2f",
       "qa_provider": "agy",
@@ -520,10 +522,12 @@
       "qa_evidence_dir": "/tmp/diary-p61-qa2-evidence",
       "qa_conversation_id": "6cfb99c7-cc3c-46ca-bb40-6eb60ef0aa13",
       "phase_base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
-      "last_reviewed_sha": "d1c38e2c1236219a85ca0ca52355fee39defedcb",
+      "last_reviewed_sha": "dfa9c3ec8c539b7dd9ed410339979ec54c7a2028",
       "resume_plan_id": null,
       "resume_not_before": null,
-      "wait_reason": null
+      "wait_reason": null,
+      "technical_status": "PASS",
+      "documentation_integrated_sha": "f2e46f745266708e8d44cadd682cb9033b7d86b8"
     },
     "P6.2": {
       "status": "PENDING",
@@ -763,7 +767,7 @@
     "last_primary_failure": "Claude independent reviewer007da02a HTTP402; AGY authenticated fallback active"
   },
   "automation_supervisor": {
-    "status": "RUNNING",
+    "status": "WAITING_HUMAN",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -782,7 +786,7 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "RUNNING",
+      "status": "WAITING_HUMAN",
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
@@ -806,12 +810,13 @@
     }
   },
   "human_gate": {
-    "active": false,
-    "id": "AUTH-AGY",
-    "reason": "Independent review cannot continue until local AGY login is restored",
-    "required_action": "Log in to AGY locally then request continuation",
-    "scope": "P4.3 and dependent phases; no code PASS/integration claimed",
-    "resolved_by": "User logged in and requested continuation; AGY observed reading evidence",
-    "resolved_on": "2026-12-02T07:43:18.883Z"
+    "active": true,
+    "id": "P61-LICENSE-AUTHOR",
+    "reason": "Original Phase6/A15 requires maintainer-selected root LICENSE and non-empty public author; independentQA2 technicalPASS but overallBLOCKED.",
+    "required_action": "Provide SPDX license, copyright year(s), copyright holder name, and exact public author string. Optional authorUrl/fundingUrl may be omitted.",
+    "scope": "P6.1 full acceptance and dependent P6.2/G6/G7; reviewed documentation deliverable safely integrated, no taskPASS claimed.",
+    "evidence": "docs/audit/reports/p6-1-human-gate.md",
+    "requested_at": "2026-12-02T21:44:31.446Z",
+    "resume_instructions": "Apply only approved LICENSE/author metadata on isolated worktree, preserve existing0.1.0/min1.5.0 unless user changes, sync factual descriptions, independentlyreview/check then P6.1PASS unlocksP6.2; restart supervision if exited."
   }
 }

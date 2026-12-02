@@ -57,6 +57,7 @@
     "/tmp/diary-p61-evidence": "docs/audit/evidence/p6-1/worker",
     "/tmp/diary-p61-qa-evidence": "docs/audit/evidence/p6-1/qa",
     "/tmp/diary-p61-r1-evidence": "docs/audit/evidence/p6-1/attempt-2/worker",
-    "/tmp/diary-p61-qa2-evidence": "docs/audit/evidence/p6-1/attempt-2/qa"
+    "/tmp/diary-p61-qa2-evidence": "docs/audit/evidence/p6-1/attempt-2/qa",
+    "/tmp/diary-p61-integration-evidence": "docs/audit/evidence/p6-1/integration"
   }
 }
