@@ -1,0 +1,586 @@
+--- /tmp/diary-g4-evidence/independent/g4-e2e.test.ts	2026-12-02 16:50:15.586586549 +0800
++++ /tmp/diary-g4-evidence/independent/g4-e2e-corrected.test.ts	2026-12-02 19:32:55.730781813 +0800
+@@ -1,5 +1,6 @@
+ /**
+- * Independent G4 Phase 4 Gate End-to-End Synthetic Counterexamples & Lifecycle Suite.
++ * Independent G4 Phase 4 Gate End-to-End Synthetic Counterexamples & Lifecycle Suite
++ * (Corrected async WebCrypto/I/O drain + per-field removal contract + additional E2E-8 edges).
+  *
+  * Does NOT import any worker/author test files; reuses only the synthetic
+  * harness (FakeClock, SyntheticVault, TestRequests, deferred) and the
+@@ -24,12 +25,16 @@
+ 	ownershipOf,
+ 	readProvenance,
+ } from "/tmp/diary-g4-qa/src/core/provenance";
++import {
++	previewLegacyAdoption,
++	previewProvenanceRemoval,
++	removeProvenanceFields,
++} from "/tmp/diary-g4-qa/src/core/provenanceActions";
+ import { sha256Hex, sha256HexPure } from "/tmp/diary-g4-qa/src/core/provenanceHash";
+ import {
+ 	CURRENT_PROVENANCE_SCHEMA,
+ 	PROVENANCE_WRITER,
+ 	type CityLocation,
+-	type FieldProvenance,
+ 	type ProvenanceNamespace,
+ } from "/tmp/diary-g4-qa/src/types";
+ 
+@@ -210,10 +215,16 @@
+ 	country: "中国",
+ };
+ 
+-async function flushMicrotasks(rounds = 15): Promise<void> {
++/**
++ * Commands run fire-and-forget via Obsidian checkCallback and await native
++ * crypto.subtle.digest(), which settles on libuv/macrotask turns rather than
++ * pure Promise microtasks. Yield across turns + brief macrotask wait.
++ */
++async function flushAsyncTurns(rounds = 15): Promise<void> {
+ 	for (let i = 0; i < rounds; i++) {
+-		await Promise.resolve();
++		await new Promise<void>((resolve) => setImmediate(resolve));
+ 	}
++	await new Promise<void>((resolve) => setTimeout(resolve, 15));
+ }
+ 
+ async function setupPlugin(options: {
+@@ -280,9 +291,9 @@
+ 	});
+ 
+ 	let archiveShouldFail = false;
+-	let archiveTmax = 12.2;
+-	let archiveTmin = 2.1;
+-	let archiveCode = 2; // 多云
++	const archiveTmax = 12.2;
++	const archiveTmin = 2.1;
++	const archiveCode = 2; // 多云
+ 	ctx.requests.handler = async (url) => {
+ 		const date = startDateOf(url);
+ 		if (url.includes("archive-api")) {
+@@ -303,7 +314,7 @@
+ 	// 1. Morning 2024-01-10: fill tomorrow (2024-01-11, forecast)
+ 	assert.equal(fillCmd.checkCallback?.(true), true);
+ 	assert.equal(fillCmd.checkCallback?.(false), true);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 
+ 	const fmFuture = ctx.vault.frontmatter("2024-01-11.md");
+ 	assert.equal(fmFuture["天气"], "晴（1~10℃）");
+@@ -320,7 +331,7 @@
+ 	// 2. Morning 2024-01-10: fill today (2024-01-10, provisional)
+ 	ctx.setActiveFile(ctx.vault.getAbstractFileByPath("2024-01-10.md"));
+ 	assert.equal(fillCmd.checkCallback?.(false), true);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 
+ 	const fmToday = ctx.vault.frontmatter("2024-01-10.md");
+ 	assert.equal(fmToday["天气"], "晴（1~10℃）");
+@@ -340,14 +351,14 @@
+ 	ctx.clock.advance(1 * DAY_MS);
+ 	const callsBeforeT1 = ctx.requests.calls.length;
+ 	archiveCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	assert.equal(ctx.requests.calls.length, callsBeforeT1);
+ 	assert.equal((ctx.vault.frontmatter("2024-01-10.md")[META] as ProvenanceNamespace).weather?.state, "provisional");
+ 
+ 	// 4. Advance to 2024-01-15 (D = T-5): STILL forecast boundary, skips with 0 requests
+ 	ctx.clock.advance(4 * DAY_MS);
+ 	archiveCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	assert.equal(ctx.requests.calls.length, callsBeforeT1);
+ 	assert.equal((ctx.vault.frontmatter("2024-01-10.md")[META] as ProvenanceNamespace).weather?.state, "provisional");
+ 
+@@ -356,7 +367,7 @@
+ 	archiveShouldFail = true;
+ 	const callsBeforeFail1 = ctx.requests.calls.length;
+ 	archiveCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	assert.equal(ctx.requests.calls.length, callsBeforeFail1 + 1);
+ 	assert.ok(ctx.requests.calls[ctx.requests.calls.length - 1].includes("archive-api.open-meteo.com"));
+ 	const fmAfterFail1 = ctx.vault.frontmatter("2024-01-10.md");
+@@ -370,7 +381,7 @@
+ 	// Second archive failure 2 hours later -> preserves `since`, updates `lastAttemptAt`
+ 	ctx.clock.advance(2 * 3_600_000);
+ 	archiveCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	const metaFail2 = ctx.vault.frontmatter("2024-01-10.md")[META] as ProvenanceNamespace;
+ 	assert.equal(metaFail2.weather?.pending?.since, "2024-01-16T01:00:00.000Z");
+ 	assert.equal(metaFail2.weather?.pending?.lastAttemptAt, "2024-01-16T03:00:00.000Z");
+@@ -379,7 +390,7 @@
+ 	archiveShouldFail = false;
+ 	const airCallsBeforeArchive = ctx.requests.airCalls().length;
+ 	archiveCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	assert.equal(ctx.requests.airCalls().length, airCallsBeforeArchive, "AQI auto-update must not run");
+ 	const fmArchived = ctx.vault.frontmatter("2024-01-10.md");
+ 	assert.equal(fmArchived["天气"], "多云（2~12℃）");
+@@ -399,10 +410,10 @@
+ 	ctx.clock.advance(Date.UTC(2026, 2, 1, 2, 0, 0) - ctx.clock.now());
+ 	ctx.setActiveFile(ctx.vault.getAbstractFileByPath("2026-02-28.md"));
+ 	fillCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	ctx.setActiveFile(ctx.vault.getAbstractFileByPath("2026-03-01.md"));
+ 	fillCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 
+ 	const fm2012 = ctx.vault.frontmatter("2026-02-28.md");
+ 	const fm2026 = ctx.vault.frontmatter("2026-03-01.md");
+@@ -454,7 +465,7 @@
+ 
+ 	// Single fill with default OFF -> exact legacy format, no provenance namespace
+ 	fillCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	const fm1 = ctx.vault.frontmatter("diary/2024-01-01.md");
+ 	assert.equal(fm1["天气"], "晴（1~10℃）");
+ 	assert.equal(fm1["AQI"], "50（优）");
+@@ -463,7 +474,7 @@
+ 	// Archive update command with default OFF -> 0 requests
+ 	const callsBeforeArchive = ctx.requests.calls.length;
+ 	archiveCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	assert.equal(ctx.requests.calls.length, callsBeforeArchive);
+ 
+ 	// Enable provenance and run batch on diary/ -> 2024-01-02 untouched (0 requests),
+@@ -475,9 +486,8 @@
+ 	const batchCmd = getCommand(ctx.internals, "fill-diary-folder");
+ 	const weatherCallsBeforeBatch = ctx.requests.weatherCalls().length;
+ 	const batchPromise = (ctx.plugin as unknown as { runBatch(): Promise<void> }).runBatch();
+-	// Advance fake clock timers for 500ms batch sleeps
+ 	for (let i = 0; i < 6; i++) {
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		ctx.clock.advance(600);
+ 	}
+ 	await batchPromise;
+@@ -498,7 +508,7 @@
+ 	assert.equal((fm4[META] as ProvenanceNamespace).aqi?.provenanceOrigin, "observed");
+ });
+ 
+-test("G4-E2E-3: exact-value whitespace edit prevents archive update, rollback, and removal; force explicitly overwrites without previous", async () => {
++test("G4-E2E-3: exact-value whitespace edit prevents archive update, rollback, and per-field removal while protecting edited field", async () => {
+ 	const ctx = await setupPlugin({
+ 		clockMs: Date.UTC(2024, 0, 10, 4, 0, 0),
+ 		loaded: {
+@@ -508,9 +518,9 @@
+ 			autoUpdateWeatherArchive: true,
+ 		},
+ 		files: {
+-			"2024-01-01.md": { fm: { 地点: "上海" } },
++			"2024-01-08.md": { fm: { 地点: "上海" } },
+ 		},
+-		activePath: "2024-01-01.md",
++		activePath: "2024-01-08.md",
+ 	});
+ 
+ 	let tmax = 10.4;
+@@ -523,13 +533,12 @@
+ 	const fillCmd = getCommand(ctx.internals, "fill-current-note");
+ 	const forceCmd = getCommand(ctx.internals, "force-refresh-current-note");
+ 	const archiveCmd = getCommand(ctx.internals, "update-current-note-archived-weather");
++	const file = ctx.activeFile!;
+ 
+-	// Fill at 2024-01-10 for 2024-01-01 (already D <= T-6, so route=archive, historical-model; let's also test provisional->archive on 2024-01-08)
+-	const file = ctx.vault.createFile("2024-01-08.md", { 地点: "上海" });
+-	ctx.setActiveFile(file);
+ 	fillCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	assert.equal(ctx.vault.frontmatter("2024-01-08.md")["天气"], "晴（1~10℃）");
++	assert.equal(ctx.vault.frontmatter("2024-01-08.md")["AQI"], "50（优）");
+ 
+ 	// Advance to 2024-01-14 (D = T-6 for 2024-01-08) and add trailing space
+ 	ctx.clock.advance(4 * DAY_MS);
+@@ -539,7 +548,7 @@
+ 
+ 	const callsBefore = ctx.requests.calls.length;
+ 	archiveCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	assert.equal(ctx.requests.calls.length, callsBefore, "trailing whitespace edit must block auto-update before network");
+ 	assert.equal(ctx.vault.frontmatter("2024-01-08.md")["天气"], "晴（1~10℃） ");
+ 
+@@ -548,25 +557,63 @@
+ 	ctx.vault.setFrontmatter("2024-01-08.md", fm);
+ 	tmax = 14.2;
+ 	archiveCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	assert.equal(ctx.vault.frontmatter("2024-01-08.md")["天气"], "晴（1~14℃）");
+ 
+-	// Leading whitespace edit blocks rollback & removal
++	// Leading whitespace edit on 天气 blocks rollback & prevents 天气 from being offered for removal,
++	// while still-owned unchanged AQI may be previewed/removed independently without touching 天气 user value.
+ 	const fmUpdated = ctx.vault.frontmatter("2024-01-08.md");
+ 	fmUpdated["天气"] = " 晴（1~14℃）";
+ 	ctx.vault.setFrontmatter("2024-01-08.md", fmUpdated);
+ 	assert.equal(await ctx.plugin.runRollbackPreview(file), "skipped");
++
++	const actionDeps = {
++		app: ctx.app,
++		settings: ctx.plugin.settings,
++		getSettingsVersion: () => ctx.plugin.getSettingsVersion(),
++	};
++	const remPreview = previewProvenanceRemoval(actionDeps, file);
++	assert.equal(remPreview.status, "ready");
++	if (remPreview.status === "ready") {
++		assert.deepEqual(
++			remPreview.fields.map((f) => f.field),
++			["aqi"],
++			"edited weather must NOT be selectable for removal",
++		);
++		// Even forcing { weather: true } directly into removeProvenanceFields must fail closed with conflict
++		const forcedWeatherRem = await removeProvenanceFields(actionDeps, file, remPreview.preview, {
++			weather: true,
++		});
++		assert.equal(forcedWeatherRem.status, "conflict");
++		assert.equal(ctx.vault.frontmatter("2024-01-08.md")["天气"], " 晴（1~14℃）");
++		assert.ok((ctx.vault.frontmatter("2024-01-08.md")[META] as ProvenanceNamespace).weather);
++
++		// Confirming allowed AQI removal removes only aqi provenance and never mutates 天气 value or weather provenance
++		const aqiRem = await removeProvenanceFields(actionDeps, file, remPreview.preview, {
++			aqi: true,
++		});
++		assert.equal(aqiRem.status, "applied");
++		const fmAfterAqiRem = ctx.vault.frontmatter("2024-01-08.md");
++		assert.equal(fmAfterAqiRem["天气"], " 晴（1~14℃）");
++		assert.equal(fmAfterAqiRem["AQI"], "50（优）");
++		assert.ok((fmAfterAqiRem[META] as ProvenanceNamespace).weather);
++		assert.equal((fmAfterAqiRem[META] as ProvenanceNamespace).aqi, undefined);
++	}
++
++	// Now that AQI provenance is gone and 天气 still has whitespace edit, removal preview skips whole note
+ 	assert.equal(await ctx.plugin.runRemovalPreview(file), "skipped");
+ 
+ 	// Explicit force-refresh overwrites even whitespace-edited value and writes fresh observed record without previous
+ 	tmax = 16.0;
+ 	forceCmd.checkCallback?.(false);
+-	await flushMicrotasks();
++	await flushAsyncTurns();
+ 	const fmForced = ctx.vault.frontmatter("2024-01-08.md");
+ 	assert.equal(fmForced["天气"], "晴（1~16℃）");
+ 	const metaForced = fmForced[META] as ProvenanceNamespace;
+ 	assert.equal(metaForced.weather?.provenanceOrigin, "observed");
+ 	assert.equal(metaForced.weather?.previous, undefined);
++	// Force-refresh keeps no previous layer, so rollback skips cleanly
++	assert.equal(await ctx.plugin.runRollbackPreview(file), "skipped");
+ });
+ 
+ test("G4-E2E-4: collision / foreign / damaged / future / v0 namespaces block BEFORE requests across all commands", async () => {
+@@ -606,11 +653,11 @@
+ 
+ 		const file = ctx.activeFile!;
+ 		getCommand(ctx.internals, "fill-current-note").checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		getCommand(ctx.internals, "force-refresh-current-note").checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		getCommand(ctx.internals, "update-current-note-archived-weather").checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		assert.equal(await ctx.plugin.runAdoptionPreview(file), "refused");
+ 		assert.equal(await ctx.plugin.runRollbackPreview(file), "refused");
+ 		assert.equal(await ctx.plugin.runRemovalPreview(file), "refused");
+@@ -646,7 +693,6 @@
+ 		return { json: weatherResponse(date, { tmax }) };
+ 	};
+ 
+-	// Hook Modal.prototype.open to drive real ProvenancePreviewModal DOM!
+ 	const openedModals: Array<{ modal: ProvenancePreviewModal; el: MockElement; opts: ProvenancePreviewOptions }> = [];
+ 	const origOpen = Modal.prototype.open;
+ 	Modal.prototype.open = function (this: ProvenancePreviewModal & { options?: ProvenancePreviewOptions }) {
+@@ -664,12 +710,12 @@
+ 
+ 		// 1. Adoption preview -> Cancel button -> 0 writes
+ 		adoptCmd.checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		assert.equal(openedModals.length, 1);
+ 		const cancelBtn = findElements(openedModals[0].el, (e) => e.tag === "button" && e.text === "取消")[0];
+ 		assert.ok(cancelBtn);
+ 		cancelBtn.click();
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		assert.equal(ctx.vault.frontmatter("2024-01-08.md")[META], undefined);
+ 
+ 		// 2. Concurrent interference while Adoption Modal is open -> Confirm -> conflict, 0 writes
+@@ -728,25 +774,25 @@
+ 
+ 		for (const item of interferenceCases) {
+ 			adoptCmd.checkCallback?.(false);
+-			await flushMicrotasks();
++			await flushAsyncTurns();
+ 			const entry = openedModals[openedModals.length - 1];
+ 			await item.mutate();
+ 			const confirmBtn = findElements(entry.el, (e) => e.tag === "button" && e.text === "确认采用")[0];
+ 			confirmBtn.click();
+-			await flushMicrotasks();
++			await flushAsyncTurns();
+ 			assert.equal(ctx.vault.frontmatter("2024-01-08.md")[META], undefined, `${item.name} must block adoption`);
+ 			await item.restore();
+ 		}
+ 
+ 		// 3. Real Adoption Confirm: uncheck AQI via DOM checkbox, confirm Weather only
+ 		adoptCmd.checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		const adoptModal = openedModals[openedModals.length - 1];
+ 		const checkboxes = findElements(adoptModal.el, (e) => e.tag === "input");
+ 		assert.equal(checkboxes.length, 2);
+ 		checkboxes[1].toggle(false); // uncheck AQI
+ 		findElements(adoptModal.el, (e) => e.tag === "button" && e.text === "确认采用")[0].click();
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 
+ 		const fmAdopted = ctx.vault.frontmatter("2024-01-08.md");
+ 		assert.equal(fmAdopted["天气"], "晴（1~10℃）");
+@@ -761,26 +807,26 @@
+ 		ctx.clock.advance(4 * DAY_MS);
+ 		tmax = 13.0;
+ 		archiveCmd.checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		const fmArchive = ctx.vault.frontmatter("2024-01-08.md");
+ 		assert.equal(fmArchive["天气"], "晴（1~13℃）");
+ 		assert.equal((fmArchive[META] as ProvenanceNamespace).weather?.previous?.provenanceOrigin, "adopted-match");
+ 
+ 		// 5. Rollback preview -> file rename conflict blocks rollback; after rename back, confirm rollback works
+ 		rollbackCmd.checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		const rbModalConflict = openedModals[openedModals.length - 1];
+ 		ctx.vault.renameFile("2024-01-08.md", "2024-01-08-renamed.md");
+ 		findElements(rbModalConflict.el, (e) => e.tag === "button" && e.text === "确认回滚")[0].click();
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		assert.equal(ctx.vault.frontmatter("2024-01-08-renamed.md")["天气"], "晴（1~13℃）");
+ 
+ 		ctx.vault.renameFile("2024-01-08-renamed.md", "2024-01-08.md");
+ 		rollbackCmd.checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		const rbModalOk = openedModals[openedModals.length - 1];
+ 		findElements(rbModalOk.el, (e) => e.tag === "button" && e.text === "确认回滚")[0].click();
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		const fmRolledBack = ctx.vault.frontmatter("2024-01-08.md");
+ 		assert.equal(fmRolledBack["天气"], "晴（1~10℃）");
+ 		const metaRB = fmRolledBack[META] as ProvenanceNamespace;
+@@ -790,10 +836,10 @@
+ 		// 6. Auto-update after rollback is suppressed (0 requests)
+ 		const callsBeforeSuppressed = ctx.requests.calls.length;
+ 		archiveCmd.checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		assert.equal(ctx.requests.calls.length, callsBeforeSuppressed);
+ 
+-		// 7. Add unknown top & sub keys -> Removal command removes weather provenance, preserves value & unknown keys
++		// 7. Add unknown top key -> Removal command removes weather provenance, preserves value & unknown keys
+ 		const fmWithUnknown = ctx.vault.frontmatter("2024-01-08.md");
+ 		const nsWithUnknown = {
+ 			...(fmWithUnknown[META] as Record<string, unknown>),
+@@ -803,10 +849,10 @@
+ 		ctx.vault.setFrontmatter("2024-01-08.md", fmWithUnknown);
+ 
+ 		removeCmd.checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		const remModal = openedModals[openedModals.length - 1];
+ 		findElements(remModal.el, (e) => e.tag === "button" && e.text === "确认移除")[0].click();
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 
+ 		const fmRemoved = ctx.vault.frontmatter("2024-01-08.md");
+ 		assert.equal(fmRemoved["天气"], "晴（1~10℃）", "removal must NOT delete user/weather field value");
+@@ -824,7 +870,7 @@
+ 			return { json: weatherResponse(date) };
+ 		};
+ 		const inFlight = (ctx.plugin as unknown as { runFill(f: TFile, force: boolean): Promise<string> }).runFill(blankFile, false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 		assert.equal(await ctx.plugin.runArchiveUpdate(blankFile), "busy");
+ 		assert.equal(await ctx.plugin.runAdoptionPreview(blankFile), "busy");
+ 		assert.equal(await ctx.plugin.runRollbackPreview(blankFile), "busy");
+@@ -837,7 +883,6 @@
+ });
+ 
+ test("G4-E2E-6: config migration failure, unknown/__proto__ preservation, queued rollback + concurrent saveCityChoice + saveSettings retry + D9 reload", async () => {
+-	// Construct raw JSON with __proto__ as an OWN key, nested unknown object, and v0 schemas
+ 	const rawJson = JSON.parse(
+ 		JSON.stringify({
+ 			settingsSchemaVersion: 0,
+@@ -855,7 +900,6 @@
+ 	});
+ 
+ 	const disk = createDiskStore(rawJson);
+-	// Fail initial migration saveData during onload()
+ 	disk.failCall(1);
+ 	const ctx = await setupPlugin({ disk, clockMs: Date.UTC(2024, 0, 10, 4, 0, 0) });
+ 
+@@ -874,12 +918,11 @@
+ 	assert.deepEqual(firstWrite.customUnknown, { nested: [1, 2], flag: true });
+ 	assert.deepEqual(Object.getOwnPropertyDescriptor(firstWrite, "__proto__")?.value, { ownUnknownProto: "preserved" });
+ 
+-	// Now block rollbackCityCacheMigration on disk call #3 (next call is #2 -> wait: #1 failed, #2 succeeded, so #3 is next)
++	// Block rollbackCityCacheMigration on disk call #3 (#1 failed, #2 succeeded)
+ 	const rbGate = disk.blockCall(3);
+ 	const rbPromise = ctx.plugin.rollbackCityCacheMigration();
+ 	await rbGate.started.promise;
+ 
+-	// While rollback barrier is in-flight: queue explicit user edit + explicit city choice (with post-call caller mutation!)
+ 	ctx.plugin.settings.weatherTemplate = "{{condition}} {{tmax}}C";
+ 	const saveEdit = ctx.plugin.saveSettings();
+ 
+@@ -888,7 +931,6 @@
+ 	mutableCity.name = "MUTATED_AFTER_CALL";
+ 	mutableCity.lat = 0;
+ 
+-	// Mutate live customUnknown -> must NOT leak into lastCommittedSettings or disk
+ 	((ctx.plugin.settings as unknown as Record<string, unknown>).customUnknown as { nested: number[] }).nested.push(999);
+ 
+ 	rbGate.release.resolve();
+@@ -902,10 +944,7 @@
+ 	assert.equal(finalDisk.cityCacheBackup, null);
+ 	assert.deepEqual(finalDisk.customUnknown, { nested: [1, 2], flag: true });
+ 
+-	// D9: Simulate reload on disk reset to v0+legacy (like rollback without post-rollback saveCityChoice):
+-	// First rollback again so disk is cityCacheVersion=0, cityCacheBackup=null, savedLocations={ 上海 }
+-	// Wait: after saveCityChoice in same session, cityCacheVersion became 1 (D9 session-scoped suppression kept cityCacheBackup=null).
+-	// Reloading when disk has v0 + savedLocations re-runs migration cleanly with zero durable rollback marker:
++	// D9: Reload on rolled-back disk re-runs migration cleanly with zero durable rollback marker
+ 	const diskForReload = createDiskStore(rawJson);
+ 	const ctx1 = await setupPlugin({ disk: diskForReload, clockMs: Date.UTC(2024, 0, 10, 4, 0, 0) });
+ 	assert.equal(await ctx1.plugin.rollbackCityCacheMigration(), true);
+@@ -914,7 +953,6 @@
+ 	assert.equal(rolledBackDisk.cityCacheBackup, null);
+ 	assert.equal(Object.prototype.hasOwnProperty.call(rolledBackDisk, "cityCacheRollback"), false);
+ 
+-	// Reload new plugin instance on rolledBackDisk -> D9 preserves existing re-migration behavior
+ 	const ctxReloaded = await setupPlugin({ disk: diskForReload, clockMs: Date.UTC(2024, 0, 10, 4, 0, 0) });
+ 	const afterReload = diskForReload.raw as Record<string, unknown>;
+ 	assert.equal(afterReload.cityCacheVersion, 1);
+@@ -923,7 +961,6 @@
+ });
+ 
+ test("G4-E2E-7: zero coordinate / raw API error / secret alias leaks in provenance, notices, and console logs; SHA-256 pure matches WebCrypto", async () => {
+-	// Verify sha256HexPure matches WebCrypto and NIST vector
+ 	assert.equal(
+ 		sha256HexPure("abc"),
+ 		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+@@ -980,7 +1017,7 @@
+ 
+ 	try {
+ 		getCommand(ctx.internals, "fill-current-note").checkCallback?.(false);
+-		await flushMicrotasks();
++		await flushAsyncTurns();
+ 
+ 		const fm = ctx.vault.frontmatter("2024-01-08.md");
+ 		const metaJson = JSON.stringify(fm[META]);
+@@ -988,7 +1025,6 @@
+ 		assert.ok(!metaJson.includes(String(secretLon)), "lon must never appear in provenance");
+ 		assert.ok(isFieldProvenance((fm[META] as ProvenanceNamespace).weather));
+ 
+-		// Advance to T+6 and fail archive update in quiet mode & normal mode
+ 		ctx.clock.advance(4 * DAY_MS);
+ 		failArchive = true;
+ 		Notice.instances = [];
+@@ -1011,3 +1047,89 @@
+ 		console.error = origError;
+ 	}
+ });
++
++test("G4-E2E-8: config reload idempotency, future/invalid schema fail-closed, non-matching adoption skip, and namespace mutation during modal", async () => {
++	// 1. Config reload idempotency (second load on v1 writes 0 times)
++	const v1Disk = createDiskStore({
++		settingsSchemaVersion: 0,
++		cityCacheVersion: 0,
++		defaultCity: "上海",
++		savedLocations: { 上海: { ...SHANGHAI } },
++	});
++	await setupPlugin({ disk: v1Disk });
++	assert.equal(v1Disk.calls, 1);
++	await setupPlugin({ disk: v1Disk });
++	assert.equal(v1Disk.calls, 1, "idempotent reload on v1 must perform zero extra writes");
++
++	// 2. Future settingsSchemaVersion=2 and invalid=-1 fail closed without touching disk
++	for (const badVersion of [CURRENT_SETTINGS_SCHEMA + 1, -1, "1"]) {
++		const raw = { settingsSchemaVersion: badVersion, defaultCity: "上海", savedLocations: { 上海: { ...SHANGHAI } } };
++		const badDisk = createDiskStore(raw);
++		const badCtx = await setupPlugin({ disk: badDisk });
++		assert.equal(badDisk.calls, 0, `version=${String(badVersion)} must not write on load`);
++		assert.ok(badCtx.plugin.getSettingsIssues().some((i) => i.field === "settingsSchemaVersion"));
++		assert.equal(await badCtx.plugin.saveSettings(), false);
++		assert.equal(badDisk.calls, 0);
++		assert.deepEqual(badDisk.raw, raw);
++	}
++
++	// 3. Non-matching adoption skips cleanly without modifying note or writing provenance;
++	//    concurrent unknown-key edit in namespace during Modal open blocks adoption & removal.
++	const ctx = await setupPlugin({
++		clockMs: Date.UTC(2024, 0, 10, 4, 0, 0),
++		loaded: {
++			defaultCity: "上海",
++			savedLocations: { 上海: { ...SHANGHAI_CODED } },
++			provenanceEnabled: true,
++		},
++		files: {
++			"2024-01-08-mismatch.md": { fm: { 日期: "2024-01-08", 地点: "上海", 天气: "多云（2~12℃）", AQI: "99（良）" } },
++			"2024-01-08-ns-race.md": { fm: { 日期: "2024-01-08", 地点: "上海", 天气: "晴（1~10℃）" } },
++		},
++		activePath: "2024-01-08-mismatch.md",
++	});
++	ctx.requests.handler = async (url) => {
++		const date = startDateOf(url);
++		if (url.includes("air-quality")) return { json: airQualityResponse(date) };
++		return { json: weatherResponse(date) };
++	};
++
++	const mismatchFile = ctx.vault.getAbstractFileByPath("2024-01-08-mismatch.md")!;
++	const mismatchPreview = await previewLegacyAdoption(
++		{ app: ctx.app, settings: ctx.plugin.settings, getSettingsVersion: () => ctx.plugin.getSettingsVersion() },
++		mismatchFile,
++	);
++	assert.equal(mismatchPreview.status, "skipped");
++	assert.equal(ctx.vault.frontmatter("2024-01-08-mismatch.md")[META], undefined);
++	assert.equal(ctx.vault.frontmatter("2024-01-08-mismatch.md")["天气"], "多云（2~12℃）");
++
++	// Namespace unknown-key concurrent mutation during Modal open blocks adoption
++	const nsRaceFile = ctx.vault.getAbstractFileByPath("2024-01-08-ns-race.md")!;
++	ctx.setActiveFile(nsRaceFile);
++	const opened: Array<{ el: MockElement }> = [];
++	const origOpen = Modal.prototype.open;
++	Modal.prototype.open = function (this: ProvenancePreviewModal) {
++		const el = makeMockElement("div");
++		this.contentEl = el as unknown as HTMLElement;
++		this.onOpen();
++		opened.push({ el });
++	};
++	try {
++		getCommand(ctx.internals, "adopt-legacy-provenance-current-note").checkCallback?.(false);
++		await flushAsyncTurns();
++		assert.equal(opened.length, 1);
++
++		// Concurrent unknown namespace creation while modal open
++		const fmRace = ctx.vault.frontmatter("2024-01-08-ns-race.md");
++		fmRace[META] = { schemaVersion: 1, writer: PROVENANCE_WRITER, concurrentTag: "sync" };
++		ctx.vault.setFrontmatter("2024-01-08-ns-race.md", fmRace);
++
++		findElements(opened[0].el, (e) => e.tag === "button" && e.text === "确认采用")[0].click();
++		await flushAsyncTurns();
++		const afterRace = ctx.vault.frontmatter("2024-01-08-ns-race.md")[META] as ProvenanceNamespace;
++		assert.equal(afterRace.weather, undefined, "concurrent namespace change must block adoption");
++		assert.equal((afterRace as Record<string, unknown>).concurrentTag, "sync");
++	} finally {
++		Modal.prototype.open = origOpen;
++	}
++});

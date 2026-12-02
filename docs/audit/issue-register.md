@@ -17,8 +17,8 @@
 | A03 | Phase 1 | 小时数据未正规化；缺测/重复/跨日/负值策略不足 | PASS (G02) |
 | A04 | Phase 2 | 设置缺少键名、模板、坐标、路径与危险键校验 | PASS (G02) |
 | A05 | Phase 2 | 无读取快照与提交前冲突重验；force 可覆盖等待期间的用户修改 | PASS (G02) |
-| A06 | Phase 4 | 无 per-field provenance | IMPLEMENTED (pending G4) |
-| A07 | Phase 4 | 无 forecast/provisional/archive 生命周期与更新策略 | IMPLEMENTED (pending G4) |
+| A06 | Phase 4 | 无 per-field provenance | PASS (G4) |
+| A07 | Phase 4 | 无 forecast/provisional/archive 生命周期与更新策略 | PASS (G4) |
 | A08 | Phase 2 | absent/空/null 与 false/0/复杂值区分不完整，非字符串会被强转 | PASS (G02) |
 | A09 | Phase 3 | 网络无 abort、重试、429/Retry-After、并发队列与 capability 表 | PASS (G3) |
 | A10 | Phase 5 | 无取消令牌；卸载后批量与在途写入不会被取消 | OPEN |
@@ -258,3 +258,5 @@ P4.3 QA2 at c647871: formerB1-B4 and NB2 independentlyRESOLVED; original2b corre
 ## Current P4.3 closure (final QA3)
 
 P4.3-QA-B1/B2/B3/B4, P4.3-QA-NB1/NB2, P4.2-QA2-NB1, P4.3-QA2-B1 all independentlyRESOLVED at a91af30; [QA3 PASS](evidence/p4-3/attempt-3/qa/verdict.json) includes fixtureadjudication and5new adversarialprobes. OnlythisfinalPASSsource integrated at25ead71 with identical product/source/test/build/doc tree and matchinghash/fullchecks. EarlierFAIL candidates neverintegrated. Phase4 finalA06/A07 status stillawaits G4 originalphasegate, notimplied byP4.3PASS.
+
+G4 independentPASS at1e4b5ca closes A06/A07. All originalPhase4 requirements+8newE2E cases passin2TZ; code unchanged fromacceptedP4.3. [Gate verdict](evidence/g4/verdict.json) and [scope/limits](evidence/g4/report.md). Realdevices/Sync/liveAPI/remoteCI remain unclaimed downstreamgates, not waived.

@@ -287,20 +287,23 @@
       ]
     },
     "G4": {
-      "status": "RUNNING",
+      "status": "PASS",
       "depends_on": [
         "P4.3"
       ],
       "attempts": 1,
       "base_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
       "candidate_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
-      "integrated_sha": null,
+      "integrated_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
       "evidence": [
         "docs/audit/evidence/g4/contract.md",
         "docs/audit/evidence/g4/process-exit.json",
         "docs/audit/evidence/g4/recovery-notes.md",
         "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
-        "docs/audit/evidence/g4/resume-contract.md"
+        "docs/audit/evidence/g4/resume-contract.md",
+        "docs/audit/evidence/g4/verdict.json",
+        "docs/audit/evidence/g4/report.md",
+        "docs/audit/evidence/g4/upstream-tree-verification.json"
       ],
       "blockers": [],
       "qa_provider": "agy",
@@ -310,10 +313,14 @@
       "resume_plan_id": null,
       "resume_not_before": null,
       "wait_reason": null,
-      "qa_conversation_id": "d6e73564-6b78-4929-af24-13547c2f65fb"
+      "qa_conversation_id": "d6e73564-6b78-4929-af24-13547c2f65fb",
+      "upstream_verified_sha": "91cd3111098be711244985d8fd1ff12c95b0e297",
+      "notes": [
+        "Same independent reviewer resumed after provider429; actual G4PASS, not operational exitreceipt. OriginalPhase4 sixclauses+fullmatrix pass;316tests+191regressions, prior13/7/18/19/9/5 and8newE2E in2TZ. No productchanges during gate; fixture corrections/harnessproof archived, no assertion silently discarded."
+      ]
     },
     "P5.1": {
-      "status": "PENDING",
+      "status": "READY",
       "depends_on": [
         "G4"
       ],
@@ -641,7 +648,7 @@
       "agy_exit_watch_pid": 353216
     },
     "provider_reset": {
-      "status": "TRIGGERED",
+      "status": "COMPLETED",
       "plan_id": "G4-AGY-429-recheck-1796204353167",
       "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
       "resume_at": "2026-12-02T11:29:29.167Z",
