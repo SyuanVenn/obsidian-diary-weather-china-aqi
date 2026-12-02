@@ -579,6 +579,12 @@
     "primary_used_percent": 81,
     "tests": "13/13 deterministic tests PASS; independent root review",
     "evidence": "docs/audit/evidence/automation-supervisor/root-deployment.md",
-    "actual_reset_resume_observed": false
+    "actual_reset_resume_observed": false,
+    "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
+    "worker_return_watch": {
+      "status": "SETTING_UP",
+      "agy_pid": 292959,
+      "contract": "docs/audit/evidence/automation-supervisor/returns-contract.md"
+    }
   }
 }
