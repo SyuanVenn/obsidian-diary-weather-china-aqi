@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-02T21:30:55.953Z",
+  "worker_pid": 433867,
+  "sentinel_pid": 433868,
+  "conversation_id": "beb9406a-5cdd-4d1f-ba0a-65e811cd9d2f",
+  "actual_post_reset_tool_completions": [
+    57,
+    58
+  ],
+  "active_tool_step": 60,
+  "rework_round": 1,
+  "attempts": 2,
+  "old_receipt_renamed": true,
+  "main_workspace_untouched": true
+}
