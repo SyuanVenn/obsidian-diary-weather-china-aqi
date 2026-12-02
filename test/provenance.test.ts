@@ -664,6 +664,8 @@ test("one-layer previous and rollback suppression are pure and value-guarded", (
 	const previous = sampleRecord({ value: "晴（1~10℃）", state: "provisional" });
 	const current = sampleRecord({
 		value: "晴（2~9℃）",
+		// 归档状态必须来自归档端点，否则严格校验会失败关闭。
+		source: { ...sampleRecord().source, endpoint: "archive" },
 		state: "historical-model",
 		previous: stripForPrevious(previous),
 	});
@@ -704,6 +706,130 @@ test("one-layer previous and rollback suppression are pure and value-guarded", (
 	});
 	assert.equal(withFailure.pending?.reasonKind, "http");
 	assert.equal(withFailure.previous?.value, previous.value);
+});
+
+test("NB1: weather endpoint/state and adoption markers must be semantically coherent", () => {
+	const base = sampleRecord();
+	const archiveEndpoint = {
+		...base.source,
+		endpoint: "archive" as const,
+	};
+	const archiveProvisional = sampleRecord({
+		source: archiveEndpoint,
+		state: "provisional",
+	});
+	assert.equal(
+		isFieldProvenance(archiveProvisional),
+		false,
+		"archive endpoint cannot carry a provisional state",
+	);
+
+	const forecastHistorical = sampleRecord({
+		source: { ...base.source, endpoint: "forecast" },
+		state: "historical-model",
+	});
+	assert.equal(
+		isFieldProvenance(forecastHistorical),
+		false,
+		"forecast endpoint cannot carry a historical-model state",
+	);
+
+	const coherentArchive = sampleRecord({
+		source: archiveEndpoint,
+		state: "historical-model",
+	});
+	assert.equal(isFieldProvenance(coherentArchive), true);
+
+	const observedWithMarkers = sampleRecord({
+		provenanceOrigin: "observed",
+		adoptedAt: "2024-01-02T04:00:00.000Z",
+		matchedAgainst: {
+			endpoint: "forecast",
+			fetchedAt: base.fetchedAt,
+			date: base.date,
+			identity: base.location.identity,
+			value: base.value,
+		},
+	});
+	assert.equal(
+		isFieldProvenance(observedWithMarkers),
+		false,
+		"observed records must not retain adoption markers",
+	);
+
+	const markerMismatches: Array<Record<string, unknown>> = [
+		{ value: "完全不同" },
+		{ date: "2024-02-01" },
+		{ identity: "b".repeat(64) },
+		{ endpoint: "archive" },
+		{ fetchedAt: "2024-03-01T00:00:00.000Z" },
+	];
+	for (const patch of markerMismatches) {
+		const mismatched = sampleRecord({
+			provenanceOrigin: "adopted-match",
+			adoptedAt: "2024-01-02T04:00:00.000Z",
+			matchedAgainst: {
+				endpoint: "forecast",
+				fetchedAt: base.fetchedAt,
+				date: base.date,
+				identity: base.location.identity,
+				value: base.value,
+				...patch,
+			},
+		});
+		assert.equal(
+			isFieldProvenance(mismatched),
+			false,
+			`matchedAgainst must agree with its own record: ${JSON.stringify(patch)}`,
+		);
+	}
+
+	const coherentAdoption = sampleRecord({
+		provenanceOrigin: "adopted-match",
+		adoptedAt: "2024-01-02T04:00:00.000Z",
+		matchedAgainst: {
+			endpoint: "forecast",
+			fetchedAt: base.fetchedAt,
+			date: base.date,
+			identity: base.location.identity,
+			value: base.value,
+		},
+	});
+	assert.equal(isFieldProvenance(coherentAdoption), true);
+	assert.equal(provenanceOriginIsTrusted(coherentAdoption), true);
+
+	// Missing adoption markers stay untrusted, never fabricated.
+	const missingMarkers = sampleRecord({ provenanceOrigin: "adopted-match" });
+	assert.equal(isFieldProvenance(missingMarkers), true);
+	assert.equal(provenanceOriginIsTrusted(missingMarkers), false);
+});
+
+test("NB1: an AQI adoption marker must match its own air-quality record", () => {
+	const base = sampleAqiRecord();
+	const coherent = sampleAqiRecord({
+		provenanceOrigin: "adopted-match",
+		adoptedAt: "2024-01-02T04:00:00.000Z",
+		matchedAgainst: {
+			endpoint: "air-quality",
+			fetchedAt: base.fetchedAt,
+			date: base.date,
+			identity: base.location.identity,
+			value: base.value,
+		},
+	});
+	assert.equal(isFieldProvenance(coherent), true);
+	const mismatched = sampleAqiRecord({
+		provenanceOrigin: "adopted-match",
+		adoptedAt: "2024-01-02T04:00:00.000Z",
+		matchedAgainst: {
+			endpoint: "forecast",
+			fetchedAt: base.fetchedAt,
+			date: base.date,
+			identity: base.location.identity,
+			value: base.value,
+		},
+	});
+	assert.equal(isFieldProvenance(mismatched), false);
 });
 
 test("canonical JSON is order-insensitive and safe for dangerous keys", () => {

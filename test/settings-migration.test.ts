@@ -1,0 +1,563 @@
+import { test } from "node:test";
+import * as assert from "node:assert/strict";
+import DiaryWeatherPlugin from "../src/main";
+import {
+	CURRENT_SETTINGS_SCHEMA,
+	DEFAULT_SETTINGS,
+} from "../src/settings";
+import type { PluginSettings } from "../src/settings";
+import {
+	describeSettingsMigrationIssue,
+	planSettingsMigration,
+} from "../src/core/settingsMigration";
+import { cityIdentityKey } from "../src/core/cityCache";
+import type { CityLocation, CityRecord } from "../src/types";
+import { deferred } from "./harness/deferred";
+import type { Deferred } from "./harness/deferred";
+import { SyntheticVault } from "./harness/syntheticVault";
+
+interface PluginInternals {
+	loadData(): Promise<unknown>;
+	saveData(data: unknown): Promise<void>;
+	cacheLocation(
+		name: string,
+		location: CityLocation,
+		version: number,
+	): Promise<CityLocation | null>;
+}
+
+interface WriteGate {
+	readonly started: Deferred<void>;
+	readonly release: Deferred<void>;
+}
+
+interface DiskHarness {
+	readonly writes: PluginSettings[];
+	readonly calls: number;
+	blockCall(callNumber: number): WriteGate;
+	failCall(callNumber: number): void;
+	save(data: unknown): Promise<void>;
+}
+
+function createDisk(): DiskHarness {
+	const state = {
+		writes: [] as PluginSettings[],
+		calls: 0,
+		failCalls: new Set<number>(),
+		blockCalls: new Map<number, WriteGate>(),
+	};
+	const newGate = (): WriteGate => ({
+		started: deferred<void>(),
+		release: deferred<void>(),
+	});
+	return {
+		get writes() {
+			return state.writes;
+		},
+		get calls() {
+			return state.calls;
+		},
+		blockCall(callNumber) {
+			const gate = newGate();
+			state.blockCalls.set(callNumber, gate);
+			return gate;
+		},
+		failCall(callNumber) {
+			state.failCalls.add(callNumber);
+		},
+		async save(data) {
+			const call = ++state.calls;
+			const gate = state.blockCalls.get(call);
+			if (gate) {
+				state.blockCalls.delete(call);
+				gate.started.resolve();
+				await gate.release.promise;
+			}
+			if (state.failCalls.has(call)) {
+				throw new Error("mock disk failure");
+			}
+			state.writes.push(structuredClone(data) as PluginSettings);
+		},
+	};
+}
+
+const SHANGHAI = {
+	name: "上海",
+	lat: 31.2222,
+	lon: 121.4581,
+	timezone: "Asia/Shanghai",
+};
+
+const BEIJING: CityLocation = {
+	name: "北京",
+	lat: 39.9042,
+	lon: 116.4074,
+	timezone: "Asia/Shanghai",
+};
+
+const LEGACY_RAW = {
+	defaultCity: "上海",
+	savedLocations: { 上海: { ...SHANGHAI } },
+};
+
+async function createPlugin(
+	loaded: unknown,
+	disk: DiskHarness = createDisk(),
+): Promise<{ plugin: DiaryWeatherPlugin; disk: DiskHarness; vault: SyntheticVault }> {
+	const vault = new SyntheticVault();
+	const plugin = new DiaryWeatherPlugin(vault.createApp(), {} as never);
+	const internals = plugin as unknown as PluginInternals;
+	internals.loadData = async () =>
+		loaded === null ? null : structuredClone(loaded);
+	internals.saveData = (data) => disk.save(data);
+	await plugin.onload();
+	return { plugin, disk, vault };
+}
+
+function baseSettings(): PluginSettings {
+	return {
+		...DEFAULT_SETTINGS,
+		savedLocations: {},
+		cityRecords: {},
+		cityAliases: {},
+	};
+}
+
+/* -------------------------------------------------------------------------- */
+/* Pure migration plan                                                        */
+/* -------------------------------------------------------------------------- */
+
+test("planSettingsMigration is pure and idempotent", () => {
+	const original = {
+		...baseSettings(),
+		settingsSchemaVersion: 0,
+		futureTop: { keep: true },
+	} as PluginSettings & { futureTop: unknown };
+	const plan = planSettingsMigration(original);
+	assert.equal(plan.changed, true);
+	assert.equal(plan.status, "migrated");
+	assert.equal(plan.fromVersion, 0);
+	assert.equal(plan.next.settingsSchemaVersion, CURRENT_SETTINGS_SCHEMA);
+	assert.equal(
+		(original as unknown as Record<string, unknown>).settingsSchemaVersion,
+		0,
+		"input must not be mutated",
+	);
+	assert.deepEqual(
+		(plan.next as unknown as Record<string, unknown>).futureTop,
+		{ keep: true },
+		"unknown keys survive",
+	);
+
+	const again = planSettingsMigration(plan.next);
+	assert.equal(again.changed, false);
+	assert.equal(again.status, "current");
+	assert.equal(again.next, plan.next, "no second save for a current schema");
+
+	const future = planSettingsMigration({
+		...baseSettings(),
+		settingsSchemaVersion: CURRENT_SETTINGS_SCHEMA + 1,
+	});
+	assert.equal(future.changed, false);
+	assert.equal(future.status, "future");
+	assert.match(describeSettingsMigrationIssue(future) ?? "", /更新版本/);
+
+	for (const bad of [-1, 1.5, "1", null]) {
+		const invalid = planSettingsMigration({
+			...baseSettings(),
+			settingsSchemaVersion: bad as unknown as number,
+		});
+		assert.equal(invalid.changed, false);
+		assert.equal(invalid.status, "invalid");
+		assert.ok(describeSettingsMigrationIssue(invalid));
+	}
+});
+
+/* -------------------------------------------------------------------------- */
+/* Load / reload / failure                                                    */
+/* -------------------------------------------------------------------------- */
+
+test("load migrates an old config once and reload writes nothing", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin({ defaultCity: "北京" }, disk);
+
+	assert.equal(plugin.settings.settingsSchemaVersion, CURRENT_SETTINGS_SCHEMA);
+	assert.equal(disk.writes.length, 1, "exactly one migration write");
+	assert.equal(disk.writes[0].settingsSchemaVersion, CURRENT_SETTINGS_SCHEMA);
+	assert.equal(disk.writes[0].cityCacheVersion, 0);
+	assert.equal(disk.writes[0].cityCacheBackup, null);
+
+	const disk2 = createDisk();
+	const { plugin: reloaded } = await createPlugin(disk.writes[0], disk2);
+	assert.equal(reloaded.settings.settingsSchemaVersion, CURRENT_SETTINGS_SCHEMA);
+	assert.equal(disk2.writes.length, 0, "current schema must not be written again");
+});
+
+test("city and settings migrations share one write and preserve unknown keys", async () => {
+	// Object literal `__proto__:` is special syntax, so build the dangerous own
+	// key through JSON parsing + spread (the same shape a real data.json has).
+	const raw = {
+		...LEGACY_RAW,
+		futureSchema: { keep: true },
+		...JSON.parse('{"__proto__":{"polluted":true}}'),
+	};
+	const disk = createDisk();
+	const { plugin } = await createPlugin(raw, disk);
+
+	assert.equal(disk.writes.length, 1);
+	const write = disk.writes[0];
+	assert.equal(write.cityCacheVersion, 1);
+	assert.ok(write.cityCacheBackup, "version 1 always carries a backup");
+	assert.equal(write.settingsSchemaVersion, CURRENT_SETTINGS_SCHEMA);
+	assert.ok("上海" in write.cityAliases);
+	assert.deepEqual(
+		(write as unknown as Record<string, unknown>).futureSchema,
+		{ keep: true },
+	);
+	const descriptor = Object.getOwnPropertyDescriptor(write, "__proto__");
+	assert.ok(descriptor, "dangerous top-level keys stay own data properties");
+	assert.equal(Object.getPrototypeOf(write), Object.prototype);
+
+	const disk2 = createDisk();
+	await createPlugin(write, disk2);
+	assert.equal(disk2.writes.length, 0);
+});
+
+test("a future or invalid settings schema is reported, not downgraded or written", async () => {
+	for (const loaded of [
+		{ settingsSchemaVersion: CURRENT_SETTINGS_SCHEMA + 1, dateKey: "日期" },
+		{ settingsSchemaVersion: -3 },
+		{ settingsSchemaVersion: 1.5 },
+	]) {
+		const disk = createDisk();
+		const { plugin } = await createPlugin(loaded, disk);
+		assert.equal(disk.writes.length, 0);
+		assert.ok(
+			plugin
+				.getSettingsIssues()
+				.some((issue) => issue.field === "settingsSchemaVersion"),
+			JSON.stringify(loaded),
+		);
+		assert.equal(await plugin.saveSettings(), false);
+		assert.equal(disk.writes.length, 0, "never overwrite a newer config");
+	}
+});
+
+test("failed load migration keeps the original config and retries on the next save", async () => {
+	const disk = createDisk();
+	disk.failCall(1);
+	const { plugin } = await createPlugin(LEGACY_RAW, disk);
+
+	assert.equal(disk.writes.length, 0);
+	assert.equal(plugin.settings.cityCacheVersion, 0);
+	assert.equal(plugin.settings.settingsSchemaVersion, 0);
+	assert.equal(plugin.settings.cityCacheBackup, null);
+	assert.ok(
+		plugin.getSettingsIssues().some((issue) => issue.field === "cityCache"),
+	);
+
+	plugin.settings.diaryFolder = "日记";
+	assert.equal(await plugin.saveSettings(), true);
+	assert.equal(disk.writes.length, 1);
+	const write = disk.writes[0];
+	assert.equal(write.cityCacheVersion, 1);
+	assert.ok(write.cityCacheBackup);
+	assert.equal(write.settingsSchemaVersion, CURRENT_SETTINGS_SCHEMA);
+	assert.equal(write.diaryFolder, "日记");
+});
+
+/* -------------------------------------------------------------------------- */
+/* F11: conflicts only after a committed write                                */
+/* -------------------------------------------------------------------------- */
+
+test("migration conflicts are not published until the write succeeds (F11)", async () => {
+	const existing: CityRecord = {
+		provider: "open-meteo-geocoding",
+		providerId: 999,
+		name: "上海",
+		lat: 30,
+		lon: 120,
+		timezone: "Asia/Shanghai",
+	};
+	const existingKey = cityIdentityKey(existing);
+	const raw = {
+		dateKey: "",
+		savedLocations: { 上海: { ...SHANGHAI } },
+		cityRecords: { [existingKey]: existing },
+		cityAliases: { 上海: existingKey },
+	};
+	const disk = createDisk();
+	const { plugin } = await createPlugin(raw, disk);
+	assert.deepEqual(plugin.getCityCacheMigrationConflicts(), []);
+
+	plugin.settings.dateKey = "日期";
+	disk.failCall(1);
+	await assert.rejects(plugin.saveSettings(), /mock disk failure/);
+	assert.deepEqual(
+		plugin.getCityCacheMigrationConflicts(),
+		[],
+		"failed write must not present conflicts as committed",
+	);
+
+	assert.equal(await plugin.saveSettings(), true);
+	assert.ok(
+		plugin
+			.getCityCacheMigrationConflicts()
+			.some((conflict) => conflict.includes("上海")),
+	);
+});
+
+/* -------------------------------------------------------------------------- */
+/* Failed save: per-owned-key recovery, newer drafts, retry (F14)             */
+/* -------------------------------------------------------------------------- */
+
+test("a failed save keeps newer live edits and retries with them (F14)", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin(null, disk);
+	const gate = disk.blockCall(1);
+	disk.failCall(1);
+
+	plugin.settings.diaryFolder = "A";
+	const saving = plugin.saveSettings();
+	await gate.started.promise;
+
+	// Failure handling window: same key edited again, plus an unrelated key.
+	plugin.settings.diaryFolder = "B";
+	plugin.settings.weatherKey = "新天气";
+	gate.release.resolve();
+
+	await assert.rejects(saving, /mock disk failure/);
+	assert.equal(plugin.settings.diaryFolder, "B");
+	assert.equal(plugin.settings.weatherKey, "新天气");
+
+	assert.equal(await plugin.saveSettings(), true);
+	const last = disk.writes[disk.writes.length - 1];
+	assert.equal(last.diaryFolder, "B");
+	assert.equal(last.weatherKey, "新天气");
+	assert.equal(last.settingsSchemaVersion, CURRENT_SETTINGS_SCHEMA);
+});
+
+test("editing a key back to the committed value while an intent is pending stays explicit", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin(null, disk);
+	const gate = disk.blockCall(1);
+	disk.failCall(1);
+
+	plugin.settings.diaryFolder = "A";
+	const first = plugin.saveSettings();
+	await gate.started.promise;
+
+	// The first intent is still pending and projected; reverting live to the
+	// committed value must therefore produce a non-empty explicit patch.
+	plugin.settings.diaryFolder = "";
+	const second = plugin.saveSettings();
+	gate.release.resolve();
+
+	await assert.rejects(first, /mock disk failure/);
+	assert.equal(await second, true);
+	const last = disk.writes[disk.writes.length - 1];
+	assert.equal(last.diaryFolder, "", "the revert is explicit and persisted");
+});
+
+test("failed migration only reverts system-owned staged keys, never user drafts", async () => {
+	const raw = {
+		dateKey: "",
+		savedLocations: { 上海: { ...SHANGHAI } },
+	};
+	const disk = createDisk();
+	// call 1 is the (failed) deferred migration write after the dateKey fix.
+	disk.failCall(1);
+	const { plugin } = await createPlugin(raw, disk);
+
+	plugin.settings.dateKey = "日期";
+	await assert.rejects(plugin.saveSettings(), /mock disk failure/);
+	assert.equal(plugin.settings.dateKey, "日期", "user draft preserved");
+	assert.equal(plugin.settings.cityCacheVersion, 0);
+	assert.equal(plugin.settings.cityCacheBackup, null);
+	assert.deepEqual({ ...plugin.settings.cityRecords }, {});
+	assert.deepEqual({ ...plugin.settings.savedLocations }, raw.savedLocations);
+
+	assert.equal(await plugin.saveSettings(), true);
+	assert.equal(disk.writes.length, 1);
+	assert.equal(disk.writes[0].cityCacheVersion, 1);
+	assert.ok(disk.writes[0].cityCacheBackup);
+});
+
+/* -------------------------------------------------------------------------- */
+/* Barrier pending: explicit edits and city choice are replayed               */
+/* -------------------------------------------------------------------------- */
+
+test("a pending rollback barrier does not drop a later save or city choice", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin(LEGACY_RAW, disk);
+	assert.equal(plugin.settings.cityCacheVersion, 1);
+	const loadWrites = disk.writes.length;
+
+	const gate = disk.blockCall(disk.calls + 1);
+	const rolling = plugin.rollbackCityCacheMigration();
+	await gate.started.promise;
+
+	plugin.settings.diaryFolder = "日记";
+	const saving = plugin.saveSettings();
+	const selecting = plugin.saveCityChoice(BEIJING, true);
+	gate.release.resolve();
+
+	assert.deepEqual(
+		await Promise.all([rolling, saving, selecting]),
+		[true, true, true],
+	);
+
+	const writes = disk.writes.slice(loadWrites);
+	const rollbackIndex = writes.findIndex((write) => write.cityCacheVersion === 0);
+	assert.ok(rollbackIndex >= 0, "the rollback must land");
+	const editWrite = writes.findIndex(
+		(write) => write.diaryFolder === "日记",
+	);
+	assert.ok(editWrite > rollbackIndex, "the explicit edit lands after the rollback");
+	const office = writes[writes.length - 1];
+	assert.equal(office.diaryFolder, "日记", "explicit edit is not dropped");
+	assert.ok("北京" in office.cityAliases, "explicit city choice is not dropped");
+	assert.equal(office.defaultCity, "北京");
+	assert.equal(plugin.settings.defaultCity, "北京");
+	assert.equal(plugin.settings.diaryFolder, "日记");
+	// D9 boundary: a city selection after rollback keeps the existing
+	// session-scoped semantics (version 1), even without a migration backup.
+	assert.equal(office.cityCacheVersion, 1);
+	assert.equal(office.cityCacheBackup, null);
+});
+
+test("a city selection freezes its nested location at synchronous call time", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin(null, disk);
+	const gate = disk.blockCall(1);
+	// A preceding write keeps the queue busy while the selection is captured.
+	const first = plugin.saveSettings();
+	await gate.started.promise;
+
+	const location: CityLocation = {
+		name: "上海",
+		lat: 30,
+		lon: 120,
+		timezone: "Asia/Shanghai",
+	};
+	const selecting = plugin.saveCityChoice(location, false);
+	// The caller mutates the same object before the selection entry executes.
+	location.lat = 39.9;
+	location.lon = 116.4;
+	location.name = "北京";
+	gate.release.resolve();
+
+	assert.equal(await first, true);
+	assert.equal(await selecting, true);
+	const last = disk.writes[disk.writes.length - 1];
+	assert.equal(last.savedLocations["上海"].lat, 30);
+	assert.equal(last.savedLocations["上海"].lon, 120);
+	assert.equal(last.cityRecords[last.cityAliases["上海"]].lat, 30);
+});
+
+test("unknown object-valued settings are stored by value, not aliased to live drafts", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin({ futureSchema: { keep: true } }, disk);
+	const live = plugin.settings as unknown as {
+		futureSchema: { keep: boolean };
+	};
+	assert.deepEqual(live.futureSchema, { keep: true });
+
+	live.futureSchema.keep = false;
+	plugin.settings.diaryFolder = "日记";
+	assert.equal(await plugin.saveSettings(), true);
+
+	const last = disk.writes[disk.writes.length - 1] as unknown as {
+		futureSchema: { keep: boolean };
+	};
+	assert.deepEqual(
+		last.futureSchema,
+		{ keep: true },
+		"persisted payload must not observe a later live mutation",
+	);
+	assert.equal(
+		live.futureSchema.keep,
+		false,
+		"the live draft is not silently rewritten",
+	);
+});
+
+test("unknown keys are preserved from the committed baseline; known-key deletion is rejected", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin({ futureSchema: { keep: true } }, disk);
+	const live = plugin.settings as unknown as Record<string, unknown>;
+	delete live.futureSchema;
+	plugin.settings.diaryFolder = "日记";
+	assert.equal(await plugin.saveSettings(), true);
+	let last = disk.writes[disk.writes.length - 1] as unknown as Record<
+		string,
+		unknown
+	>;
+	assert.deepEqual(last.futureSchema, { keep: true });
+	assert.equal(live.futureSchema, undefined, "live draft is not rewritten");
+
+	const writesBefore = disk.writes.length;
+	delete live.diaryFolder;
+	assert.equal(await plugin.saveSettings(), false);
+	assert.equal(disk.writes.length, writesBefore);
+	last = disk.writes[disk.writes.length - 1] as unknown as Record<
+		string,
+		unknown
+	>;
+	assert.equal(last.diaryFolder, "日记");
+});
+
+test("stale automatic cache work may skip; explicit choices never do", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin(LEGACY_RAW, disk);
+	const internals = plugin as unknown as PluginInternals;
+
+	plugin.settings.diaryFolder = "日记";
+	const saving = plugin.saveSettings();
+	const staleVersion = plugin.getSettingsVersion();
+	plugin.settings.diaryFolder = "日记2";
+	const selecting = plugin.saveCityChoice(BEIJING, false);
+
+	const stale = internals.cacheLocation(
+		"广州",
+		{ name: "广州", lat: 23.1, lon: 113.2, timezone: "Asia/Shanghai" },
+		staleVersion,
+	);
+	assert.equal(await stale, null, "pure stale auto-cache write is skipped");
+	assert.deepEqual(await Promise.all([saving, selecting]), [true, true]);
+	const last = disk.writes[disk.writes.length - 1];
+	assert.equal(last.diaryFolder, "日记2");
+	assert.ok("北京" in last.cityAliases);
+});
+
+/* -------------------------------------------------------------------------- */
+/* Migration never touches notes                                              */
+/* -------------------------------------------------------------------------- */
+
+test("settings migration only changes config and never scans or rewrites notes", async () => {
+	const vault = new SyntheticVault();
+	const file = vault.createFile("2024-01-01.md", {
+		日期: "2024-01-01",
+		天气: "手写天气",
+	});
+	const app = vault.createApp();
+	let processed = 0;
+	const original = app.fileManager.processFrontMatter.bind(app.fileManager);
+	app.fileManager.processFrontMatter = async (target, mutate) => {
+		processed++;
+		return original(target, mutate);
+	};
+	const disk = createDisk();
+	const plugin = new DiaryWeatherPlugin(app, {} as never);
+	(plugin as unknown as PluginInternals).loadData = async () =>
+		structuredClone(LEGACY_RAW);
+	(plugin as unknown as PluginInternals).saveData = (data) => disk.save(data);
+	await plugin.onload();
+
+	assert.equal(disk.writes.length, 1);
+	assert.equal(processed, 0, "no note was read-modified-written");
+	assert.deepEqual(vault.frontmatter(file.path), {
+		日期: "2024-01-01",
+		天气: "手写天气",
+	});
+});

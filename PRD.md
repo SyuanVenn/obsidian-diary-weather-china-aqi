@@ -126,6 +126,24 @@ $$IAQI = \left\lfloor \frac{I_{hi} - I_{lo}}{BP_{hi} - BP_{lo}} \times (C - BP_{
 | `aqiTemplate` | 文本输入框 | `"{{aqi}}（{{category}}）"` | AQI 输出格式 |
 | `autoFillOnCreate` | 开关（Toggle） | `false` | 新建日记时自动填充 |
 | `autoFillDelayMs` | 滑块/数字输入 | `1500` | 自动填充延迟毫秒数（范围 500~5000） |
+| `provenanceEnabled` | 开关（Toggle） | `false` | 在实际写入的天气/AQI 旁维护来源命名空间；关闭不删除已有信息 |
+| `provenanceKey` | 文本输入框 | `"diary_weather_meta"` | 来源命名空间属性名，须与四个字段属性名互异 |
+| `autoUpdateWeatherArchive` | 开关（Toggle） | `false` | 天气达到归档资格后自动更新匹配记录；需要来源记录开启 |
+| `autoUpdateAqiArchive` | 内部开关 | `false` | AQI 自动归档更新；归档可用性未验证，当前版本不提供开启入口 |
+| `settingsSchemaVersion` | 内部版本号 | `0`（当前为 1） | 与 `cityCacheVersion` 独立的 `data.json` 迁移版本 |
+
+### 3.4 来源与生命周期（Phase 4）
+
+1. **默认不改变现有笔记**：来源记录与自动更新默认关闭；旧的无来源字段归用户所有，不批量重写、不推测原始来源。
+2. **来源事实**：记录实际请求端点、数据集、`model: null`、样本类型（模式瞬时值/日模型值）、抓取时间（UTC）、地点身份摘要与覆盖率；不保存明文经纬度，不把模型值称为实测或官方监测站 AQI。
+3. **所有权**：自动更新只作用于插件写入、当前值逐字节匹配（含首尾空白判断）、日期/地点/模板/配置版本均未变化的记录；任何用户编辑都会阻止自动覆盖。
+4. **天气/AQI 分离**：天气归档资格沿用现有 `D <= 地点当地今天 − 6` 路由策略，不保证归档数据可用性；AQI 自动更新保持关闭。
+5. **旧字段采用**：只提供显式单文件预览+确认；仅当新抓取渲染值与旧字段完全相等时写入 `adopted-match`，不声称知道原始作者或来源；不提供批量采用。
+6. **回滚/移除**：回滚仅支持一层 `previous`，并复查当前值与命名空间；移除只删除匹配的字段来源，不删除天气/AQI 值、其它记录或未知键。
+7. **迁移**：笔记命名空间当前版本 1，幂等；更高/外来/损坏结构拒绝而非降级。`data.json` 的 `settingsSchemaVersion` 与 `cityCacheVersion` 独立，保留未知键，迁移失败保留原磁盘内容。
+8. **同步与既有边界**：插件只做已知快照保护，不解决 Obsidian Sync 冲突；城市缓存回滚保持既有会话级语义，重载后可能再次迁移。
+
+详细边界见 [docs/provenance.md](docs/provenance.md)。
 
 ---
 
