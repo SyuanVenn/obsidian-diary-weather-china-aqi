@@ -1,0 +1,11 @@
+{
+  "planId": "P6.1-AGY-429-1796234341968",
+  "beforeReset": "WAIT",
+  "atReset": "WAKE",
+  "schedulerPid": 419081,
+  "monitorsAlive": [
+    311713,
+    311723
+  ],
+  "reworkRound": 1
+}
