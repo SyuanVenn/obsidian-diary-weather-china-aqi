@@ -518,7 +518,7 @@
       "qa_session": "agy:435179",
       "qa_worktree": "/tmp/diary-p61-qa2",
       "qa_evidence_dir": "/tmp/diary-p61-qa2-evidence",
-      "qa_conversation_id": null,
+      "qa_conversation_id": "6cfb99c7-cc3c-46ca-bb40-6eb60ef0aa13",
       "phase_base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
       "last_reviewed_sha": "d1c38e2c1236219a85ca0ca52355fee39defedcb",
       "resume_plan_id": null,
