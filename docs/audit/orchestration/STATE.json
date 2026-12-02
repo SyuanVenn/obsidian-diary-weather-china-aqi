@@ -157,7 +157,7 @@
       "blockers": []
     },
     "P4.1": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "depends_on": [
         "G3",
         "REPAIR-003",
@@ -180,15 +180,15 @@
         "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement/contract.md",
         "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement/supplement.json",
         "docs/audit/designs/phase-4-decision-brief.md",
-        "docs/audit/reports/orchestrator-phase4-resume.md"
+        "docs/audit/reports/orchestrator-phase4-resume.md",
+        "docs/audit/evidence/p4-1/product-approval.md"
       ],
-      "blockers": [
-        "HUMAN_DECISION: Phase 4 persistence/defaults D1-D9 await explicit approval; user authorization preserves human gates."
-      ],
+      "blockers": [],
       "notes": [
         "Technical PASS at 8d3bf78; independent supplement PASS at final Worker amend d4bcb1d. Exact single-line ownedKeys diff reviewed; source/test/package trees equal, no implementation change. Original report attribution reversed the diff direction; supplement preserves and corrects that fact without rewriting reviewer evidence.",
         "Product decision brief prepared; no provenance or auto-update implementation dispatched. Ordinary implementation/review/integration authority remains valid after product approval.",
-        "Design review source baseline predates REPAIR-004 integration; before P4.2/P4.3 use current integrated source and record that REPAIR-004 is now PASS. OBS-1 projection/empty-patch and OBS-2 ABA edges are implementation review inputs, not waived acceptance."
+        "Design review source baseline predates REPAIR-004 integration; before P4.2/P4.3 use current integrated source and record that REPAIR-004 is now PASS. OBS-1 projection/empty-patch and OBS-2 ABA edges are implementation review inputs, not waived acceptance.",
+        "2026-12-02 user explicitly replied 批准 to the Phase 4 decision brief; D1-D9 recommended choices approved, human gate closed."
       ],
       "qa_session": "8cadac13",
       "qa_worktree": "/tmp/diary-p41-design-qa3",
@@ -198,7 +198,7 @@
       "supplement_session": "f27fc6ec"
     },
     "P4.2": {
-      "status": "PENDING",
+      "status": "READY",
       "depends_on": [
         "P4.1",
         "REPAIR-004"
@@ -501,7 +501,7 @@
   },
   "product_decisions": {
     "phase4": {
-      "status": "AWAITING_USER",
+      "status": "APPROVED",
       "proposal": "docs/audit/designs/phase-4-decision-brief.md",
       "full_design": "docs/audit/designs/phase-4-provenance-draft.md",
       "design_candidate_sha": "d4bcb1deb53631d163c03262686b4b226bbaecfe",
@@ -509,7 +509,10 @@
         "docs/audit/orchestration/ORCHESTRATOR.md",
         "docs/audit/orchestration/QUEUE.md"
       ],
-      "note": "Technical review and safe predecessor repairs complete. Recommended D9 preserves existing session-scoped reload behavior; no durable rollback marker proposed for immediate implementation. New persistence/default choices still require user approval."
+      "note": "Approved the recommended brief. D9 retains existing session-scoped rollback/reload behavior; no durable marker. No further confirmation needed for these choices.",
+      "approved_on": "2026-12-02",
+      "user_reply": "批准。",
+      "evidence": "docs/audit/evidence/p4-1/product-approval.md"
     }
   },
   "orchestrator_authorization": {

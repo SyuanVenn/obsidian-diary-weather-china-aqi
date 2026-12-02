@@ -1,6 +1,6 @@
 # Phase 4 产品决定确认稿
 
-状态：待维护者批准；技术设计已完成独立审查。完整合同见 [来源与生命周期设计](phase-4-provenance-draft.md) 的 D1–D9。
+状态：已获维护者批准（2026-12-02，明确回复“批准。”）；技术设计已完成独立审查。批准记录见 ../evidence/p4-1/product-approval.md。完整合同见 [来源与生命周期设计](phase-4-provenance-draft.md) 的 D1–D9。
 
 建议一次批准以下方案，之后由 Orchestrator 自主完成实现、独立审查和安全集成：
 
