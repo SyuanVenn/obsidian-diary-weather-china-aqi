@@ -457,22 +457,26 @@
       ]
     },
     "REPAIR-004": {
-      "status": "VERIFYING",
+      "status": "RUNNING",
       "depends_on": [
         "REPAIR-003",
         "RESUME-G02-G3"
       ],
-      "attempts": 1,
-      "base_sha": "9260790",
-      "candidate_sha": "0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4",
+      "attempts": 2,
+      "base_sha": "0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4",
+      "candidate_sha": null,
       "integrated_sha": null,
-      "worker_session": "6efaafbf",
-      "worktree": "/tmp/diary-repair004-worker",
+      "worker_session": "cf9a2fcb",
+      "worktree": "/tmp/diary-repair004-w2",
       "evidence": [
         "docs/audit/evidence/repair-004/contract.md",
-        "docs/audit/evidence/repair-004/qa-contract.md"
+        "docs/audit/evidence/repair-004/qa-contract.md",
+        "docs/audit/evidence/repair-004/attempt-1/qa/verdict.json",
+        "docs/audit/evidence/repair-004/attempt-2/contract.md"
       ],
-      "blockers": [],
+      "blockers": [
+        "QA-R4-1: same-turn save then rollback persists stale v1 after rollback; targeted attempt 2 in progress."
+      ],
       "notes": [
         "Independent existing rollback-race fix while product approval is pending. Does not implement provenance or change persistence defaults. Parallel only with read-only P4.1 design review; isolated branch."
       ],

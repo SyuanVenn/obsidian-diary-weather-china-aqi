@@ -1,0 +1,126 @@
+{
+  "task_id": "P4.1",
+  "attempt": 2,
+  "role": "worker_design_rework_only",
+  "base_sha": "cf401fc09a9002129dabc1c36b4c3ed00612417c",
+  "candidate_sha": "1a3acdd40112f15b1aab69a03b1703a7a10b7493",
+  "branch": "audit/p4-1-design-rework",
+  "worktree": "/tmp/diary-p41-design-w2",
+  "status": "CANDIDATE_READY",
+  "worker_may_not_self_pass": true,
+  "changed_files": [
+    "docs/audit/designs/phase-4-provenance-draft.md"
+  ],
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-design-w2-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-design-w2-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: tests 165 / pass 165 / fail 0 / cancelled 0 / skipped 0 / todo 0",
+      "evidence": "/tmp/diary-p41-design-w2-evidence/tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS; main.js SHA256 4a7c110bf42d9bf28468e537d2d4265a62b537eb92edb559662d5687250cd39d",
+      "evidence": "/tmp/diary-p41-design-w2-evidence/build.txt"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS: no whitespace errors",
+      "evidence": "/tmp/diary-p41-design-w2-evidence/checks-summary.txt"
+    }
+  ],
+  "environment": {
+    "node": "v26.13.1",
+    "npm": "12.2.3",
+    "platform": "Linux 7.3.6-zen1-1-zen"
+  },
+  "findings": [
+    {
+      "id": "P4.1-B1",
+      "disposition": "ADDRESSED_IN_DESIGN",
+      "before": "4.2.1 required resolvedFrom=default notes to keep the location field blank and defaultCity unchanged, which permanently blocked auto-update after normal default-city fill.",
+      "after": "resolvedFrom is request-time; ownership check requires current location text == alias, and only a still-blank field requires unchanged defaultCity; non-blank == alias is treated as the location pin. Added matrix B9/B10.",
+      "doc_refs": ["4.2.1", "4.4.2 condition 6", "matrix B9", "matrix B10"]
+    },
+    {
+      "id": "P4.1-B2",
+      "disposition": "ADDRESSED_IN_DESIGN",
+      "before": "4.7.2 and the appended note only said queue/rollback issues must be clarified; no concrete contract.",
+      "after": "Added 4.7.4(a)-(f): single settingsWrites path, monotonic settingsGeneration barrier, stale-snapshot drop/rebase by changedUserKeys, v1-requires-backup and rollback v0/null invariant, failure recovery, post-success conflict reporting, explicit session-scoped reload boundary; added D9 (pending approval) and matrix F8-F11 (QA-NB-1..4). REPAIR-004 marked RUNNING/not integrated and requires re-verification against its final integration SHA.",
+      "doc_refs": ["4.7.2", "4.7.4", "D9", "matrix F8", "matrix F9", "matrix F10", "matrix F11"]
+    },
+    {
+      "id": "P4.1-B3",
+      "disposition": "ADDRESSED_IN_DESIGN",
+      "before": "Summary item 10, 3.6, 4.7.2, 4.9.3 and 7.1 items 6-7 asserted unknown top-level keys are dropped at load and REPAIR-003 is incomplete.",
+      "after": "Body reconciled to current baseline: src/main.ts:87-99 preserves unknown keys, copySettings already spreads, REPAIR-003 PASS and integrated at ca031272; the old f0cda85 observation is retained only as a clearly labeled historical baseline. P4.3 retains/tests rather than re-fixes. REPAIR-004 is RUNNING.",
+      "doc_refs": ["summary item 10", "3.6", "4.7.2", "4.9.3", "7.1 items 6-7"]
+    },
+    {
+      "id": "P4.1-B4",
+      "disposition": "ADDRESSED_IN_DESIGN",
+      "before": "templateSha256 and identity were mandatory with no fallback when crypto.subtle is unavailable; a naive fallback could expose plaintext coordinates or use a weak hash; identity composition text implied timezone was already in cityIdentityKey.",
+      "after": "Added 4.2.4: native WebCrypto first, tested pure-TypeScript SHA-256 equivalent fallback with no Node runtime dependency; exact value/template snapshots remain auxiliary; no plaintext coordinates or weak hashes; if both implementations are unavailable, provenance/auto-update are disabled with a reported reason. Identity digest input is explicitly cityIdentityKey + timezone, and the text now states cityIdentityKey itself omits timezone. Added matrix A6 (known vectors/dual-implementation equality) and A7 (no coordinate leak).",
+      "doc_refs": ["3.3 location identity row", "4.2.1", "4.2.4", "D5", "D6", "matrix A6", "matrix A7"]
+    },
+    {
+      "id": "P4.1-B5",
+      "disposition": "ADDRESSED_IN_DESIGN",
+      "before": "4.7.3 treated exact rendered-value equality as provenance evidence and wrote the fresh fetch source/state as if it were the original source.",
+      "after": "Explicitly states equality does not prove original source; added provenanceOrigin observed|adopted-match, adoptedAt and matchedAgainst; adopted records describe only the matching fetch, while original author/source remain unknown; later auto-update only after explicit user-authorized adoption based on the adopted record; default no batch adoption and no real old-note migration required. Added E6/E7/E10/E11.",
+      "doc_refs": ["4.2 record table", "4.2.1 / 4.7.3", "4.4.2 condition 13", "D8", "matrix E6", "matrix E7", "matrix E10", "matrix E11"]
+    }
+  ],
+  "non_blocking_clarifications": [
+    "4.4.4 defines a minimal auto-update trigger (per-note command path + per-file lock; no timer/batch; note-open requires separate approval).",
+    "4.4.3 contracts log/Notice redaction (reasonKind/field keys only, no alias/coordinates/provider text/raw error).",
+    "4.5.1/D2 clarify collision blocks the whole note, including blank location fill.",
+    "4.4.4/E5 clarify partial-success per-field records and the one-empty-field old-note case.",
+    "4.2.1 requires a documented normalization (getFieldState trim or raw string) with a whitespace-only edit test.",
+    "4.6.4 requires P4.2 to define and test rollback suppression so auto-update cannot immediately undo rollback."
+  ],
+  "decisions_required": [
+    {
+      "id": "D1-D8",
+      "status": "AWAITING_USER",
+      "note": "Product decisions remain unapproved; this rework does not change or self-authorize the recommended defaults (provenance off, auto-update off, collision protection, conservative AQI)."
+    },
+    {
+      "id": "D9",
+      "status": "AWAITING_USER",
+      "note": "New decision item: keep session-scoped rollback behavior vs. introduce a durable cross-reload rollback marker/invariant. The design does not claim authorization and does not unilaterally change reload semantics."
+    },
+    {
+      "id": "REPAIR-004",
+      "status": "RUNNING_NOT_INTEGRATED",
+      "note": "Independent rollback-race repair is not assumed complete; P4.2/P4.3 must re-verify 4.7.4 and version/backup invariants against its final integrated SHA."
+    },
+    {
+      "id": "P4.2_TRIGGER",
+      "status": "IMPLEMENTATION_DECISION_PENDING",
+      "note": "P4.2 must land and test the concrete auto-update trigger; AQI auto-update stays default-off."
+    }
+  ],
+  "evidence": {
+    "report": "/tmp/diary-p41-design-w2-evidence/report.md",
+    "directory": "/tmp/diary-p41-design-w2-evidence/",
+    "real_vault_accessed": false,
+    "live_api_calls": false,
+    "push_merge_release": false,
+    "python_used": false
+  }
+}
