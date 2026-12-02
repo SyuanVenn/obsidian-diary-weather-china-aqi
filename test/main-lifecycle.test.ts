@@ -556,4 +556,3 @@ test("onunload during onload aborts command and create listener registration", a
 	assert.equal(vault.listenerCount("create"), 0);
 	assert.equal((plugin as unknown as { commands: unknown[] }).commands.length, 0);
 });
-
