@@ -1,0 +1,5 @@
+backgrounded · a25c507e
+  claude agents             list sessions
+  claude attach a25c507e    open in this terminal
+  claude logs a25c507e      show recent output
+  claude stop a25c507e      stop this session
