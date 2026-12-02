@@ -1,0 +1,256 @@
+{
+  "task_id": "G3",
+  "phase": "Phase 3 independent stage gate (P3.3 integration re-verification)",
+  "reviewed_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+  "base_sha": "800d337",
+  "branch": "audit/phase-3-7",
+  "reviewed_branch_ancestry": "800d337 (P3.2 integration) is an ancestor of HEAD; exactly 1 commit since, d8a5ee0. The P3.3 integrated SHA equals the SHA independently QA-reviewed in /tmp/diary-p33-qa-evidence/verdict.json.",
+  "verdict": "PASS",
+  "environment": {
+    "worktree": "/tmp/diary-g02.Was4HG/integration",
+    "node": "v26.13.1",
+    "npm": "12.2.3",
+    "os": "Linux 7.3.6-zen1-1-zen",
+    "device_timezone_used_for_independent_run": "America/Los_Angeles",
+    "second_run_timezone": "Asia/Shanghai",
+    "network": "No live weather/geocoding/AQI calls were made. npm dependency installation was allowed and used.",
+    "vault": "No real Vault accessed; SyntheticVault only."
+  },
+  "checks": [
+    {
+      "command": "git rev-parse HEAD; git status --porcelain; node --version; npm --version; sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g3-resume-evidence/initial-state.txt; HEAD matched the expected SHA, tracked tree clean at start, main.js pre-build SHA256 ebc34259561f12266ac0aa11ee880712cec59274f6f71a2da0ce47e214671dfa"
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g3-resume-evidence/npm-ci.txt; 19 packages added, 0 vulnerabilities. npm 12 blocked esbuild@0.25.12 postinstall via allowScripts, which did not prevent test or build."
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g3-resume-evidence/typecheck.txt; tsc -noEmit -skipLibCheck clean"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g3-resume-evidence/tests.txt; node --test via .test-dist: tests 157, suites 0, pass 157, fail 0, cancelled 0, skipped 0, todo 0"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g3-resume-evidence/build.txt and /tmp/diary-g3-resume-evidence/main.js.sha256; main.js 117714 bytes, SHA256 caa343029dca05d73152c0c3ea8554128de9b0e4475bcf05a9ff347b054715ce, identical to the SHA reported by the independent P3.3 QA"
+    },
+    {
+      "command": "esbuild-bundled independent reproduction, TZ=America/Los_Angeles: node /tmp/diary-g3-resume-evidence/repro/repro.cjs",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g3-resume-evidence/repro/repro-output.txt; SUMMARY pass=30 fail=0 observations=1. The observation is the deferred-migration gap, recorded as non-blocking NB-1."
+    },
+    {
+      "command": "same reproduction under TZ=Asia/Shanghai and diff of outputs",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g3-resume-evidence/repro/repro-output-tz-shanghai.txt and tz-diff.txt; empty diff, so results are independent of the host device timezone"
+    },
+    {
+      "command": "git diff --name-status 800d337..HEAD; git diff --check 800d337..HEAD; git merge-base --is-ancestor 800d337 HEAD",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g3-resume-evidence/static-checks.txt; 13 files, all within P3.3 scope (cityCache.ts + city-cache.test.ts added; wiring/docs elsewhere). No whitespace errors. Fast-forward ancestry confirmed."
+    },
+    {
+      "command": "static HTTPS/endpoint + log privacy survey",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g3-resume-evidence/static-checks.txt; only four fixed HTTPS constants and one requestUrl call path; bundle requires only obsidian. Runtime check in repro-output.txt confirms every request host is one of the four allow-listed hosts and errors do not contain URLs, coordinates, city names or provider bodies."
+    },
+    {
+      "command": "grep for city-cache conflict/rollback wiring",
+      "exit_code": 0,
+      "result": "PASS (finding recorded)",
+      "evidence": "/tmp/diary-g3-resume-evidence/static-checks.txt; getCityCacheMigrationConflicts() and rollbackCityCacheMigration() are defined and unit-tested but have no settings/command call site. Non-blocking NB-2."
+    },
+    {
+      "command": "git status --porcelain at end of review",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "Only ' M docs/audit/orchestration/STATE.json' is present. This file was changed on disk by the upstream orchestrator during the review (P3.3 READY -> VERIFYING); QA did not edit it. No source, test, package or other tracked file was modified by QA."
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "P3-TASKS-1",
+      "requirement": "Independent API capability table (source, supported dates, lag, timezone, units, errors); do not use one future-15-day limit for all APIs.",
+      "result": "PASS",
+      "evidence": "docs/audit/open-meteo-capabilities.md documents separate weather (16 days incl. today, archive from 1940), AQI (7 days incl. today, archive from 2013), and geocoding (no date). Code enforces WEATHER_FORECAST_DAYS=16, AIR_QUALITY_FORECAST_DAYS=7, FIRST_ARCHIVE_DATE=1940-01-01, FIRST_AIR_QUALITY_DATE=2013-01-01 (src/api/openMeteo.ts:15-19,138-148). Independent checks: weather +15 accepted / +16 rejected; AQI +6 accepted / +7 rejected; weather still valid on the AQI-rejected date; lower bounds 1940/2013 (repro-output.txt group 1)."
+    },
+    {
+      "id": "P3-TASKS-2",
+      "requirement": "Validate HTTP, response object, error/reason, units, dates, array lengths, coordinates, finite numbers; keep structural errors distinct from no-data.",
+      "result": "PASS",
+      "evidence": "src/api/openMeteo.ts:271-294 (status/envelope/error), 392-407 (coordinates/offset/timezone), 479-533 (weather units/date/arrays/finite), 535-608 (hourly timestamps/units/lengths). Independent checks: 400/500 kept status and attempts; malformed JSON getter, undefined JSON and error:true are invalid-response with no provider body; bad units °F/mg per m², non-integer weather code, Infinity, wrong daily date, shorter array, wrong timezone/offset, duplicate/backwards/fractional timestamps and length mismatch all rejected; all-null samples are no-data (repro-output.txt group 2)."
+    },
+    {
+      "id": "P3-TASKS-3",
+      "requirement": "Global bounded concurrency; quota-aware rate limiting; 429/Retry-After priority; bounded backoff with jitter; 400 not retried; when abort is unsupported only cancel the logical task and keep timed-out requests counted against the limit; circuit-break when needed.",
+      "result": "PASS",
+      "evidence": "src/api/requestQueue.ts:243-736 (single queue, maxConcurrency, quotaPauseUntil, retryDelay, circuit). src/api/openMeteo.ts:328-350 classifies 400 vs 429 vs 5xx/network/timeout. Independent checks: peak concurrency 2 with five jobs; timeout rejects at 15s with attempts=1 while the late network call keeps the only slot until it settles; 429 Retry-After seconds pauses the whole queue (still 1 call at 1999 ms, 3 at 2000 ms); HTTP-date Retry-After honoured; 400 one attempt; 500 bounded at three attempts with status/attempts preserved (repro-output.txt group 4 and 2)."
+    },
+    {
+      "id": "P3-TASKS-4",
+      "requirement": "Request deduplication, bounded TTL/LRU, failures never permanently cached.",
+      "result": "PASS",
+      "evidence": "src/api/requestQueue.ts:306-367 (in-flight dedup), 685-716 (TTL/LRU), 544-572 (only validated success writes cache). Independent checks: two identical in-flight requests share one network call; TTL expiry and LRU eviction observed; a failed response is not cached and a later call retries (repro-output.txt group 4)."
+    },
+    {
+      "id": "P3-TASKS-5",
+      "requirement": "City identity uses provider ID + region/country + coordinates, aliases independent; manual selection for multiple candidates; background ambiguity skips; legacy conflicts are not auto-overwritten and migration is recoverable.",
+      "result": "PASS",
+      "evidence": "src/core/cityCache.ts:111-122 (identity key), 203-229 (alias then legacy mirror), 258-329 (idempotent migration + snapshot + conflicts), 332-354 (rollback), 360-388 (alias re-point keeps records). src/core/noteProcessor.ts:646-721 (background multi/zero/unparseable skip, never picks first). src/ui/citySearchModal.ts:140-202 (manual candidate selection). Independent checks: two same-name cities with IDs 1816670/2038180 both retained while one alias re-points; multi-candidate background fill returns skipped with zero cache/network/writes; migration idempotent with backup and readable old keys; conflict preserves existing alias; legacy providerId=0 cache fills offline. The deferred-migration edge is recorded as non-blocking NB-1 (no silent data loss; old keys remain readable)."
+    },
+    {
+      "id": "P3-TASKS-6",
+      "requirement": "Local day boundary uses the location timezone, handles device-timezone differences and DST; state whether support is China-only or global; all APIs stay HTTPS allow-listed with no arbitrary URLs; logs contain no private data.",
+      "result": "PASS",
+      "evidence": "src/api/openMeteo.ts:79-216 computes the local day and rejects unverifiable 23/25-hour or skipped days; the capability doc states a general whole-hour-offset policy and documents the DST-day rejection. Independent checks: archive routing is driven by the Shanghai local date and is identical when the process TZ is America/Los_Angeles or Asia/Shanghai (tz-diff.txt empty); a 23-hour New York day and 25-hour Havana day are rejected before any request while adjacent 24-hour days pass; a Pacific/Kiritimati local date wins over the UTC date and the request timezone comes from the provider record. Only four fixed HTTPS endpoints exist (src/api/openMeteo.ts:8-11); every runtime request host is allow-listed; errors do not contain coordinates, URLs, city names or provider bodies (repro-output.txt groups 3 and 6)."
+    },
+    {
+      "id": "P3-ACCEPTANCE-LIST",
+      "requirement": "HTTP400 / HTTP429 / HTTP500 / timeout; Retry-After seconds and HTTP date; concurrency limit; late response; different API date support; malformed JSON; same-name city; old cache; device cross-day; DST policy.",
+      "result": "PASS",
+      "evidence": "All ten items are exercised by 30 independent checks in /tmp/diary-g3-resume-evidence/repro/repro-output.txt (pass=30, fail=0). The same behaviors are also covered by the committed suite (test/open-meteo-requests.test.ts, test/open-meteo.test.ts, test/request-queue.test.ts, test/city-cache.test.ts), but the independent reproduction is the gate evidence."
+    },
+    {
+      "id": "P3-REGRESSION-0-2",
+      "requirement": "Phase 0-2 regression: AQI standards/units, write safety and settings validation remain intact.",
+      "result": "PASS",
+      "evidence": "Full suite passes 157/157, including aqi-standards, baseline, write-safety, settings-validation, main-settings and main-lock. Independent spot checks: standardForDate 2026-02-28=HJ 633-2012 and 2026-03-01=HJ 633-2026; PM2.5 75 yields AQI 114 under the new standard and 100 under 2012; dangerous __proto__ and duplicate property keys are still rejected (repro-output.txt group 7). P3.3 diff leaves note write planning/conflict logic untouched except the city-resolution branch."
+    },
+    {
+      "id": "P3-P3.3-DIFF-SCOPE",
+      "requirement": "P3.3 integration is exactly the independently reviewed candidate and stays within scope.",
+      "result": "PASS",
+      "evidence": "HEAD d8a5ee0 equals the P3.3 QA-reviewed SHA; 800d337 is its direct ancestor; 13 changed files all relate to city cache/geocoding/wiring/docs. git diff --check clean. No files outside P3.3 scope."
+    }
+  ],
+  "blocking_findings": [],
+  "nonblocking_findings": [
+    {
+      "id": "NB-1",
+      "severity": "P2 (medium)",
+      "title": "Deferred city-cache migration can be bypassed by a same-session city selection, leaving cityCacheVersion=1 without a completed migration or backup",
+      "repro": "/tmp/diary-g3-resume-evidence/repro/repro-output.txt, check 'fix + reload still migrates' (contrast) and OBS 'deferred migration bypassed by same-session city selection'",
+      "detail": "Start from data.json with an invalid dateKey plus a legacy savedLocations entry (上海). migrateCityCache defers while settings are invalid (src/main.ts:456-458). Fixing the setting via saveSettings does not retry migration (src/main.ts:512-520). A subsequent saveCityChoice (or an automatic geocode cache write) calls withCitySelection/persistCity and sets cityCacheVersion=1 directly (src/core/cityCache.ts:385; src/main.ts:625-628). Observed persisted state: version=1, cityCacheBackup=null, cityAliases=[朝阳], 上海 absent from cityAliases but still readable through the savedLocations fallback, reload performs no migration write, and rollbackCityCacheMigration() returns false.",
+      "impact": "No silent data loss and no automatic conflict overwrite: old aliases remain readable and usable. However, the documented invariant 'version=1 implies migration ran and a snapshot exists' is false, conflicts are not reported for this sequence, and rollback is unavailable. If the user later re-selects the same alias, the un-migrated legacy mirror entry is replaced by that explicit selection (the normal migrated path would have preserved it as a cityRecord).",
+      "recommendation": "Before Phase 4 schemaVersion work, either re-run planCityMigration after a successful saveSettings and before any city selection/cache write, or only raise cityCacheVersion to 1 when there are no pending legacy aliases. Add a regression test for this sequence.",
+      "blocks_g3": false
+    },
+    {
+      "id": "NB-2",
+      "severity": "P3 (low)",
+      "title": "Migration conflict reporting and rollback have no user-facing entry point",
+      "repro": "/tmp/diary-g3-resume-evidence/static-checks.txt section 'city-cache conflict/rollback wiring'",
+      "detail": "getCityCacheMigrationConflicts() and rollbackCityCacheMigration() are implemented (src/main.ts:483-509) and exercised only by test/city-cache.test.ts:446. There is no settings-page or command call site.",
+      "impact": "The capability table says conflicts are 'reported' and the snapshot is 'rollback'-able, but a user cannot see the conflict list or invoke rollback. Contract does not require UI; no data-integrity impact.",
+      "recommendation": "Wire both into the settings page/command palette in a later UX task and align the capability document wording.",
+      "blocks_g3": false
+    },
+    {
+      "id": "NB-3",
+      "severity": "P3 (low)",
+      "title": "Global timezone support is intentionally limited to verifiable whole-hour 24-hour days",
+      "repro": "docs/audit/open-meteo-capabilities.md '地点时区'; repro-output.txt group 3",
+      "detail": "Fractional-offset zones (e.g. Asia/Kathmandu) and local dates affected by DST (23/25-hour days) or skipped dates are rejected as unsupported-local-time before any request.",
+      "impact": "Conservative and documented; users in such zones get a clear failure instead of a possibly misaligned day. Not a regression.",
+      "recommendation": "Keep as documented policy; revisit only if product wants DST-day support.",
+      "blocks_g3": false
+    },
+    {
+      "id": "NB-4",
+      "severity": "P3 (low, known residual)",
+      "title": "Permanently hung requests can occupy all concurrency slots and neutralize the circuit probe",
+      "repro": "P3.2 QA note in docs/audit/orchestration/STATE.json; timeout-slot check in repro-output.txt group 4",
+      "detail": "Timeouts correctly do not free the slot until the underlying request settles (required by the contract). If the provider never settles and maxConcurrency slots are both stuck, the half-open probe cannot dispatch.",
+      "impact": "Acceptable known residual risk; not exercised by synthetic tests that eventually settle the late request.",
+      "recommendation": "Monitor in real use; consider a provider-level socket timeout if Obsidian requestUrl has none.",
+      "blocks_g3": false
+    },
+    {
+      "id": "NB-5",
+      "severity": "P3 (low)",
+      "title": "A caller whose signal is already aborted still receives a cached value on a cache hit",
+      "repro": "src/api/requestQueue.ts:306-319; P3.2 QA observation",
+      "detail": "readCache() is checked before the aborted-signal check, so an aborted caller can get a validated cached result without any network or logical work.",
+      "impact": "No network or write occurs; cancellation semantics are only inconsistent for cache hits.",
+      "recommendation": "If strict cancellation semantics are wanted, check the signal first or document the cache-hit exception.",
+      "blocks_g3": false
+    },
+    {
+      "id": "NB-6",
+      "severity": "P3 (low, decision pending)",
+      "title": "Queue tuning parameters are not exposed in plugin settings",
+      "repro": "src/api/open-meteo-capabilities.md '请求调度、重试与缓存'; P3.2 QA note",
+      "detail": "maxConcurrency/minInterval/attempts are configurable in code but not surfaced in the settings UI; the plugin uses defaults (2 concurrent, 4 attempts, 5 min TTL, 64 entries).",
+      "impact": "Contract only requires a bounded queue with quota-aware pacing; defaults satisfy it. Maintainer decision pending.",
+      "recommendation": "Decide in a later product task whether to expose these.",
+      "blocks_g3": false
+    },
+    {
+      "id": "NB-7",
+      "severity": "P3 (low, test-only)",
+      "title": "RequestQueue.resetState() clears waiters without settling their promises",
+      "repro": "src/api/requestQueue.ts:273-294",
+      "detail": "Used by the test harness to isolate cases; production code never calls it. A pending waiter would hang if resetState were called mid-flight.",
+      "impact": "No production impact.",
+      "recommendation": "Leave as test-only or reject waiters on reset for robustness.",
+      "blocks_g3": false
+    },
+    {
+      "id": "NB-8",
+      "severity": "P3 (low, privacy)",
+      "title": "Local console logs include the note path",
+      "repro": "src/main.ts:230-233,281-284,300-307",
+      "detail": "Quiet/batch failures log the vault-relative note path. No URL, coordinates, provider body or network payload is logged.",
+      "impact": "Local-only logging; note paths are already visible to the user. Matches the capability document's statement that URLs/bodies/coordinates are not logged.",
+      "recommendation": "No change required; keep logging free of location/network data.",
+      "blocks_g3": false
+    }
+  ],
+  "not_executed": [
+    "Live calls to Open-Meteo weather, archive, air-quality or geocoding APIs (prohibited by the contract; all responses were synthetic).",
+    "Running the plugin inside a real Obsidian instance or against a real Vault (prohibited).",
+    "iOS/Android real-device or mobile runtime validation.",
+    "Real YAML round-trip through Obsidian's processFrontMatter (only the representative synthetic vault round-trip is exercised; Phase 2 residual).",
+    "npm audit / dependency risk scan (Phase 6 scope).",
+    "Any commit, merge, push, release, or modification of tracked source/tests/scheduling state."
+  ],
+  "evidence_index": {
+    "initial_state": "/tmp/diary-g3-resume-evidence/initial-state.txt",
+    "npm_ci": "/tmp/diary-g3-resume-evidence/npm-ci.txt",
+    "typecheck": "/tmp/diary-g3-resume-evidence/typecheck.txt",
+    "tests": "/tmp/diary-g3-resume-evidence/tests.txt",
+    "build": "/tmp/diary-g3-resume-evidence/build.txt",
+    "main_js_sha256": "/tmp/diary-g3-resume-evidence/main.js.sha256",
+    "static_checks": "/tmp/diary-g3-resume-evidence/static-checks.txt",
+    "independent_repro_source": "/tmp/diary-g3-resume-evidence/repro/repro.ts",
+    "independent_repro_bundle": "/tmp/diary-g3-resume-evidence/repro/repro.cjs",
+    "independent_repro_output_LA": "/tmp/diary-g3-resume-evidence/repro/repro-output.txt",
+    "independent_repro_output_Shanghai": "/tmp/diary-g3-resume-evidence/repro/repro-output-tz-shanghai.txt",
+    "timezone_independence_diff": "/tmp/diary-g3-resume-evidence/repro/tz-diff.txt",
+    "report": "/tmp/diary-g3-resume-evidence/report.md",
+    "prior_p33_qa": "/tmp/diary-p33-qa-evidence/verdict.json"
+  },
+  "final_tracked_status": {
+    "porcelain": " M docs/audit/orchestration/STATE.json",
+    "attribution": "Changed on disk by the upstream orchestrator during this review (P3.3 READY -> VERIFYING, evidence points at this review). QA did not modify any tracked file.",
+    "source_or_test_modified_by_qa": false,
+    "ignored_artifacts_present": [".test-dist/", "main.js", "node_modules/"]
+  }
+}

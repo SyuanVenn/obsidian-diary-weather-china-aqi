@@ -122,33 +122,44 @@
       ]
     },
     "P3.3": {
-      "status": "READY",
+      "status": "PASS",
       "depends_on": [
         "P3.2"
       ],
-      "attempts": 0,
-      "base_sha": null,
-      "candidate_sha": null,
-      "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "attempts": 1,
+      "base_sha": "800d337",
+      "candidate_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "integrated_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "evidence": [
+        "docs/audit/evidence/p3-3/qa/verdict.json",
+        "docs/audit/evidence/g3/report.md",
+        "docs/audit/evidence/g3/tests.txt"
+      ],
+      "blockers": [],
+      "notes": [
+        "2026-12-02 recovered prior thread 01a232da-0942-7b40-82d6-8007ad294504; independent P3.3 QA PASS verified; fast-forward integrated exact reviewed SHA; fresh integration verification dispatched to Claude Code, process and output in /tmp/diary-g3-resume-evidence/; G3 verdict remains pending until prerequisite integration checks pass."
+      ]
     },
     "G3": {
-      "status": "PENDING",
+      "status": "PASS",
       "depends_on": [
         "P3.3"
       ],
-      "attempts": 0,
-      "base_sha": null,
-      "candidate_sha": null,
-      "integrated_sha": null,
-      "evidence": [],
+      "attempts": 1,
+      "base_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "candidate_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "integrated_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "evidence": [
+        "docs/audit/evidence/g3/verdict.json",
+        "docs/audit/evidence/g3/report.md"
+      ],
       "blockers": []
     },
     "P4.1": {
       "status": "PENDING",
       "depends_on": [
-        "G3"
+        "G3",
+        "REPAIR-003"
       ],
       "attempts": 0,
       "base_sha": null,
@@ -364,6 +375,19 @@
         "docs/audit/evidence/repair-002/integrated-build.txt"
       ],
       "blockers": []
+    },
+    "REPAIR-003": {
+      "status": "READY",
+      "depends_on": [
+        "G3"
+      ],
+      "attempts": 0,
+      "base_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": [],
+      "objective": "G3 NB-1: preserve migration backup/version invariant after deferred city-cache migration"
     }
   }
 }
