@@ -1,13 +1,173 @@
 {
-  "type": "supervisor_failure_receipt",
-  "role": "process-supervisor",
-  "status": "FAILED",
-  "verdict": null,
   "task_id": "P6.1",
-  "provider": "agy",
-  "pid": 418450,
-  "observed_at": "2026-12-02T17:59:10.597Z",
-  "reason": "AGY process exited without an independent QA verdict",
-  "checks": [],
-  "notice": "Operational alert only; NOT a reviewer verdict and never evidence of task PASS. Root must reconcile process logs."
+  "attempt": 2,
+  "rework_round": 1,
+  "role": "Worker",
+  "branch": "audit/p6-1-r1",
+  "worktree": "/tmp/diary-p61-r1",
+  "evidence_dir": "/tmp/diary-p61-r1-evidence",
+  "base_sha": "d1c38e2c1236219a85ca0ca52355fee39defedcb",
+  "phase_base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
+  "candidate_sha": "dfa9c3ec8c539b7dd9ed410339979ec54c7a2028",
+  "status": "CANDIDATE_READY",
+  "technical_status": "CANDIDATE_READY",
+  "formal_acceptance_status": "NOT_PASS_PENDING_INDEPENDENT_QA_AND_HUMAN_GATES",
+  "rework_changed_paths": [
+    "PRD.md",
+    "README.md",
+    "docs/attribution.md",
+    "docs/maintainer-decisions.md",
+    "docs/privacy.md",
+    "docs/release-checklist.md"
+  ],
+  "phase_changed_paths_vs_8f60597": [
+    "PRD.md",
+    "README.md",
+    "docs/attribution.md",
+    "docs/maintainer-decisions.md",
+    "docs/privacy.md",
+    "docs/python-maintenance.md",
+    "docs/release-checklist.md"
+  ],
+  "source_runtime_tests_manifests_unchanged": true,
+  "actual_checks": [
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS (offline install clean; 0 vulnerabilities reported)",
+      "evidence": "/tmp/diary-p61-r1-evidence/checks/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS (tsc -noEmit -skipLibCheck exited 0)",
+      "evidence": "/tmp/diary-p61-r1-evidence/checks/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS (393/393 tests pass, 0 fail, 0 cancelled, 0 skipped in 2876.68ms)",
+      "evidence": "/tmp/diary-p61-r1-evidence/checks/test.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS (typecheck + esbuild production exited 0)",
+      "evidence": "/tmp/diary-p61-r1-evidence/checks/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS (16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 — matches G5 baseline)",
+      "evidence": "/tmp/diary-p61-r1-evidence/checks/main.js.sha256"
+    },
+    {
+      "command": "uv run - (bundle require scan + internal markdown link & sensitive path/terminology scan across 7 docs)",
+      "exit_code": 0,
+      "result": "PASS (main.js requires only ['obsidian']; 7 docs, 34 internal links, 0 broken links, 0 sensitive paths, 0 pejorative copyleft phrases)",
+      "evidence": "/tmp/diary-p61-r1-evidence/checks/bundle-link-privacy-scan.txt"
+    },
+    {
+      "command": "uv run - (read-only HTTPS fetch of https://www.gnu.org/licenses/agpl-3.0.txt)",
+      "exit_code": 0,
+      "result": "PASS (HTTP 200, 34,523 bytes saved; reused 17 HTTP 200 captures in /tmp/diary-p61-qa-evidence/sources/)",
+      "evidence": "/tmp/diary-p61-r1-evidence/sources/gnu_agplv3.txt"
+    },
+    {
+      "command": "git diff --stat 8f605972b7aabbf3248f048a2eb8987deb8ced94..HEAD && git diff --check 8f605972b7aabbf3248f048a2eb8987deb8ced94..HEAD && git diff --name-only 8f605972b7aabbf3248f048a2eb8987deb8ced94 -- src test scripts manifest.json package.json package-lock.json versions.json styles.css docs/audit",
+      "exit_code": 0,
+      "result": "PASS (exactly the 7 allowed doc paths modified vs 8f60597; 0 whitespace/EOF issues; 0 changes in src/test/scripts/manifests/lockfile/styles/audit)",
+      "evidence": [
+        "/tmp/diary-p61-r1-evidence/checks/candidate-sha.txt",
+        "/tmp/diary-p61-r1-evidence/checks/git-diff-stat-phase6.txt",
+        "/tmp/diary-p61-r1-evidence/checks/git-diff-check-phase6.txt"
+      ]
+    }
+  ],
+  "per_issue_closure": {
+    "P61-QA-B1": {
+      "status": "CLOSED_IN_CANDIDATE",
+      "paths": ["docs/attribution.md", "README.md"],
+      "summary": "Clarified GNU AGPLv3+ server scope (modifications, distribution, and Section 13 remote network interaction Corresponding Source obligations for modified server software) distinct from CC BY 4.0 data license and plugin client license; framed non-acceptance of historical package.json MIT without root LICENSE/approval record as a project release-governance gate rather than a legal validity determination."
+    },
+    "P61-QA-B2": {
+      "status": "CLOSED_IN_CANDIDATE",
+      "paths": ["docs/maintainer-decisions.md"],
+      "summary": "Replaced pejorative '强传染性开源许可' with neutral copyleft terminology explaining source-sharing and AGPLv3 Section 13 network-interaction obligations; framed historical package.json MIT non-acceptance as an operational project governance gate rather than a legal validity determination."
+    },
+    "P61-QA-B3": {
+      "status": "CLOSED_IN_CANDIDATE",
+      "paths": ["docs/maintainer-decisions.md", "docs/release-checklist.md", "docs/attribution.md"],
+      "summary": "Removed invented perpetual manual-only release ban; clarified automated pipeline stops at READY_FOR_RELEASE (G7) and post-READY release/tag/submit requires explicit maintainer authorization (manual or maintainer-authorized automation); separated current P6.1 gates, routine factual cleanups (description sync, existing non-commercial API terms disclosure), future P6.2/G6 CI, G7 device sign-offs, and post-READY publish; explicitly stated desktop real-device testing is mandatory and never replaced by isDesktopOnly: true."
+    },
+    "P61-QA-B4": {
+      "status": "CLOSED_IN_CANDIDATE",
+      "paths": ["docs/privacy.md", "README.md"],
+      "summary": "Updated Notice/console log disclosure to include file.path, field names, city alias/name in city-skip/refusal notices, sanitized OpenMeteoError messages, and toErrorMessage(error) boundary for unexpected external exceptions; clarified forecast/archive/air-quality omit user city aliases while sending the resolved IANA timezone ID; clarified plugin code never reads/uploads note bodies while Obsidian processFrontMatter internally reads and re-serializes the Markdown file on write."
+    },
+    "P61-QA-B5": {
+      "status": "CLOSED_IN_CANDIDATE",
+      "paths": ["PRD.md", "README.md"],
+      "summary": "Added temperature_unit=celsius to PRD weather parameters and listed exact AQI query parameter keys (latitude, longitude, hourly=..., timezone, start_date, end_date); synchronized README endpoint summaries."
+    },
+    "P61-QA-B6": {
+      "status": "CLOSED_IN_CANDIDATE",
+      "paths": ["README.md", "PRD.md"],
+      "summary": "Clarified HJ 633-2026 GB/T 8170 rounding applies to daily evaluation concentrations (24h means and O3 daily max 8h); documented that under HJ 633-2012, O3-8h > 800 µg/m³ is not capped at IAQI 300 and instead falls back to O3-1h (capped at IAQI 500 above 1200 µg/m³)."
+    },
+    "P61-QA-NB1": {
+      "status": "CLEANED_IN_CANDIDATE",
+      "paths": ["PRD.md"],
+      "summary": "Moved section 3.4 out of section 4 to follow section 3.3 before section 4."
+    },
+    "P61-QA-NB2": {
+      "status": "NOTED_WITHOUT_CODE_EDIT",
+      "paths": ["docs/maintainer-decisions.md", "docs/release-checklist.md"],
+      "summary": "Kept src/types.ts PROVENANCE_WRITER_VERSION at 0.1.0 and added a note to review it if the maintainer later bumps the release version beyond 0.1.0."
+    }
+  },
+  "human_acceptance_gaps": [
+    {
+      "id": "D-P6-1",
+      "mandatory": true,
+      "stage": "P6.1_ACCEPTANCE_AND_METADATA_LANDING",
+      "topic": "Root LICENSE SPDX identifier, copyright year(s), and copyright holder name",
+      "current_state": "No root LICENSE file; historical package.json 'MIT' is not accepted as maintainer approval under project governance."
+    },
+    {
+      "id": "D-P6-2",
+      "mandatory": true,
+      "stage": "P6.1_ACCEPTANCE_AND_METADATA_LANDING",
+      "topic": "Public author identity in manifest.json and package.json (plus optional authorUrl / fundingUrl)",
+      "current_state": "manifest.json author and package.json author are currently empty strings."
+    },
+    {
+      "id": "D-P6-3",
+      "mandatory": true,
+      "stage": "PRE_RELEASE_METADATA_CONFIRMATION",
+      "topic": "Confirm keeping existing 0.1.0 / 1.5.0 or specify target version / minAppVersion",
+      "current_state": "Preserving 0.1.0 / 1.5.0 requires no policy invention; maintainer confirmation needed before release/tag."
+    },
+    {
+      "id": "D-P6-4",
+      "mandatory": true,
+      "stage": "PHASE_7_G7_PLATFORM_SIGN_OFF",
+      "topic": "Real-device Desktop sign-off and iOS/Android sign-offs (or explicit decision to set isDesktopOnly: true)",
+      "current_state": "isDesktopOnly=false; verified offline only. Desktop sign-off is always mandatory for desktop release."
+    },
+    {
+      "id": "D-P6-5",
+      "mandatory": true,
+      "stage": "POST_READY_RELEASE",
+      "topic": "Explicit release authorization for git tag, GitHub Release, and community.obsidian.md submission",
+      "current_state": "Applies after G7 READY_FOR_RELEASE (not a prerequisite to preparing READY_FOR_RELEASE); may be manual or explicitly maintainer-authorized automation."
+    }
+  ],
+  "downstream_gates_not_executed": [
+    "Fresh independent QA/review of candidate dfa9c3ec8c539b7dd9ed410339979ec54c7a2028",
+    "Authorized metadata application (LICENSE, manifest.json, package.json, versions.json, plus routine factual description sync)",
+    "P6.2 / G6 (remote GitHub Actions CI, online npm audit, clean provenance/attestations)",
+    "Phase 7 / G7 (independent A01-A17 audit, synthetic Vault drills, real-device sign-offs -> READY_FOR_RELEASE)",
+    "Post-READY release execution upon explicit maintainer authorization"
+  ]
 }

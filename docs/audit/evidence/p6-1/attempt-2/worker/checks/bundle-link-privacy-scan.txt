@@ -1,0 +1,5 @@
+main.js require(): ['obsidian']
+Scanned 7 docs, 34 internal links
+Broken links: []
+Sensitive hits: []
+Pejorative hits: []
