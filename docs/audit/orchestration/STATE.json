@@ -240,13 +240,13 @@
       "rework_round": 1
     },
     "P4.3": {
-      "status": "REWORK",
+      "status": "VERIFYING",
       "depends_on": [
         "P4.2"
       ],
       "attempts": 3,
       "base_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
-      "candidate_sha": null,
+      "candidate_sha": "a91af30181cbe5406c5f228cf083cd79d1bb3593",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p4-3/contract.md",
@@ -261,17 +261,20 @@
         "docs/audit/evidence/p4-3/attempt-2/worker/result.json",
         "docs/audit/evidence/p4-3/attempt-2/qa/contract.md",
         "docs/audit/evidence/p4-3/attempt-2/qa/verdict.json",
-        "docs/audit/evidence/p4-3/attempt-3/contract.md"
+        "docs/audit/evidence/p4-3/attempt-3/contract.md",
+        "docs/audit/evidence/p4-3/attempt-3/worker/result.json",
+        "docs/audit/evidence/p4-3/attempt-3/qa/contract.md"
       ],
       "blockers": [
-        "P4.3-QA2-B1: pendingRetryPatch concurrent saves clobber retry values and desynchronize live/disk; FINAL automatic rework2/2 dispatched"
+        "P4.3-QA2-B1 final rework worker-reported fixed; FINAL independent review pending",
+        "OriginalQA2-2CaseB diagnostic fails without actualrevertassignment; independent contract adjudication required, not autoignored"
       ],
       "worker_session": "agy:327007",
       "worktree": "/tmp/diary-p43-r2",
-      "qa_session": "agy:323007",
-      "qa_worktree": "/tmp/diary-p43-qa2",
+      "qa_session": "agy:330878",
+      "qa_worktree": "/tmp/diary-p43-qa3",
       "qa_provider": "agy",
-      "qa_evidence_dir": "/tmp/diary-p43-qa2-agy-evidence",
+      "qa_evidence_dir": "/tmp/diary-p43-qa3-agy-evidence",
       "previous_qa_session": "007da02a",
       "qa_conversation_id": "b8f2a6b3-a95f-4533-9f76-7af0e60b60e6",
       "rework_round": 2,
@@ -615,12 +618,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P4.3-worker-agy-1796199747752",
+      "watch_id": "P4.3-reviewer-agy-1796200490025",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 327008
+      "agy_exit_watch_pid": 330879
     }
   },
   "human_gate": {

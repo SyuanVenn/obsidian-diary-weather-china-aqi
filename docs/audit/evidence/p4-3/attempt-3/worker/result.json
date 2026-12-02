@@ -1,0 +1,94 @@
+{
+  "task_id": "P4.3",
+  "round": "rework2",
+  "status": "CANDIDATE_READY",
+  "candidate_sha": "a91af30181cbe5406c5f228cf083cd79d1bb3593",
+  "base_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
+  "branch": "audit/p4-3-r2",
+  "changed_paths": [
+    "src/main.ts",
+    "test/settings-migration.test.ts"
+  ],
+  "main_js_sha256": "a97d441bc6f568a569ff317b6aa6edc3a23c148ec2df5bbc432a70c793381997",
+  "checks": [
+    {
+      "name": "before_qa2_repro",
+      "exit_code": 1,
+      "summary": "7/9 pass, 2/9 fail (QA2-2 Case B and QA2-9) on c647871",
+      "evidence": "/tmp/diary-p43-r2-evidence/before/p43-qa2-adversarial-before.txt"
+    },
+    {
+      "name": "npm_ci",
+      "exit_code": 0,
+      "summary": "19 packages installed (esbuild postinstall blocked by sandbox)",
+      "evidence": "/tmp/diary-p43-r2-evidence/npm-ci.txt"
+    },
+    {
+      "name": "npm_run_typecheck",
+      "exit_code": 0,
+      "summary": "tsc -noEmit -skipLibCheck PASS",
+      "evidence": "/tmp/diary-p43-r2-evidence/typecheck.txt"
+    },
+    {
+      "name": "npm_test",
+      "exit_code": 0,
+      "summary": "316/316 pass (311 existing + 5 new QA2-B1 regression tests)",
+      "evidence": "/tmp/diary-p43-r2-evidence/tests.txt"
+    },
+    {
+      "name": "npm_test_tz_la",
+      "exit_code": 0,
+      "summary": "316/316 pass under TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-p43-r2-evidence/tests-la.txt"
+    },
+    {
+      "name": "npm_run_build",
+      "exit_code": 0,
+      "summary": "tsc + esbuild production bundle PASS",
+      "evidence": "/tmp/diary-p43-r2-evidence/build.txt"
+    },
+    {
+      "name": "bundle_checks",
+      "exit_code": 0,
+      "summary": "only require(\"obsidian\"), zero crypto imports, empty runtime dependencies",
+      "evidence": "/tmp/diary-p43-r2-evidence/bundle-requires.txt"
+    },
+    {
+      "name": "p42_independent_suites",
+      "exit_code": 0,
+      "summary": "acceptance 13/13, adversarial 7/7, rework-verification-nb1-fixed 18/18 PASS",
+      "evidence": "/tmp/diary-p43-r2-evidence/independent/"
+    },
+    {
+      "name": "p43_independent_corrected",
+      "exit_code": 0,
+      "summary": "19/19 PASS (local TZ and TZ=America/Los_Angeles)",
+      "evidence": "/tmp/diary-p43-r2-evidence/independent/p43-independent-corrected.txt"
+    },
+    {
+      "name": "p43_qa2_adversarial_original",
+      "exit_code": 1,
+      "summary": "8/9 pass; QA2-9 resolved; QA2-2 Case B unresolved without explicit revert assignment fixture fix",
+      "evidence": "/tmp/diary-p43-r2-evidence/independent/p43-qa2-adversarial-original.txt"
+    },
+    {
+      "name": "p43_qa2_adversarial_corrected",
+      "exit_code": 0,
+      "summary": "9/9 PASS (local TZ and TZ=America/Los_Angeles) with Case B explicit revert assignment",
+      "evidence": "/tmp/diary-p43-r2-evidence/independent/p43-qa2-adversarial-corrected.txt"
+    }
+  ],
+  "unresolved_diagnostic_assertions": [
+    {
+      "suite": "p43-qa2-adversarial.test.ts (unmodified original)",
+      "case": "QA2-2 Case B (lines 327-332)",
+      "reason": "Calls s3 = plugin.saveSettings() with no intervening assignment to plugin.settings.dateKey after s2 synchronously stages pendingRetryPatch.dateKey='D1' into live; treated as no-op save rather than explicit revert. Explicit-revert-assignment variant passes in p43-qa2-adversarial-corrected.test.ts.",
+      "diff": "/tmp/diary-p43-r2-evidence/independent/p43-qa2-adversarial-caseb.diff"
+    }
+  ],
+  "limits": [
+    "Real Obsidian desktop/mobile UI, real Vault IO, and processFrontMatter byte-level YAML preservation not executed.",
+    "Live Open-Meteo APIs, Obsidian Sync conflict behavior, npm audit, and remote CI not executed.",
+    "AQI archive availability remains disabled/unverified."
+  ]
+}
