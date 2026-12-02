@@ -217,22 +217,16 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 					});
 			});
 
+		// 当前版本不提供 AQI 自动归档更新：归档可用时间未经验证，P4.3
+		// 定义并验证策略前不暴露可开启的开关，避免“能打开但无效”的入口。
 		new Setting(containerEl)
-			.setName("AQI 归档自动更新")
+			.setName("AQI 归档自动更新（当前版本不可用）")
 			.setDesc(
-				"默认关闭，当前版本不启用：AQI 归档数据可用时间未经验证，不会按天气的 5 天延迟类推。",
+				"已禁用：AQI 归档数据可用时间未经验证，不会按天气的 5 天延迟类推；待 P4.3 验证策略后再提供。",
 			)
+			.setDisabled(true)
 			.addToggle((toggle) => {
-				toggle
-					.setValue(this.plugin.settings.autoUpdateAqiArchive === true)
-					.onChange(async (value) => {
-						this.plugin.settings.autoUpdateAqiArchive = value;
-						if (value) {
-							this.plugin.settings.provenanceEnabled = true;
-						}
-						await this.plugin.saveSettings();
-						this.display();
-					});
+				toggle.setValue(false).setDisabled(true);
 			});
 
 		containerEl.createEl("h3", { text: "自动填充" });

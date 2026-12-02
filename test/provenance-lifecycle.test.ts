@@ -567,3 +567,73 @@ test("a note without provenance is left alone", async () => {
 	const result = await autoUpdateWeatherNote(h.deps, h.file);
 	assert.equal(result.status, "skipped");
 });
+
+test("damaged known weather records block automatic archive updates without requests", async () => {
+	const damages: Array<
+		[string, (weather: Record<string, unknown>) => void]
+	> = [
+		["fetchedAt", (weather) => {
+			weather.fetchedAt = "not-a-timestamp";
+		}],
+		["valueSha256", (weather) => {
+			weather.valueSha256 = 123;
+		}],
+		["incoherent source", (weather) => {
+			weather.source = {
+				provider: "open-meteo",
+				endpoint: "forecast",
+				dataset: "cams",
+				model: null,
+				sampleType: "instantaneous-model",
+				measurement: "model",
+			};
+		}],
+		["incoherent coverage", (weather) => {
+			weather.coverage = {
+				kind: "aqi-daily",
+				expectedHours: 24,
+				o3ValidWindows: 17,
+				o3ExpectedWindows: 17,
+				missing: [],
+				perPollutant: {},
+			};
+		}],
+	];
+
+	for (const [label, damage] of damages) {
+		const h = await seedEligible();
+		const fm = fmOf(h);
+		const meta = fm["diary_weather_meta"] as Record<string, unknown>;
+		damage(meta.weather as Record<string, unknown>);
+		h.vault.setFrontmatter(h.path, fm);
+		const valueBefore = fmOf(h)["天气"];
+		const recordBefore = structuredClone(weatherRecordOf(h));
+		const calls = h.requests.weatherCalls().length;
+
+		const result = await autoUpdateWeatherNote(h.deps, h.file);
+		assert.notEqual(result.status, "updated", label);
+		assert.deepEqual(result.updated, [], label);
+		assert.equal(fmOf(h)["天气"], valueBefore, label);
+		assert.equal(h.requests.weatherCalls().length, calls, label);
+		assert.deepEqual(weatherRecordOf(h), recordBefore, label);
+	}
+});
+
+test("a whitespace-only location uses the blank/default-city rule", async () => {
+	const h = setup(
+		{ defaultCity: "上海" },
+		CLOCK,
+		DATE,
+		{ 日期: DATE },
+	);
+	await seed(h);
+	assert.equal(fmOf(h)["地点"], "上海");
+	h.clock.advance(6 * DAY_MS);
+	const fm = fmOf(h);
+	fm["地点"] = "   ";
+	h.vault.setFrontmatter(h.path, fm);
+
+	const result = await autoUpdateWeatherNote(h.deps, h.file);
+	assert.equal(result.status, "updated");
+	assert.equal(fmOf(h)["地点"], "   ");
+});

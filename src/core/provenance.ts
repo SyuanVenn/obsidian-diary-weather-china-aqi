@@ -60,6 +60,16 @@ const STATES = new Set<ProvenanceState>([
 	"historical-model",
 ]);
 
+/** 设计 4.2：天气记录的 standard 恒为 null；AQI 用适用国标。 */
+const AQI_STANDARDS = new Set<string>(["HJ 633-2026", "HJ 633-2012"]);
+
+const WEATHER_COVERAGE_FIELD_SET = new Set<string>(WEATHER_COVERAGE_FIELDS);
+
+const ISO_TIMESTAMP_PATTERN =
+	/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
+const DATE_ONLY_PATTERN = /^(\d{4}-\d{2}-\d{2})$/;
+const ISO_DATE_PREFIX_PATTERN = /^(\d{4}-\d{2}-\d{2})T/;
+
 export type HashText = (text: string) => Promise<string>;
 
 export type ProvenanceRead =
@@ -132,6 +142,35 @@ function isValidIdentity(value: unknown): value is string {
 	return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 }
 
+function isNonNegativeInteger(value: unknown): value is number {
+	return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isStringArray(value: unknown): value is string[] {
+	return (
+		Array.isArray(value) &&
+		value.every((entry) => typeof entry === "string")
+	);
+}
+
+function hasExactWeatherFields(fields: string[]): boolean {
+	return (
+		fields.length === WEATHER_COVERAGE_FIELD_SET.size &&
+		WEATHER_COVERAGE_FIELDS.every((field) => fields.includes(field))
+	);
+}
+
+function isPollutantCoverage(value: unknown): boolean {
+	if (!isPlainObject(value)) {
+		return false;
+	}
+	return (
+		isNonNegativeInteger(value.validHours) &&
+		isNonNegativeInteger(value.expectedHours) &&
+		(value.status === "valid" || value.status === "missing")
+	);
+}
+
 function isCoverage(value: unknown): value is ProvenanceCoverage {
 	if (!isPlainObject(value)) {
 		return false;
@@ -140,24 +179,24 @@ function isCoverage(value: unknown): value is ProvenanceCoverage {
 		return (
 			value.expectedDays === 1 &&
 			value.validDays === 1 &&
-			Array.isArray(value.fields) &&
-			value.fields.every((field) => typeof field === "string")
+			isStringArray(value.fields) &&
+			hasExactWeatherFields(value.fields)
 		);
 	}
 	if (value.kind === "aqi-daily") {
 		return (
-			typeof value.expectedHours === "number" &&
-			typeof value.o3ValidWindows === "number" &&
-			typeof value.o3ExpectedWindows === "number" &&
-			Array.isArray(value.missing) &&
-			value.missing.every((entry) => typeof entry === "string") &&
-			isPlainObject(value.perPollutant)
+			isNonNegativeInteger(value.expectedHours) &&
+			isNonNegativeInteger(value.o3ValidWindows) &&
+			isNonNegativeInteger(value.o3ExpectedWindows) &&
+			isStringArray(value.missing) &&
+			isPlainObject(value.perPollutant) &&
+			Object.values(value.perPollutant).every(isPollutantCoverage)
 		);
 	}
 	return false;
 }
 
-function isSource(value: unknown): value is ProvenanceSource {
+function isSourceShape(value: unknown): value is ProvenanceSource {
 	if (!isPlainObject(value)) {
 		return false;
 	}
@@ -171,6 +210,18 @@ function isSource(value: unknown): value is ProvenanceSource {
 		(value.sampleType === "daily-model" ||
 			value.sampleType === "instantaneous-model") &&
 		value.measurement === "model"
+	);
+}
+
+function isPending(value: unknown): value is ProvenancePending {
+	if (!isPlainObject(value)) {
+		return false;
+	}
+	return (
+		normalizeIsoTimestamp(value.since) !== null &&
+		normalizeIsoTimestamp(value.lastAttemptAt) !== null &&
+		typeof value.reasonKind === "string" &&
+		value.reasonKind.length > 0
 	);
 }
 
@@ -192,31 +243,162 @@ function isLocation(value: unknown): value is ProvenanceLocation {
 	);
 }
 
-/** 只校验持久化记录的结构；unknown 键允许保留。 */
-export function isFieldProvenance(
+/**
+ * 只校验持久化记录的结构；unknown 键允许保留。
+ *
+ * `allowNestedHistory=false` 用于 `previous`：previous 只能是一层快照，
+ * 不允许再带 `previous`/`pending`，但其余已知字段仍按同一严格规则校验。
+ * 不递归检查 `pending` 内部，也不做无界递归。
+ */
+function validateFieldRecord(
 	value: unknown,
+	allowNestedHistory: boolean,
 ): value is FieldProvenance {
 	if (!isPlainObject(value)) {
 		return false;
 	}
-	return (
-		typeof value.fieldKey === "string" &&
-		value.fieldKey.length > 0 &&
-		typeof value.value === "string" &&
-		normalizeDateOnly(value.date) !== null &&
-		isLocation(value.location) &&
-		isSource(value.source) &&
-		(value.standard === null || typeof value.standard === "string") &&
-		normalizeIsoTimestamp(value.fetchedAt) !== null &&
-		typeof value.state === "string" &&
-		STATES.has(value.state as ProvenanceState) &&
-		(value.stateBasis === "plugin-policy" ||
-			value.stateBasis === "endpoint+plugin-policy") &&
-		isCoverage(value.coverage) &&
-		isValidIdentity(value.templateSha256) &&
-		(value.provenanceOrigin === "observed" ||
-			value.provenanceOrigin === "adopted-match")
-	);
+	if (
+		typeof value.fieldKey !== "string" ||
+		value.fieldKey.length === 0
+	) {
+		return false;
+	}
+	const text = value.value;
+	if (typeof text !== "string") {
+		return false;
+	}
+	const valueSha256 = value.valueSha256;
+	if (valueSha256 !== undefined) {
+		if (!isValidIdentity(valueSha256)) {
+			return false;
+		}
+		if (sha256HexPure(text) !== valueSha256) {
+			return false;
+		}
+	}
+	if (normalizeDateOnly(value.date) === null) {
+		return false;
+	}
+	if (!isLocation(value.location)) {
+		return false;
+	}
+	const source = value.source;
+	if (!isSourceShape(source)) {
+		return false;
+	}
+	const coverage = value.coverage;
+	if (!isCoverage(coverage)) {
+		return false;
+	}
+	if (normalizeIsoTimestamp(value.fetchedAt) === null) {
+		return false;
+	}
+	if (
+		typeof value.state !== "string" ||
+		!STATES.has(value.state as ProvenanceState)
+	) {
+		return false;
+	}
+	if (!isValidIdentity(value.templateSha256)) {
+		return false;
+	}
+	if (value.template !== undefined && typeof value.template !== "string") {
+		return false;
+	}
+	if (
+		value.provenanceOrigin !== "observed" &&
+		value.provenanceOrigin !== "adopted-match"
+	) {
+		return false;
+	}
+	if (
+		value.adoptedAt !== undefined &&
+		normalizeIsoTimestamp(value.adoptedAt) === null
+	) {
+		return false;
+	}
+	if (
+		value.matchedAgainst !== undefined &&
+		!isAdoptedMatch(value.matchedAgainst)
+	) {
+		return false;
+	}
+	if (
+		value.rollbackSuppressedAt !== undefined &&
+		normalizeIsoTimestamp(value.rollbackSuppressedAt) === null
+	) {
+		return false;
+	}
+
+	// source / coverage / standard / stateBasis 必须按字段类型一致。
+	if (coverage.kind === "weather-daily") {
+		if (
+			source.endpoint !== "forecast" &&
+			source.endpoint !== "archive"
+		) {
+			return false;
+		}
+		if (source.dataset !== "weather") {
+			return false;
+		}
+		if (source.sampleType !== "daily-model") {
+			return false;
+		}
+		if (value.standard !== null) {
+			return false;
+		}
+		if (value.stateBasis !== "endpoint+plugin-policy") {
+			return false;
+		}
+	} else {
+		if (source.endpoint !== "air-quality") {
+			return false;
+		}
+		if (source.dataset !== "cams") {
+			return false;
+		}
+		if (source.sampleType !== "instantaneous-model") {
+			return false;
+		}
+		if (
+			typeof value.standard !== "string" ||
+			!AQI_STANDARDS.has(value.standard)
+		) {
+			return false;
+		}
+		if (value.stateBasis !== "plugin-policy") {
+			return false;
+		}
+	}
+
+	if (value.pending !== undefined) {
+		if (!allowNestedHistory || !isPending(value.pending)) {
+			return false;
+		}
+	}
+	if (value.previous !== undefined) {
+		if (!allowNestedHistory) {
+			return false;
+		}
+		const previous = value.previous;
+		if (!isPlainObject(previous)) {
+			return false;
+		}
+		if (hasOwn(previous, "previous") || hasOwn(previous, "pending")) {
+			return false;
+		}
+		if (!validateFieldRecord(previous, false)) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/** 只校验持久化记录的结构；unknown 键允许保留。 */
+export function isFieldProvenance(
+	value: unknown,
+): value is FieldProvenance {
+	return validateFieldRecord(value, true);
 }
 
 /** 缺失 provenanceOrigin 或未知值一律不可信。 */
@@ -257,6 +439,8 @@ function validNamespaceShape(
 	value: Record<string, unknown>,
 ): boolean {
 	return (
+		(value.writerVersion === undefined ||
+			typeof value.writerVersion === "string") &&
 		(value.weather === undefined || isFieldProvenance(value.weather)) &&
 		(value.aqi === undefined || isFieldProvenance(value.aqi))
 	);
@@ -316,7 +500,29 @@ export function readProvenance(
 	return { kind: "plugin", namespace };
 }
 
-/** 接受 YAML 反序列化出的 Date 或字符串；返回 UTC ISO 字符串。 */
+function parseIsoTimestampText(text: string): number | null {
+	if (!ISO_TIMESTAMP_PATTERN.test(text)) {
+		return null;
+	}
+	const timestamp = Date.parse(text);
+	return Number.isFinite(timestamp) ? timestamp : null;
+}
+
+/** 严格校验日历日期；2024-02-30 等不存在的日期返回 null。 */
+function validCalendarDate(text: string): string | null {
+	if (!DATE_ONLY_PATTERN.test(text)) {
+		return null;
+	}
+	const timestamp = Date.parse(`${text}T00:00:00Z`);
+	if (!Number.isFinite(timestamp)) {
+		return null;
+	}
+	return new Date(timestamp).toISOString().slice(0, 10) === text
+		? text
+		: null;
+}
+
+/** 接受 YAML 反序列化出的 Date 或带时区的 ISO 8601 字符串；返回 UTC ISO。 */
 export function normalizeIsoTimestamp(value: unknown): string | null {
 	if (value instanceof Date) {
 		return Number.isNaN(value.getTime()) ? null : value.toISOString();
@@ -325,10 +531,18 @@ export function normalizeIsoTimestamp(value: unknown): string | null {
 		return null;
 	}
 	const text = value.trim();
-	return text.length > 0 ? text : null;
+	if (text.length === 0) {
+		return null;
+	}
+	const timestamp = parseIsoTimestampText(text);
+	return timestamp === null ? null : new Date(timestamp).toISOString();
 }
 
-/** 接受 Date 或 YYYY-MM-DD / ISO 字符串；返回 YYYY-MM-DD。 */
+/**
+ * 接受 Date、严格 YYYY-MM-DD，或完整的 ISO 8601 时间字符串；
+ * 返回其中字面日期部分。日期前缀后跟垃圾（如 2024-01-01Tgarbage）
+ * 或不存在的日历日期一律返回 null。
+ */
 export function normalizeDateOnly(value: unknown): string | null {
 	if (value instanceof Date) {
 		return Number.isNaN(value.getTime())
@@ -339,8 +553,19 @@ export function normalizeDateOnly(value: unknown): string | null {
 		return null;
 	}
 	const text = value.trim();
-	const match = /^(\d{4}-\d{2}-\d{2})(?:$|T)/.exec(text);
-	return match ? match[1] : null;
+	const dateOnly = validCalendarDate(text);
+	if (dateOnly !== null) {
+		return dateOnly;
+	}
+	const match = ISO_DATE_PREFIX_PATTERN.exec(text);
+	if (!match) {
+		return null;
+	}
+	const datePart = validCalendarDate(match[1]);
+	if (datePart === null) {
+		return null;
+	}
+	return parseIsoTimestampText(text) === null ? null : datePart;
 }
 
 export function matchesOwnedValue(
@@ -368,6 +593,9 @@ export function ownershipOf(
 			: { kind: "user", reason: "no-provenance" };
 	}
 	if (!isFieldProvenance(record)) {
+		return { kind: "user", reason: "invalid-provenance" };
+	}
+	if (!provenanceOriginIsTrusted(record)) {
 		return { kind: "user", reason: "invalid-provenance" };
 	}
 	if (record.fieldKey !== fieldKey) {
@@ -591,11 +819,17 @@ export function planRollback(
 	if (record === undefined || !isFieldProvenance(record)) {
 		return null;
 	}
+	if (!provenanceOriginIsTrusted(record)) {
+		return null;
+	}
 	if (!matchesOwnedValue(record, currentRaw)) {
 		return null;
 	}
 	const previous = record.previous;
 	if (!isFieldProvenance(previous)) {
+		return null;
+	}
+	if (!provenanceOriginIsTrusted(previous)) {
 		return null;
 	}
 	return {

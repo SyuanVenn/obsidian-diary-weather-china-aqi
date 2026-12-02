@@ -846,3 +846,48 @@ test("a settings version change during a provenance fill writes nothing", async 
 	assert.equal(h.vault.frontmatter(h.path)["天气"], undefined);
 	assert.equal(h.vault.frontmatter(h.path)["diary_weather_meta"], undefined);
 });
+
+test("damaged known provenance fields block normal and force fill without rewriting", async () => {
+	const damages: Array<
+		[string, (weather: Record<string, unknown>) => void]
+	> = [
+		["fetchedAt", (weather) => {
+			weather.fetchedAt = "not-a-timestamp";
+		}],
+		["valueSha256", (weather) => {
+			weather.valueSha256 = 123;
+		}],
+		["source", (weather) => {
+			weather.source = {
+				provider: "open-meteo",
+				endpoint: "forecast",
+				dataset: "cams",
+				model: null,
+				sampleType: "instantaneous-model",
+				measurement: "model",
+			};
+		}],
+	];
+
+	for (const [label, damage] of damages) {
+		const h = setup({ settings: { provenanceEnabled: true } });
+		await fill(h);
+		editMeta(h, (meta) => damage(meta.weather as Record<string, unknown>));
+		const before = structuredClone(h.vault.frontmatter(h.path));
+		const weatherCalls = h.requests.weatherCalls().length;
+		const airCalls = h.requests.airCalls().length;
+
+		for (const force of [false, true]) {
+			const result = view(await fill(h, force));
+			assert.equal(result.status, "conflict", `${label} force=${force}`);
+			assert.deepEqual(result.updated, [], `${label} force=${force}`);
+			assert.deepEqual(
+				h.vault.frontmatter(h.path),
+				before,
+				`${label} force=${force}`,
+			);
+		}
+		assert.equal(h.requests.weatherCalls().length, weatherCalls, label);
+		assert.equal(h.requests.airCalls().length, airCalls, label);
+	}
+});

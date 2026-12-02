@@ -83,6 +83,7 @@ function validatePropertyKey(
 	field: string,
 	value: unknown,
 	add: (field: string, message: string) => void,
+	maxLength?: number,
 ): string | null {
 	if (typeof value !== "string") {
 		add(field, "必须是字符串");
@@ -104,8 +105,10 @@ function validatePropertyKey(
 		add(field, "不能使用 __proto__、constructor 或 prototype");
 		return null;
 	}
-	if (value.length > 128) {
-		add(field, "不能超过 128 个字符");
+	// 历史字段名从未有长度上限；只对新增的 provenanceKey 施加建议上限，
+	// 避免升级后把原本可用的旧配置判为无效。
+	if (maxLength !== undefined && value.length > maxLength) {
+		add(field, `不能超过 ${maxLength} 个字符`);
 		return null;
 	}
 	return value;
@@ -297,7 +300,12 @@ export function validateSettings(
 	];
 	const seenKeys = new Map<string, string[]>();
 	for (const [field, value] of propertyKeys) {
-		const key = validatePropertyKey(field, value, add);
+		const key = validatePropertyKey(
+			field,
+			value,
+			add,
+			field === "provenanceKey" ? 128 : undefined,
+		);
 		if (key !== null) {
 			const existing = seenKeys.get(key) ?? [];
 			existing.push(field);

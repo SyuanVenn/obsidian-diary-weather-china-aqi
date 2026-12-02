@@ -100,6 +100,44 @@ function sampleRecord(
 	};
 }
 
+function sampleAqiRecord(
+	overrides: Partial<FieldProvenance> = {},
+): FieldProvenance {
+	const value = overrides.value ?? "50（优）";
+	return {
+		fieldKey: "AQI",
+		value,
+		valueSha256: sha256HexPure(value),
+		date: "2024-01-01",
+		location: sampleLocation(),
+		source: {
+			provider: "open-meteo",
+			endpoint: "air-quality",
+			dataset: "cams",
+			model: null,
+			sampleType: "instantaneous-model",
+			measurement: "model",
+		},
+		standard: "HJ 633-2012",
+		fetchedAt: "2024-01-02T04:00:00.000Z",
+		state: "provisional",
+		stateBasis: "plugin-policy",
+		coverage: {
+			kind: "aqi-daily",
+			expectedHours: 24,
+			o3ValidWindows: 17,
+			o3ExpectedWindows: 17,
+			missing: [],
+			perPollutant: {
+				"PM2.5": { validHours: 24, expectedHours: 24, status: "valid" },
+			},
+		},
+		templateSha256: TEMPLATE_SHA,
+		provenanceOrigin: "observed",
+		...overrides,
+	};
+}
+
 function namespace(
 	record: FieldProvenance,
 	extra: Record<string, unknown> = {},
@@ -278,6 +316,169 @@ test("readProvenance classifies absent, plugin, foreign, invalid, newer and coll
 	);
 });
 
+test("timestamp and date parsers fail closed on garbage", () => {
+	for (const bad of [
+		"not-a-timestamp",
+		"2024-01-01",
+		"2024-01-01Tgarbage",
+		"2024-01-01T25:00:00Z",
+		"2024-13-01T00:00:00Z",
+	]) {
+		assert.equal(normalizeIsoTimestamp(bad), null, bad);
+	}
+	for (const bad of [
+		"2024-01-01Tgarbage",
+		"2024-02-30",
+		"2024-13-01",
+		"01-01-2024",
+		"2024-1-1",
+	]) {
+		assert.equal(normalizeDateOnly(bad), null, bad);
+	}
+	assert.equal(
+		normalizeIsoTimestamp("2024-01-02T04:00:00Z"),
+		"2024-01-02T04:00:00.000Z",
+	);
+	assert.equal(normalizeDateOnly("2024-01-01T12:00:00.000Z"), "2024-01-01");
+});
+
+test("readProvenance rejects malformed known fields and incoherent records", () => {
+	const base = sampleRecord() as unknown as Record<string, unknown>;
+	const patches: Array<Record<string, unknown>> = [
+		{ fetchedAt: "not-a-timestamp" },
+		{ fetchedAt: "2024-01-01" },
+		{ valueSha256: 123 },
+		{ valueSha256: "f".repeat(64) },
+		{ pending: "not-an-object" },
+		{
+			pending: {
+				since: "2024-01-02T04:00:00.000Z",
+				lastAttemptAt: "garbage",
+				reasonKind: "http",
+			},
+		},
+		{ previous: 7 },
+		{ previous: { ...base, previous: stripForPrevious(sampleRecord()) } },
+		{
+			previous: {
+				...base,
+				pending: {
+					since: "2024-01-02T04:00:00.000Z",
+					lastAttemptAt: "2024-01-02T04:00:00.000Z",
+					reasonKind: "http",
+				},
+			},
+		},
+		{ template: 7 },
+		{ adoptedAt: 123 },
+		{ rollbackSuppressedAt: "not-a-timestamp" },
+		{
+			provenanceOrigin: "adopted-match",
+			adoptedAt: 123,
+			matchedAgainst: "not-an-object",
+		},
+		{
+			provenanceOrigin: "adopted-match",
+			adoptedAt: "2024-01-02T04:00:00.000Z",
+			matchedAgainst: {
+				endpoint: "forecast",
+				fetchedAt: "not-a-timestamp",
+				date: "2024-01-01",
+				identity: IDENTITY,
+				value: "晴（1~10℃）",
+			},
+		},
+		{ standard: "not-an-aqi-standard" },
+		{ standard: "HJ 633-2012" },
+		{ stateBasis: "plugin-policy" },
+		{
+			source: {
+				provider: "open-meteo",
+				endpoint: "forecast",
+				dataset: "cams",
+				model: null,
+				sampleType: "instantaneous-model",
+				measurement: "model",
+			},
+		},
+		{
+			source: {
+				provider: "open-meteo",
+				endpoint: "air-quality",
+				dataset: "weather",
+				model: null,
+				sampleType: "daily-model",
+				measurement: "model",
+			},
+		},
+		{
+			coverage: {
+				kind: "aqi-daily",
+				expectedHours: 24,
+				o3ValidWindows: 17,
+				o3ExpectedWindows: 17,
+				missing: [],
+				perPollutant: {},
+			},
+		},
+		{
+			coverage: {
+				kind: "weather-daily",
+				expectedDays: 1,
+				validDays: 1,
+				fields: ["weather_code"],
+			},
+		},
+		{
+			coverage: {
+				kind: "weather-daily",
+				expectedDays: 2,
+				validDays: 1,
+				fields: [
+					"weather_code",
+					"temperature_2m_max",
+					"temperature_2m_min",
+				],
+			},
+		},
+		{ date: "2024-01-01Tgarbage" },
+		{ date: "2024-02-30" },
+		{ state: "manual" },
+		{ provenanceOrigin: undefined },
+	];
+	for (const patch of patches) {
+		const record = { ...base, ...patch };
+		assert.equal(
+			readProvenance(
+				{
+					meta: namespace(record as unknown as FieldProvenance),
+				},
+				"meta",
+			).kind,
+			"invalid",
+			JSON.stringify(patch),
+		);
+	}
+});
+
+test("strict validation accepts coherent AQI records and one-layer previous", () => {
+	const aqi = sampleAqiRecord();
+	assert.equal(isFieldProvenance(aqi), true);
+	assert.equal(
+		readProvenance(
+			{ meta: { schemaVersion: 1, writer: "diary-weather-china-aqi", aqi } },
+			"meta",
+		).kind,
+		"plugin",
+	);
+
+	const previous = stripForPrevious(sampleRecord());
+	assert.equal(
+		isFieldProvenance(sampleRecord({ previous })),
+		true,
+	);
+});
+
 test("ownership requires exact value, matching field key and a trusted origin", () => {
 	const record = sampleRecord();
 	assert.equal(ownershipOf(record, record.value, "天气").kind, "plugin");
@@ -323,6 +524,50 @@ test("ownership requires exact value, matching field key and a trusted origin", 
 			}),
 		),
 		true,
+	);
+});
+
+test("adopted-match without markers is valid but cannot authorize ownership or rollback", () => {
+	const untrusted = sampleRecord({ provenanceOrigin: "adopted-match" });
+	assert.equal(isFieldProvenance(untrusted), true);
+	assert.equal(provenanceOriginIsTrusted(untrusted), false);
+	assert.equal(ownershipOf(untrusted, untrusted.value, "天气").kind, "user");
+
+	const untrustedCurrent = sampleRecord({
+		provenanceOrigin: "adopted-match",
+		previous: stripForPrevious(sampleRecord()),
+	});
+	assert.equal(
+		planRollback(
+			untrustedCurrent,
+			untrustedCurrent.value,
+			"2024-01-09T00:00:00.000Z",
+		),
+		null,
+	);
+
+	const trusted = sampleRecord({
+		provenanceOrigin: "adopted-match",
+		adoptedAt: "2024-01-02T04:00:00.000Z",
+		matchedAgainst: {
+			endpoint: "forecast",
+			fetchedAt: "2024-01-02T04:00:00.000Z",
+			date: "2024-01-01",
+			identity: IDENTITY,
+			value: "晴（1~10℃）",
+		},
+	});
+	assert.equal(ownershipOf(trusted, trusted.value, "天气").kind, "plugin");
+	const trustedCurrent = sampleRecord({
+		...trusted,
+		previous: stripForPrevious(sampleRecord()),
+	});
+	assert.ok(
+		planRollback(
+			trustedCurrent,
+			trustedCurrent.value,
+			"2024-01-09T00:00:00.000Z",
+		),
 	);
 });
 

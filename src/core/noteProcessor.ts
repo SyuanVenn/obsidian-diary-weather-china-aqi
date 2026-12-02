@@ -44,7 +44,6 @@ import {
 	normalizeDateOnly,
 	normalizeIsoTimestamp,
 	provenanceOriginIsTrusted,
-	rawString,
 	readProvenance,
 	stripForPrevious,
 	weatherState,
@@ -1162,10 +1161,10 @@ export async function autoUpdateWeatherNote(
 		return autoResult("skipped", "当前天气值已改变，归用户所有");
 	}
 
-	// 地点复验：字段文本等于 alias 即视为已固定；仅字段仍空白时要求默认城市未变。
-	const currentLocationText = rawString(locationField.raw);
-	if (currentLocationText !== null) {
-		if (currentLocationText !== record.location.alias) {
+	// 地点复验：字段文本等于 alias 即视为已固定；空字符串/纯空白与
+	// getFieldState 一样算空白，只在仍空白时要求默认城市未变。
+	if (locationField.kind === "text") {
+		if (locationField.text !== record.location.alias) {
 			return autoResult("skipped", "地点已改变，不自动更新");
 		}
 	} else {
