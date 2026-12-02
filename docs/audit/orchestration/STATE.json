@@ -443,16 +443,23 @@
       "worker_conversation_id": "a91a525b-14fe-499a-88e2-723b8e0dbdf4"
     },
     "G5": {
-      "status": "PENDING",
+      "status": "RUNNING",
       "depends_on": [
         "P5.3"
       ],
-      "attempts": 0,
-      "base_sha": null,
-      "candidate_sha": null,
+      "attempts": 1,
+      "base_sha": "deb897505b9627acc3f9eafaf382ab24c0609b48",
+      "candidate_sha": "deb897505b9627acc3f9eafaf382ab24c0609b48",
       "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "docs/audit/evidence/g5/contract.md",
+        "docs/audit/evidence/g5/launch.json"
+      ],
+      "blockers": [],
+      "qa_provider": "agy",
+      "qa_session": "agy:408228",
+      "qa_worktree": "/tmp/diary-g5-qa",
+      "qa_evidence_dir": "/tmp/diary-g5-evidence"
     },
     "P6.1": {
       "status": "PENDING",
@@ -727,12 +734,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P5.3-reviewer-agy-1796231361666",
+      "watch_id": "G5-reviewer-agy-1796231882149",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 403929
+      "agy_exit_watch_pid": 408229
     },
     "provider_reset": {
       "status": "COMPLETED",
