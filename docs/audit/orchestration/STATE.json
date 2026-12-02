@@ -199,20 +199,23 @@
       "approval_sha": "7720b60350d37ffc9618790e630b3151fe87fb03"
     },
     "P4.2": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "P4.1",
         "REPAIR-004"
       ],
       "attempts": 1,
       "base_sha": "7720b60350d37ffc9618790e630b3151fe87fb03",
-      "candidate_sha": null,
+      "candidate_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p4-2/contract.md",
         "docs/audit/evidence/p4-2/launch.txt",
         "docs/audit/evidence/p4-2/worker-in-progress/upstream-notes.md",
-        "docs/audit/evidence/p4-2/provider-recovery.json"
+        "docs/audit/evidence/p4-2/provider-recovery.json",
+        "docs/audit/evidence/p4-2/worker/result.json",
+        "docs/audit/evidence/p4-2/worker/report.md",
+        "docs/audit/evidence/p4-2/qa/contract.md"
       ],
       "blockers": [],
       "worker_session": "9c9823d4",
@@ -221,7 +224,10 @@
         "Initial implementation in progress; baseline 190 tests passed. Upstream identified Promise-flattening in new test helper (test harness only) and sent source-safety preview notes via the same Claude background session before candidate delivery; no extra worker or rework round started.",
         "Claude stopped with 402 before delivery. User topped up; original session resumed successfully (new model response observed). Temporary fallback agent stopped with no tracked edits. Future 402 must switch to agy as user explicitly instructed."
       ],
-      "worker_provider": "claude-code"
+      "worker_provider": "claude-code",
+      "qa_session": "d5af932d",
+      "qa_worktree": "/tmp/diary-p42-qa",
+      "qa_provider": "claude-code"
     },
     "P4.3": {
       "status": "PENDING",
