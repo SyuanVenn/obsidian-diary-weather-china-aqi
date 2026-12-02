@@ -615,13 +615,6 @@ export default class DiaryWeatherPlugin extends Plugin {
 		return rollback;
 	}
 
-	/** 排队中的回滚完成前，不创建新的设置快照。 */
-	private async awaitPendingSettingsRollback(): Promise<void> {
-		while (this.pendingSettingsRollback) {
-			await this.pendingSettingsRollback;
-		}
-	}
-
 	/**
 	 * 计算待执行的旧缓存迁移，并返回应用后的设置副本。
 	 * 入参可以是实时设置，也可以是即将落盘的队列快照；不修改入参。
@@ -666,7 +659,11 @@ export default class DiaryWeatherPlugin extends Plugin {
 
 	/** 设置页调用：先递增配置版本，再校验；无效时不覆盖已有 data.json。 */
 	async saveSettings(): Promise<boolean> {
-		await this.awaitPendingSettingsRollback();
+		// 只在确实存在排队回滚时让步。普通保存必须保持同步递增版本并立即入队，
+		// 否则同一同步轮内先发出的保存会被随后登记的回滚抢先，旧快照反而最后落盘。
+		while (this.pendingSettingsRollback) {
+			await this.pendingSettingsRollback;
+		}
 		this.settingsVersion++;
 		this.settingsIssues = validateSettings(this.settings);
 		if (this.settingsIssues.length > 0) {
@@ -683,7 +680,10 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	async saveCityChoice(location: CityLocation, setAsDefault: boolean): Promise<boolean> {
-		await this.awaitPendingSettingsRollback();
+		// 与 saveSettings 相同：无待执行回滚时不得多让出一个 microtask。
+		while (this.pendingSettingsRollback) {
+			await this.pendingSettingsRollback;
+		}
 		if (
 			!isPlainObject(this.settings.savedLocations) ||
 			!isPlainObject(this.settings.cityRecords) ||

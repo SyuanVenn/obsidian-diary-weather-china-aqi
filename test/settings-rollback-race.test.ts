@@ -405,3 +405,137 @@ test("rollback preserves unrelated and unknown settings keys", async () => {
 	assert.equal(write.defaultCity, "上海");
 	assert.deepEqual(write.savedLocations, { 上海: { ...SHANGHAI } });
 });
+
+// ---------------------------------------------------------------------------
+// QA-R4-1: saves issued in the same synchronous turn as a rollback must not be
+// overtaken by it. Registration order decides who lands last, not whether the
+// save happened to yield at its barrier check.
+// ---------------------------------------------------------------------------
+
+test("a same-turn settings save cannot be overtaken by a rollback", async () => {
+	const { plugin, disk } = await createPlugin(legacyRaw());
+	assert.equal(plugin.settings.cityCacheVersion, 1);
+
+	const saving = plugin.saveSettings();
+	const rollingBack = plugin.rollbackCityCacheMigration();
+
+	assert.deepEqual(await Promise.all([saving, rollingBack]), [true, true]);
+	assertPersistedRollback(disk);
+	assert.equal(plugin.settings.cityCacheVersion, 0);
+	assert.equal(plugin.settings.cityCacheBackup, null);
+	assertMemoryMatchesDiskMemory(plugin, disk);
+});
+
+test("a same-turn city selection cannot be overtaken by a rollback", async () => {
+	const { plugin, disk } = await createPlugin(legacyRaw());
+	assert.equal(plugin.settings.cityCacheVersion, 1);
+
+	const selecting = plugin.saveCityChoice(BEIJING, false);
+	const rollingBack = plugin.rollbackCityCacheMigration();
+
+	assert.deepEqual(await Promise.all([selecting, rollingBack]), [true, true]);
+	assertPersistedRollback(disk);
+	assert.equal(plugin.settings.cityCacheVersion, 0);
+	assert.deepEqual(plugin.settings.cityAliases, {});
+	assertMemoryMatchesDiskMemory(plugin, disk);
+});
+
+test("two same-turn rollbacks still win over a save started before them", async () => {
+	const { plugin, disk } = await createPlugin(legacyRaw());
+	const afterLoad = disk.writes.length;
+
+	const saving = plugin.saveSettings();
+	const first = plugin.rollbackCityCacheMigration();
+	const second = plugin.rollbackCityCacheMigration();
+
+	const [saved, ...rollbacks] = await Promise.all([saving, first, second]);
+	assert.equal(saved, true);
+	assert.deepEqual(rollbacks, [true, false], "only the valid rollback may write");
+	assert.equal(disk.writes.length, afterLoad + 2, "the save then the valid rollback");
+	assertPersistedRollback(disk);
+	assertMemoryMatchesDiskMemory(plugin, disk);
+});
+
+test("a same-turn save after a rollback keeps its edit and lands after the rollback", async () => {
+	const { plugin, disk } = await createPlugin(legacyRaw());
+
+	const rollingBack = plugin.rollbackCityCacheMigration();
+	plugin.settings.weatherKey = "新天气";
+	const saving = plugin.saveSettings();
+
+	assert.deepEqual(await Promise.all([rollingBack, saving]), [true, true]);
+	const write = assertPersistedRollback(disk);
+	assert.equal(write.weatherKey, "新天气");
+	assert.equal(plugin.settings.weatherKey, "新天气");
+	assertMemoryMatchesDiskMemory(plugin, disk);
+});
+
+test("a one-microtask-later rollback still lands after the earlier save", async () => {
+	const { plugin, disk } = await createPlugin(legacyRaw());
+
+	const saving = plugin.saveSettings();
+	await Promise.resolve();
+	const rollingBack = plugin.rollbackCityCacheMigration();
+
+	assert.deepEqual(await Promise.all([saving, rollingBack]), [true, true]);
+	assertPersistedRollback(disk);
+	assertMemoryMatchesDiskMemory(plugin, disk);
+});
+
+test("a same-turn save queued behind an in-flight write still precedes the rollback", async () => {
+	const { plugin, disk } = await createPlugin(legacyRaw());
+	const gate = disk.blockNext();
+	const inFlight = plugin.saveSettings();
+	await gate.started.promise;
+
+	plugin.settings.diaryFolder = "日记";
+	const queued = plugin.saveSettings();
+	const rollingBack = plugin.rollbackCityCacheMigration();
+	gate.release.resolve();
+
+	assert.deepEqual(
+		await Promise.all([inFlight, queued, rollingBack]),
+		[true, true, true],
+	);
+	const write = assertPersistedRollback(disk);
+	assert.equal(
+		write.diaryFolder,
+		"日记",
+		"a save started before the rollback must still persist its edit",
+	);
+	assertMemoryMatchesDiskMemory(plugin, disk);
+});
+
+test("a failed same-turn rollback still lets the earlier save land and a retry apply", async () => {
+	const disk = createDisk();
+	// call 1 = load migration, call 2 = earlier save, call 3 = first rollback,
+	// call 4 = retry.
+	disk.failCall(3);
+	const { plugin } = await createPlugin(legacyRaw(), disk);
+
+	const saving = plugin.saveSettings();
+	const failed = plugin.rollbackCityCacheMigration();
+	const retry = plugin.rollbackCityCacheMigration();
+
+	assert.deepEqual(
+		await Promise.all([saving, failed, retry]),
+		[true, false, true],
+	);
+	assertPersistedRollback(disk);
+	assertMemoryMatchesDiskMemory(plugin, disk);
+});
+
+test("a save without a pending rollback bumps the version synchronously", async () => {
+	const { plugin } = await createPlugin(legacyRaw());
+	const before = plugin.getSettingsVersion();
+
+	plugin.settings.diaryFolder = "日记";
+	const saving = plugin.saveSettings();
+	assert.equal(
+		plugin.getSettingsVersion(),
+		before + 1,
+		"no rollback barrier means no deferral before enqueueing the snapshot",
+	);
+
+	assert.equal(await saving, true);
+});
