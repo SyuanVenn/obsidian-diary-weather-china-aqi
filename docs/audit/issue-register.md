@@ -6,7 +6,7 @@
 
 `TASKS.md` 按阶段引用了 A01–A17，但把具体问题正文放在未随仓库提供的审计报告中。本台账依据 `TASKS.md` 的阶段对应关系与当前源码重建，**不是**对原审计原文的转录。若原始审计报告补充进仓库，应以原始描述和编号为准，并重新核对本台账。
 
-状态图例：`OPEN` 未处理；`PARTIAL` 存在部分缓解但仍不满足任务书；`IMPLEMENTED (pending review)` 已实施且本地测试通过，等待独立审查；`POLICY PENDING` 需维护者决定；`NA` 不适用。
+状态图例：`PASS` 已通过独立阶段门禁（见对应证据及残余风险）；`OPEN` 未处理；`PARTIAL` 存在部分缓解但仍不满足任务书；`IMPLEMENTED (pending review)` 已实施且本地测试通过，等待独立审查；`POLICY PENDING` 需维护者决定；`NA` 不适用。
 
 ## 摘要
 
@@ -20,9 +20,9 @@
 | A06 | Phase 4 | 无 per-field provenance | OPEN |
 | A07 | Phase 4 | 无 forecast/provisional/archive 生命周期与更新策略 | OPEN |
 | A08 | Phase 2 | absent/空/null 与 false/0/复杂值区分不完整，非字符串会被强转 | IMPLEMENTED (pending review) |
-| A09 | Phase 3 | 网络无 abort、重试、429/Retry-After、并发队列与 capability 表 | OPEN |
+| A09 | Phase 3 | 网络无 abort、重试、429/Retry-After、并发队列与 capability 表 | PASS (G3) |
 | A10 | Phase 5 | 无取消令牌；卸载后批量与在途写入不会被取消 | OPEN |
-| A11 | Phase 3 | 城市以名称为键、自动取第一条，无 provider ID/地区/别名 | OPEN |
+| A11 | Phase 3 | 城市以名称为键、自动取第一条，无 provider ID/地区/别名 | PASS (G3; NB-1 follow-up) |
 | A12 | Phase 5 | 固定延迟 + 缓存存在检查不能证明模板完成；批量无 dry run | PARTIAL |
 | A13 | Phase 2/5 | 结果状态过粗，无 partial/conflict/cancelled/per-field | IMPLEMENTED (pending review) |
 | A14 | Phase 6 | 隐私文档未覆盖连接元数据、批量风险、缓存清除 | OPEN |
@@ -107,14 +107,16 @@
 - **证据**：`src/api/openMeteo.ts:11` 固定 15 秒；`43-60` 用 Promise.race 实现逻辑超时，底层 `requestUrl` 没有 abort；`82-96` 直接把 `response.json` 断言为目标类型；`100-103` 只用“今天 - 5 天”决定天气接口；`105-137` 地理编码无重试/候选确认。
 - **复现**：服务端挂起时 15 秒后调用方收到超时错误，但网络请求仍可能继续；429 没有 `Retry-After` 处理；400/500/超时/结构错误都变成同一种异常；没有全局并发上限、去重、TTL 缓存或熔断；预报/归档/空气质量的历史可用范围没有 capability 表。
 - **影响**：限流下可能放大请求；取消是逻辑上的；错误分类不足，用户无法区分无数据与结构错误。
-- **状态**：OPEN。Phase 3 处理。
+- **状态**：PASS。P3.1/P3.2 实施，G3 在 `d8a5ee0` 上独立验收通过。接口能力与校验在 `src/api/openMeteo.ts`，全局有限并发、重试、Retry-After、逻辑取消与 TTL/LRU 在 `src/api/requestQueue.ts`；证据见 `docs/audit/evidence/g3/report.md` 与 `verdict.json`。
+- **剩余风险**：底层 requestUrl 不支持 abort；超时请求直到实际结束仍占槽，永久悬挂可耗尽槽位。全球时区仅接受可核实的整小时偏移、24 小时日期。详见 G3 NB-3 至 NB-8。
 
 ### A11 — 城市身份与缓存
 
 - **证据**：`src/core/noteProcessor.ts:163-181` 以用户地点字符串为 `savedLocations` 键，缓存未命中时取 `candidates[0]`；`src/ui/citySearchModal.ts:123` 查询候选，`165-190` 以 `candidate.name` 为键写入并可设为默认城市。没有 provider ID、admin1/admin2、国家或坐标身份。
 - **复现**：同名城市（如多个“上海”）共用一个键；首次自动解析无人工确认，直接取第一条；之后搜索另一个同名城市会覆盖同一键；旧缓存冲突没有迁移/恢复策略。
 - **影响**：可能把笔记绑定到错误坐标；缓存可被静默覆盖；后台自动解析无法满足“多候选人工选定”的要求。
-- **状态**：OPEN。Phase 3 处理。
+- **状态**：PASS。P3.3 已实施并集成 `d8a5ee0`，G3 独立验收通过；城市身份与别名、迁移/回滚在 `src/core/cityCache.ts`，多候选由搜索弹窗显式选择，后台歧义整篇跳过。证据见 `docs/audit/evidence/p3-3/qa/verdict.json` 与 `docs/audit/evidence/g3/report.md`。
+- **跟进**：G3 NB-1（P2、非阻断）延迟迁移在同会话选城市时可能绕过备份，定向任务 REPAIR-003 在 Phase 4 前处理；NB-2 冲突和回滚接口尚无 UI 入口。
 
 ---
 

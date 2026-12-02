@@ -377,17 +377,22 @@
       "blockers": []
     },
     "REPAIR-003": {
-      "status": "READY",
+      "status": "RUNNING",
       "depends_on": [
         "G3"
       ],
-      "attempts": 0,
-      "base_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "attempts": 1,
+      "base_sha": "f0cda85",
       "candidate_sha": null,
       "integrated_sha": null,
-      "evidence": [],
+      "evidence": [
+        "/tmp/diary-repair003-contract.md",
+        "/tmp/diary-repair003-evidence/launch.txt"
+      ],
       "blockers": [],
-      "objective": "G3 NB-1: preserve migration backup/version invariant after deferred city-cache migration"
+      "objective": "G3 NB-1: preserve migration backup/version invariant after deferred city-cache migration",
+      "worker_session": "071b9a8d",
+      "worktree": "/tmp/diary-repair003-worker"
     }
   }
 }
