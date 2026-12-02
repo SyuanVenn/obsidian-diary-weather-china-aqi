@@ -7,6 +7,8 @@ export type TaskKind =
 	| "archive-update"
 	| "auto-fill"
 	| "batch"
+	| "batch-plan"
+	| "batch-preview"
 	| "adopt-preview"
 	| "adopt-confirm"
 	| "rollback-preview"

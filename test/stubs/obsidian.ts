@@ -153,6 +153,118 @@ export class Setting {
 	}
 }
 
+export interface SyntheticDomCreateOptions {
+	text?: string;
+	cls?: string;
+	type?: string;
+	attr?: Record<string, string>;
+}
+
+export class SyntheticElement {
+	readonly tagName: string;
+	readonly children: SyntheticElement[] = [];
+	readonly listeners = new Map<string, Array<(event?: unknown) => void>>();
+	readonly attrs: Record<string, string> = {};
+	cls = "";
+	type = "";
+	id = "";
+	checked = false;
+	disabled = false;
+	text = "";
+
+	constructor(tagName = "div") {
+		this.tagName = tagName;
+	}
+
+	empty(): void {
+		this.children.length = 0;
+		this.text = "";
+	}
+
+	setText(text: string): this {
+		this.children.length = 0;
+		this.text = String(text);
+		return this;
+	}
+
+	createEl(
+		tagName: string,
+		options?: SyntheticDomCreateOptions | string,
+	): SyntheticElement {
+		const el = new SyntheticElement(tagName);
+		const opts: SyntheticDomCreateOptions =
+			typeof options === "string" ? { cls: options } : (options ?? {});
+		if (opts.text !== undefined) {
+			el.text = String(opts.text);
+		}
+		if (opts.cls !== undefined) {
+			el.cls = opts.cls;
+		}
+		if (opts.type !== undefined) {
+			el.type = opts.type;
+		}
+		if (opts.attr) {
+			Object.assign(el.attrs, opts.attr);
+		}
+		this.children.push(el);
+		return el;
+	}
+
+	createDiv(options?: SyntheticDomCreateOptions | string): SyntheticElement {
+		return this.createEl("div", options);
+	}
+
+	createSpan(options?: SyntheticDomCreateOptions | string): SyntheticElement {
+		return this.createEl("span", options);
+	}
+
+	addEventListener(type: string, listener: (event?: unknown) => void): void {
+		const list = this.listeners.get(type) ?? [];
+		list.push(listener);
+		this.listeners.set(type, list);
+	}
+
+	trigger(type: string, event?: unknown): void {
+		for (const listener of this.listeners.get(type) ?? []) {
+			listener(event);
+		}
+	}
+
+	countNodes(): number {
+		let total = 1;
+		for (const child of this.children) {
+			total += child.countNodes();
+		}
+		return total;
+	}
+
+	allElements(): SyntheticElement[] {
+		const out: SyntheticElement[] = [this];
+		for (const child of this.children) {
+			out.push(...child.allElements());
+		}
+		return out;
+	}
+
+	collectText(): string {
+		const parts: string[] = [];
+		if (this.text) {
+			parts.push(this.text);
+		}
+		for (const child of this.children) {
+			const t = child.collectText();
+			if (t) {
+				parts.push(t);
+			}
+		}
+		return parts.join("\n");
+	}
+}
+
+export function createSyntheticElement(tagName = "div"): SyntheticElement {
+	return new SyntheticElement(tagName);
+}
+
 export class Modal {
 	app: unknown;
 	contentEl: HTMLElement | null = null;

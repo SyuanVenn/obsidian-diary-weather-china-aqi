@@ -2,6 +2,10 @@ import { TFile, normalizePath } from "obsidian";
 import type { App, CachedMetadata, TAbstractFile } from "obsidian";
 import type { PluginSettings } from "../settings";
 import {
+	createBoundedFrontmatterSnapshot,
+	createBoundedValueSnapshot,
+} from "./boundedSnapshot";
+import {
 	isFieldBlank,
 	parseDateValue,
 	resolveFilenameDate,
@@ -138,78 +142,36 @@ export function hasUnresolvedTemplateMarker(value: unknown): boolean {
 	return typeof value === "string" && UNRESOLVED_TEMPLATE_PATTERN.test(value);
 }
 
-function serializeCanonicalValue(
-	value: unknown,
-	seen: WeakSet<object>,
-): string {
-	if (value === undefined) {
-		return "__undefined__";
-	}
-	if (value instanceof Date) {
-		return JSON.stringify(
-			Number.isNaN(value.getTime()) ? null : value.toISOString(),
-		);
-	}
-	if (typeof value === "object" && value !== null) {
-		if (seen.has(value)) {
-			return "\"__circular__\"";
-		}
-		seen.add(value);
-		try {
-			if (Array.isArray(value)) {
-				return `[${value
-					.map((entry) => serializeCanonicalValue(entry, seen))
-					.join(",")}]`;
-			}
-			if (isPlainObject(value)) {
-				const keys = Object.keys(value).sort();
-				return `{${keys
-					.map(
-						(key) =>
-							`${JSON.stringify(key)}:${serializeCanonicalValue(value[key], seen)}`,
-					)
-					.join(",")}}`;
-			}
-			return JSON.stringify(String(value));
-		} finally {
-			seen.delete(value);
-		}
-	}
-	return JSON.stringify(value) ?? "null";
-}
-
 /**
- * 为 Frontmatter 生成深层规范化快照：不依赖对象引用相等，可感知原地/嵌套突变。
+ * 为 Frontmatter 生成有界深层规范化快照：不依赖对象引用相等，可感知原地/嵌套突变。
+ * 对循环引用、超限或不支持的值一律返回 null（fail-closed），绝不抛错。
  */
 export function canonicalFrontmatterSnapshot(
 	frontmatter: unknown,
 ): string | null {
-	if (!isPlainObject(frontmatter)) {
-		return null;
-	}
-	return serializeCanonicalValue(frontmatter, new WeakSet<object>());
+	return createBoundedFrontmatterSnapshot(frontmatter).canonical;
 }
 
 function autoFillConfigDigest(
 	settings: PluginSettings,
 	folder: string,
 ): string {
-	return serializeCanonicalValue(
-		{
-			autoFillOnCreate: settings.autoFillOnCreate,
-			diaryFolder: folder,
-			dateFormat: settings.dateFormat,
-			defaultCity: settings.defaultCity,
-			dateKey: settings.dateKey,
-			locationKey: settings.locationKey,
-			weatherKey: settings.weatherKey,
-			aqiKey: settings.aqiKey,
-			provenanceEnabled: settings.provenanceEnabled,
-			provenanceKey: settings.provenanceKey,
-			autoFillDelayMs: settings.autoFillDelayMs,
-		},
-		new WeakSet<object>(),
-	);
+	const snap = createBoundedValueSnapshot({
+		autoFillOnCreate: settings.autoFillOnCreate,
+		diaryFolder: folder,
+		dateFormat: settings.dateFormat,
+		defaultCity: settings.defaultCity,
+		dateKey: settings.dateKey,
+		locationKey: settings.locationKey,
+		weatherKey: settings.weatherKey,
+		aqiKey: settings.aqiKey,
+		provenanceEnabled: settings.provenanceEnabled,
+		provenanceKey: settings.provenanceKey,
+		autoFillDelayMs: clampAutoFillQuietWindowMs(settings.autoFillDelayMs),
+	});
+	return snap.ok && snap.canonical !== null
+		? snap.canonical
+		: "__invalid_auto_fill_config__";
 }
 
 /**
@@ -226,6 +188,10 @@ export function assessNoteAutoFillReadiness(
 	}
 	if (!cache || !isPlainObject(cache.frontmatter)) {
 		return { status: "not-ready", reason: "missing-frontmatter" };
+	}
+	const snap = createBoundedFrontmatterSnapshot(cache.frontmatter);
+	if (!snap.ok) {
+		return { status: "not-ready", reason: "unsafe-frontmatter" };
 	}
 	const frontmatter = cache.frontmatter;
 
@@ -370,6 +336,8 @@ export function describeAutoFillSkipReason(reason: string): string {
 			return "无法确定有效地点，跳过自动填充，请手动重试";
 		case "invalid-provenance":
 			return "来源命名空间不可用或与现有结构冲突，跳过自动填充";
+		case "unsafe-frontmatter":
+			return "Frontmatter 元数据超出大小/深度限制或包含不支持的值，跳过自动填充，请手动重试";
 		case "readiness-unstable-timeout":
 			return "元数据在超时上限内未稳定，跳过自动填充，请手动重试";
 		case "already-filled":
@@ -490,7 +458,8 @@ export class AutoFillReadinessCoordinator {
 			return;
 		}
 
-		const canonical = canonicalFrontmatterSnapshot(cache?.frontmatter);
+		const snap = createBoundedFrontmatterSnapshot(cache?.frontmatter);
+		const canonical = snap.ok ? snap.canonical : null;
 		const assessment = assessNoteAutoFillReadiness(
 			file,
 			cache,
@@ -498,7 +467,10 @@ export class AutoFillReadinessCoordinator {
 		);
 		const isFirstEvent = !entry.hasSeenMetadataChanged;
 		const factsChanged =
-			isFirstEvent || canonical !== entry.lastFrontmatterCanonical;
+			isFirstEvent ||
+			canonical === null ||
+			entry.lastFrontmatterCanonical === null ||
+			canonical !== entry.lastFrontmatterCanonical;
 
 		entry.hasSeenMetadataChanged = true;
 		entry.lastStatus = assessment.status;
@@ -626,17 +598,34 @@ export class AutoFillReadinessCoordinator {
 		}
 
 		const latestCache = this.deps.app.metadataCache.getFileCache(entry.file);
-		const latestCanonical = canonicalFrontmatterSnapshot(
+		const latestSnap = createBoundedFrontmatterSnapshot(
 			latestCache?.frontmatter,
 		);
+		const latestCanonical = latestSnap.ok ? latestSnap.canonical : null;
 		const latestAssessment = assessNoteAutoFillReadiness(
 			entry.file,
 			latestCache,
 			this.deps.getSettings(),
 		);
 
+		if (!latestSnap.ok || latestCanonical === null) {
+			entry.lastFrontmatterCanonical = null;
+			entry.lastRelevantChangeAt = now;
+			entry.lastStatus = latestAssessment.status;
+			entry.lastReason = latestAssessment.reason;
+			if (now < entry.deadlineAt) {
+				this.scheduleNextWake(entry, now);
+			} else {
+				this.finishWithSkip(entry, latestAssessment.reason);
+			}
+			return;
+		}
+
 		// 捕获隐式原地/嵌套突变（未触发 changed 事件但最新缓存已改变）。
-		if (latestCanonical !== entry.lastFrontmatterCanonical) {
+		if (
+			entry.lastFrontmatterCanonical === null ||
+			latestCanonical !== entry.lastFrontmatterCanonical
+		) {
 			entry.lastFrontmatterCanonical = latestCanonical;
 			entry.lastRelevantChangeAt = now;
 			entry.lastStatus = latestAssessment.status;

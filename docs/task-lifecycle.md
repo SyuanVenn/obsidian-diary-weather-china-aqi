@@ -8,14 +8,14 @@ This document defines the unified task lifetime and cancellation contract introd
   - Centralized `TaskLifecycleManager` and composable `TaskToken` (`src/core/taskLifecycle.ts`) shared across:
     - Manual single-note fill and force-refresh (`fill-current-note`, `force-refresh-current-note`)
     - Manual weather archive update (`update-current-note-archived-weather`)
-    - Batch folder fill (`fill-diary-folder`)
+    - Batch folder dry-run preview/confirm and execution (`fill-diary-folder`, `BatchPreviewModal`, `BatchProgressModal`, `runBatch`, see [docs/batch-fill.md](batch-fill.md))
     - Automatic note-create fill (`create` event → `metadataCache` `"changed"` readiness + bounded quiet window → `runFill`, see [docs/auto-fill-readiness.md](auto-fill-readiness.md))
     - Provenance preview/confirm and migration actions (`adopt-legacy-provenance-current-note`, `rollback-provenance-current-note`, `remove-provenance-current-note`, `ProvenancePreviewModal`, `migrateNoteProvenance`)
-  - Minimal cancellation control: command `cancel-running-tasks` and `DiaryWeatherPlugin.cancelActiveTasks()`.
-  - Idempotent `onunload()` / `unload()` cleanup: invalidates the active generation **before** cancelling owned tasks, timers, metadata readiness controllers, batch delays, open `ProvenancePreviewModal` sessions/callbacks, `vault`/`metadataCache` listeners, and clearing `RequestQueue` response cache.
-- **Added in P5.2 / Deferred to P5.3**:
+  - Minimal cancellation control: command `cancel-running-tasks` and `DiaryWeatherPlugin.cancelActiveTasks()`, plus batch-scoped cancel inside `BatchProgressModal` (cancels only the batch token and its children without cancelling unrelated manual tasks).
+  - Idempotent `onunload()` / `unload()` cleanup: invalidates the active generation **before** cancelling owned tasks, timers, metadata readiness controllers, batch delays, open `ProvenancePreviewModal`/`BatchPreviewModal`/`BatchProgressModal` sessions/callbacks, `vault`/`metadataCache` listeners, and clearing `RequestQueue` response cache.
+- **Added in P5.2 / P5.3**:
   - Metadata-driven automatic-create readiness (`metadataCache.on("changed")` + bounded quiet stability window + bounded absolute deadline + duplicate-event coordination) is implemented in `P5.2` ([docs/auto-fill-readiness.md](auto-fill-readiness.md)).
-  - Batch dry-run preview UI, extended progress UI, and 1000-task batch resource bounds remain deferred to `P5.3`.
+  - Batch dry-run preview UI, progress/cancel UI, execution-time snapshot revalidation, and bounded 1000-task scheduling + shared bounded snapshot hardening are implemented in `P5.3` ([docs/batch-fill.md](batch-fill.md)).
 
 ## Cancellation & Generation Guarantees
 

@@ -1,0 +1,1039 @@
+import { normalizePath } from "obsidian";
+import type { App, TFile } from "obsidian";
+import {
+	isDateBeyondAllForecastGateways,
+	localTodayISO,
+} from "../api/openMeteo";
+import type { PluginSettings } from "../settings";
+import type { CityRecord } from "../types";
+import {
+	hasUnresolvedTemplateMarker,
+	isEligibleAutoFillPath,
+	normalizeDiaryFolderPath,
+} from "./autoFillReadiness";
+import {
+	boundedValueDigest,
+	createBoundedFrontmatterSnapshot,
+} from "./boundedSnapshot";
+import {
+	cityIdentityKey,
+	resolveCachedCityRecord,
+} from "./cityCache";
+import {
+	isFieldBlank,
+	parseDateValue,
+	resolveFilenameDate,
+} from "./noteProcessor";
+import { readProvenance } from "./provenance";
+import { isForbiddenObjectKey } from "./settingsValidation";
+import { currentEpochNowMs } from "./taskLifecycle";
+import type { TaskToken } from "./taskLifecycle";
+
+/** 规划阶段每扫描多少篇笔记让出一次事件循环，以保证取消/卸载响应。 */
+export const BATCH_PLAN_YIELD_CHUNK_SIZE = 50;
+
+const DAY_MS = 86_400_000;
+const FIRST_ARCHIVE_DATE = "1940-01-01";
+const FIRST_AIR_QUALITY_DATE = "2013-01-01";
+const WEATHER_FORECAST_DAYS = 16;
+const AIR_QUALITY_FORECAST_DAYS = 7;
+
+export type BatchRowDisposition = "eligible" | "skip" | "conflict";
+
+export interface CompactFieldSnapshot {
+	kind: "blank" | "text" | "number" | "boolean" | "complex";
+	text: string | null;
+	rawDigest: string;
+}
+
+export interface BatchConfigSnapshot {
+	settingsVersion: number;
+	diaryFolder: string;
+	dateFormat: string;
+	defaultCity: string;
+	dateKey: string;
+	locationKey: string;
+	weatherKey: string;
+	aqiKey: string;
+	weatherTemplate: string;
+	aqiTemplate: string;
+	provenanceEnabled: boolean;
+	provenanceKey: string;
+	configDigest: string;
+}
+
+export interface BatchRowPrecondition {
+	file: TFile;
+	path: string;
+	basename: string;
+	extension: string;
+	dateISO: string;
+	dateSource: "frontmatter" | "filename";
+	locationName: string;
+	locationSource: "note" | "default";
+	cityStatus: "cached" | "requires-lookup";
+	knownCityIdentityKey: string | null;
+	knownCityTimezone: string | null;
+	dateField: CompactFieldSnapshot;
+	locationField: CompactFieldSnapshot;
+	weatherField: CompactFieldSnapshot;
+	aqiField: CompactFieldSnapshot;
+	provenanceDigest: string | null;
+	provenanceReadKind: "absent" | "plugin" | "ignored";
+	allowedWriteKeys: readonly string[];
+	willWriteWeather: boolean;
+	willWriteAqi: boolean;
+	willCompleteLocation: boolean;
+	willWriteProvenance: boolean;
+}
+
+export interface BatchRequestEstimate {
+	geocoding: number;
+	weather: number;
+	aqi: number;
+	total: number;
+	uncertain: boolean;
+}
+
+export interface BatchPlanRow {
+	rowId: number;
+	file: TFile;
+	path: string;
+	basename: string;
+	disposition: BatchRowDisposition;
+	eligible: boolean;
+	reasonCode: string;
+	reasonText: string;
+	dateISO: string | null;
+	dateSource: "frontmatter" | "filename" | null;
+	locationName: string | null;
+	locationSource: "note" | "default" | null;
+	cityStatus: "cached" | "requires-lookup" | "none";
+	intendedFields: readonly string[];
+	willCompleteLocation: boolean;
+	willWriteProvenance: boolean;
+	estimatedRequests: BatchRequestEstimate;
+	precondition: BatchRowPrecondition | null;
+}
+
+export interface BatchEstimateSummary {
+	totalSelected: number;
+	geocoding: number;
+	weather: number;
+	aqi: number;
+	total: number;
+	uniqueGeocodingCities: number;
+	uniqueWeatherPairs: number;
+	uniqueAqiPairs: number;
+	uncertainRows: number;
+	willCompleteLocationRows: number;
+	willWriteProvenanceRows: number;
+	disclaimer: string;
+}
+
+export interface BatchPlanSummary {
+	totalInFolder: number;
+	eligibleCount: number;
+	skippedCount: number;
+	conflictCount: number;
+	exclusionCounts: Record<string, number>;
+	estimatedRequests: BatchEstimateSummary;
+}
+
+export interface BatchPlan {
+	planId: number;
+	generation: number;
+	createdAt: number;
+	config: BatchConfigSnapshot;
+	rows: BatchPlanRow[];
+	summary: BatchPlanSummary;
+}
+
+export interface BatchPlanDeps {
+	app: App;
+	settings: PluginSettings;
+	getSettingsVersion: () => number;
+	generation: number;
+	token?: TaskToken;
+	isFileBusy?: (file: TFile) => boolean;
+	yieldChunk?: () => Promise<void>;
+	chunkSize?: number;
+}
+
+export type BatchPlanResult =
+	| { status: "ready"; plan: BatchPlan }
+	| { status: "cancelled" }
+	| { status: "aborted"; reason: string };
+
+let nextPlanId = 1;
+
+function hasOwn(target: object, key: string): boolean {
+	return Object.prototype.hasOwnProperty.call(target, key);
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) {
+		return false;
+	}
+	const prototype = Object.getPrototypeOf(value);
+	return prototype === Object.prototype || prototype === null;
+}
+
+function defaultYield(): Promise<void> {
+	if (typeof globalThis.setTimeout === "function") {
+		return new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+	}
+	return Promise.resolve();
+}
+
+function dateStampUTC(dateISO: string): number {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) {
+		return NaN;
+	}
+	const ts = Date.parse(`${dateISO}T00:00:00Z`);
+	return Number.isFinite(ts) && new Date(ts).toISOString().slice(0, 10) === dateISO
+		? ts
+		: NaN;
+}
+
+function estimateCachedDateCapabilities(
+	dateISO: string,
+	localToday: string,
+): { weatherAvailable: boolean; aqiAvailable: boolean } {
+	const day = dateStampUTC(dateISO);
+	const localDay = dateStampUTC(localToday);
+	const now = currentEpochNowMs();
+	const utcToday = Math.floor(now / DAY_MS) * DAY_MS;
+	const latestToday = Math.min(localDay, utcToday);
+	if (!Number.isFinite(day) || !Number.isFinite(latestToday)) {
+		return { weatherAvailable: false, aqiAvailable: false };
+	}
+	const weatherAvailable =
+		day >= dateStampUTC(FIRST_ARCHIVE_DATE) &&
+		day <= latestToday + (WEATHER_FORECAST_DAYS - 1) * DAY_MS;
+	const aqiAvailable =
+		day >= dateStampUTC(FIRST_AIR_QUALITY_DATE) &&
+		day <= latestToday + (AIR_QUALITY_FORECAST_DAYS - 1) * DAY_MS;
+	return { weatherAvailable, aqiAvailable };
+}
+
+export function compactFieldSnapshot(
+	frontmatter: Record<string, unknown>,
+	key: string,
+): CompactFieldSnapshot | null {
+	const hasKey = hasOwn(frontmatter, key);
+	const raw = hasKey ? frontmatter[key] : undefined;
+	const digestRes = boundedValueDigest(raw);
+	if (!digestRes.ok || digestRes.digest === null) {
+		return null;
+	}
+
+	if (!hasKey || raw === undefined || raw === null) {
+		return { kind: "blank", text: null, rawDigest: digestRes.digest };
+	}
+	if (typeof raw === "string") {
+		const text = raw.trim();
+		return text.length > 0
+			? { kind: "text", text, rawDigest: digestRes.digest }
+			: { kind: "blank", text: null, rawDigest: digestRes.digest };
+	}
+	if (typeof raw === "number") {
+		return { kind: "number", text: null, rawDigest: digestRes.digest };
+	}
+	if (typeof raw === "boolean") {
+		return { kind: "boolean", text: null, rawDigest: digestRes.digest };
+	}
+	return { kind: "complex", text: null, rawDigest: digestRes.digest };
+}
+
+export function sameCompactFieldSnapshot(
+	left: CompactFieldSnapshot,
+	right: CompactFieldSnapshot,
+): boolean {
+	return (
+		left.kind === right.kind &&
+		left.text === right.text &&
+		left.rawDigest === right.rawDigest
+	);
+}
+
+export function computeBatchConfigSnapshot(
+	settings: PluginSettings,
+	settingsVersion: number,
+	folder: string,
+): BatchConfigSnapshot | null {
+	const configFields = {
+		diaryFolder: folder,
+		dateFormat: settings.dateFormat,
+		defaultCity: settings.defaultCity.trim(),
+		dateKey: settings.dateKey,
+		locationKey: settings.locationKey,
+		weatherKey: settings.weatherKey,
+		aqiKey: settings.aqiKey,
+		weatherTemplate: settings.weatherTemplate,
+		aqiTemplate: settings.aqiTemplate,
+		provenanceEnabled: settings.provenanceEnabled,
+		provenanceKey: settings.provenanceKey,
+	};
+	const digest = boundedValueDigest(configFields);
+	if (!digest.ok || digest.digest === null) {
+		return null;
+	}
+	return {
+		settingsVersion,
+		...configFields,
+		configDigest: digest.digest,
+	};
+}
+
+function makeNonEligibleRow(params: {
+	rowId: number;
+	file: TFile;
+	disposition: "skip" | "conflict";
+	reasonCode: string;
+	reasonText: string;
+	dateISO?: string | null;
+	dateSource?: "frontmatter" | "filename" | null;
+	locationName?: string | null;
+	locationSource?: "note" | "default" | null;
+	cityStatus?: "cached" | "requires-lookup" | "none";
+}): BatchPlanRow {
+	return {
+		rowId: params.rowId,
+		file: params.file,
+		path: params.file.path,
+		basename: params.file.basename,
+		disposition: params.disposition,
+		eligible: false,
+		reasonCode: params.reasonCode,
+		reasonText: params.reasonText,
+		dateISO: params.dateISO ?? null,
+		dateSource: params.dateSource ?? null,
+		locationName: params.locationName ?? null,
+		locationSource: params.locationSource ?? null,
+		cityStatus: params.cityStatus ?? "none",
+		intendedFields: [],
+		willCompleteLocation: false,
+		willWriteProvenance: false,
+		estimatedRequests: {
+			geocoding: 0,
+			weather: 0,
+			aqi: 0,
+			total: 0,
+			uncertain: false,
+		},
+		precondition: null,
+	};
+}
+
+function assessBatchRow(params: {
+	rowId: number;
+	file: TFile;
+	app: App;
+	settings: PluginSettings;
+	isFileBusy?: (file: TFile) => boolean;
+}): BatchPlanRow {
+	const { rowId, file, app, settings, isFileBusy } = params;
+
+	// 1. 严格保留现有日期文件名过滤语义，不擅自扩大到非日记笔记。
+	const filenameDate = resolveFilenameDate(file.basename, settings.dateFormat);
+	if (!filenameDate) {
+		return makeNonEligibleRow({
+			rowId,
+			file,
+			disposition: "skip",
+			reasonCode: "non-date-filename",
+			reasonText: `文件名不符合日期格式 ${settings.dateFormat}`,
+		});
+	}
+
+	// 2. 元数据缓存检查 + 有界快照校验（绝不读正文、绝不因畸形/超大元数据抛错）。
+	const cache = app.metadataCache.getFileCache(file);
+	const rawFrontmatter = cache?.frontmatter;
+	if (rawFrontmatter !== undefined) {
+		const fmSnap = createBoundedFrontmatterSnapshot(rawFrontmatter);
+		if (!fmSnap.ok) {
+			return makeNonEligibleRow({
+				rowId,
+				file,
+				disposition: "conflict",
+				reasonCode: "unsafe-frontmatter",
+				reasonText: `Frontmatter 超出安全限制或包含不支持的值（${fmSnap.reason ?? fmSnap.status}）`,
+				dateISO: filenameDate,
+				dateSource: "filename",
+			});
+		}
+	}
+	const frontmatter: Record<string, unknown> = isPlainObject(rawFrontmatter)
+		? rawFrontmatter
+		: {};
+
+	if (isFileBusy?.(file)) {
+		return makeNonEligibleRow({
+			rowId,
+			file,
+			disposition: "conflict",
+			reasonCode: "file-busy",
+			reasonText: "笔记正在处理中（文件锁占用）",
+			dateISO: filenameDate,
+			dateSource: "filename",
+		});
+	}
+
+	// 3. 解析并冻结相关字段快照（date/location/weather/aqi/provenance）。
+	const dateField = compactFieldSnapshot(frontmatter, settings.dateKey);
+	const locationField = compactFieldSnapshot(frontmatter, settings.locationKey);
+	const weatherField = compactFieldSnapshot(frontmatter, settings.weatherKey);
+	const aqiField = compactFieldSnapshot(frontmatter, settings.aqiKey);
+	if (!dateField || !locationField || !weatherField || !aqiField) {
+		return makeNonEligibleRow({
+			rowId,
+			file,
+			disposition: "conflict",
+			reasonCode: "unsafe-frontmatter",
+			reasonText: "关键字段超出快照安全限制或包含不支持的值",
+		});
+	}
+
+	// 4. 检测未解析模板标记。
+	const rawDate = hasOwn(frontmatter, settings.dateKey)
+		? frontmatter[settings.dateKey]
+		: undefined;
+	const rawLocation = hasOwn(frontmatter, settings.locationKey)
+		? frontmatter[settings.locationKey]
+		: undefined;
+	const rawWeather = hasOwn(frontmatter, settings.weatherKey)
+		? frontmatter[settings.weatherKey]
+		: undefined;
+	const rawAqi = hasOwn(frontmatter, settings.aqiKey)
+		? frontmatter[settings.aqiKey]
+		: undefined;
+
+	if (
+		hasUnresolvedTemplateMarker(rawDate) ||
+		hasUnresolvedTemplateMarker(rawLocation) ||
+		hasUnresolvedTemplateMarker(rawWeather) ||
+		hasUnresolvedTemplateMarker(rawAqi) ||
+		(settings.provenanceEnabled &&
+			hasUnresolvedTemplateMarker(frontmatter[settings.provenanceKey]))
+	) {
+		return makeNonEligibleRow({
+			rowId,
+			file,
+			disposition: "conflict",
+			reasonCode: "unresolved-template",
+			reasonText: "存在未解析模板占位符，跳过写入",
+		});
+	}
+
+	// 5. 日期事实解析（dateKey 非空但无效时阻断，不回退文件名）。
+	let dateISO: string;
+	let dateSource: "frontmatter" | "filename";
+	if (!isFieldBlank(rawDate)) {
+		const parsed = parseDateValue(rawDate);
+		if (!parsed) {
+			return makeNonEligibleRow({
+				rowId,
+				file,
+				disposition: "conflict",
+				reasonCode: "invalid-date",
+				reasonText: `日期属性「${settings.dateKey}」无效`,
+			});
+		}
+		dateISO = parsed;
+		dateSource = "frontmatter";
+	} else {
+		dateISO = filenameDate;
+		dateSource = "filename";
+	}
+
+	// 6. 检查目标字段（默认非强刷：保留已填写/0/false/复杂/用户旧值）。
+	const willWriteWeather = weatherField.kind === "blank";
+	const willWriteAqi = aqiField.kind === "blank";
+	if (!willWriteWeather && !willWriteAqi) {
+		const hasProtectedNonText =
+			weatherField.kind === "number" ||
+			weatherField.kind === "boolean" ||
+			weatherField.kind === "complex" ||
+			aqiField.kind === "number" ||
+			aqiField.kind === "boolean" ||
+			aqiField.kind === "complex";
+		return makeNonEligibleRow({
+			rowId,
+			file,
+			disposition: "skip",
+			reasonCode: "already-filled",
+			reasonText: hasProtectedNonText
+				? "天气与 AQI 已有内容或受保护的复杂/非文本值（保留原值）"
+				: "天气与 AQI 已有内容（默认模式不覆盖）",
+			dateISO,
+			dateSource,
+		});
+	}
+
+	// 7. 来源命名空间校验（开启时冲突/外来/损坏/高版本 fail-closed；关闭时不读写元数据）。
+	let provenanceDigest: string | null = null;
+	let provenanceReadKind: "absent" | "plugin" | "ignored" = "ignored";
+	if (settings.provenanceEnabled) {
+		const provRead = readProvenance(frontmatter, settings.provenanceKey);
+		if (provRead.kind !== "absent" && provRead.kind !== "plugin") {
+			return makeNonEligibleRow({
+				rowId,
+				file,
+				disposition: "conflict",
+				reasonCode: "provenance-conflict",
+				reasonText: `来源属性「${settings.provenanceKey}」${provRead.reason}`,
+				dateISO,
+				dateSource,
+			});
+		}
+		const provDigestRes = boundedValueDigest(frontmatter[settings.provenanceKey]);
+		if (!provDigestRes.ok || provDigestRes.digest === null) {
+			return makeNonEligibleRow({
+				rowId,
+				file,
+				disposition: "conflict",
+				reasonCode: "unsafe-frontmatter",
+				reasonText: "来源属性超出安全限制或包含不支持的值",
+				dateISO,
+				dateSource,
+			});
+		}
+		provenanceDigest = provDigestRes.digest;
+		provenanceReadKind = provRead.kind;
+	}
+
+	// 8. 地点事实与只读缓存查询。
+	let locationName: string;
+	let locationSource: "note" | "default";
+	if (locationField.kind === "text") {
+		locationName = locationField.text as string;
+		if (isForbiddenObjectKey(locationName)) {
+			return makeNonEligibleRow({
+				rowId,
+				file,
+				disposition: "conflict",
+				reasonCode: "invalid-location",
+				reasonText: "地点名包含不安全键名",
+				dateISO,
+				dateSource,
+			});
+		}
+		locationSource = "note";
+	} else if (locationField.kind === "blank") {
+		const defCity = settings.defaultCity.trim();
+		if (!defCity) {
+			return makeNonEligibleRow({
+				rowId,
+				file,
+				disposition: "skip",
+				reasonCode: "missing-location",
+				reasonText: `缺少「${settings.locationKey}」属性且未设置默认城市`,
+				dateISO,
+				dateSource,
+			});
+		}
+		if (
+			hasUnresolvedTemplateMarker(defCity) ||
+			isForbiddenObjectKey(defCity)
+		) {
+			return makeNonEligibleRow({
+				rowId,
+				file,
+				disposition: "conflict",
+				reasonCode: "invalid-location",
+				reasonText: "默认城市配置无效",
+				dateISO,
+				dateSource,
+			});
+		}
+		locationName = defCity;
+		locationSource = "default";
+	} else {
+		return makeNonEligibleRow({
+			rowId,
+			file,
+			disposition: "conflict",
+			reasonCode: "invalid-location",
+			reasonText: `地点属性「${settings.locationKey}」不是文本`,
+			dateISO,
+			dateSource,
+		});
+	}
+
+	// 9. 纯日期范围与城市缓存能力评估（零网络）。
+	if (isDateBeyondAllForecastGateways(dateISO)) {
+		return makeNonEligibleRow({
+			rowId,
+			file,
+			disposition: "skip",
+			reasonCode: "date-out-of-range",
+			reasonText: "日期超出天气预报与历史归档范围",
+			dateISO,
+			dateSource,
+			locationName,
+			locationSource,
+		});
+	}
+
+	const cached = resolveCachedCityRecord(settings, locationName);
+	let cityStatus: "cached" | "requires-lookup";
+	let knownCityIdentityKey: string | null = null;
+	let knownCityTimezone: string | null = null;
+	let estWeather = willWriteWeather ? 1 : 0;
+	let estAqi = willWriteAqi ? 1 : 0;
+	let estGeo = 0;
+	let uncertain = false;
+
+	if (cached) {
+		cityStatus = "cached";
+		knownCityIdentityKey = cityIdentityKey(cached.record);
+		knownCityTimezone = cached.record.timezone;
+		let localToday: string;
+		try {
+			localToday = localTodayISO(cached.location);
+		} catch {
+			return makeNonEligibleRow({
+				rowId,
+				file,
+				disposition: "conflict",
+				reasonCode: "invalid-city-timezone",
+				reasonText: "已缓存城市时区无效，无法核实当地日界",
+				dateISO,
+				dateSource,
+				locationName,
+				locationSource,
+				cityStatus: "cached",
+			});
+		}
+		const caps = estimateCachedDateCapabilities(dateISO, localToday);
+		if (!caps.weatherAvailable) {
+			estWeather = 0;
+		}
+		if (!caps.aqiAvailable) {
+			estAqi = 0;
+		}
+		if (
+			(!willWriteWeather || !caps.weatherAvailable) &&
+			(!willWriteAqi || !caps.aqiAvailable)
+		) {
+			return makeNonEligibleRow({
+				rowId,
+				file,
+				disposition: "skip",
+				reasonCode: "date-out-of-range",
+				reasonText: "日期超出该地点可用天气与 AQI 范围",
+				dateISO,
+				dateSource,
+				locationName,
+				locationSource,
+				cityStatus: "cached",
+			});
+		}
+	} else {
+		cityStatus = "requires-lookup";
+		estGeo = 1;
+		uncertain = true;
+	}
+
+	const willCompleteLocation = locationSource === "default";
+	const willWriteProvenance = settings.provenanceEnabled;
+	const intendedFields: string[] = [];
+	if (willCompleteLocation) {
+		intendedFields.push(settings.locationKey);
+	}
+	if (willWriteWeather) {
+		intendedFields.push(settings.weatherKey);
+	}
+	if (willWriteAqi) {
+		intendedFields.push(settings.aqiKey);
+	}
+	const allowedWriteKeys = [...intendedFields];
+	if (willWriteProvenance) {
+		allowedWriteKeys.push(settings.provenanceKey);
+	}
+
+	const reasonParts: string[] = ["可安全填充"];
+	if (willCompleteLocation) {
+		reasonParts.push(`将补全默认地点「${locationName}」`);
+	}
+	if (willWriteProvenance) {
+		reasonParts.push(`将记录来源「${settings.provenanceKey}」`);
+	}
+	if (cityStatus === "requires-lookup") {
+		reasonParts.push("城市未缓存（执行时需查询地理编码，多候选将跳过）");
+	}
+
+	return {
+		rowId,
+		file,
+		path: file.path,
+		basename: file.basename,
+		disposition: "eligible",
+		eligible: true,
+		reasonCode: "ready",
+		reasonText: reasonParts.join("；"),
+		dateISO,
+		dateSource,
+		locationName,
+		locationSource,
+		cityStatus,
+		intendedFields,
+		willCompleteLocation,
+		willWriteProvenance,
+		estimatedRequests: {
+			geocoding: estGeo,
+			weather: estWeather,
+			aqi: estAqi,
+			total: estGeo + estWeather + estAqi,
+			uncertain,
+		},
+		precondition: {
+			file,
+			path: file.path,
+			basename: file.basename,
+			extension: file.extension,
+			dateISO,
+			dateSource,
+			locationName,
+			locationSource,
+			cityStatus,
+			knownCityIdentityKey,
+			knownCityTimezone,
+			dateField,
+			locationField,
+			weatherField,
+			aqiField,
+			provenanceDigest,
+			provenanceReadKind,
+			allowedWriteKeys,
+			willWriteWeather,
+			willWriteAqi,
+			willCompleteLocation,
+			willWriteProvenance,
+		},
+	};
+}
+
+export function computeBatchEstimateSummary(
+	rows: readonly BatchPlanRow[],
+	selectedRowIds?: ReadonlySet<number>,
+): BatchEstimateSummary {
+	const geoCities = new Set<string>();
+	const weatherPairs = new Set<string>();
+	const aqiPairs = new Set<string>();
+	let totalSelected = 0;
+	let uncertainRows = 0;
+	let willCompleteLocationRows = 0;
+	let willWriteProvenanceRows = 0;
+
+	for (const row of rows) {
+		if (!row.eligible || !row.precondition) {
+			continue;
+		}
+		if (selectedRowIds && !selectedRowIds.has(row.rowId)) {
+			continue;
+		}
+		totalSelected += 1;
+		if (row.willCompleteLocation) {
+			willCompleteLocationRows += 1;
+		}
+		if (row.willWriteProvenance) {
+			willWriteProvenanceRows += 1;
+		}
+		if (row.estimatedRequests.uncertain) {
+			uncertainRows += 1;
+		}
+		const cityKey =
+			row.precondition.knownCityIdentityKey ??
+			`lookup:${row.precondition.locationName}`;
+		if (row.estimatedRequests.geocoding > 0) {
+			geoCities.add(row.precondition.locationName);
+		}
+		if (row.estimatedRequests.weather > 0) {
+			weatherPairs.add(`${cityKey}|${row.precondition.dateISO}`);
+		}
+		if (row.estimatedRequests.aqi > 0) {
+			aqiPairs.add(`${cityKey}|${row.precondition.dateISO}`);
+		}
+	}
+
+	const geocoding = geoCities.size;
+	const weather = weatherPairs.size;
+	const aqi = aqiPairs.size;
+	return {
+		totalSelected,
+		geocoding,
+		weather,
+		aqi,
+		total: geocoding + weather + aqi,
+		uniqueGeocodingCities: geocoding,
+		uniqueWeatherPairs: weather,
+		uniqueAqiPairs: aqi,
+		uncertainRows,
+		willCompleteLocationRows,
+		willWriteProvenanceRows,
+		disclaimer:
+			"请求数为只读预检估算（实际数量受本地缓存、队列去重、失败重试、上游接口可用性及多候选城市跳过影响）。",
+	};
+}
+
+/**
+ * 只读合作式批量规划：
+ * - 零网络请求、零笔记/配置写入、不读取笔记正文；
+ * - 严格限定在目标日记文件夹（或 "/" 根目录）内的 .md 文件；
+ * - 按块让出事件循环，支持 1000+ 文件期间即时响应取消/卸载。
+ */
+export async function planBatchFill(
+	deps: BatchPlanDeps,
+): Promise<BatchPlanResult> {
+	const { app, settings, token } = deps;
+	if (token?.isCancelled()) {
+		return { status: "cancelled" };
+	}
+
+	const folder = normalizeDiaryFolderPath(settings.diaryFolder);
+	if (!folder) {
+		return { status: "aborted", reason: "未配置日记文件夹" };
+	}
+
+	const settingsVersion = deps.getSettingsVersion();
+	const config = computeBatchConfigSnapshot(settings, settingsVersion, folder);
+	if (!config) {
+		return { status: "aborted", reason: "当前配置无法生成安全快照" };
+	}
+
+	const inFolderFiles: TFile[] = [];
+	for (const file of app.vault.getMarkdownFiles()) {
+		if (isEligibleAutoFillPath(file.path, file.extension, folder)) {
+			inFolderFiles.push(file);
+		}
+	}
+	inFolderFiles.sort((a, b) => a.path.localeCompare(b.path));
+
+	const yieldFn = deps.yieldChunk ?? defaultYield;
+	const chunkSize = Math.max(1, deps.chunkSize ?? BATCH_PLAN_YIELD_CHUNK_SIZE);
+	const rows: BatchPlanRow[] = [];
+	const exclusionCounts: Record<string, number> = {};
+	let eligibleCount = 0;
+	let skippedCount = 0;
+	let conflictCount = 0;
+
+	for (let i = 0; i < inFolderFiles.length; i++) {
+		if (token?.isCancelled()) {
+			return { status: "cancelled" };
+		}
+		if (deps.getSettingsVersion() !== config.settingsVersion) {
+			return { status: "aborted", reason: "预览规划期间配置发生变化" };
+		}
+
+		const row = assessBatchRow({
+			rowId: i,
+			file: inFolderFiles[i],
+			app,
+			settings,
+			isFileBusy: deps.isFileBusy,
+		});
+		rows.push(row);
+
+		if (row.disposition === "eligible") {
+			eligibleCount += 1;
+		} else {
+			if (row.disposition === "skip") {
+				skippedCount += 1;
+			} else {
+				conflictCount += 1;
+			}
+			exclusionCounts[row.reasonCode] =
+				(exclusionCounts[row.reasonCode] ?? 0) + 1;
+		}
+
+		if ((i + 1) % chunkSize === 0 && i + 1 < inFolderFiles.length) {
+			await yieldFn();
+			if (token?.isCancelled()) {
+				return { status: "cancelled" };
+			}
+		}
+	}
+
+	const estimatedRequests = computeBatchEstimateSummary(rows);
+	return {
+		status: "ready",
+		plan: {
+			planId: nextPlanId++,
+			generation: deps.generation,
+			createdAt: currentEpochNowMs(),
+			config,
+			rows,
+			summary: {
+				totalInFolder: rows.length,
+				eligibleCount,
+				skippedCount,
+				conflictCount,
+				exclusionCounts,
+				estimatedRequests,
+			},
+		},
+	};
+}
+
+/**
+ * 复验单行是否仍与预览计划快照一致（执行前 + processFrontMatter 事务内共同调用）。
+ */
+export function revalidateBatchRowFrontmatter(
+	frontmatter: Record<string, unknown>,
+	config: BatchConfigSnapshot,
+	precondition: BatchRowPrecondition,
+): string | null {
+	const fmSnap = createBoundedFrontmatterSnapshot(frontmatter);
+	if (!fmSnap.ok) {
+		return "笔记 Frontmatter 超出安全限制或包含不支持的值，已跳过写入";
+	}
+
+	const currentDate = compactFieldSnapshot(frontmatter, config.dateKey);
+	const currentLocation = compactFieldSnapshot(frontmatter, config.locationKey);
+	const currentWeather = compactFieldSnapshot(frontmatter, config.weatherKey);
+	const currentAqi = compactFieldSnapshot(frontmatter, config.aqiKey);
+	if (!currentDate || !currentLocation || !currentWeather || !currentAqi) {
+		return "笔记字段快照无效，已跳过写入";
+	}
+
+	if (!sameCompactFieldSnapshot(currentDate, precondition.dateField)) {
+		return "笔记日期属性自预览后已变化，未写入";
+	}
+	if (!sameCompactFieldSnapshot(currentLocation, precondition.locationField)) {
+		return "笔记地点属性自预览后已变化，未写入";
+	}
+	if (!sameCompactFieldSnapshot(currentWeather, precondition.weatherField)) {
+		return "天气字段自预览后已变化，未写入";
+	}
+	if (!sameCompactFieldSnapshot(currentAqi, precondition.aqiField)) {
+		return "AQI 字段自预览后已变化，未写入";
+	}
+
+	if (config.provenanceEnabled) {
+		const provRead = readProvenance(frontmatter, config.provenanceKey);
+		const readKind =
+			provRead.kind === "absent" || provRead.kind === "plugin"
+				? provRead.kind
+				: "conflict";
+		if (readKind !== precondition.provenanceReadKind) {
+			return "来源命名空间自预览后已冲突或变化，未写入";
+		}
+		const provDigest = boundedValueDigest(frontmatter[config.provenanceKey]);
+		if (
+			!provDigest.ok ||
+			provDigest.digest === null ||
+			provDigest.digest !== precondition.provenanceDigest
+		) {
+			return "来源属性自预览后已变化，未写入";
+		}
+	}
+
+	return null;
+}
+
+export function revalidateBatchRowPrecondition(params: {
+	app: App;
+	settings: PluginSettings;
+	settingsVersion: number;
+	config: BatchConfigSnapshot;
+	precondition: BatchRowPrecondition;
+	batchResolvedCities: ReadonlyMap<string, string>;
+}): string | null {
+	const {
+		app,
+		settings,
+		settingsVersion,
+		config,
+		precondition,
+		batchResolvedCities,
+	} = params;
+
+	if (settingsVersion !== config.settingsVersion) {
+		return "插件设置自预览后已变化，未写入";
+	}
+	const liveFolder = normalizeDiaryFolderPath(settings.diaryFolder);
+	if (liveFolder !== config.diaryFolder) {
+		return "日记文件夹设置自预览后已变化，未写入";
+	}
+	const liveConfig = computeBatchConfigSnapshot(
+		settings,
+		settingsVersion,
+		liveFolder,
+	);
+	if (!liveConfig || liveConfig.configDigest !== config.configDigest) {
+		return "插件配置或模板自预览后已变化，未写入";
+	}
+
+	const file = precondition.file;
+	if (
+		file.path !== precondition.path ||
+		file.basename !== precondition.basename ||
+		file.extension !== precondition.extension ||
+		!isEligibleAutoFillPath(file.path, file.extension, config.diaryFolder) ||
+		normalizePath(file.path) !== normalizePath(precondition.path)
+	) {
+		return "笔记路径或文件名自预览后已变化，未写入";
+	}
+	if (app.vault.getAbstractFileByPath(precondition.path) !== file) {
+		return "笔记已被删除、移动或替换为新文件，未写入";
+	}
+
+	const cache = app.metadataCache.getFileCache(file);
+	const rawFm = cache?.frontmatter;
+	if (rawFm !== undefined) {
+		const fmSnap = createBoundedFrontmatterSnapshot(rawFm);
+		if (!fmSnap.ok) {
+			return "笔记 Frontmatter 超出安全限制或包含不支持的值，未写入";
+		}
+	}
+	const fm: Record<string, unknown> = isPlainObject(rawFm) ? rawFm : {};
+	const fmErr = revalidateBatchRowFrontmatter(fm, config, precondition);
+	if (fmErr !== null) {
+		return fmErr;
+	}
+
+	const cached = resolveCachedCityRecord(settings, precondition.locationName);
+	if (precondition.cityStatus === "cached") {
+		if (!cached) {
+			return "已知城市缓存已移除，未写入";
+		}
+		if (
+			cityIdentityKey(cached.record) !== precondition.knownCityIdentityKey ||
+			cached.record.timezone !== precondition.knownCityTimezone
+		) {
+			return "已知城市缓存身份自预览后已改变，禁止静默切换目标";
+		}
+	} else {
+		if (cached) {
+			const batchKey = batchResolvedCities.get(precondition.locationName);
+			if (batchKey !== cityIdentityKey(cached.record)) {
+				return "城市缓存自预览后被外部修改，未写入";
+			}
+		}
+	}
+
+	return null;
+}
+
+export function validateBatchCityResolution(
+	precondition: BatchRowPrecondition,
+	alias: string,
+	record: CityRecord,
+	batchResolvedCities: Map<string, string>,
+): string | null {
+	const resolvedKey = cityIdentityKey(record);
+	if (precondition.cityStatus === "cached") {
+		if (
+			alias !== precondition.locationName ||
+			resolvedKey !== precondition.knownCityIdentityKey ||
+			record.timezone !== precondition.knownCityTimezone
+		) {
+			return "城市身份与预览快照不一致，禁止静默重定位";
+		}
+		return null;
+	}
+	batchResolvedCities.set(alias, resolvedKey);
+	return null;
+}

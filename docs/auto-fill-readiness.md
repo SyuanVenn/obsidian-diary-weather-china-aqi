@@ -14,7 +14,7 @@ This document defines the metadata-driven automatic-create readiness contract in
   - **No guarantee of arbitrary third-party templater completion**: Quiet stability is a bounded observation over `metadataCache` updates. It cannot inspect or predict future writes from external plugins (no Templater API dependency). If a template writes slower than the absolute deadline or leaves placeholders/invalid values, auto-fill skips with a warning and allows manual retry (`fill-current-note`).
   - **Offline synthetic verification only**: Verified against `SyntheticVault`, `FakeClock`, `TestRequests`, and `test/stubs/obsidian.ts`. Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and third-party Templater plugins were not executed.
 - **Out of Scope**:
-  - Batch dry-run preview UI, extended progress UI, and 1000-task batch scheduling bounds remain deferred to **Phase 5.3**.
+  - Batch dry-run preview UI, extended progress UI, and 1000-task batch scheduling bounds are documented separately in **Phase 5.3** ([docs/batch-fill.md](batch-fill.md)).
 
 ## Timing Constants & Bounded Semantics
 
@@ -42,8 +42,8 @@ Readiness uses **no network or geocoding** and requires **all** of the following
    - `weatherKey` and `aqiKey` must not contain unresolved template markers.
    - If both `weatherKey` and `aqiKey` are already non-blank (and non-template), readiness reports `already-filled` and skips with zero network/writes after quiet stability.
    - When `provenanceEnabled` is `true`, `provenanceKey` must not contain unresolved template markers or foreign/corrupted/unsupported-version provenance structure.
-6. **Deep Canonical Stability & Dispatch Revalidation**:
-   - Frontmatter snapshots are serialized deeply via `canonicalFrontmatterSnapshot()` (not compared by object reference), detecting nested and in-place mutations across events and revalidating `app.metadataCache.getFileCache(file)` at wake time.
+6. **Deep Bounded Canonical Stability & Dispatch Revalidation**:
+   - Frontmatter snapshots are serialized deeply and iteratively via the shared bounded serializer (`src/core/boundedSnapshot.ts`: `SNAPSHOT_MAX_DEPTH = 64`, `SNAPSHOT_MAX_NODES = 4096`, `SNAPSHOT_MAX_CHARS = 262_144`), failing closed without throwing on cycles, deep nesting, `BigInt`, non-finite numbers, invalid `Date`, or unsupported values, detecting nested and in-place mutations across events and revalidating `app.metadataCache.getFileCache(file)` at wake time.
    - The first post-create `"changed"` event has no pre-event diff in Obsidian. If the note already has valid readiness facts, this first event starts the quiet window even if the edit only changed the body. Later events with identical Frontmatter do not reset that window; events for other files never dispatch the pending note. This remains bounded observation, not proof that a third-party template has finished.
    - At dispatch, file identity (`TFile` object identity, `initialPath`, `initialBasename`), normalized folder membership, `extension === "md"`, `settingsVersion`, `autoFillOnCreate`, `settingsIssues`, config digest, and `TaskToken` / generation validity are revalidated synchronously right before `runFill()`, preserving existing `NoteSnapshot` and `processFrontMatter` callback guards.
 

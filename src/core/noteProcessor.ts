@@ -57,9 +57,20 @@ import {
 } from "./taskLifecycle";
 import type { TaskToken } from "./taskLifecycle";
 import {
+	boundedValueDigest,
+	createBoundedValueSnapshot,
+} from "./boundedSnapshot";
+import {
 	assertValidSettings,
 	isForbiddenObjectKey,
 } from "./settingsValidation";
+
+export interface BatchNoteGuard {
+	allowedWriteKeys: ReadonlySet<string>;
+	validatePreRequest: () => string | null;
+	validateCityResolution?: (alias: string, record: CityRecord) => string | null;
+	validateInTransaction: (fm: Record<string, unknown>) => string | null;
+}
 
 export interface FillDeps {
 	app: App;
@@ -78,6 +89,8 @@ export interface FillDeps {
 	hash?: HashText;
 	/** 接受响应时的 UTC ISO 时钟；默认使用 window.moment。 */
 	now?: () => string;
+	/** 批量执行前置条件与允许写入字段守卫；在请求前和写入回调内同步复验。 */
+	batchGuard?: BatchNoteGuard;
 }
 
 export type FillStatus =
@@ -178,11 +191,12 @@ function getFieldState(
 }
 
 function stableValue(value: unknown): string {
-	try {
-		return JSON.stringify(value) ?? String(value);
-	} catch {
-		return String(value);
+	const digest = boundedValueDigest(value);
+	if (digest.ok && digest.digest !== null) {
+		return digest.digest;
 	}
+	// 不安全/不可序列化值绝不返回常量哨兵；返回唯一标记以阻止误判相等。
+	return `__unsafe_value_${Math.random().toString(36)}__`;
 }
 
 function sameFieldState(left: FieldState, right: FieldState): boolean {
@@ -244,10 +258,17 @@ export async function fillNote(
 	file: TFile,
 	force: boolean,
 ): Promise<FillResult> {
-	const { app, settings, token } = deps;
+	const { app, settings, token, batchGuard } = deps;
 	assertValidSettings(settings);
 	if (token?.isCancelled()) {
 		return cancelledResult(settings, []);
+	}
+	const notices: string[] = [];
+	if (batchGuard) {
+		const preErr = batchGuard.validatePreRequest();
+		if (preErr !== null) {
+			return conflictResult(settings, notices, preErr);
+		}
 	}
 	const hash = deps.hash ?? sha256Hex;
 	const now = deps.now ?? (() => window.moment().toISOString());
@@ -262,7 +283,6 @@ export async function fillNote(
 		);
 	}
 	const dateISO = dateResolution;
-	const notices: string[] = [];
 
 	// 城市未知时也能确定：超出天气和空气质量共同外界限的日期既无法取数，
 	// 也不应为了补写默认地点而先提交地理编码。地点级范围仍由各接口独立判定。
@@ -302,11 +322,20 @@ export async function fillNote(
 				`来源属性「${settings.provenanceKey}」${read.reason}`,
 			);
 		}
+		const initialProvSnap = createBoundedValueSnapshot(
+			frontmatter[settings.provenanceKey],
+		);
+		if (!initialProvSnap.ok || initialProvSnap.canonical === null) {
+			notices.push("来源记录超出安全限制或包含不支持的值");
+			return conflictResult(
+				settings,
+				notices,
+				`来源属性「${settings.provenanceKey}」超出安全限制或包含不支持的值`,
+			);
+		}
 		provenanceSnapshot = {
 			read,
-			canonical: canonicalProvenanceJson(
-				frontmatter[settings.provenanceKey],
-			),
+			canonical: initialProvSnap.canonical,
 		};
 	}
 
@@ -342,6 +371,15 @@ export async function fillNote(
 	if (resolution.kind === "skipped") {
 		notices.push(`已跳过城市「${locationName}」：${resolution.reason}`);
 		return skippedResult(settings, notices, resolution.reason);
+	}
+	if (batchGuard?.validateCityResolution) {
+		const cityErr = batchGuard.validateCityResolution(
+			locationName,
+			resolution.record,
+		);
+		if (cityErr !== null) {
+			return conflictResult(settings, notices, cityErr);
+		}
 	}
 	const location = resolution.location;
 
@@ -565,6 +603,12 @@ export async function fillNote(
 	if (deps.getSettingsVersion() !== snapshot.configVersion) {
 		return conflictResult(settings, notices, "插件设置在请求期间已变化，未写入");
 	}
+	if (batchGuard) {
+		const preCommitErr = batchGuard.validatePreRequest();
+		if (preCommitErr !== null) {
+			return conflictResult(settings, notices, preCommitErr);
+		}
+	}
 
 	const fields: Record<string, FieldResult> = buildFields(settings, {
 		location: plan.location
@@ -594,6 +638,12 @@ export async function fillNote(
 			if (deps.getSettingsVersion() !== snapshot.configVersion) {
 				throw new NoteWriteConflict("插件设置在请求期间已变化，未写入");
 			}
+			if (batchGuard) {
+				const txErr = batchGuard.validateInTransaction(fm);
+				if (txErr !== null) {
+					throw new NoteWriteConflict(txErr);
+				}
+			}
 
 			const currentDate = getFieldState(fm, settings.dateKey);
 			const currentLocation = getFieldState(fm, settings.locationKey);
@@ -603,24 +653,34 @@ export async function fillNote(
 			if (!sameFieldState(currentLocation, snapshot.locationField)) {
 				throw new NoteWriteConflict("笔记地点属性在请求期间被修改，未写入");
 			}
-			if (
-				settings.provenanceEnabled &&
-				provenanceSnapshot !== null &&
-				canonicalProvenanceJson(fm[settings.provenanceKey]) !==
-					provenanceSnapshot.canonical
-			) {
-				throw new NoteWriteConflict(
-					"来源属性在请求期间被修改，未写入",
+			if (settings.provenanceEnabled && provenanceSnapshot !== null) {
+				const currentProvSnap = createBoundedValueSnapshot(
+					fm[settings.provenanceKey],
 				);
+				if (
+					!currentProvSnap.ok ||
+					currentProvSnap.canonical === null ||
+					currentProvSnap.canonical !== provenanceSnapshot.canonical
+				) {
+					throw new NoteWriteConflict(
+						"来源属性在请求期间被修改，未写入",
+					);
+				}
 			}
 
 			if (plan.location) {
+				if (batchGuard && !batchGuard.allowedWriteKeys.has(plan.location.key)) {
+					throw new NoteWriteConflict("超出预览允许写入的地点字段范围，未写入");
+				}
 				fm[plan.location.key] = plan.location.value;
 				updated.push(plan.location.key);
 				fields[plan.location.key] = createFieldResult(plan.location.key, "written");
 			}
 
 			if (plan.weather) {
+				if (batchGuard && !batchGuard.allowedWriteKeys.has(plan.weather.key)) {
+					throw new NoteWriteConflict("超出预览允许写入的天气字段范围，未写入");
+				}
 				const current = getFieldState(fm, plan.weather.key);
 				if (!isTextValueWritable(current, plan.weather.original, force)) {
 					fields[plan.weather.key] = createFieldResult(
@@ -649,6 +709,9 @@ export async function fillNote(
 			}
 
 			if (plan.aqi) {
+				if (batchGuard && !batchGuard.allowedWriteKeys.has(plan.aqi.key)) {
+					throw new NoteWriteConflict("超出预览允许写入的 AQI 字段范围，未写入");
+				}
 				const current = getFieldState(fm, plan.aqi.key);
 				if (!isTextValueWritable(current, plan.aqi.original, force)) {
 					fields[plan.aqi.key] = createFieldResult(
@@ -680,6 +743,9 @@ export async function fillNote(
 				(writtenWeatherRecord !== undefined ||
 					writtenAqiRecord !== undefined)
 			) {
+				if (batchGuard && !batchGuard.allowedWriteKeys.has(settings.provenanceKey)) {
+					throw new NoteWriteConflict("超出预览允许写入的来源字段范围，未写入");
+				}
 				const base =
 					provenanceSnapshot?.read.kind === "plugin"
 						? provenanceSnapshot.read.namespace
@@ -1208,9 +1274,16 @@ export async function autoUpdateWeatherNote(
 		dateField,
 		locationField,
 	};
-	const provenanceCanonical = canonicalProvenanceJson(
+	const provSnap = createBoundedValueSnapshot(
 		frontmatter[settings.provenanceKey],
 	);
+	if (!provSnap.ok || provSnap.canonical === null) {
+		return autoResult(
+			"conflict",
+			`来源属性「${settings.provenanceKey}」超出安全限制或包含不支持的值`,
+		);
+	}
+	const provenanceCanonical = provSnap.canonical;
 	const snapshotIsCurrent = (): boolean => {
 		if (deps.getSettingsVersion() !== configVersion) {
 			return false;
@@ -1220,9 +1293,11 @@ export async function autoUpdateWeatherNote(
 		}
 		const current =
 			app.metadataCache.getFileCache(file)?.frontmatter ?? {};
+		const curProv = createBoundedValueSnapshot(current[settings.provenanceKey]);
 		return (
-			canonicalProvenanceJson(current[settings.provenanceKey]) ===
-			provenanceCanonical
+			curProv.ok &&
+			curProv.canonical !== null &&
+			curProv.canonical === provenanceCanonical
 		);
 	};
 
@@ -1361,9 +1436,11 @@ export async function autoUpdateWeatherNote(
 		) {
 			throw new NoteWriteConflict("笔记地点属性在请求期间被修改，未写入");
 		}
+		const curProv = createBoundedValueSnapshot(fm[settings.provenanceKey]);
 		if (
-			canonicalProvenanceJson(fm[settings.provenanceKey]) !==
-			provenanceCanonical
+			!curProv.ok ||
+			curProv.canonical === null ||
+			curProv.canonical !== provenanceCanonical
 		) {
 			throw new NoteWriteConflict("来源属性在请求期间被修改，未写入");
 		}

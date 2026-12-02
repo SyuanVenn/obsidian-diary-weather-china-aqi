@@ -1,13 +1,22 @@
-import { Notice, Plugin, normalizePath } from "obsidian";
+import { Modal, Notice, Plugin, normalizePath } from "obsidian";
 import type { App, TFile } from "obsidian";
 import { clearRequestQueueCache } from "./api/requestQueue";
 import {
 	autoUpdateWeatherNote,
 	fillNote,
-	isFieldBlank,
 	toErrorMessage,
 } from "./core/noteProcessor";
 import type { AutoUpdateResult, FillStatus } from "./core/noteProcessor";
+import { planBatchFill } from "./core/batchPlanner";
+import type { BatchPlan, BatchPlanRow } from "./core/batchPlanner";
+import {
+	DEFAULT_BATCH_DELAY_MS,
+	emptyBatchResult,
+	runBatchPlan,
+} from "./core/batchRunner";
+import type { BatchProgressSnapshot, BatchResult } from "./core/batchRunner";
+import { BatchPreviewModal } from "./ui/batchPreviewModal";
+import { BatchProgressModal } from "./ui/batchProgressModal";
 import {
 	cityIdentityKey,
 	cityLocationFromRecord,
@@ -62,27 +71,7 @@ import {
 } from "./core/autoFillReadiness";
 import type { CityLocation } from "./types";
 
-const BATCH_DELAY_MS = 500;
-
-export interface BatchResult {
-	status: "completed" | "cancelled" | "aborted";
-	total: number;
-	success: number;
-	partial: number;
-	failed: number;
-	conflict: number;
-	skipped: number;
-	unchanged: number;
-	cancelled: number;
-	notStarted: number;
-}
-
-function isPathInFolder(path: string, folder: string): boolean {
-	if (folder === "/") {
-		return true;
-	}
-	return path.startsWith(`${folder}/`);
-}
+export type { BatchPlan, BatchPlanRow, BatchProgressSnapshot, BatchResult };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
 	if (
@@ -413,12 +402,14 @@ export default class DiaryWeatherPlugin extends Plugin {
 
 	/** 统一任务生命周期与基于 TFile 对象身份的文件锁（旧世代 finally 绝不解锁新世代）。 */
 	private readonly lifecycle = new TaskLifecycleManager();
-	private readonly openModals = new Set<ProvenancePreviewModal>();
+	private readonly openModals = new Set<Modal>();
 	private readonly previewGenerations = new WeakMap<object, number>();
+	private readonly consumedBatchPlans = new WeakSet<BatchPlan>();
 	private readonly eventDetachers: Array<() => void> = [];
 	private autoFillCoordinator: AutoFillReadinessCoordinator | null = null;
 	private settingsWrites: Promise<void> = Promise.resolve();
 	private batchRunning = false;
+	private batchPreviewOpen = false;
 	private settingsIssues: SettingsValidationIssue[] = [];
 	private settingsVersion = 1;
 	private cityCacheMigrationConflicts: string[] = [];
@@ -467,7 +458,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 		this.addCommand({
 			id: "fill-diary-folder",
 			name: "批量补全日记文件夹缺失的天气与 AQI",
-			callback: () => void this.runBatch(),
+			callback: () => void this.openBatchPreview(),
 		});
 
 		this.addCommand({
@@ -593,6 +584,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 			}
 		}
 		this.batchRunning = false;
+		this.batchPreviewOpen = false;
 		clearRequestQueueCache();
 	}
 
@@ -769,7 +761,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 		return true;
 	}
 
-	private trackModal(modal: ProvenancePreviewModal): void {
+	private trackModal(modal: Modal): void {
 		this.openModals.add(modal);
 	}
 
@@ -1273,25 +1265,23 @@ export default class DiaryWeatherPlugin extends Plugin {
 		}
 	}
 
-	async runBatch(parentToken?: TaskToken): Promise<BatchResult> {
-		const emptyResult = (status: BatchResult["status"]): BatchResult => ({
-			status,
-			total: 0,
-			success: 0,
-			partial: 0,
-			failed: 0,
-			conflict: 0,
-			skipped: 0,
-			unchanged: 0,
-			cancelled: 0,
-			notStarted: 0,
-		});
+	/**
+	 * 用户命令入口（fill-diary-folder）：先执行只读干跑规划并打开预览弹窗，
+	 * 仅在用户显式确认当前选中计划后才开启进度弹窗并执行。
+	 */
+	async openBatchPreview(options?: {
+		concurrency?: number;
+		delayMs?: number;
+		pageSize?: number;
+		yieldChunk?: () => Promise<void>;
+		chunkSize?: number;
+	}): Promise<"previewed" | "empty" | "cancelled" | "aborted"> {
 		if (!this.lifecycle.isLoaded()) {
-			return emptyResult("cancelled");
+			return "cancelled";
 		}
 		if (this.settingsIssues.length > 0) {
 			new Notice("配置有误，批量补全已取消。请先在设置页修复。");
-			return emptyResult("aborted");
+			return "aborted";
 		}
 		const issues = validateSettings(this.settings);
 		if (issues.length > 0) {
@@ -1301,23 +1291,255 @@ export default class DiaryWeatherPlugin extends Plugin {
 					.map((issue) => `${issue.field}：${issue.message}`)
 					.join("；")}`,
 			);
-			return emptyResult("aborted");
+			return "aborted";
+		}
+		const folder = this.getDiaryFolderPath();
+		if (!folder) {
+			new Notice("请先在插件设置中填写日记文件夹。");
+			return "aborted";
+		}
+		if (this.batchRunning || this.batchPreviewOpen) {
+			new Notice("批量补全或预览正在进行中，请稍候。");
+			return "aborted";
+		}
+
+		const planToken = this.lifecycle.createTask("batch-plan", folder);
+		if (planToken.isCancelled()) {
+			planToken.dispose();
+			return "cancelled";
+		}
+		this.batchPreviewOpen = true;
+
+		let planRes;
+		try {
+			planRes = await planBatchFill({
+				app: this.app,
+				settings: this.settings,
+				getSettingsVersion: () => this.getSettingsVersion(),
+				generation: planToken.generation,
+				token: planToken,
+				isFileBusy: (file) => this.lifecycle.hasFileLock(file),
+				yieldChunk: options?.yieldChunk,
+				chunkSize: options?.chunkSize,
+			});
+		} finally {
+			planToken.dispose();
+		}
+
+		if (
+			planRes.status === "cancelled" ||
+			!this.lifecycle.isGenerationCurrent(planToken.generation)
+		) {
+			this.batchPreviewOpen = false;
+			return "cancelled";
+		}
+		if (planRes.status === "aborted") {
+			this.batchPreviewOpen = false;
+			new Notice(`批量预览已中止：${planRes.reason}`);
+			return "aborted";
+		}
+		const plan = planRes.plan;
+		if (plan.rows.length === 0) {
+			this.batchPreviewOpen = false;
+			new Notice("日记文件夹里没有需要补全的笔记。");
+			return "empty";
+		}
+
+		const previewToken = this.lifecycle.createTask("batch-preview", folder);
+		if (
+			previewToken.isCancelled() ||
+			!this.lifecycle.isGenerationCurrent(plan.generation)
+		) {
+			this.batchPreviewOpen = false;
+			previewToken.dispose();
+			return "cancelled";
+		}
+		this.previewGenerations.set(plan, previewToken.generation);
+
+		const modal = new BatchPreviewModal(this.app, {
+			plan,
+			token: previewToken,
+			pageSize: options?.pageSize,
+			onConfirm: (selectedRowIds) => {
+				if (
+					previewToken.isCancelled() ||
+					!this.lifecycle.isGenerationCurrent(previewToken.generation)
+				) {
+					return;
+				}
+				return this.executeBatchPlan(plan, selectedRowIds, {
+					previewToken,
+					previewGeneration: previewToken.generation,
+					concurrency: options?.concurrency,
+					delayMs: options?.delayMs,
+				}).then(() => undefined);
+			},
+			onCancel: () => {
+				previewToken.cancel("user-cancelled");
+			},
+			onClose: () => {
+				this.openModals.delete(modal);
+				this.batchPreviewOpen = false;
+				previewToken.dispose();
+			},
+		});
+		this.trackModal(modal);
+		modal.open();
+		return "previewed";
+	}
+
+	/**
+	 * 执行已确认的批量预览计划：绑定实时进度/取消弹窗，对每篇选中笔记逐一复验。
+	 * 阻止重复确认、重放旧计划、已取消会话或跨世代复活。
+	 */
+	async executeBatchPlan(
+		plan: BatchPlan,
+		selectedRowIds: readonly number[],
+		options: {
+			previewToken?: TaskToken;
+			previewGeneration?: number;
+			concurrency?: number;
+			delayMs?: number;
+			showProgressModal?: boolean;
+		} = {},
+	): Promise<BatchResult> {
+		const recordedGen =
+			this.previewGenerations.get(plan) ?? options.previewGeneration;
+		if (
+			!this.lifecycle.isLoaded() ||
+			(recordedGen !== undefined &&
+				!this.lifecycle.isGenerationCurrent(recordedGen)) ||
+			!this.lifecycle.isGenerationCurrent(plan.generation) ||
+			options.previewToken?.isCancelled()
+		) {
+			return emptyBatchResult("cancelled");
+		}
+		if (this.consumedBatchPlans.has(plan)) {
+			return emptyBatchResult("aborted");
+		}
+		if (this.batchRunning) {
+			new Notice("批量补全正在进行中，请稍候。");
+			return emptyBatchResult("aborted");
+		}
+
+		const selectedSet = new Set<number>(selectedRowIds);
+		const selectedRows = plan.rows.filter(
+			(row) => row.eligible && selectedSet.has(row.rowId),
+		);
+		if (selectedRows.length === 0) {
+			this.consumedBatchPlans.add(plan);
+			return emptyBatchResult("completed", 0, 0);
+		}
+
+		const batchToken = this.lifecycle.createTask(
+			"batch",
+			plan.config.diaryFolder,
+		);
+		if (batchToken.isCancelled()) {
+			batchToken.dispose();
+			return emptyBatchResult(
+				"cancelled",
+				selectedRows.length,
+				selectedRows.length,
+			);
+		}
+
+		this.consumedBatchPlans.add(plan);
+		this.batchRunning = true;
+
+		const showModal = options.showProgressModal !== false;
+		let progressModal: BatchProgressModal | null = null;
+		if (showModal) {
+			progressModal = new BatchProgressModal(this.app, {
+				total: selectedRows.length,
+				token: batchToken,
+				onClose: () => {
+					if (progressModal) {
+						this.openModals.delete(progressModal);
+					}
+				},
+			});
+			this.trackModal(progressModal);
+			progressModal.open();
+		}
+
+		let result: BatchResult;
+		try {
+			result = await runBatchPlan(
+				{
+					app: this.app,
+					lifecycle: this.lifecycle,
+					getSettings: () => this.settings,
+					getSettingsVersion: () => this.getSettingsVersion(),
+					cacheLocation: (name, location, version, cacheToken) =>
+						this.cacheLocation(
+							name,
+							location,
+							version,
+							cacheToken ?? batchToken,
+						),
+				},
+				{
+					plan,
+					selectedRows,
+					batchToken,
+					concurrency: options.concurrency,
+					delayMs: options.delayMs ?? DEFAULT_BATCH_DELAY_MS,
+					onProgress: (snapshot) => {
+						if (
+							progressModal &&
+							this.lifecycle.isGenerationCurrent(batchToken.generation)
+						) {
+							progressModal.updateProgress(snapshot);
+						}
+					},
+				},
+			);
+		} finally {
+			this.batchRunning = false;
+			batchToken.dispose();
+		}
+
+		if (this.lifecycle.isGenerationCurrent(batchToken.generation)) {
+			this.notifyBatchSummary(result);
+		}
+		return result;
+	}
+
+	/**
+	 * 显式编程接口（保留供兼容及非 UI 自动化测试）：
+	 * 仍执行完整干跑规划与逐篇复验，但不通过 UI 绕过预览确认要求。
+	 */
+	async runBatch(
+		parentToken?: TaskToken,
+		options?: { concurrency?: number; delayMs?: number },
+	): Promise<BatchResult> {
+		if (!this.lifecycle.isLoaded()) {
+			return emptyBatchResult("cancelled");
+		}
+		if (this.settingsIssues.length > 0) {
+			new Notice("配置有误，批量补全已取消。请先在设置页修复。");
+			return emptyBatchResult("aborted");
+		}
+		const issues = validateSettings(this.settings);
+		if (issues.length > 0) {
+			this.settingsIssues = issues;
+			new Notice(
+				`配置有误，批量补全已取消：${issues
+					.map((issue) => `${issue.field}：${issue.message}`)
+					.join("；")}`,
+			);
+			return emptyBatchResult("aborted");
 		}
 
 		const folder = this.getDiaryFolderPath();
 		if (!folder) {
 			new Notice("请先在插件设置中填写日记文件夹。");
-			return emptyResult("aborted");
+			return emptyBatchResult("aborted");
 		}
 		if (this.batchRunning) {
 			new Notice("批量补全正在进行中，请稍候。");
-			return emptyResult("aborted");
-		}
-
-		const files = this.collectBatchFiles(folder);
-		if (files.length === 0) {
-			new Notice("日记文件夹里没有需要补全的笔记。");
-			return emptyResult("completed");
+			return emptyBatchResult("aborted");
 		}
 
 		const batchToken = parentToken
@@ -1325,133 +1547,94 @@ export default class DiaryWeatherPlugin extends Plugin {
 			: this.lifecycle.createTask("batch", folder);
 		if (batchToken.isCancelled()) {
 			batchToken.dispose();
-			return {
-				...emptyResult("cancelled"),
-				total: files.length,
-				notStarted: files.length,
-			};
+			return emptyBatchResult("cancelled");
+		}
+
+		const planRes = await planBatchFill({
+			app: this.app,
+			settings: this.settings,
+			getSettingsVersion: () => this.getSettingsVersion(),
+			generation: batchToken.generation,
+			token: batchToken,
+			isFileBusy: (file) => this.lifecycle.hasFileLock(file),
+		});
+		if (
+			planRes.status === "cancelled" ||
+			batchToken.isCancelled() ||
+			!this.lifecycle.isGenerationCurrent(batchToken.generation)
+		) {
+			batchToken.dispose();
+			return emptyBatchResult("cancelled");
+		}
+		if (planRes.status === "aborted") {
+			batchToken.dispose();
+			new Notice(`批量补全已取消：${planRes.reason}`);
+			return emptyBatchResult("aborted");
+		}
+
+		const eligibleRows = planRes.plan.rows.filter((row) => row.eligible);
+		if (eligibleRows.length === 0) {
+			batchToken.dispose();
+			new Notice("日记文件夹里没有需要补全的笔记。");
+			return emptyBatchResult("completed");
 		}
 
 		this.batchRunning = true;
-		const progress = new Notice(`正在补全：0/${files.length}…`, 0);
-		let success = 0;
-		let partial = 0;
-		let failed = 0;
-		let conflict = 0;
-		let skipped = 0;
-		let unchanged = 0;
-		let cancelled = 0;
-		let attempted = 0;
-		let wasCancelled = false;
-
+		const progress = new Notice(`正在补全：0/${eligibleRows.length}…`, 0);
+		let result: BatchResult;
 		try {
-			for (let i = 0; i < files.length; i++) {
-				if (batchToken.isCancelled()) {
-					wasCancelled = true;
-					break;
-				}
-				const file = files[i];
-				progress.setMessage(`正在补全：${i + 1}/${files.length}…`);
-				attempted++;
-
-				const status = await this.runFill(file, false, true, batchToken);
-				if (status === "success") {
-					success++;
-				} else if (status === "partial") {
-					partial++;
-				} else if (status === "failed") {
-					failed++;
-				} else if (status === "conflict") {
-					conflict++;
-				} else if (status === "busy") {
-					skipped++;
-				} else if (status === "unchanged") {
-					unchanged++;
-				} else if (status === "cancelled") {
-					cancelled++;
-				} else if (status === "skipped") {
-					skipped++;
-				}
-
-				if (batchToken.isCancelled()) {
-					wasCancelled = true;
-					break;
-				}
-
-				if (i < files.length - 1) {
-					try {
-						await batchToken.sleep(BATCH_DELAY_MS);
-					} catch (error) {
-						if (isCancelledError(error) || batchToken.isCancelled()) {
-							wasCancelled = true;
-							break;
+			result = await runBatchPlan(
+				{
+					app: this.app,
+					lifecycle: this.lifecycle,
+					getSettings: () => this.settings,
+					getSettingsVersion: () => this.getSettingsVersion(),
+					cacheLocation: (name, location, version, cacheToken) =>
+						this.cacheLocation(
+							name,
+							location,
+							version,
+							cacheToken ?? batchToken,
+						),
+				},
+				{
+					plan: planRes.plan,
+					selectedRows: eligibleRows,
+					batchToken,
+					concurrency: options?.concurrency,
+					delayMs: options?.delayMs ?? DEFAULT_BATCH_DELAY_MS,
+					onProgress: (snapshot) => {
+						if (snapshot.currentPath && snapshot.status === "running") {
+							const activeIndex = Math.min(
+								snapshot.total,
+								snapshot.processed + 1,
+							);
+							progress.setMessage(
+								`正在补全：${activeIndex}/${snapshot.total}…`,
+							);
 						}
-						throw error;
-					}
-				}
-			}
+					},
+				},
+			);
 		} finally {
 			this.batchRunning = false;
 			progress.hide();
 			batchToken.dispose();
 		}
 
-		const notStarted = files.length - attempted;
-		const finalStatus: BatchResult["status"] =
-			wasCancelled || cancelled > 0 || notStarted > 0 ? "cancelled" : "completed";
-
 		if (this.lifecycle.isGenerationCurrent(batchToken.generation)) {
-			if (finalStatus === "cancelled") {
-				new Notice(
-					`批量补全已取消：成功 ${success} 篇，部分 ${partial} 篇，失败 ${failed} 篇，冲突 ${conflict} 篇，跳过 ${skipped} 篇，取消 ${cancelled} 篇，未开始 ${notStarted} 篇，无需更新 ${unchanged} 篇。`,
-					8000,
-				);
-			} else {
-				new Notice(
-					`批量补全完成：成功 ${success} 篇，部分 ${partial} 篇，失败 ${failed} 篇，冲突 ${conflict} 篇，跳过 ${skipped} 篇，取消 ${cancelled} 篇，无需更新 ${unchanged} 篇。`,
-					8000,
-				);
-			}
+			this.notifyBatchSummary(result);
 		}
-
-		return {
-			status: finalStatus,
-			total: files.length,
-			success,
-			partial,
-			failed,
-			conflict,
-			skipped,
-			unchanged,
-			cancelled,
-			notStarted,
-		};
+		return result;
 	}
 
-	private collectBatchFiles(folder: string): TFile[] {
-		const { dateFormat, weatherKey, aqiKey } = this.settings;
-		const files: TFile[] = [];
-
-		for (const file of this.app.vault.getMarkdownFiles()) {
-			if (!isPathInFolder(file.path, folder)) {
-				continue;
-			}
-			if (!window.moment(file.basename, dateFormat, true).isValid()) {
-				continue;
-			}
-
-			const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
-			const weatherBlank = isFieldBlank(frontmatter?.[weatherKey]);
-			const aqiBlank = isFieldBlank(frontmatter?.[aqiKey]);
-			if (!weatherBlank && !aqiBlank) {
-				continue;
-			}
-
-			files.push(file);
+	private notifyBatchSummary(result: BatchResult): void {
+		const summary = `成功 ${result.success} 篇，部分 ${result.partial} 篇，失败 ${result.failed} 篇，冲突 ${result.conflict} 篇，跳过 ${result.skipped} 篇，取消 ${result.cancelled} 篇，无需更新 ${result.unchanged} 篇，未开始 ${result.notStarted} 篇（实际提交 ${result.committedFiles} 篇 / ${result.committedFields} 字段）。`;
+		if (result.status === "cancelled") {
+			new Notice(`批量补全已取消：${summary}`, 8000);
+		} else {
+			new Notice(`批量补全完成：${summary}`, 8000);
 		}
-
-		files.sort((a, b) => a.path.localeCompare(b.path));
-		return files;
 	}
 
 	private getDiaryFolderPath(): string | null {

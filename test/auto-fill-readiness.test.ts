@@ -13,6 +13,14 @@ import {
 	isEligibleAutoFillPath,
 	normalizeDiaryFolderPath,
 } from "../src/core/autoFillReadiness";
+import {
+	SNAPSHOT_MAX_CHARS,
+	SNAPSHOT_MAX_DEPTH,
+	SNAPSHOT_MAX_NODES,
+	boundedValueDigest,
+	createBoundedFrontmatterSnapshot,
+	createBoundedValueSnapshot,
+} from "../src/core/boundedSnapshot";
 import { TaskLifecycleManager } from "../src/core/taskLifecycle";
 import { FakeClock, installWindow } from "./harness/clock";
 import { testSettings } from "./harness/fixtures";
@@ -310,4 +318,116 @@ test("AutoFillReadinessCoordinator catches implicit in-place cache mutation at w
 	assert.equal(lifecycle.activeTaskCount(), 0);
 	assert.equal(dispatched.length, 501);
 	assert.equal(skipped.length, 500);
+});
+
+test("boundedSnapshot handles depth/node/size limits, cycles, BigInt, non-finite, invalid Date, and unsupported values without throwing or sentinel collisions", () => {
+	const clock = new FakeClock(Date.UTC(2024, 0, 2, 12, 0, 0));
+	installWindow(clock);
+
+	// 1. Normal canonical form remains unchanged & key-order independent
+	const n1 = {
+		b: "hello",
+		a: [1, true, null, undefined, new Date("2024-01-01T00:00:00.000Z")],
+		c: { y: 2, x: 1 },
+	};
+	const n2 = {
+		c: { x: 1, y: 2 },
+		a: [1, true, null, undefined, new Date("2024-01-01T00:00:00.000Z")],
+		b: "hello",
+	};
+	const s1 = createBoundedFrontmatterSnapshot(n1);
+	const s2 = createBoundedFrontmatterSnapshot(n2);
+	assert.equal(s1.ok, true);
+	assert.equal(s1.status, "ok");
+	assert.equal(s1.canonical, s2.canonical);
+	assert.equal(canonicalFrontmatterSnapshot(n1), s1.canonical);
+
+	// 2. 15,000-level deep nesting fails closed with depth-limit without RangeError
+	let deep: Record<string, unknown> = { leaf: 1 };
+	for (let i = 0; i < 15_000; i++) {
+		deep = { next: deep };
+	}
+	const deepRes = createBoundedFrontmatterSnapshot({ 日期: "2024-01-01", 地点: "上海", deep });
+	assert.equal(deepRes.ok, false);
+	assert.equal(deepRes.status, "depth-limit");
+	assert.equal(deepRes.canonical, null);
+	assert.ok(deepRes.maxDepthObserved <= SNAPSHOT_MAX_DEPTH + 1);
+	assert.equal(canonicalFrontmatterSnapshot({ deep }), null);
+
+	// 3. Node limit fails closed cleanly
+	const wide: Record<string, unknown> = {};
+	for (let i = 0; i < SNAPSHOT_MAX_NODES + 100; i++) {
+		wide[`k${i}`] = i;
+	}
+	const wideRes = createBoundedFrontmatterSnapshot(wide);
+	assert.equal(wideRes.ok, false);
+	assert.equal(wideRes.status, "node-limit");
+	assert.equal(wideRes.canonical, null);
+
+	// 4. Size limit fails closed cleanly
+	const huge = { text: "x".repeat(SNAPSHOT_MAX_CHARS + 100) };
+	const hugeRes = createBoundedFrontmatterSnapshot(huge);
+	assert.equal(hugeRes.ok, false);
+	assert.equal(hugeRes.status, "size-limit");
+	assert.equal(hugeRes.canonical, null);
+
+	// 5. Cycles, BigInt, Symbol, Function, NaN/Infinity/-Infinity, Invalid Date, non-plain objects fail closed
+	const cyclic: Record<string, unknown> = { a: 1 };
+	cyclic.self = cyclic;
+	assert.equal(createBoundedFrontmatterSnapshot(cyclic).status, "cycle");
+
+	const sharedLeaf = { x: 1 };
+	const dag = { first: sharedLeaf, second: sharedLeaf };
+	assert.equal(createBoundedFrontmatterSnapshot(dag).ok, true);
+
+	assert.equal(createBoundedFrontmatterSnapshot({ a: BigInt(9) }).status, "unsupported-value");
+	assert.equal(createBoundedFrontmatterSnapshot({ a: Symbol("s") }).status, "unsupported-value");
+	assert.equal(createBoundedFrontmatterSnapshot({ a: () => 1 }).status, "unsupported-value");
+	assert.equal(createBoundedFrontmatterSnapshot({ a: Number.NaN }).status, "unsupported-value");
+	assert.equal(createBoundedFrontmatterSnapshot({ a: Infinity }).status, "unsupported-value");
+	assert.equal(createBoundedFrontmatterSnapshot({ a: -Infinity }).status, "unsupported-value");
+	assert.equal(createBoundedFrontmatterSnapshot({ a: new Date("invalid") }).status, "unsupported-value");
+	assert.equal(createBoundedFrontmatterSnapshot({ a: new Map() }).status, "unsupported-value");
+	assert.equal(createBoundedFrontmatterSnapshot({ a: /abc/ }).status, "unsupported-value");
+
+	// Prototype-polluting own key is serialized safely without mutating Object.prototype
+	const protoSafe: Record<string, unknown> = {};
+	Object.defineProperty(protoSafe, "__proto__", {
+		value: { polluted: true },
+		enumerable: true,
+		configurable: true,
+		writable: true,
+	});
+	const protoRes = createBoundedFrontmatterSnapshot(protoSafe);
+	assert.equal(protoRes.ok, true);
+	assert.equal(({} as Record<string, unknown>).polluted, undefined);
+
+	// Unsafe value digest never produces a valid digest
+	assert.equal(boundedValueDigest(BigInt(1)).ok, false);
+	assert.equal(boundedValueDigest(BigInt(1)).digest, null);
+	assert.equal(createBoundedValueSnapshot(undefined).ok, true);
+	assert.equal(createBoundedValueSnapshot(undefined).canonical, "__undefined__");
+
+	// Auto-fill readiness & coordinator must fail closed (never dispatch or throw) on unsafe frontmatter
+	const settings = testSettings({ diaryFolder: "日记", autoFillOnCreate: true });
+	const makeFile = (path: string) =>
+		({ path, basename: "2024-01-01", extension: "md" }) as Pick<
+			TFile,
+			"path" | "basename" | "extension"
+		>;
+	for (const badFm of [
+		{ 日期: "2024-01-01", 地点: "上海", deep },
+		{ 日期: "2024-01-01", 地点: "上海", big: BigInt(123) },
+		{ 日期: "2024-01-01", 地点: "上海", nan: Number.NaN },
+		{ 日期: "2024-01-01", 地点: "上海", badDate: new Date("invalid") },
+		cyclic,
+	]) {
+		const res = assessNoteAutoFillReadiness(
+			makeFile("日记/2024-01-01.md"),
+			{ frontmatter: badFm } as CachedMetadata,
+			settings,
+		);
+		assert.equal(res.status, "not-ready");
+		assert.equal(res.reason, "unsafe-frontmatter");
+	}
 });
