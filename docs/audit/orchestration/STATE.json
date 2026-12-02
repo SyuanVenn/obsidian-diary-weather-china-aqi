@@ -3,7 +3,8 @@
   "reported_phases": {
     "0": "REPORTED_COMPLETE",
     "1": "REPORTED_COMPLETE",
-    "2": "REPORTED_COMPLETE"
+    "2": "REPORTED_COMPLETE",
+    "3": "REPORTED_COMPLETE"
   },
   "release_status": "NOT_READY",
   "tasks": {
@@ -156,10 +157,11 @@
       "blockers": []
     },
     "P4.1": {
-      "status": "READY",
+      "status": "PENDING",
       "depends_on": [
         "G3",
-        "REPAIR-003"
+        "REPAIR-003",
+        "RESUME-G02-G3"
       ],
       "attempts": 0,
       "base_sha": null,
@@ -419,6 +421,21 @@
       "notes": [
         "Read-only design preparation; not a substitute for P4.1 prerequisite or product approval."
       ]
+    },
+    "RESUME-G02-G3": {
+      "status": "RUNNING",
+      "depends_on": [],
+      "attempts": 1,
+      "base_sha": "6a311be3f62c3711257c112b1227779e17c1caf8",
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "worker_session": "0a62a051",
+      "worktree": "/tmp/diary-resume-g02-g3-qa",
+      "evidence": [
+        "docs/audit/evidence/resume-g02-g3/contract.md",
+        "docs/audit/evidence/resume-g02-g3/launch.txt"
+      ],
+      "blockers": []
     }
   },
   "product_decisions": {
@@ -430,5 +447,11 @@
         "docs/audit/orchestration/QUEUE.md"
       ]
     }
+  },
+  "orchestrator_authorization": {
+    "scope": "Autonomous dispatch, independent review, targeted rework and safe integration of Phase 4–7; verify prerequisites beginning with G02",
+    "stop_at": "READY_FOR_RELEASE",
+    "no_auto_publish": true,
+    "preserve_human_decision_gates": true
   }
 }
