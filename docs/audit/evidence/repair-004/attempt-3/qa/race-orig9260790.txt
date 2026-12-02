@@ -1,0 +1,95 @@
+✖ saveSettings invalidates a cached-city fill while a rollback is writing (19.696738ms)
+✖ saveCityChoice invalidates a cached-city fill while a rollback is writing (4.228829ms)
+✔ saveSettings without a rollback still invalidates a cached-city fill (3.400666ms)
+✔ geocoding fills stay protected by the settings queue during a rollback (1.655994ms)
+✖ a save registered during a blocked rollback still lands after the rollback (0.985187ms)
+✖ a save waiting on a failed rollback still lands before a successful retry (0.6988ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.690202
+
+✖ failing tests:
+
+test at probe-dist/race-orig9260790.cjs:8345:27
+✖ saveSettings invalidates a cached-city fill while a rollback is writing (19.696738ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   `the user's edit must not be lost, last write defaultCity="上海"`
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa3-evidence/probe-dist/race-orig9260790.cjs:8397:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ `the user's edit must not be lost, last write defaultCity="上海"` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-orig9260790.cjs:8399:27
+✖ saveCityChoice invalidates a cached-city fill while a rollback is writing (4.228829ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   `the user's edit must not be lost, last write defaultCity="上海"`,
+  +   'the selection must snapshot after the rollback, cityCacheVersion=0',
+  +   'the selection must be persisted to the alias map'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa3-evidence/probe-dist/race-orig9260790.cjs:8453:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ `the user's edit must not be lost, last write defaultCity="上海"`, 'the selection must snapshot after the rollback, cityCacheVersion=0', 'the selection must be persisted to the alias map' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-orig9260790.cjs:8531:27
+✖ a save registered during a blocked rollback still lands after the rollback (0.985187ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== '日记'
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa3-evidence/probe-dist/race-orig9260790.cjs:8544:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: '日记',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-orig9260790.cjs:8548:27
+✖ a save waiting on a failed rollback still lands before a successful retry (0.6988ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '上海' !== '北京'
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa3-evidence/probe-dist/race-orig9260790.cjs:8565:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '上海',
+    expected: '北京',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+NODE_EXIT=1

@@ -233,6 +233,9 @@ REPAIR-001 与 REPAIR-002 均已通过实现者之外的独立审查，并在 80
 本轮从 G02 核对至 G3/REPAIR-003，复核候选 6a311be；165 项测试、G3 前七组 29 项独立反例（两种设备时区）、REPAIR-003 的 13 项独立反例均通过，证据索引 129 条无缺失。见 [本轮独立复核](evidence/resume-g02-g3/verdict.json)。后续持久化路径映射见 evidence/durable-path-map.json；不把临时目录存在作为唯一长期证据。
 
 
-## Phase 4 前置候选阻断：R004-P1（OPEN，候选尚未集成）
+## Phase 4 前置候选阻断：R004-P1（RESOLVED，修复已独立验收并集成）
 
 REPAIR-004 的 0deeb2b/4025c84 候选在 pending rollback 时延迟 saveSettings/saveCityChoice 的 settingsVersion 递增。用户更改默认城市并保存后，缓存命中的在途 fillNote 可继续把旧地点与天气写入笔记，返回 success；原始 9260790 在同一反例下返回 conflict。该回归仅存在于未集成候选，当前集成分支保持原保护。复现与三基线对比见 [独立 QA2](evidence/repair-004/attempt-2/qa/verdict.json) 的 QA2-R4-1。上游将其列为 P1，阻断该候选集成与稳定发布；attempt 3 正定向返工。
+
+
+R004-P1 最终处置：85f7faf 将设置版本失效移到回滚屏障等待之前，经[第三轮独立 QA](evidence/repair-004/attempt-3/qa/verdict.json) PASS。190 项测试、27 项顺序探针、5 项版本时机探针及 8 项新独立反例通过。3e8ecda 集成后干净安装/类型检查/测试/构建全部通过，产物哈希与候选一致。失败候选从未集成；该 P1 已关闭。
