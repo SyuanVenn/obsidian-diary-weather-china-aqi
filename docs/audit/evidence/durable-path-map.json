@@ -47,6 +47,7 @@
     "/tmp/diary-p52-qa-evidence": "docs/audit/evidence/p5-2/qa",
     "/tmp/diary-p52-integration-evidence": "docs/audit/evidence/p5-2/integration",
     "/tmp/diary-p53-evidence": "docs/audit/evidence/p5-3/worker",
-    "/tmp/diary-p53-qa-evidence": "docs/audit/evidence/p5-3/qa"
+    "/tmp/diary-p53-qa-evidence": "docs/audit/evidence/p5-3/qa",
+    "/tmp/diary-p53-r1-evidence": "docs/audit/evidence/p5-3/attempt-2/worker"
   }
 }

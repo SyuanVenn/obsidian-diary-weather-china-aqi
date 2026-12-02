@@ -382,13 +382,13 @@
       ]
     },
     "P5.3": {
-      "status": "VERIFYING",
+      "status": "REWORK",
       "depends_on": [
         "P5.2"
       ],
-      "attempts": 1,
-      "base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
-      "candidate_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+      "attempts": 2,
+      "base_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+      "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p5-3/contract.md",
@@ -397,13 +397,19 @@
         "docs/audit/evidence/p5-3/qa/contract.md",
         "docs/audit/evidence/p5-3/qa/provider-quota-recovery.json",
         "docs/audit/evidence/p5-3/qa/provider-recovery-notes.md",
-        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json"
+        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
+        "docs/audit/evidence/p5-3/qa/verdict.json",
+        "docs/audit/evidence/p5-3/qa/report.md",
+        "docs/audit/evidence/p5-3/attempt-2/contract.md"
       ],
-      "blockers": [],
+      "blockers": [
+        "P53-B1 high: exact read snapshot + post-geocode await not revalidated before outbound requests",
+        "P53-B2 medium: requires-lookup alias/full identity mapping can be silently overwritten"
+      ],
       "worker_provider": "agy",
-      "worker_session": "agy:372990",
-      "worktree": "/tmp/diary-p53-worker",
-      "worker_evidence_dir": "/tmp/diary-p53-evidence",
+      "worker_session": "agy:390479",
+      "worktree": "/tmp/diary-p53-r1",
+      "worker_evidence_dir": "/tmp/diary-p53-r1-evidence",
       "qa_provider": "agy",
       "qa_session": "agy:389541",
       "qa_worktree": "/tmp/diary-p53-qa",
@@ -415,9 +421,10 @@
       "resume_not_before": null,
       "wait_reason": null,
       "qa_conversation_id": "241e8df2-a0be-4b0d-8768-022b74100998",
-      "preliminary_findings": [
-        "IndependentQA-M3 partialsuitefailed(2requestsafterpreviewdrift;0commits), rootrecheckexit1; formalreview/fixtureadjudicationpending, NOTignored"
-      ]
+      "preliminary_findings": [],
+      "rework_round": 1,
+      "phase_base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
+      "last_reviewed_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691"
     },
     "G5": {
       "status": "PENDING",
@@ -704,15 +711,15 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P5.3-reviewer-agy-1796229016234",
+      "watch_id": "P5.3-worker-agy-1796229342996",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 389542
+      "agy_exit_watch_pid": 390480
     },
     "provider_reset": {
-      "status": "TRIGGERED",
+      "status": "COMPLETED",
       "task_id": "P5.3",
       "plan_id": "P5.3-AGY-429-1796219440547",
       "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",

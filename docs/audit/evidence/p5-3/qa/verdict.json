@@ -1,13 +1,221 @@
 {
-  "type": "supervisor_failure_receipt",
-  "role": "process-supervisor",
-  "status": "FAILED",
-  "verdict": null,
   "task_id": "P5.3",
-  "provider": "agy",
-  "pid": 378144,
-  "observed_at": "2026-12-02T13:50:47.085Z",
-  "reason": "AGY process exited without an independent QA verdict",
-  "checks": [],
-  "notice": "Operational alert only; NOT a reviewer verdict and never evidence of task PASS. Root must reconcile process logs."
+  "attempt": 1,
+  "verdict": "FAIL",
+  "reviewed_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+  "base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
+  "checkout": "/tmp/diary-p53-qa",
+  "evidence_dir": "/tmp/diary-p53-qa-evidence",
+  "checks": [
+    {
+      "command": "git rev-parse HEAD && git status --short && git diff --name-only 91db16189ac0ca4852619522a15c25f8da4433fd..d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+      "exit_code": 0,
+      "result": "Clean detached tree at d19540f2a6e0219b5f6b3c4e1839dfef6cc98691; 21 allowlisted changed paths; zero AQI/API/requestQueue/schema/dependency edits",
+      "evidence": "/tmp/diary-p53-qa-evidence/diff-scope.txt"
+    },
+    {
+      "command": "git diff --check 91db16189ac0ca4852619522a15c25f8da4433fd..d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+      "exit_code": 2,
+      "result": "Minor non-blocking trailing blank EOF line in test/main-batch.test.ts:666; 0 whitespace errors in src/ or docs/",
+      "evidence": "/tmp/diary-p53-qa-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p53-qa-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p53-qa-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "387/387 pass (0 fail, 0 skipped; 373 baseline preserved)",
+      "evidence": "/tmp/diary-p53-qa-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "387/387 pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p53-qa-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS; main.js sha256 f091c50f337355599d732513db3d5550d03ac00de862c0b403da245c1806bb16",
+      "evidence": "/tmp/diary-p53-qa-evidence/build.txt"
+    },
+    {
+      "command": "Bundle requires / Node runtime scan / npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "Only require(\"obsidian\"), 0 Node runtime module requires (grep exit 1), 0 runtime dependencies",
+      "evidence": "/tmp/diary-p53-qa-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "node --test prior-suites/.build/g4-e2e-corrected.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "8/8 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-qa-evidence/prior-suites/g4-e2e-corrected.txt"
+    },
+    {
+      "command": "node --test prior-suites/.build/p51-independent-qa.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "8/8 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-qa-evidence/prior-suites/p51-independent-qa.txt"
+    },
+    {
+      "command": "node --test prior-suites/.build/p52-independent-qa.cjs (unmodified, default + LA TZ)",
+      "exit_code": 1,
+      "result": "5/6 pass, 1 expected P5.3 contract change in QA-M6 (circular snapshot now returns null / unsafe-frontmatter instead of __circular__ sentinel)",
+      "evidence": "/tmp/diary-p53-qa-evidence/prior-suites/p52-independent-qa.txt"
+    },
+    {
+      "command": "node --test prior-suites/.build/p52-independent-qa-p53-adapted.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "6/6 pass in both default TZ and America/Los_Angeles (contract-conformant adaptation documented in .diff)",
+      "evidence": "/tmp/diary-p53-qa-evidence/prior-suites/p52-independent-qa-p53-adapted.txt"
+    },
+    {
+      "command": "node --test prior-suites/.build/p52-edge-probes.cjs (unmodified, default + LA TZ)",
+      "exit_code": 1,
+      "result": "3/4 pass, 1 expected P5.3 contract change in Probe-4 (200-level nesting now fails closed with null at SNAPSHOT_MAX_DEPTH=64; BigInt/15000 no longer throw)",
+      "evidence": "/tmp/diary-p53-qa-evidence/prior-suites/p52-edge-probes.txt"
+    },
+    {
+      "command": "node --test prior-suites/.build/p52-edge-probes-p53-adapted.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "4/4 pass in both default TZ and America/Los_Angeles (contract-conformant adaptation documented in .diff)",
+      "evidence": "/tmp/diary-p53-qa-evidence/prior-suites/p52-edge-probes-p53-adapted.txt"
+    },
+    {
+      "command": "node --test independent/.build/p53-independent-qa.cjs (default + LA TZ)",
+      "exit_code": 1,
+      "result": "3/4 pass (QA-M1, QA-M2, QA-M4 pass); QA-M3 fails due to 2 unplanned network requests after metadata getter drift before fillNote read",
+      "evidence": "/tmp/diary-p53-qa-evidence/independent/p53-independent-qa.txt"
+    },
+    {
+      "command": "node --test independent/.build/p53-guard-probes.cjs (default + LA TZ)",
+      "exit_code": 1,
+      "result": "2/4 pass (PROBE-G1, PROBE-G4 pass); PROBE-G2 fails (weather+air requests fire after note edit during geocodeCity await) and PROBE-G3 fails (validateBatchCityResolution overwrites batchResolvedCities)",
+      "evidence": "/tmp/diary-p53-qa-evidence/independent/p53-guard-probes.txt"
+    },
+    {
+      "command": "node --test independent/.build/p53-resources-and-stress.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "2/2 pass in both default TZ and America/Los_Angeles (1000 writable commits at pool=1 and pool=2, mid-batch cancel 10/990, O(1) row metadata 1633B/row, bounded stress probes)",
+      "evidence": "/tmp/diary-p53-qa-evidence/independent/p53-resources-and-stress.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and live Open-Meteo APIs",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": {
+    "1_readonly_preview_and_scope": "PASS (QA-M1: 0 TestRequests, 0 queue.run, 0 saveData, 0 processFrontMatter, 0 body reads across planning, pagination, filtering, selection, cancel; empty/root/named/sibling/non-md/legacy 0/false/complex/provenance OFF vs ON verified)",
+    "2_frozen_snapshot_and_selection_safety": "PASS (QA-M2: frozen config/row snapshots isolated from live mutations; untrusted selection cannot inject conflict/bogus rows; double confirm/replay blocked; rename/move/replace stale yields conflict)",
+    "3_per_file_revalidation_and_guards": "FAIL (P53-B1, P53-B2: QA-M3 failed with 2 unplanned network calls after metadata getter drift; PROBE-G2 failed with weather+air requests after edit during geocodeCity await; PROBE-G3 failed on batchResolvedCities overwrite)",
+    "4_progress_ui_cancel_and_locks": "PASS (QA-M4: cancel before/in-queue/inflight/between-files/after-commit, early progress modal close, batch-only cancel preserves unrelated manual task, global cancelAll, TFile lock ownership, stale modal callback blocked after reload)",
+    "5_bounded_1000_note_resources": "PASS (QA-R1: 1000 eligible writable files planned & committed at concurrency=1 and concurrency=2 with FakeClock/synthetic requests, actual plan.rows JSON 1,632,891B / 1,633B per row invariant to 4KB frontmatter/1.2KB body, peakActiveTasks=1, peakPendingTimers<=2, peakQueueConcurrency<=2, peakPreviewDomNodes=175, peakProgressDomNodes=11, mid-batch cancel 10 committed / 990 notStarted, 0 final leaks)",
+    "6_p52_nb1_bounded_snapshot_closure": "PASS_WITH_NON_BLOCKING_OBSERVATIONS (QA-R2 + p52-adapted: depth 64 / node 4096 / char 262144 / cycles / BigInt / Symbol / function / nonfinite / invalid Date / non-plain / throwing getter fail closed without sentinel collision; AutoFillReadiness recovery works; non-blocking pre-budget Object.keys().sort/JSON.stringify cost & root Proxy getPrototypeOf trap noted)",
+    "7_ui_xss_privacy_and_docs": "PASS (QA-M1, PROBE-G4, docs audit: plaintext DOM safe against XSS payloads, zero coordinates/URLs/hashes/generation/body in UI or console logs; README.md/PRD.md/docs/batch-fill.md/docs/auto-fill-readiness.md/docs/task-lifecycle.md match implementation and disclose limits)"
+  },
+  "resource_measurements": {
+    "source": "/tmp/diary-p53-qa-evidence/resource-measurements.json",
+    "concurrency1": {
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 235,
+      "executionDurationMs": 2113,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 1,
+      "peakQueueConcurrency": 1,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "concurrency2": {
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 210,
+      "executionDurationMs": 2018,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 2,
+      "peakQueueConcurrency": 2,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "midBatchCancel1000": {
+      "committedFiles": 10,
+      "processed": 10,
+      "notStarted": 990
+    }
+  },
+  "blocking_findings": [
+    {
+      "id": "P53-B1",
+      "severity": "high",
+      "owning_paths": [
+        "src/core/noteProcessor.ts",
+        "src/core/batchRunner.ts"
+      ],
+      "rootcause": "fillNote() calls batchGuard.validatePreRequest() at line 268 BEFORE reading app.metadataCache.getFileCache(file)?.frontmatter at line 277 and building its NoteSnapshot at lines 345-352, without revalidating the read frontmatter against batchGuard before resolveCityLocation/fetchWeather/fetchAirQuality. Additionally, for requires-lookup cities, after awaiting resolveCityLocation() (geocodeCity + cacheLocation) at line 356, fillNote() proceeds to fetchWeather() (line 403) and fetchAirQuality() (line 428) without calling batchGuard.validatePreRequest() again, so mid-geocode note/settings drift triggers unplanned weather/air-quality network requests before finally failing at line 607/642.",
+      "repro": "1) QA-M3: getFileCache returns preview-matching {日期:'2024-01-05',地点:'上海'} for validation reads 1-3, then returns drifted {日期:'2024-01-06',地点:'上海'} on fillNote line 277. 2) PROBE-G2: Note with uncached '杭州' is edited to {天气:'手写晴'} while geocodeCity('杭州') await is suspended.",
+      "actual": "QA-M3 fires 2 unplanned Open-Meteo requests (forecast + air-quality for 2024-01-06) before failing with conflict=1, committed=0. PROBE-G2 fires 1 weather + 1 air-quality request after the edit during geocodeCity before failing with conflict=1, committed=0.",
+      "expected": "Zero unplanned network requests: fillNote() with batchGuard must validate the exact frontmatter object it reads (or bind snapshot directly to the validated preview precondition) before any network call, and must re-run batchGuard.validatePreRequest() after resolveCityLocation() before dispatching fetchWeather/fetchAirQuality.",
+      "evidence": "/tmp/diary-p53-qa-evidence/independent/p53-independent-qa.txt"
+    },
+    {
+      "id": "P53-B2",
+      "severity": "medium",
+      "owning_paths": [
+        "src/core/batchPlanner.ts"
+      ],
+      "rootcause": "validateBatchCityResolution() (src/core/batchPlanner.ts:1020-1039) checks alias/identity/timezone mismatch when precondition.cityStatus === 'cached', but for 'requires-lookup' it neither verifies alias === precondition.locationName nor checks whether batchResolvedCities.get(alias) already holds a different cityIdentityKey before unconditionally overwriting batchResolvedCities.set(alias, resolvedKey).",
+      "repro": "PROBE-G3: Call validateBatchCityResolution(pre, '杭州', rec1, map) then validateBatchCityResolution(pre, '杭州', rec2, map) where rec1.providerId=1 and rec2.providerId=2.",
+      "actual": "Second call returns null and silently overwrites map.get('杭州') with rec2's identity key.",
+      "expected": "Reject with a non-null conflict error whenever alias !== precondition.locationName or batchResolvedCities already maps alias to a different cityIdentityKey.",
+      "evidence": "/tmp/diary-p53-qa-evidence/independent/p53-guard-probes.txt"
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "P53-NB1",
+      "severity": "low",
+      "path": "src/core/boundedSnapshot.ts",
+      "summary": "createBoundedValueSnapshot calls Object.keys(obj).sort() (line 252) before checking depth >= maxDepth / nodesVisited + keys.length > maxNodes, and calls JSON.stringify(value) (line 179) / JSON.stringify(frame.key) (line 140) before checking charCount + length + 2 > maxChars. In QA-R2 stress, 200k keys (42.64ms) and 20M-char strings (30.53ms) fail closed cleanly, but checking budgets prior to sort/stringify avoids unnecessary CPU/heap work on extreme inputs."
+    },
+    {
+      "id": "P53-NB2",
+      "severity": "low",
+      "path": "src/core/boundedSnapshot.ts",
+      "summary": "createBoundedFrontmatterSnapshot calls isPlainObject(frontmatter) at line 313 outside try/catch, so an adversarial root Proxy whose getPrototypeOf trap throws escapes uncaught (observed in QA-R2: proxyUncaught=Error: proxy proto boom). Nested Proxies inside frontmatter are already caught by line 298, and Obsidian metadataCache returns parsed YAML objects, so production risk is low."
+    },
+    {
+      "id": "P53-NB3",
+      "severity": "trivial",
+      "path": "test/main-batch.test.ts",
+      "summary": "git diff --check exits 2 due to a trailing blank line at EOF in test/main-batch.test.ts:666 (0 whitespace errors in src/ or docs/)."
+    }
+  ],
+  "limits": [
+    "Offline synthetic verification only (SyntheticVault, FakeClock, TestRequests, test/stubs/obsidian.ts). Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and live Open-Meteo endpoints were not executed.",
+    "Mid-batch cancellation preserves and reports already-committed processFrontMatter transactions rather than rolling them back."
+  ]
 }
