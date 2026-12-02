@@ -138,7 +138,7 @@
       ],
       "blockers": [],
       "notes": [
-        "2026-12-02 recovered prior thread 01a232da-0942-7b40-82d6-8007ad294504; independent P3.3 QA PASS verified; fast-forward integrated exact reviewed SHA; fresh integration verification dispatched to Claude Code, process and output in /tmp/diary-g3-resume-evidence/; G3 verdict remains pending until prerequisite integration checks pass."
+        "Candidate d8a5ee0 independently reviewed and fast-forward integrated; G3 PASS and current RESUME-G02-G3 PASS confirm prerequisite integration checks."
       ]
     },
     "G3": {
@@ -157,7 +157,7 @@
       "blockers": []
     },
     "P4.1": {
-      "status": "PENDING",
+      "status": "READY",
       "depends_on": [
         "G3",
         "REPAIR-003",
@@ -167,8 +167,13 @@
       "base_sha": null,
       "candidate_sha": null,
       "integrated_sha": null,
-      "evidence": [],
-      "blockers": [],
+      "evidence": [
+        "docs/audit/designs/phase-4-provenance-draft.md",
+        "docs/audit/evidence/p4-design-prep/decisions.json"
+      ],
+      "blockers": [
+        "Human product decision D1-D8 is still AWAITING_USER; orchestration authority does not select persistence defaults."
+      ],
       "notes": [
         "REPAIR-003 PASS; reviewed design prepared; waiting for explicit user approval of D1-D8 product semantics, requested asynchronously this turn. No Phase 4 implementation dispatched."
       ]
@@ -416,26 +421,31 @@
       "worker_session": "3d852de2",
       "evidence": [
         "docs/audit/designs/phase-4-provenance-draft.md",
-        "/tmp/diary-p41-design-evidence/result.json"
+        "docs/audit/evidence/p4-design-prep/result.json"
       ],
       "notes": [
         "Read-only design preparation; not a substitute for P4.1 prerequisite or product approval."
       ]
     },
     "RESUME-G02-G3": {
-      "status": "RUNNING",
+      "status": "PASS",
       "depends_on": [],
       "attempts": 1,
       "base_sha": "6a311be3f62c3711257c112b1227779e17c1caf8",
-      "candidate_sha": null,
-      "integrated_sha": null,
+      "candidate_sha": "6a311be3f62c3711257c112b1227779e17c1caf8",
+      "integrated_sha": "6a311be3f62c3711257c112b1227779e17c1caf8",
       "worker_session": "0a62a051",
       "worktree": "/tmp/diary-resume-g02-g3-qa",
       "evidence": [
         "docs/audit/evidence/resume-g02-g3/contract.md",
-        "docs/audit/evidence/resume-g02-g3/launch.txt"
+        "docs/audit/evidence/resume-g02-g3/verdict.json",
+        "docs/audit/evidence/resume-g02-g3/report.md",
+        "docs/audit/evidence/durable-path-map.json"
       ],
-      "blockers": []
+      "blockers": [],
+      "notes": [
+        "Independent recheck PASS: 129 cited paths present; current 165 tests + 29 G3 checks in two timezones + 13 migration counterexamples pass; source/test/package unchanged since reviewed SHA. RESUME-NB-1/2/3/4 addressed by issue-register reconciliation, durable archive/map and state updates; original reviewer documents retained unchanged."
+      ]
     }
   },
   "product_decisions": {

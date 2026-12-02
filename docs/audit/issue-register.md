@@ -12,19 +12,19 @@
 
 | ID | 阶段 | 问题 | 状态 |
 | --- | --- | --- | --- |
-| A01 | Phase 1 | 仍使用 HJ 633-2012 断点，未按日期选择 2026 版标准 | IMPLEMENTED (pending review) |
-| A02 | Phase 1 | 覆盖小时数、IAQI 修约、缺失污染物与 NA 规则不符新要求 | IMPLEMENTED (pending review) |
-| A03 | Phase 1 | 小时数据未正规化；缺测/重复/跨日/负值策略不足 | IMPLEMENTED (pending review) |
-| A04 | Phase 2 | 设置缺少键名、模板、坐标、路径与危险键校验 | IMPLEMENTED (pending review) |
-| A05 | Phase 2 | 无读取快照与提交前冲突重验；force 可覆盖等待期间的用户修改 | IMPLEMENTED (pending review) |
+| A01 | Phase 1 | 仍使用 HJ 633-2012 断点，未按日期选择 2026 版标准 | PASS (G02) |
+| A02 | Phase 1 | 覆盖小时数、IAQI 修约、缺失污染物与 NA 规则不符新要求 | PASS (G02) |
+| A03 | Phase 1 | 小时数据未正规化；缺测/重复/跨日/负值策略不足 | PASS (G02) |
+| A04 | Phase 2 | 设置缺少键名、模板、坐标、路径与危险键校验 | PASS (G02) |
+| A05 | Phase 2 | 无读取快照与提交前冲突重验；force 可覆盖等待期间的用户修改 | PASS (G02) |
 | A06 | Phase 4 | 无 per-field provenance | OPEN |
 | A07 | Phase 4 | 无 forecast/provisional/archive 生命周期与更新策略 | OPEN |
-| A08 | Phase 2 | absent/空/null 与 false/0/复杂值区分不完整，非字符串会被强转 | IMPLEMENTED (pending review) |
+| A08 | Phase 2 | absent/空/null 与 false/0/复杂值区分不完整，非字符串会被强转 | PASS (G02) |
 | A09 | Phase 3 | 网络无 abort、重试、429/Retry-After、并发队列与 capability 表 | PASS (G3) |
 | A10 | Phase 5 | 无取消令牌；卸载后批量与在途写入不会被取消 | OPEN |
 | A11 | Phase 3 | 城市以名称为键、自动取第一条，无 provider ID/地区/别名 | PASS (G3; NB-1 follow-up) |
 | A12 | Phase 5 | 固定延迟 + 缓存存在检查不能证明模板完成；批量无 dry run | PARTIAL |
-| A13 | Phase 2/5 | 结果状态过粗，无 partial/conflict/cancelled/per-field | IMPLEMENTED (pending review) |
+| A13 | Phase 2/5 | 结果状态过粗，无 partial/conflict/cancelled/per-field | PASS (G02) |
 | A14 | Phase 6 | 隐私文档未覆盖连接元数据、批量风险、缓存清除 | OPEN |
 | A15 | Phase 6 | manifest 作者为空、无 LICENSE、无上游署名/条款说明 | OPEN |
 | A16 | Phase 6 | 无 CI、无依赖扫描流程 | OPEN |
@@ -39,7 +39,7 @@
 - **证据**：`src/core/aqi.ts:13-40` 的断点表是 HJ 633-2012；README 与 PRD 同样写 2012 版。代码没有按日期选择标准版本的入口。
 - **复现**：以 24 小时 PM2.5 = 60 µg/m³ 调用当前 `calcIaqi`，结果为 `81`；`TASKS.md` 给出的 2026 版断点在 60 处对应 IAQI 100。通过 `calcIaqi` 直接执行可复现。
 - **影响**：2026-03-01 起的历史与当日数据按旧断点计算，会系统性低估部分污染物 IAQI，且没有历史标准切换策略。
-- **状态**：IMPLEMENTED (pending review)。Phase 1 新增 `standardForDate`、`CONFIG_2026`、`CONFIG_2012`（`src/core/aqi.ts:53-104,188`）：2026-03-01 起使用 HJ 633-2026，2016-01-01 至 2026-02-28 使用 HJ 633-2012，更早日期返回 `unsupported`。全部新版/旧版断点及相邻值由 `test/aqi-standards.test.ts` 覆盖。
+- **状态**：PASS（G02 独立门禁；见 reports/g02.md 与 REPAIR-001/002 审查）。Phase 1 新增 `standardForDate`、`CONFIG_2026`、`CONFIG_2012`（`src/core/aqi.ts:53-104,188`）：2026-03-01 起使用 HJ 633-2026，2016-01-01 至 2026-02-28 使用 HJ 633-2012，更早日期返回 `unsupported`。全部新版/旧版断点及相邻值由 `test/aqi-standards.test.ts` 覆盖。
 - **剩余风险**：历史日期按当日标准是产品策略，尚待维护者确认；README/PRD 仍描述 2012 版，留待 Phase 6 文档一致性处理。
 
 ### A02 — 覆盖小时、修约、缺失与 NA
@@ -51,7 +51,7 @@
   - PM2.5 = -5 被 `Number.isFinite` 视为有效并得到 IAQI 0；任务书要求负数无效，0 有效。
   - IAQI 当前为四舍五入（最近整数）；任务书 Phase 1 要求向上取整。
 - **影响**：覆盖不足时仍产出看似完整的 AQI；缺失污染物的 NA/部分结果规则缺失；浮点边界与并列首要污染物没有按新标准测试。
-- **状态**：IMPLEMENTED (pending review)。Phase 1 新增 GB/T 8170 `roundHalfEven`、IAQI 向上取整、20 小时日均有效性、O3 14 窗口/每窗 6 小时/例外规则、缺失污染物部分结果与 NA 规则（`src/core/aqi.ts:205-269,441-580,700-770`）；`value` 可为 null，NA 不再写成 0。测试覆盖 100/101 分界、全缺、并列首要污染物与 O3 异常。
+- **状态**：PASS（G02 独立门禁；见 reports/g02.md 与 REPAIR-001/002 审查）。Phase 1 新增 GB/T 8170 `roundHalfEven`、IAQI 向上取整、20 小时日均有效性、O3 14 窗口/每窗 6 小时/例外规则、缺失污染物部分结果与 NA 规则（`src/core/aqi.ts:205-269,441-580,700-770`）；`value` 可为 null，NA 不再写成 0。测试覆盖 100/101 分界、全缺、并列首要污染物与 O3 异常。
 - **剩余风险**：旧版 HJ 633-2012 未规定 GB/T 8170 浓度修约，当前对旧日期使用未修约均值（仅 IAQI 进位）；该策略需维护者确认。缺失规则同样保守应用于旧日期。
 
 ### A03 — 小时数据正规化与单位
@@ -59,7 +59,7 @@
 - **证据**：`src/core/aqi.ts:108-110` 直接以 `times[i].slice(0, 10)` 匹配日期；`128` 只做有限数过滤；`134-140` 已处理 CO µg/m³ → mg/m³。`src/api/openMeteo.ts:178-197` 按 API 原样搬运数组。
 - **复现**：输入重复小时标签会重复计入；乱序、跨日、长度不一致不会被检测；负数被接受；仅 CO 做了单位换算，其他单位不做验证；时间标签含义与日均定义未区分。
 - **影响**：模型小时值与实测小时均值可能被混用；重复/缺测会扭曲均值；CO 之外的错误单位不会被发现。
-- **状态**：IMPLEMENTED (pending review)。Phase 1 增加小时标签解析、重复/跨日/乱序/长度不一致检测、非有限值与负值排除、0 视为有效、CO 单位换算与未知单位拒绝（`src/core/aqi.ts:335-439`）。结果携带 `quality` 与 `providerSampleType`。
+- **状态**：PASS（G02 独立门禁；见 reports/g02.md 与 REPAIR-001/002 审查）。Phase 1 增加小时标签解析、重复/跨日/乱序/长度不一致检测、非有限值与负值排除、0 视为有效、CO 单位换算与未知单位拒绝（`src/core/aqi.ts:335-439`）。结果携带 `quality` 与 `providerSampleType`。
 - **剩余风险**：Open-Meteo 空气质量小时值是 CAMS 模式瞬时值，不是实测小时均值；插件将其作为模式近似参与日聚合，不能宣称等同官方日报。时区后缀时间戳会被拒绝而非猜测。
 
 ---
@@ -71,7 +71,7 @@
 - **证据**：`src/settings.ts:69`、`88`、`139`、`153`、`217` 均直接把输入写入设置；没有非空、互异、类型、模板、路径、坐标范围或时区校验。`src/core/noteProcessor.ts:88-103` 直接使用这些键名写入 Frontmatter。
 - **复现**：把 `dateKey`、`locationKey`、`weatherKey`、`aqiKey` 设为同一个字符串，设置页不报错，写入时属性互相覆盖；把模板设为空字符串会写入空值；`__proto__`、`constructor` 等危险键没有显式防护（实际写入结果取决于 Obsidian/YAML 实现，本阶段未在真实 Obsidian 验证，不得假定安全）。
 - **影响**：配置错误可导致字段丢失、错误写入或难以恢复的状态；错误没有明确提示，原配置也没有隔离保存。
-- **状态**：IMPLEMENTED (pending review)。Phase 2 新增 `src/core/settingsValidation.ts`：属性名非空/互异/危险键、模板、日记路径、坐标范围、时区、自动填充延迟与布尔值校验；`src/main.ts:388-425` 在加载与保存时运行校验，无效时不覆盖 `data.json`，`runFill`/`runBatch`/自动填充在修复前拒绝写入；设置页列出错误。测试覆盖畸形/危险缓存、空/重复键、非法路径/坐标/时区与无效类型。
+- **状态**：PASS（G02 独立门禁；见 reports/g02.md 与 REPAIR-001/002 审查）。Phase 2 新增 `src/core/settingsValidation.ts`：属性名非空/互异/危险键、模板、日记路径、坐标范围、时区、自动填充延迟与布尔值校验；`src/main.ts:388-425` 在加载与保存时运行校验，无效时不覆盖 `data.json`，`runFill`/`runBatch`/自动填充在修复前拒绝写入；设置页列出错误。测试覆盖畸形/危险缓存、空/重复键、非法路径/坐标/时区与无效类型。
 - **剩余风险**：设置页错误列表不会在单次按键保存失败后自动刷新；模板未校验占位符是否已知；时区依赖运行环境 `Intl`。
 
 ### A05 — 快照、提交与冲突
@@ -79,7 +79,7 @@
 - **证据**：`src/core/noteProcessor.ts:31` 读取 Frontmatter 快照；`53` 解析地点；`64`、`76` 发起请求；`88-103` 才在 `processFrontMatter` 中重新检查空值与 force。提交时没有重新验证日期、地点、配置版本或用户是否在等待期间修改。
 - **复现（计划）**：强制刷新时用 deferred 挂起天气请求，期间用户修改 `天气`；请求返回后 `force` 分支仍会覆盖该值。地点字段若在等待期间被清空/修改，提交使用旧快照的解析结果。Phase 2 必须先建立失败测试再修改。
 - **影响**：可能覆盖用户在请求窗口内的人工编辑；地点写入与当前笔记不一致；文件重命名/删除没有明确的冲突策略。
-- **状态**：IMPLEMENTED (pending review)。Phase 2 将 `fillNote` 拆为快照 → 查询 → 计划 → 提交（`src/core/noteProcessor.ts:189-510`）；快照包含文件路径/基名、日期与地点原值、天气/AQI 原值、配置版本；提交前检查文件身份与配置版本，`processFrontMatter` 回调内重新验证日期/地点源字段与目标字段；force 只在当前文本仍等于快照文本时覆盖，不覆盖等待期间的新编辑；文件删除/重命名返回 conflict。笔记地点名中的 `__proto__` 等危险键在请求与缓存前被拒绝。测试覆盖日期/地点/目标/配置/文件变化与 force 冲突。
+- **状态**：PASS（G02 独立门禁；见 reports/g02.md 与 REPAIR-001/002 审查）。Phase 2 将 `fillNote` 拆为快照 → 查询 → 计划 → 提交（`src/core/noteProcessor.ts:189-510`）；快照包含文件路径/基名、日期与地点原值、天气/AQI 原值、配置版本；提交前检查文件身份与配置版本，`processFrontMatter` 回调内重新验证日期/地点源字段与目标字段；force 只在当前文本仍等于快照文本时覆盖，不覆盖等待期间的新编辑；文件删除/重命名返回 conflict。笔记地点名中的 `__proto__` 等危险键在请求与缓存前被拒绝。测试覆盖日期/地点/目标/配置/文件变化与 force 冲突。
 - **剩余风险**：预检查与 `processFrontMatter` 之间仍有极小重命名竞态；`processFrontMatter` 可能重排 YAML 格式（未声称字节级保持）；取消/卸载在 Phase 5。
 
 ### A08 — 值类型与空值语义
@@ -87,7 +87,7 @@
 - **证据**：`src/core/noteProcessor.ts:223-229` 的 `readField` 对任意非空值执行 `String(value).trim()`；`232` 的 `isFieldBlank` 只把 `undefined`、`null`、空白字符串视为空。
 - **复现**：`地点: {name: 上海}` 会被转换成 `"[object Object]"` 后用于地理编码；`天气: []` 被视为非空值保留。`0` 与 `false` 当前被保留（基线测试 11），这一点符合“不要覆盖用户数据”的方向，但 absent、空字符串、null、false、0、数组/对象仍未区分。
 - **影响**：非预期类型可能被当作地点或跳过；Phase 2 无法据此报告字段级状态。
-- **状态**：IMPLEMENTED (pending review)。Phase 2 用 `getFieldState` 区分 blank/text/number/boolean/complex（`src/core/noteProcessor.ts:84-130`）：absent、null、空字符串可写；`false`/`0` 视为用户数据保留；数组/对象不覆盖且在 force 下也保留；地点非文本直接报错而不 `String()` 强转。测试覆盖 null/空串、0/false、复杂值与 force。
+- **状态**：PASS（G02 独立门禁；见 reports/g02.md 与 REPAIR-001/002 审查）。Phase 2 用 `getFieldState` 区分 blank/text/number/boolean/complex（`src/core/noteProcessor.ts:84-130`）：absent、null、空字符串可写；`false`/`0` 视为用户数据保留；数组/对象不覆盖且在 force 下也保留；地点非文本直接报错而不 `String()` 强转。测试覆盖 null/空串、0/false、复杂值与 force。
 - **剩余风险**：复杂值只做保留，不做类型迁移或规范化；非文本地点会中止整篇写入。
 
 ### A13 — 结果状态与并发语义
@@ -95,7 +95,7 @@
 - **证据**：`src/main.ts:13` 只有 `updated | unchanged | failed | busy`；`runFill` 在任字段写入时返回 `updated`（`178`），批量只累计更新/失败/跳过（`221-239`）。文件级锁存在（`main.ts:30`、`144-151`），批量锁存在（`32`、`199`）。
 - **复现**：天气失败但 AQI 成功时，基线测试 4 得到 `updated: ["AQI"]`、outcome `updated`；没有 `partial`、`conflict`、`cancelled` 或每字段结果。
 - **影响**：用户与批量汇总无法区分完全成功、部分成功和冲突；后续取消/冲突阶段缺少状态基础。
-- **状态**：IMPLEMENTED (pending review)。Phase 2 新增 `FillResult.status`（success/partial/unchanged/failed/conflict/busy/cancelled）与逐字段 `fields`（`src/core/noteProcessor.ts:39-60,544-600`）；主入口统一经 `runFill` 的路径互斥锁，批量汇总区分成功/部分/失败/冲突/跳过/取消/无需更新（`src/main.ts:206-360`）。测试覆盖双任务并发、逐字段状态与各汇总状态。
+- **状态**：PASS（G02 独立门禁；见 reports/g02.md 与 REPAIR-001/002 审查）。Phase 2 新增 `FillResult.status`（success/partial/unchanged/failed/conflict/busy/cancelled）与逐字段 `fields`（`src/core/noteProcessor.ts:39-60,544-600`）；主入口统一经 `runFill` 的路径互斥锁，批量汇总区分成功/部分/失败/冲突/跳过/取消/无需更新（`src/main.ts:206-360`）。测试覆盖双任务并发、逐字段状态与各汇总状态。
 - **剩余风险**：`cancelled` 类型已预留，取消令牌与卸载取消在 Phase 5；文件锁以路径为键，重命名瞬间的新路径可能暂时不受旧锁约束。
 
 ---
@@ -224,3 +224,10 @@
 | A05（P1） | 强制刷新仍可覆盖请求期间删除、清空或调整空白的目标字段。文件在预检后、事务回调前改名或被替换时也存在过期写入窗口。 | `REPAIR-001` 纳入失败回归与原值、文件身份复查。 |
 | A04、A13 | 改名会破坏路径互斥。城市缓存与手选配置存在异步竞态，错误输入和保存时的并发变更会影响内存或持久化。 | `REPAIR-001` 复核文件对象互斥、缓存校验以及保存失败和并发场景。 |
 | A01、A02、A03 | 不合法的质量面积单位可通过子串检测，非零小数秒被视为整点，半数舍入容差掩盖真实差值。现有超表范围政策和旧版 O₃ 断点测试缺失。 | `REPAIR-002` 已通过独立复核与集成验证，保留并注明原超界策略。 |
+
+
+### G02 完成与本轮前置复核
+
+REPAIR-001 与 REPAIR-002 均已通过实现者之外的独立审查，并在 804140c 集成验证通过；A01–A05/A08/A13 的实现状态据此更新为 PASS。见 [写入与配置审查](evidence/repair-001/review.md)、[AQI 审查](evidence/repair-002/review.md)及 [G02 最终报告](reports/g02.md)。
+
+本轮从 G02 核对至 G3/REPAIR-003，复核候选 6a311be；165 项测试、G3 前七组 29 项独立反例（两种设备时区）、REPAIR-003 的 13 项独立反例均通过，证据索引 129 条无缺失。见 [本轮独立复核](evidence/resume-g02-g3/verdict.json)。后续持久化路径映射见 evidence/durable-path-map.json；不把临时目录存在作为唯一长期证据。
