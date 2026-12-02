@@ -1,8 +1,8 @@
 # Phase 4 / P4.1 设计预备：字段来源（provenance）与生命周期合同
 
 > 状态：**设计草案，待维护者批准产品决定**。本文件不是实现，也不构成 P4.1 PASS。
-> 原始草案基线：`f0cda85869c6ca1e249f947b93a61122d3f4f6b0`（`f0cda85`）。本次定向返工（attempt 2）复核基线：`cf401fc09a9002129dabc1c36b4c3ed00612417c`；该基线已包含 REPAIR-003 集成提交 `ca031272`（未知配置键保留、延迟迁移），源码相对原始草案已变化。
-> 工作目录：`/tmp/diary-p41-design-w2`。本次只修改本设计文档；未修改源码/测试/调度状态、未提交推送、未访问真实 Vault、未发送实时 API 请求。
+> 原始草案基线：`f0cda85869c6ca1e249f947b93a61122d3f4f6b0`（`f0cda85`）。上一轮定向返工（attempt 2）复核基线：`cf401fc09a9002129dabc1c36b4c3ed00612417c`，已包含 REPAIR-003 集成提交 `ca031272`。本次定向返工（attempt 3，仅修 P4.1-B2-R1）复核基线：`1a3acdd40112f15b1aab69a03b1703a7a10b7493`；B1/B3/B4/B5 维持已通过状态，不重写。
+> 工作目录：`/tmp/diary-p41-design-w3`。本次只修改本设计文档；未修改源码/测试/调度状态、未提交推送、未访问真实 Vault、未发送实时 API 请求。
 > 另：REPAIR-003 已 PASS 并集成于 `ca031272`；REPAIR-004（既有回滚写入竞态修复）在独立分支处理，当前调度状态为 RUNNING、尚未集成。本设计不假定 REPAIR-004 已完成；P4.2/P4.3 落地前必须基于其最终集成 SHA 重新核对。
 
 ---
@@ -407,7 +407,7 @@ type Ownership =
 - **普通填充**：不建立持久化备份；依赖 `processFrontMatter` 回调的事务性（回调抛错则不提交）。不声称字节级或真实 Obsidian 的原子性保证。
 - **自动归档更新**：在 `previous` 中保留一层旧记录（值、状态、来源、标准、抓取时间、覆盖率），用于回滚。
 - **schema 迁移**：纯函数迁移 + 同一回调写入；失败时原对象不变；不额外写备份文件。
-- **配置迁移（P4.3）**：沿用城市缓存的“迁移前快照 + 失败恢复”模式；新增 `settingsSchemaVersion`；保留未知顶层键；迁移与回滚写入经 4.7.4 的串行队列/世代屏障。
+- **配置迁移（P4.3）**：沿用城市缓存的“迁移前快照 + 失败恢复”模式；新增 `settingsSchemaVersion`；保留未知顶层键；迁移与回滚写入经 4.7.4 的串行队列、持久基线与显式意图/屏障合同。
 
 #### 4.6.2 同步语义
 
@@ -460,7 +460,7 @@ type Ownership =
 - **未知键现状（当前基线）**：`mergeSettingsData` 已保留未知顶层键，`copySettings` 通过对象展开保留其收到的键；REPAIR-003 已集成于 `ca031272`。P4.3 只需**保留并测试**该行为，不再把它当“前置修复”。
 - 迁移幂等：`planSettingsMigration` 返回 `{ next, changed }`；无变化不写。
 - 失败：恢复内存中的旧设置，保留原 `data.json`（沿用 `migrateCityCache` 的恢复模式），报告错误；失败不得丢失用户其它非缓存设置编辑。
-- 所有会写 `data.json` 的路径（`saveSettings`、城市选择/自动缓存写入、`settingsSchemaVersion` 迁移、回滚）必须走 4.7.4 的串行队列与世代/屏障合同，不得各自直接 `saveData` 绕过队列。
+- 所有会写 `data.json` 的路径（`saveSettings`、城市选择/自动缓存写入、`settingsSchemaVersion` 迁移、回滚）必须走 4.7.4 的串行队列、持久基线与显式意图/屏障合同，不得各自直接 `saveData` 绕过队列。
 - 与既有城市缓存迁移的关系：`cityCacheVersion`/`cityCacheBackup` 与 `settingsSchemaVersion` 共享同一 `data.json`、同一写入队列和同一设置快照。P4.3 必须基于 REPAIR-003（`ca031272`）与 REPAIR-004 的**最终集成 SHA** 重新核对两类迁移交错时的 version/backup 不变量；不得假定 REPAIR-004 已完成。
 - 冲突报告：迁移冲突列表只在对应 `saveData` **成功落盘后**才对外可见；写失败时不得提前报告为已发生（可在内存标记为 `pending`，但不持久化、不呈现为既成事实）。
 
@@ -481,32 +481,89 @@ type Ownership =
 - **默认不提供批量采用**；不需要为了完成 Phase 4 执行真实旧笔记迁移。批量采用若未来提出，需另获授权、dry run、逐文件冲突处理。
 - 不做“仅凭模板格式推断来源”的自动化。
 
-#### 4.7.4 设置写入队列、世代与持久回滚合同（P4.3）
+#### 4.7.4 设置写入队列、持久基线、显式意图与屏障合同（P4.3）
 
-本条针对 REPAIR-003 QA-NB-1..4 与 B2，给出可实施的具体合同；不改变产品默认值。REPAIR-004 正在独立分支修复既有回滚写入竞态，本设计不假定其已完成；P4.2/P4.3 实施前必须基于其最终集成分支 SHA 重新核对，并以本条为验收口径。
+本条针对 REPAIR-003 QA-NB-1..4、B2 与 B2-R1，给出可实施的具体合同；不改变产品默认值。REPAIR-004 正在独立分支修复既有回滚写入竞态，本设计不假定其已完成；P4.2/P4.3 实施前必须基于其最终集成分支 SHA 重新核对，并以本条为验收口径。
 
-**(a) 单一写入者。** `data.json` 的所有写入（`saveSettings`、`saveCityChoice`、自动缓存写入、城市缓存回滚、`settingsSchemaVersion` 迁移、失败补偿写）都必须经现有 `settingsWrites` 串行链（`src/main.ts:671-687`），不得在队列外直接 `saveData`。回滚与迁移不得例外。
+**(a) 单一写入者与三类状态。** `data.json` 的所有写入（`saveSettings`、`saveCityChoice`、自动缓存写入、城市缓存回滚、`settingsSchemaVersion` 迁移、失败补偿写）都必须经现有 `settingsWrites` 串行链（`src/main.ts:671-687`），不得在队列外直接 `saveData`。回滚与迁移不得例外。队列合同必须把以下三类状态分开，禁止混用：
 
-**(b) 世代与屏障。** 维护单调递增的 `settingsGeneration`；以下事件构成屏障并使其前创建的所有队列快照失效：
-- 一次成功的显式回滚提交；
-- 一次成功的 `settingsSchemaVersion` 迁移提交（以及城市缓存迁移的应用）。
+- `lastCommittedSettings`：最近一次 `saveData` **成功**后实际写入的精确对象（不可变深拷贝）。它是计算“哪些键变了”的唯一持久化基线；写入失败、跳过或尚未执行时都不更新。
+- `liveSettings`（现有 `this.settings`）：UI 原地编辑的内存草稿。它只是输入，**绝不**作为 diff 基线，也绝不整份写回。
+- `pendingIntents`：已同步登记、尚未成功落盘的显式用户意图（按队列序号）。每条意图是冻结的值补丁（含删除标记）与操作 payload，不持有可变对象引用。
 
-每个入队写入携带入队时的 `{ generation, kind, snapshot, changedUserKeys }`；`changedUserKeys` 是入队时快照相对当时实时设置发生变化的非缓存用户字段集合（不含 `cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases` 中受回滚影响的部分）。执行时若 `snapshot.generation < settingsGeneration`：
-- 若 `changedUserKeys` 为空（只有旧的缓存/version/backup 状态），直接丢弃，不写盘；
-- 否则**rebase**：以当前实时设置为基底，只从快照覆盖 `changedUserKeys` 中的值；缓存回滚敏感字段一律采用当前值；以新世代重新入队。这样既不恢复旧 v1，也不丢用户的其它设置。
-- 屏障写入自身在队列尾部入队，天然等待前序任务 settle 后执行；成功后递增 `settingsGeneration`；失败则不递增，内存恢复到屏障前状态，队列可重试。屏障期间新发起的合法编辑使用新世代，正常保存。
+显式用户意图只有两类：`saveSettings` 的用户字段补丁，以及 `saveCityChoice` 的 `{ alias, location, setAsDefault }` 操作。回滚/迁移不是非缓存用户字段的意图，不能借此覆盖用户编辑。
 
-**(c) 持久不变量（回滚/迁移前后）。**
+**(b) 同步预留序号与屏障世代。** 每次公开设置变更调用（`saveSettings`、`saveCityChoice`、`cacheLocation`、回滚、迁移）必须在函数入口、任何 `await` 之前同步预留：
+
+- `seq`：单调递增的队列序号。失败、跳过、重排都不复用、不回退；
+- `epochAtCall = barrierEpochIssued`：调用发生瞬间“已发出”的屏障世代。
+
+回滚/迁移屏障在同一次同步调用中先把 `barrierEpochIssued` 递增（E→E+1）再入队；因此屏障调用**之后**才发起的调用一律带新世代，按同步调用顺序（也就是队列 `seq` 顺序）归为 post-barrier，不依赖屏障是否已经提交，也不依赖提交后才递增的任何计数。必须区分：
+
+- `barrierEpochIssued`：已发出的世代号，只在屏障调用时同步递增；
+- `committedBarrierEpoch`：最近一次**成功提交**的屏障世代，只在屏障 `saveData` 成功后才推进。
+
+屏障失败不推进 `committedBarrierEpoch`，也不回退或复用 `barrierEpochIssued`/`seq`。禁止以下做法：没有同步屏障预留却无条件 `await` 后按旧世代分类；用入队时的 live 差异决定是否丢弃；等屏障提交后才给后续调用打世代标签。迁移是否随某次调用应用，也必须在同步入口基于 `lastCommittedSettings`/已声明意图投影判定并预留屏障世代，不得等队列执行时才决定，否则其后调用会被错标为旧世代；若执行时权威状态已禁止迁移（如回滚抑制），该条目只执行自身拥有的操作，不得补跑迁移。
+
+**(c) 队列条目合同（不可变）。** 每个条目至少携带 `{ seq, epochAtCall, kind, payload, dirtyUserKeys, intentPatch, ownedKeys, versionEligibility }`：
+
+- `kind`：`explicit-settings` | `explicit-city` | `auto-cache` | `barrier-rollback` | `barrier-migration`。
+- `payload`：`saveCityChoice`/`cacheLocation` 保存 `alias`/`location`/`setAsDefault`/`name` 等操作参数；不得靠“快照里有没有选择内容”推断选择是否存在。
+- `dirtyUserKeys`/`intentPatch`：调用时以 `lastCommittedSettings` 为基线计算；若同一键已有未执行的显式意图，则基线取该意图的值（投影），以便后续调用覆盖或改回已提交值也形成明确意图。保存冻结的值与删除标记；绝不读取 `liveSettings` 作为基线。这样用户 edit 已在 live 中不会使差异变空，也不会把旧草稿当新编辑。
+- `ownedKeys`：该事务允许写的精确键集。非缓存用户键只由 `explicit-settings` 拥有；`cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases`/回滚抑制标记只由对应的城市选择、回滚或迁移操作拥有。任何条目不得写 `ownedKeys` 之外的键。
+- `versionEligibility`：`saveCityChoice`/`cacheLocation` 都记录调用时版本。`auto-cache` 用它决定过期自动任务是否可跳过；`explicit-city` 只把它用于重放时的冲突诊断，**不**作为丢弃理由。显式 `saveSettings`/`saveCityChoice` 都不以版本或世代旧作为可丢弃条件。
+
+**(d) 执行、重放与分类。** 队列 FIFO 按 `seq` 执行；执行基底是当前 `lastCommittedSettings` 加此前已成功条目的效果，不是任何调用时快照。
+
+- `epochAtCall >= committedBarrierEpoch`（post-barrier，或没有更晚的屏障成功）：正常执行。把不可变 intent/payload 应用到基底；缓存/版本/backup 字段只由该操作自身拥有，或采用队列当前权威值；`saveData` 成功后才更新 `lastCommittedSettings` 并返回成功。
+- `epochAtCall < committedBarrierEpoch`（调用之后有屏障成功）：
+  - `auto-cache` 且无显式用户意图、且版本资格已过期：可跳过并返回 `null`/不写盘。这是唯一允许的静默跳过。
+  - `explicit-settings`/`explicit-city`：**不得丢弃，也不得在未写盘时报告成功**。以当前 `lastCommittedSettings` 为基底重放不可变 intent/payload；缓存/版本/backup 字段取当前队列权威值（除非该操作自己拥有）；重新校验后写入。写入成功才返回 `true`；重新校验失败、或与屏障后状态真实冲突（如 D9 的抑制规则）时返回显式失败/冲突。
+  - 屏障条目：按自身缓存操作在当前队列位置执行，不参与上述丢弃分类，也不回退世代。
+- 明确断言：世代/世代号旧**从来不是**丢弃用户显式保存或城市选择的理由；只有纯过期的自动缓存工作可以跳过。屏障提交后，后续显式意图按序号重放，不会因为“看起来 stale”而静默消失。
+
+**(e) 失败恢复（按 `ownedKeys` 与暂存值匹配）。** 任一条目 `T` 的 `saveData` 失败：
+
+- `lastCommittedSettings` 不变，`committedBarrierEpoch` 不推进，`seq` 不回退，磁盘保留原 `data.json`（沿用现有恢复模式）。
+- 对 `T.ownedKeys` 中的每个键 `k`：若 `liveSettings[k]` 仍等于 `T` 为该键暂存的值（冻结副本深比较），把 `k` 恢复为 `T` 执行前的权威值；若不等（失败处理期间用户已写入更新的编辑），保留 live 的更新值，不覆盖，并把 `k` 标为待重试的显式意图。
+- `ownedKeys` 之外的键一律不触碰；**禁止** `Object.assign(liveSettings, 整份旧设置)` 式恢复。`lastCommittedSettings`、live 草稿与待提交 intent 三者含义保持分离。
+- 原调用返回失败（`false`/typed error），不得报成功。随后 `saveSettings` 以 `lastCommittedSettings`（及未执行意图投影）为基线重新计算 dirty keys，重试会连同失败期间的新编辑一起写入。
+- 补偿写入自身失败时只报告并保留 live 草稿，不递归重试；`lastCommittedSettings` 仍是磁盘内容。屏障失败同样只恢复其缓存 `ownedKeys`；后续 post-barrier 条目照常执行。
+
+**(f) 持久不变量（回滚/迁移前后）。**
 - 任何把 `cityCacheVersion` 写为 `1` 的普通迁移/缓存写入必须同时携带非空 `cityCacheBackup`；迁移与 backup 在同一 `saveData` 快照内提交，不得分两次写。
-- 显式回滚提交写 `cityCacheVersion = 0`、`cityCacheBackup = null`，并在成功后使旧快照失效；旧快照不得在回滚后把磁盘恢复为 v1+backup。
+- 显式回滚提交写 `cityCacheVersion = 0`、`cityCacheBackup = null`，并在成功后推进 `committedBarrierEpoch`；旧意图不得在回滚后把磁盘恢复为 v1+backup。
 - 回滚抑制期内的城市选择/自动缓存写入：建议保持 `cityCacheVersion = 0` 且不再触发旧缓存迁移（或按 D9 的持久标记处理），不得静默写出“v1 但没有 backup”的快照。最终取值取决于 D9。
 - 迁移冲突列表只在对应 `saveData` 成功后对外可见（见 4.7.2）。
 
-**(d) 失败恢复。** 任一写入失败：恢复该写入前的内存设置，保留磁盘原 `data.json`，不递增世代；不得留下未捕获的挂起 Promise。用户后续正常编辑应能以新快照重试并成功保存。
+**(g) 跨重载的现有行为边界（不擅自改变）。** 当前实现（REPAIR-003）的回滚抑制是**会话级**：回滚后磁盘为 v0/backup null，但重载后若旧缓存数据仍在，延迟迁移会再次运行并写回 v1+backup（QA-NB-3）；回滚后选城市也可能写出 v1 无 backup（QA-NB-2）。**在保留当前重载行为的前提下**，能成立的保证是：单会话内回滚提交后，旧快照不能覆盖回滚，内存/磁盘一致，用户其它设置不丢；不能成立的保证是：回滚状态跨重载持久、重载后绝不再次迁移。跨重载的持久回滚标记/不变量属于待批准的产品选择（D9），本设计不声称已获授权，也不擅自修改现有重载行为。
 
-**(e) 跨重载的现有行为边界（不擅自改变）。** 当前实现（REPAIR-003）的回滚抑制是**会话级**：回滚后磁盘为 v0/backup null，但重载后若旧缓存数据仍在，延迟迁移会再次运行并写回 v1+backup（QA-NB-3）；回滚后选城市也可能写出 v1 无 backup（QA-NB-2）。**在保留当前重载行为的前提下**，能成立的保证是：单会话内回滚提交后，旧快照不能覆盖回滚，内存/磁盘一致，用户其它设置不丢；不能成立的保证是：回滚状态跨重载持久、重载后绝不再次迁移。跨重载的持久回滚标记/不变量属于待批准的产品选择（D9），本设计不声称已获授权，也不擅自修改现有重载行为。
+**(h) 合成用例。** QA-NB-1..4 见矩阵 F8–F11；B2-R1 的屏障窗口与失败恢复见 F12–F14。全部使用合成 Vault/`deferred`，不访问真实 Vault。
 
-**(f) QA-NB-1..4 合成用例。** 见矩阵 F8–F11；全部使用合成 Vault/`deferred`，不访问真实 Vault。
+**纸面时序 T1：屏障 pending 时保存用户编辑与城市选择。** 初始 `lastCommitted = lastDisk = { cityCacheVersion: 1, cityCacheBackup: 非空, dateKey: D0, defaultCity: A }`，`barrierEpochIssued/committed = 0/0`。
+
+| 步骤 | issued/committed | live 草稿 | lastDisk = lastCommitted | 队列 / intent | 结果 |
+|---|---|---|---|---|---|
+| T1-0 | 0/0 | 同 lastDisk | v1+backup, D0, A | — | 初始 |
+| T1-1 用户发起回滚 | 1/0 | 不变 | v1+backup, D0, A | R(seq1, barrier-rollback) | 同步预留 epoch 1；R pending |
+| T1-2 改 `dateKey=D1`，`saveSettings` | 1/0 | D1, A | v1+backup, D0, A | S(seq2, epochAtCall=1, intent `{dateKey:D1}`) | 以 lastCommitted 为基线得到非空差；S pending |
+| T1-3 选择城市 B，`saveCityChoice` | 1/0 | D1, 选择 B | 同上 | C(seq3, epochAtCall=1, payload `{alias:B, location:B, setAsDefault:true}`) | 选择内容在 payload 中，不依赖 snapshot |
+| T1-4 R 执行成功 | 1/1 | D1, 选择 B | v0, backup null, D0, A | S、C 待执行 | R 只写缓存 ownedKeys；推进 committed=1；不写 dateKey |
+| T1-5 S 执行 | 1/1 | D1, 选择 B | v0, backup null, **D1**, A | — | epochAtCall=1 ≥ committed=1，正常执行；基底 v0 + intent D1；成功才返回 true |
+| T1-6 C 执行 | 1/1 | D1, B, 默认 B | v0, backup null, D1, **B**、cityRecords[B] | — | 重放 payload；按当前抑制状态不复活 v1；成功才返回 true |
+
+**断言**：最终 `dateKey=D1` 与城市 B 均落盘；磁盘保持 v0/backup null；没有旧快照把 v1+backup 写回；两次显式调用都没有在未写盘时报告成功。若 S 在 R **之前**调用，则其 `seq` 更小、先于 R 执行，R 只拥有缓存键，因此 D1 也不会被回滚覆盖。
+
+**纸面时序 T2：写入失败、失败期间再次编辑、重试。** 初始 `lastCommitted = lastDisk = { dateKey: D0, theme: T0 }`。
+
+| 步骤 | issued/committed | live 草稿 | lastDisk = lastCommitted | 队列 / intent | 结果 |
+|---|---|---|---|---|---|
+| T2-0 | 0/0 | D0, T0 | D0, T0 | — | 初始 |
+| T2-1 改 `dateKey=D1`，`saveSettings` | 0/0 | D1, T0 | D0, T0 | S1(seq1, intent `{dateKey:D1}`) | 暂存 D1，开始 saveData |
+| T2-2 写入失败；失败期间用户改 `dateKey=D2`、`theme=T1` | 0/0 | D2, T1 | D0, T0 | S1 失败 | `dateKey` 的 live D2 ≠ 暂存 D1 → 保留 D2；`theme` 非 owned → 保留 T1；不整份覆盖；lastCommitted 不变；S1 返回失败 |
+| T2-3 重试 `saveSettings` | 0/0 | D2, T1 | D0, T0 | S2(seq2, intent `{dateKey:D2, theme:T1}`) | 相对 lastCommitted 重算差；写入成功；lastCommitted 更新为 D2/T1；返回 true |
+
+**断言**：失败恢复只撤销“仍与暂存值匹配”的 owned 键，不使用整份旧设置覆盖；失败期间的新编辑在重试后保留。若失败期间没有更新的同键编辑，则该 owned 键恢复为执行前值并如实报告失败，不会伪装成已保存。
 
 ### 4.8 设置项与默认值
 
@@ -610,7 +667,7 @@ function canonicalProvenanceJson(ns: ProvenanceNamespace): string; // 用于幂�
 | `src/api/openMeteo.ts` | `fetchWeather`/`fetchAirQuality` 返回来源/时间上下文（端点、`localToday`、`route`）或提供等价只读 helper | 不新增网络端点；不编造模型 |
 | `src/settings.ts` | 新增设置字段与默认值 | 默认关闭 |
 | `src/core/settingsValidation.ts` | 校验 `provenanceKey` 互异/非空/危险键；布尔/版本类型 | 保留原配置 |
-| `src/main.ts` | 未知键保留已在 `ca031272` 实现，P4.3 只保留并测试；按 4.7.4 串行回滚/迁移与世代屏障；接线时钟；P4.2 触发自动更新 | 不在 P4.1 实现；不重复修复未知键；实施前基于 REPAIR-004 集成 SHA 复核 |
+| `src/main.ts` | 未知键保留已在 `ca031272` 实现，P4.3 只保留并测试；按 4.7.4 实现串行队列、持久基线、显式意图重放与屏障；接线时钟；P4.2 触发自动更新 | 不在 P4.1 实现；不重复修复未知键；实施前基于 REPAIR-004 集成 SHA 复核 |
 | `test/provenance.test.ts` | 新建合成测试 | 使用 `SyntheticVault`/`TestRequests`/`FakeClock` |
 | `test/write-safety.test.ts` 等 | 增加 provenance 开启/关闭回归 | 不改弱现有断言 |
 | `docs/audit/open-meteo-capabilities.md`、`README.md`、`PRD.md` | P4.3 文档：CAMS 模型声明、非官方 AQI、自动更新默认关闭 | 不宣称实测/官方 |
@@ -807,10 +864,13 @@ diary_weather_meta:
 | F5 | 移除 provenance：当前值匹配 | 只移除该字段记录；不删除用户字段；未知键按确认处理 |
 | F6 | 全量回归 | 现有测试全部通过；typecheck/build 通过；无新增运行时依赖；bundle 不引入 Node API（含 SHA-256 后备不得 import `node:crypto`）；移动端未实测不宣称完全兼容 |
 | F7 | 证据边界 | 全程合成数据；无真实 Vault、无实时 API、无真实位置/凭据 |
-| F8 | QA-NB-1：合法旧缓存加载触发迁移 v1+backup；阻塞下一次 `saveData`；调用 `saveSettings`；阻塞期间显式回滚；释放队列 | 回滚屏障生效：最终内存与磁盘均为 v0、backup null，旧快照不能恢复 v1+backup；该次 `saveSettings` 中的用户非缓存编辑通过 rebase 保留，不静默丢失 |
-| F9 | QA-NB-2：回滚成功后在同一会话选择城市/自动缓存写入 | 按 4.7.4(c) 保持 v0 且不写出“v1 无 backup”；旧别名数据不丢失；最终取值符合 D9 决定 |
+| F8 | QA-NB-1：合法旧缓存加载触发迁移 v1+backup；调用 `saveSettings` 后立即显式回滚，使回滚屏障与写入竞争；阻塞/释放 `saveData` | 回滚屏障生效：最终内存与磁盘均为 v0、backup null，旧快照不能恢复 v1+backup；回滚前已入队的 `saveSettings` 按 `seq` 先执行；回滚后发起的写入按同步 epoch 归为 post-barrier（见 F12/F13），用户非缓存编辑保留，不静默丢弃 |
+| F9 | QA-NB-2：回滚成功后在同一会话选择城市/自动缓存写入 | 按 4.7.4(f) 保持 v0 且不写出“v1 无 backup”；旧别名数据不丢失；最终取值符合 D9 决定 |
 | F10 | QA-NB-3：回滚后重载插件 | 在保留当前行为（D9 未批准）时，记录并断言现有“重载后再次迁移”行为，明确它不是跨重载保证；若 D9 批准持久标记，则断言重载不再迁移。两条路径不得混用 |
 | F11 | QA-NB-4：迁移冲突产生但 `saveData` 失败 | 冲突不对外呈现为已落盘事实（仅内存 pending）；重试成功后只报告一次；不得丢失用户设置 |
+| F12 | B2-R1(a)：回滚屏障已入队、其 `saveData` 仍 pending 时，用户修改非 cache 键（如 `dateKey`）并 `saveSettings` | 调用在屏障后同步预留新 epoch/seq；执行时不被判 stale，也不得以 live 作 diff 基线（edit 已在 live 中不能使差异变空）；以 `lastCommittedSettings` + 显式 intent 重放；`dateKey` 与回滚结果（v0/backup null）同时落盘；只有 `saveData` 成功才返回 true |
+| F13 | B2-R1(b)：同一屏障 pending 窗口内 `saveCityChoice(B, setAsDefault)` | 队列条目携带 alias/location/setAsDefault payload 与序号；执行时重放选择，不因 snapshot 不含选择内容而丢失；别名/城市记录/default 正确；显式选择不被当作过期自动任务跳过；成功才返回 true |
+| F14 | B2-R1(c)：`saveSettings` 的 `saveData` 失败，失败处理期间用户再次编辑（含同一键改新值） | 仅恢复该事务 `ownedKeys` 中仍等于暂存值的键；新编辑保留；不得用整份旧设置 `Object.assign` 覆盖；重试按 `lastCommittedSettings` 重算 dirty keys，新编辑一并保存；原调用返回失败而非成功 |
 
 ---
 
@@ -879,7 +939,7 @@ diary_weather_meta:
 - **推荐（待批准）：** 保持当前重载行为不变，仅在单会话内按 4.7.4 保证回滚不被旧快照覆盖、用户其它设置不丢；把“跨重载持久回滚”列为后续独立决定，不在本阶段擅自引入。
 - **可选方案（未获授权）：** 持久化 `cityCacheRollback` 标记（含回滚时间、目标版本、抑制范围）或明确不变量“`cityCacheVersion=0` 且 `cityCacheBackup=null` 时禁止自动迁移，直到用户显式重新启用”；重载后据此跳过迁移，选城市时保持 v0。该方案改变现有重载语义，需维护者明确批准并配套迁移/回退测试。
 - **需要确认：** 接受“本阶段保持会话级回滚”还是“引入持久回滚标记”；若选后者，批准不变量与重载行为变更。
-- 本设计**不自称已获授权**；在批准前，P4.2/P4.3 只能实现 4.7.4(e) 中“保留当前行为”的保证。
+- 本设计**不自称已获授权**；在批准前，P4.2/P4.3 只能实现 4.7.4(g) 中“保留当前行为”的保证。
 
 ---
 
@@ -911,9 +971,9 @@ diary_weather_meta:
 ## 8. 核实方法与证据边界
 
 - 读取：`docs/audit/orchestration/AGENTS-remediation.md`、`TASKS.md` Phase 4、`QUEUE.md` P4.1、`TASK-CONTRACT.md`、`ORCHESTRATOR.md`、`STATE.json`、`docs/audit/issue-register.md`、`docs/audit/open-meteo-capabilities.md`、`docs/audit/evidence/g3/report.md`、`PRD.md`、`README.md`，以及 `src/types.ts`、`src/settings.ts`、`src/main.ts`、`src/core/noteProcessor.ts`、`src/core/cityCache.ts`、`src/core/aqi.ts`、`src/core/settingsValidation.ts`、`src/api/openMeteo.ts` 与相关测试。
-- 基线核对：原始草案任务开始时 `git rev-parse HEAD` = `f0cda85869c6ca1e249f947b93a61122d3f4f6b0`。本次定向返工（attempt 2）`git rev-parse HEAD` = `cf401fc09a9002129dabc1c36b4c3ed00612417c`；该基线已含 REPAIR-003 集成提交 `ca031272`。所有 B1–B5 的源码核对均基于 `cf401fc`。
+- 基线核对：原始草案任务开始时 `git rev-parse HEAD` = `f0cda85869c6ca1e249f947b93a61122d3f4f6b0`。attempt 2 复核对基线 `cf401fc09a9002129dabc1c36b4c3ed00612417c`（已含 REPAIR-003 集成提交 `ca031272`）。attempt 3 复核并修订基线 `1a3acdd40112f15b1aab69a03b1703a7a10b7493`；B1/B3/B4/B5 不重写，仅修 P4.1-B2-R1。
 - 本次返工只修改了本设计文档；未修改源码/测试/调度状态、未提交推送、未访问真实 Vault、未发送实时 API 请求。
-- 验证命令 `npm ci`、`npm run typecheck`、`npm test`、`npm run build` 的真实退出码与日志保存在 `/tmp/diary-p41-design-w2-evidence/`；它们只证明当前代码基线可构建/可测试，不证明设计已实现或通过验收。
+- 验证命令 `npm ci`、`npm run typecheck`、`npm test`、`npm run build` 的真实退出码与日志保存在 `/tmp/diary-p41-design-w3-evidence/`；它们只证明当前代码基线可构建/可测试，不证明设计已实现或通过验收。
 - 本设计中的“应/必须”是实现建议，不代表已实施或已通过验收。
 
 
@@ -934,3 +994,15 @@ diary_weather_meta:
 - **B5**：4.2 记录与 4.7.3 新增 `provenanceOrigin`/`adoptedAt`/`matchedAgainst`；值相等只标记 `adopted-match`，不主张原始来源；新增 E6/E7/E10/E11。
 
 D1–D9 仍为待批准产品决定；本补记不构成用户批准。
+
+## 定向返工补记（attempt 3，2026-12-02）
+
+针对独立复核 `verdict.json` 中唯一剩余阻断 **P4.1-B2-R1** 做最小修订；B1/B3/B4/B5 维持通过，不重写；五项上一轮方案总体保留，D1–D9 仍待批准。
+
+- **B2-R1(a)**：屏障在入队时同步预留 `seq`/`barrierEpochIssued`，之后所有调用按同步调用顺序（即队列顺序）归为 post-barrier；失败不回退/不复用序号，`committedBarrierEpoch` 只在成功提交后推进。
+- **B2-R1(b)**：`dirtyUserKeys` 以 `lastCommittedSettings`（加上未执行显式意图的投影）为基线，绝不使用已被 UI 原地修改的 `liveSettings`；意图值冻结保存。
+- **B2-R1(c)**：`saveCityChoice`/`cacheLocation` 队列条目保存操作 payload 与版本资格，rebase 时重放操作；只有 `auto-cache` 可因过期跳过，显式选择不得静默丢弃。
+- **B2-R1(d)**：失败恢复只回退该事务 `ownedKeys` 中仍与暂存值匹配的键，禁止整份 `Object.assign`；`lastCommittedSettings`、live 草稿、待提交 intent 分离。
+- **B2-R1(e)**：显式保存/选择不因世代旧而丢弃并报成功；新增 F12–F14 与 T1/T2 纸面状态表，验证屏障 pending 与失败重试窗口不丢编辑。
+
+本次修订不实现算法、不改变 D1–D9 产品语义；REPAIR-004 仍未集成，不假定完成。
