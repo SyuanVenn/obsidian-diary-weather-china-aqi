@@ -504,7 +504,7 @@
         "Candidate d1c38e2 docs-only7paths/clean/diffcheck0;393tests/buildhash unchanged perworker. Fresh independent QA416014 audits all sourceclaims/officialsources/decisiongate scope. Separatetechnicalverdict and humanacceptancegaps; no prematuretaskPASS/dependentP6.2/nointegration.",
         "Independent QA1 technicalFAIL atd1c38e2,6concrete doc defects;393tests/build/linkchecks/sourceonly scope pass. Rework1/2 docs-only dispatched beforehumanquestion; genuineLICENSE/author remainunmade, unnecessarydescription/terms approvals and postREADYpublishconflation mustremove. P6.1notintegrated, P6.2pendingdependency."
       ],
-      "worker_conversation_id": null,
+      "worker_conversation_id": "beb9406a-5cdd-4d1f-ba0a-65e811cd9d2f",
       "qa_provider": "agy",
       "qa_session": "agy:416014",
       "qa_worktree": "/tmp/diary-p61-qa",
