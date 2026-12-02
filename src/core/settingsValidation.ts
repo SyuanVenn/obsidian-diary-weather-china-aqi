@@ -104,6 +104,10 @@ function validatePropertyKey(
 		add(field, "不能使用 __proto__、constructor 或 prototype");
 		return null;
 	}
+	if (value.length > 128) {
+		add(field, "不能超过 128 个字符");
+		return null;
+	}
 	return value;
 }
 
@@ -289,6 +293,7 @@ export function validateSettings(
 		["locationKey", settings.locationKey],
 		["weatherKey", settings.weatherKey],
 		["aqiKey", settings.aqiKey],
+		["provenanceKey", settings.provenanceKey],
 	];
 	const seenKeys = new Map<string, string[]>();
 	for (const [field, value] of propertyKeys) {
@@ -318,6 +323,27 @@ export function validateSettings(
 
 	if (typeof settings.autoFillOnCreate !== "boolean") {
 		add("autoFillOnCreate", "必须是布尔值");
+	}
+
+	if (typeof settings.provenanceEnabled !== "boolean") {
+		add("provenanceEnabled", "必须是布尔值");
+	}
+	if (typeof settings.autoUpdateWeatherArchive !== "boolean") {
+		add("autoUpdateWeatherArchive", "必须是布尔值");
+	}
+	if (typeof settings.autoUpdateAqiArchive !== "boolean") {
+		add("autoUpdateAqiArchive", "必须是布尔值");
+	}
+	if (
+		(settings.autoUpdateWeatherArchive === true ||
+			settings.autoUpdateAqiArchive === true) &&
+		settings.provenanceEnabled !== true
+	) {
+		const field =
+			settings.autoUpdateWeatherArchive === true
+				? "autoUpdateWeatherArchive"
+				: "autoUpdateAqiArchive";
+		add(field, "开启自动归档更新前必须先开启来源记录");
 	}
 
 	if (

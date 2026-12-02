@@ -71,6 +71,8 @@ export class Notice {
 export class Plugin {
 	app: unknown;
 	manifest: unknown;
+	/** 测试用：记录已注册命令，便于验证新入口实际接线。 */
+	commands: Array<Record<string, unknown>> = [];
 
 	constructor(app?: unknown, manifest?: unknown) {
 		this.app = app;
@@ -78,7 +80,9 @@ export class Plugin {
 	}
 
 	addSettingTab(): void {}
-	addCommand(): void {}
+	addCommand(command: Record<string, unknown>): void {
+		this.commands.push(command);
+	}
 	registerEvent(): void {}
 	register(): void {}
 

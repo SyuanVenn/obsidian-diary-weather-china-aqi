@@ -196,14 +196,22 @@ export function cityLocationFromRecord(record: CityLocation): CityLocation {
 	};
 }
 
+export interface ResolvedCachedCity {
+	/** 供请求使用的显示地点（旧结构，不含提供方身份）。 */
+	location: CityLocation;
+	/** 稳定身份记录：provider/providerId/admin1/country/坐标。 */
+	record: CityRecord;
+}
+
 /**
  * 先按别名索引解析提供方记录；旧缓存仍可从 savedLocations 镜像读取。
+ * 返回同一条记录的身份，供 provenance 摘要使用；不改变旧缓存读取或持久格式。
  * 时区只来自解析出的记录，不使用设备时区。
  */
-export function resolveCachedCity(
+export function resolveCachedCityRecord(
 	settings: PluginSettings,
 	alias: string,
-): CityLocation | undefined {
+): ResolvedCachedCity | undefined {
 	const aliases = isPlainObject(settings.cityAliases) ? settings.cityAliases : null;
 	const records = isPlainObject(settings.cityRecords) ? settings.cityRecords : null;
 	if (aliases && records && hasOwn(aliases, alias)) {
@@ -211,7 +219,10 @@ export function resolveCachedCity(
 		if (typeof key === "string" && hasOwn(records, key)) {
 			const record = records[key];
 			if (isUsableCityRecord(record)) {
-				return cityLocationFromRecord(record);
+				return {
+					location: cityLocationFromRecord(record),
+					record,
+				};
 			}
 		}
 	}
@@ -222,10 +233,20 @@ export function resolveCachedCity(
 	if (locations && hasOwn(locations, alias)) {
 		const location = locations[alias];
 		if (isUsableLocation(location)) {
-			return cityLocationFromRecord(location);
+			return {
+				location: cityLocationFromRecord(location),
+				record: cityRecordFromLocation(alias, location, LEGACY_PROVIDER),
+			};
 		}
 	}
 	return undefined;
+}
+
+export function resolveCachedCity(
+	settings: PluginSettings,
+	alias: string,
+): CityLocation | undefined {
+	return resolveCachedCityRecord(settings, alias)?.location;
 }
 
 function sameRecord(left: CityRecord, right: CityRecord): boolean {

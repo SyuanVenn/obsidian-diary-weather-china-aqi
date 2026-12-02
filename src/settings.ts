@@ -29,6 +29,14 @@ export interface PluginSettings {
 	aqiTemplate: string;
 	autoFillOnCreate: boolean;
 	autoFillDelayMs: number;
+	/** 是否在写入字段时维护来源命名空间；默认关闭，升级不改变现有笔记。 */
+	provenanceEnabled: boolean;
+	/** 来源命名空间属性名；须与四个字段名互异。 */
+	provenanceKey: string;
+	/** 天气达到归档资格后是否自动更新；默认关闭。 */
+	autoUpdateWeatherArchive: boolean;
+	/** AQI 自动归档更新；默认关闭，P4.2 不启用（归档可用性未验证）。 */
+	autoUpdateAqiArchive: boolean;
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
@@ -48,6 +56,10 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	aqiTemplate: "{{aqi}}（{{category}}）",
 	autoFillOnCreate: false,
 	autoFillDelayMs: 1500,
+	provenanceEnabled: false,
+	provenanceKey: "diary_weather_meta",
+	autoUpdateWeatherArchive: false,
+	autoUpdateAqiArchive: false,
 };
 
 type TextSettingKey =
@@ -57,7 +69,8 @@ type TextSettingKey =
 	| "weatherKey"
 	| "aqiKey"
 	| "weatherTemplate"
-	| "aqiTemplate";
+	| "aqiTemplate"
+	| "provenanceKey";
 
 export class DiaryWeatherSettingTab extends PluginSettingTab {
 	private readonly plugin: DiaryWeatherPlugin;
@@ -157,6 +170,70 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			"aqiTemplate",
 			"{{aqi}}（{{category}}）",
 		);
+
+		containerEl.createEl("h3", { text: "来源记录（Provenance）" });
+
+		new Setting(containerEl)
+			.setName("记录字段来源")
+			.setDesc(
+				"默认关闭。开启后，新写入或显式刷新的天气/AQI 会在指定属性中保存来源、日期、地点身份摘要与状态；关闭不会删除已有来源信息。",
+			)
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.provenanceEnabled === true)
+					.onChange(async (value) => {
+						this.plugin.settings.provenanceEnabled = value;
+						if (!value) {
+							this.plugin.settings.autoUpdateWeatherArchive = false;
+							this.plugin.settings.autoUpdateAqiArchive = false;
+						}
+						await this.plugin.saveSettings();
+						this.display();
+					});
+			});
+
+		this.addText(
+			"来源属性名",
+			"默认为 diary_weather_meta，可与字段属性名分开配置。",
+			"provenanceKey",
+			"diary_weather_meta",
+		);
+
+		new Setting(containerEl)
+			.setName("天气归档自动更新")
+			.setDesc(
+				"默认关闭。开启后，仅更新确属插件、当前值/日期/地点/模板仍匹配的天气记录；需要先开启「记录字段来源」。",
+			)
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.autoUpdateWeatherArchive === true)
+					.onChange(async (value) => {
+						this.plugin.settings.autoUpdateWeatherArchive = value;
+						if (value) {
+							this.plugin.settings.provenanceEnabled = true;
+						}
+						await this.plugin.saveSettings();
+						this.display();
+					});
+			});
+
+		new Setting(containerEl)
+			.setName("AQI 归档自动更新")
+			.setDesc(
+				"默认关闭，当前版本不启用：AQI 归档数据可用时间未经验证，不会按天气的 5 天延迟类推。",
+			)
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.autoUpdateAqiArchive === true)
+					.onChange(async (value) => {
+						this.plugin.settings.autoUpdateAqiArchive = value;
+						if (value) {
+							this.plugin.settings.provenanceEnabled = true;
+						}
+						await this.plugin.saveSettings();
+						this.display();
+					});
+			});
 
 		containerEl.createEl("h3", { text: "自动填充" });
 
