@@ -1,0 +1,14 @@
+✔ QA3-1: invalid draft validation in saveSettings and saveCityChoice does NOT stage pendingRetryPatch into live prematurely (16.709077ms)
+✔ QA3-2: failing retry with concurrent newer owner / unrelated commit preserves newer owner and clears no unrelated retry (1.839479ms)
+✔ QA3-3: stale defaultCity retries never resurrect behind fresh saveCityChoice(true) or concurrent defaultCity edit (10.696044ms)
+✔ QA3-4: multi-key pendingRetryPatch partial explicit revert + unsaved revert + rollback preIntent failure (4.004247ms)
+[Diary Weather] 日记/2024-01-01.md: 回滚后已抑制自动更新
+✔ QA3-5: real registered command callbacks + Modal UI cancel/partial-confirm/rollback + reference isolation (104.009864ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.535299

@@ -1,0 +1,59 @@
+--- /tmp/diary-p53-qa3-evidence/independent/p53-rework1-adversarial.test.ts	2026-12-03 01:11:37.952760663 +0800
++++ /tmp/diary-g5-evidence/prior-suites/p53-rework1-adversarial.test.ts	2026-12-03 01:23:00.965354191 +0800
+@@ -2,42 +2,42 @@
+ import * as assert from "node:assert/strict";
+ import type { CachedMetadata } from "obsidian";
+ 
+-import { configureRequestQueue } from "/tmp/diary-p53-qa3/src/api/requestQueue";
++import { configureRequestQueue } from "/tmp/diary-g5-qa/src/api/requestQueue";
+ import {
+ 	AutoFillReadinessCoordinator,
+ 	assessNoteAutoFillReadiness,
+-} from "/tmp/diary-p53-qa3/src/core/autoFillReadiness";
++} from "/tmp/diary-g5-qa/src/core/autoFillReadiness";
+ import {
+ 	planBatchFill,
+ 	revalidateBatchRowPrecondition,
+ 	validateBatchCityResolution,
+-} from "/tmp/diary-p53-qa3/src/core/batchPlanner";
+-import type { BatchRowPrecondition } from "/tmp/diary-p53-qa3/src/core/batchPlanner";
+-import { runBatchPlan } from "/tmp/diary-p53-qa3/src/core/batchRunner";
++} from "/tmp/diary-g5-qa/src/core/batchPlanner";
++import type { BatchRowPrecondition } from "/tmp/diary-g5-qa/src/core/batchPlanner";
++import { runBatchPlan } from "/tmp/diary-g5-qa/src/core/batchRunner";
+ import {
+ 	SNAPSHOT_MAX_CHARS,
+ 	SNAPSHOT_MAX_NODES,
+ 	createBoundedFrontmatterSnapshot,
+ 	createBoundedValueSnapshot,
+-} from "/tmp/diary-p53-qa3/src/core/boundedSnapshot";
+-import { fillNote } from "/tmp/diary-p53-qa3/src/core/noteProcessor";
+-import { TaskLifecycleManager } from "/tmp/diary-p53-qa3/src/core/taskLifecycle";
++} from "/tmp/diary-g5-qa/src/core/boundedSnapshot";
++import { fillNote } from "/tmp/diary-g5-qa/src/core/noteProcessor";
++import { TaskLifecycleManager } from "/tmp/diary-g5-qa/src/core/taskLifecycle";
+ import {
+ 	CURRENT_PROVENANCE_SCHEMA,
+ 	PROVENANCE_WRITER,
+ 	PROVENANCE_WRITER_VERSION,
+-} from "/tmp/diary-p53-qa3/src/types";
+-import { FakeClock, installWindow } from "/tmp/diary-p53-qa3/test/harness/clock";
+-import { deferred } from "/tmp/diary-p53-qa3/test/harness/deferred";
++} from "/tmp/diary-g5-qa/src/types";
++import { FakeClock, installWindow } from "/tmp/diary-g5-qa/test/harness/clock";
++import { deferred } from "/tmp/diary-g5-qa/test/harness/deferred";
+ import {
+ 	TestRequests,
+ 	airQualityResponse,
+ 	startDateOf,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-p53-qa3/test/harness/fixtures";
+-import type { TestRequestResponse } from "/tmp/diary-p53-qa3/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p53-qa3/test/harness/syntheticVault";
++} from "/tmp/diary-g5-qa/test/harness/fixtures";
++import type { TestRequestResponse } from "/tmp/diary-g5-qa/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-g5-qa/test/harness/syntheticVault";
+ 
+ const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
+ 

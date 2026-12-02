@@ -1,0 +1,36 @@
+--- /tmp/diary-g5-qa/docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.test.ts	2026-12-03 01:18:02.066064547 +0800
++++ /tmp/diary-g5-evidence/prior-suites/p43-qa3-adversarial-p51-adapted.test.ts	2026-12-03 01:23:01.058354203 +0800
+@@ -7,23 +7,23 @@
+ import { Modal, Notice } from "obsidian";
+ import type { TFile } from "obsidian";
+ 
+-import DiaryWeatherPlugin from "/tmp/diary-p51-qa/src/main";
+-import { CURRENT_SETTINGS_SCHEMA } from "/tmp/diary-p51-qa/src/settings";
+-import type { PluginSettings } from "/tmp/diary-p51-qa/src/settings";
+-import type { ProvenancePreviewOptions } from "/tmp/diary-p51-qa/src/ui/provenancePreviewModal";
+-import type { CityLocation, ProvenanceNamespace } from "/tmp/diary-p51-qa/src/types";
++import DiaryWeatherPlugin from "/tmp/diary-g5-qa/src/main";
++import { CURRENT_SETTINGS_SCHEMA } from "/tmp/diary-g5-qa/src/settings";
++import type { PluginSettings } from "/tmp/diary-g5-qa/src/settings";
++import type { ProvenancePreviewOptions } from "/tmp/diary-g5-qa/src/ui/provenancePreviewModal";
++import type { CityLocation, ProvenanceNamespace } from "/tmp/diary-g5-qa/src/types";
+ 
+-import { FakeClock, installWindow } from "/tmp/diary-p51-qa/test/harness/clock";
+-import { deferred } from "/tmp/diary-p51-qa/test/harness/deferred";
+-import type { Deferred } from "/tmp/diary-p51-qa/test/harness/deferred";
++import { FakeClock, installWindow } from "/tmp/diary-g5-qa/test/harness/clock";
++import { deferred } from "/tmp/diary-g5-qa/test/harness/deferred";
++import type { Deferred } from "/tmp/diary-g5-qa/test/harness/deferred";
+ import {
+ 	SHANGHAI,
+ 	TestRequests,
+ 	airQualityResponse,
+ 	startDateOf,
+ 	weatherResponse,
+-} from "/tmp/diary-p51-qa/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p51-qa/test/harness/syntheticVault";
++} from "/tmp/diary-g5-qa/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-g5-qa/test/harness/syntheticVault";
+ 
+ const DAY_MS = 86_400_000;
+ const CLOCK = Date.UTC(2024, 0, 2, 4, 0, 0);

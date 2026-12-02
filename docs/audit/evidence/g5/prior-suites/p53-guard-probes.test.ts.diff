@@ -1,0 +1,43 @@
+--- /tmp/diary-p53-qa3-evidence/independent/p53-guard-probes.test.ts	2026-12-03 01:11:37.950709257 +0800
++++ /tmp/diary-g5-evidence/prior-suites/p53-guard-probes.test.ts	2026-12-03 01:23:00.918354185 +0800
+@@ -3,17 +3,17 @@
+ import { Modal } from "obsidian";
+ import type { CachedMetadata } from "obsidian";
+ 
+-import DiaryWeatherPlugin from "/tmp/diary-p53-qa3/src/main";
++import DiaryWeatherPlugin from "/tmp/diary-g5-qa/src/main";
+ import {
+ 	planBatchFill,
+ 	validateBatchCityResolution,
+-} from "/tmp/diary-p53-qa3/src/core/batchPlanner";
+-import { runBatchPlan } from "/tmp/diary-p53-qa3/src/core/batchRunner";
+-import { TaskLifecycleManager } from "/tmp/diary-p53-qa3/src/core/taskLifecycle";
+-import { BatchPreviewModal } from "/tmp/diary-p53-qa3/src/ui/batchPreviewModal";
+-import { BatchProgressModal } from "/tmp/diary-p53-qa3/src/ui/batchProgressModal";
+-import { FakeClock, installWindow } from "/tmp/diary-p53-qa3/test/harness/clock";
+-import { deferred } from "/tmp/diary-p53-qa3/test/harness/deferred";
++} from "/tmp/diary-g5-qa/src/core/batchPlanner";
++import { runBatchPlan } from "/tmp/diary-g5-qa/src/core/batchRunner";
++import { TaskLifecycleManager } from "/tmp/diary-g5-qa/src/core/taskLifecycle";
++import { BatchPreviewModal } from "/tmp/diary-g5-qa/src/ui/batchPreviewModal";
++import { BatchProgressModal } from "/tmp/diary-g5-qa/src/ui/batchProgressModal";
++import { FakeClock, installWindow } from "/tmp/diary-g5-qa/test/harness/clock";
++import { deferred } from "/tmp/diary-g5-qa/test/harness/deferred";
+ import {
+ 	SHANGHAI,
+ 	TestRequests,
+@@ -21,10 +21,10 @@
+ 	startDateOf,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-p53-qa3/test/harness/fixtures";
+-import type { TestRequestResponse } from "/tmp/diary-p53-qa3/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p53-qa3/test/harness/syntheticVault";
+-import { SyntheticElement, createSyntheticElement } from "/tmp/diary-p53-qa3/test/stubs/obsidian";
++} from "/tmp/diary-g5-qa/test/harness/fixtures";
++import type { TestRequestResponse } from "/tmp/diary-g5-qa/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-g5-qa/test/harness/syntheticVault";
++import { SyntheticElement, createSyntheticElement } from "/tmp/diary-g5-qa/test/stubs/obsidian";
+ 
+ const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
+ 

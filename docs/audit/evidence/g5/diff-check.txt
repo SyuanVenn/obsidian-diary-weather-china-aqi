@@ -1,0 +1,2420 @@
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:4: space before tab in indent.
++ 		assert.equal(opened.length, 1);
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:5: space before tab in indent.
++ 		assert.ok(opened[0].lines.some((line) => line.includes("原始作者与原始来源未知")));
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:9: space before tab in indent.
++ 		opened[0].onCancel?.();
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:11: space before tab in indent.
++ 		assert.equal(vault.frontmatter(notePath)[META], undefined);
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:12: trailing whitespace.
++ 
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:20: space before tab in indent.
++ 		const afterAdopt = vault.frontmatter(notePath)[META] as ProvenanceNamespace;
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:21: space before tab in indent.
++ 		assert.equal(afterAdopt.weather?.provenanceOrigin, "adopted-match");
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:22: space before tab in indent.
++ 		assert.equal(afterAdopt.aqi, undefined);
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:24: space before tab in indent.
++ 		// Rollback via registered command callback restores old WEATHER and suppresses next auto-update
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:25: space before tab in indent.
++ 		assert.equal(rollbackCmd.checkCallback(false), true);
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:26: space before tab in indent.
++ 		await new Promise((r) => setTimeout(r, 20));
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:31: space before tab in indent.
++ 		assert.equal(vault.frontmatter(notePath)["天气"], WEATHER);
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:32: space before tab in indent.
++ 		assert.equal(await plugin.runArchiveUpdate(file, true), "skipped");
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:33: space before tab in indent.
++ 		assert.equal(vault.frontmatter(notePath)["天气"], WEATHER);
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:35: space before tab in indent.
++ 		// Remove via registered command callback keeps weather string intact
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:36: space before tab in indent.
++ 		assert.equal(removeCmd.checkCallback(false), true);
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:37: space before tab in indent.
++ 		await new Promise((r) => setTimeout(r, 20));
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:42: space before tab in indent.
++ 		const fmAfterRemove = vault.frontmatter(notePath);
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:43: space before tab in indent.
++ 		assert.equal(fmAfterRemove["天气"], WEATHER);
+docs/audit/evidence/p5-1/qa/prior-suites/p43-qa3-adversarial-p51-adapted.diff:44: space before tab in indent.
++ 		assert.equal((fmAfterRemove[META] as ProvenanceNamespace).weather, undefined);
+docs/audit/evidence/p5-1/qa/runtime-deps.txt:3: new blank line at EOF.
+docs/audit/evidence/p5-1/worker/runtime-deps.txt:3: new blank line at EOF.
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:365: trailing whitespace.
++  
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:367: trailing whitespace.
++  
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:382: trailing whitespace.
++  
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:384: trailing whitespace.
++  
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:399: trailing whitespace.
++  
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:401: trailing whitespace.
++  
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:431: trailing whitespace.
++  
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:566: trailing whitespace.
++  
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:594: trailing whitespace.
++  
+docs/audit/evidence/p5-1/worker/tests-before-repro.txt:596: trailing whitespace.
++  
+docs/audit/evidence/p5-2/qa/runtime-deps.txt:3: new blank line at EOF.
+docs/audit/evidence/p5-2/worker/runtime-deps.txt:3: new blank line at EOF.
+docs/audit/evidence/p5-2/worker/tests-before.txt:408: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:410: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:425: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:427: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:442: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:444: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:459: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:461: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:476: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:478: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:493: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:495: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:510: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:512: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:528: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:531: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:546: trailing whitespace.
++  
+docs/audit/evidence/p5-2/worker/tests-before.txt:548: trailing whitespace.
++  
+docs/audit/evidence/p5-3/attempt-2/qa/independent/build.mjs.diff:7: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/independent/build.mjs.diff:14: space before tab in indent.
++ 	const name = (entry.split("/").pop() || entry).replace(/\.test\.ts$/, "");
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:10: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:11: space before tab in indent.
++ 	validateBatchCityResolution,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:27: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:28: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:30: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:31: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:32: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:41: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:43: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-guard-probes.test.ts.diff:43: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:12: space before tab in indent.
++ 	assessNoteAutoFillReadiness,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:13: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:14: space before tab in indent.
++ 	canonicalFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:18: space before tab in indent.
++ 	computeBatchEstimateSummary,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:19: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:20: space before tab in indent.
++ 	revalidateBatchRowFrontmatter,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:21: space before tab in indent.
++ 	revalidateBatchRowPrecondition,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:22: space before tab in indent.
++ 	validateBatchCityResolution,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:30: space before tab in indent.
++ 	SNAPSHOT_MAX_CHARS,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:31: space before tab in indent.
++ 	SNAPSHOT_MAX_DEPTH,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:33: space before tab in indent.
++ 	boundedValueDigest,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:34: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:35: space before tab in indent.
++ 	createBoundedValueSnapshot,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:51: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:52: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:54: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:55: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:56: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:65: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-independent-qa.test.ts.diff:67: space before tab in indent.
++ 	id: string;
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:12: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:13: space before tab in indent.
++ 	canonicalFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:17: space before tab in indent.
++ 	boundedValueDigest,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:18: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:30: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:31: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:32: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:33: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:34: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:41: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:43: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/independent/p53-resources-and-stress.test.ts.diff:43: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/build.mjs.diff:7: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/build.mjs.diff:14: space before tab in indent.
++ 	const name = (entry.split("/").pop() || entry).replace(/\.test\.ts$/, "");
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:14: space before tab in indent.
++ 	ProvenancePreviewModal,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:15: space before tab in indent.
++ 	type ProvenancePreviewOptions,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:19: space before tab in indent.
++ 	isFieldProvenance,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:20: space before tab in indent.
++ 	ownershipOf,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:21: space before tab in indent.
++ 	readProvenance,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:25: space before tab in indent.
++ 	previewLegacyAdoption,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:26: space before tab in indent.
++ 	previewProvenanceRemoval,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:27: space before tab in indent.
++ 	removeProvenanceFields,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:33: space before tab in indent.
++ 	CURRENT_PROVENANCE_SCHEMA,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:34: space before tab in indent.
++ 	PROVENANCE_WRITER,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:35: space before tab in indent.
++ 	type CityLocation,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:36: space before tab in indent.
++ 	type ProvenanceNamespace,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:46: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:47: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:48: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:49: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:50: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/g4-e2e-corrected.test.ts.diff:55: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:14: space before tab in indent.
++ 	fillNote,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:15: space before tab in indent.
++ 	autoUpdateWeatherNote,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:16: space before tab in indent.
++ 	type FillDeps,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:20: space before tab in indent.
++ 	adoptLegacyFields,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:21: space before tab in indent.
++ 	migrateNoteProvenance,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:23: space before tab in indent.
++ 	removeProvenanceFields,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:24: space before tab in indent.
++ 	rollbackProvenanceFields,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:25: space before tab in indent.
++ 	writeMigrationTransaction,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:29: space before tab in indent.
++ 	TaskCancelledError,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:30: space before tab in indent.
++ 	TaskLifecycleManager,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:31: space before tab in indent.
++ 	createTaskToken,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:32: space before tab in indent.
++ 	isCancelledError,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:36: space before tab in indent.
++ 	RequestQueue,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:37: space before tab in indent.
++ 	RequestQueueError,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:38: space before tab in indent.
++ 	configureRequestQueue,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:39: space before tab in indent.
++ 	defaultRequestQueue,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:40: space before tab in indent.
++ 	resetRequestQueue,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:44: space before tab in indent.
++ 	OpenMeteoError,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:45: space before tab in indent.
++ 	fetchAirQuality,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:46: space before tab in indent.
++ 	fetchWeather,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:47: space before tab in indent.
++ 	geocodeCity,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:67: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:68: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:70: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:71: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:72: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:77: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:79: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p51-independent-qa.test.ts.diff:79: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:20: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:21: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:22: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:23: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:24: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:29: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:31: space before tab in indent.
++ 	loadData: () => Promise<unknown>;
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:14: space before tab in indent.
++ 	AUTO_FILL_MIN_ABSOLUTE_DEADLINE_MS,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:15: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:17: space before tab in indent.
++ 	clampAutoFillQuietWindowMs,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:18: space before tab in indent.
++ 	computeAutoFillAbsoluteDeadlineMs,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:19: space before tab in indent.
++ 	describeAutoFillSkipReason,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:31: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:32: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:34: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:35: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:36: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:41: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:43: space before tab in indent.
++ 	loadData: () => Promise<unknown>;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:18: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:30: space before tab in indent.
++ 	resolveFilenameDate,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:38: space before tab in indent.
++ 	return null;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:40: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:48: space before tab in indent.
++ 	app: App;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:49: space before tab in indent.
++ 	settings: PluginSettings;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:51: space before tab in indent.
++ 	config: BatchConfigSnapshot;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:52: space before tab in indent.
++ 	precondition: BatchRowPrecondition;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:53: space before tab in indent.
++ 	batchResolvedCities: ReadonlyMap<string, string>;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:57: space before tab in indent.
++ 	const {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:58: space before tab in indent.
++ 		app,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:60: space before tab in indent.
++ 		return "笔记已被删除、移动或替换为新文件，未写入";
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:61: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:62: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:73: space before tab in indent.
++ 	if (rawFm !== undefined) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:74: space before tab in indent.
++ 		const fmSnap = createBoundedFrontmatterSnapshot(rawFm);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:75: space before tab in indent.
++ 		if (!fmSnap.ok) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:78: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:79: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:83: space before tab in indent.
++ 	const fmErr = revalidateBatchRowFrontmatter(fm, config, precondition);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:84: space before tab in indent.
++ 	if (fmErr !== null) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:85: space before tab in indent.
++ 		return fmErr;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:87: space before tab in indent.
++ 	} else {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:88: space before tab in indent.
++ 		if (cached) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:89: space before tab in indent.
++ 			const batchKey = batchResolvedCities.get(precondition.locationName);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:95: space before tab in indent.
++ 				return "城市缓存自预览后被外部修改，未写入";
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:96: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:97: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:99: space before tab in indent.
++ 	record: CityRecord,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:100: space before tab in indent.
++ 	batchResolvedCities: Map<string, string>,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:105: space before tab in indent.
++ 	const resolvedKey = cityIdentityKey(record);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:106: space before tab in indent.
++ 	if (precondition.cityStatus === "cached") {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:107: space before tab in indent.
++ 		if (
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:109: space before tab in indent.
++ 			resolvedKey !== precondition.knownCityIdentityKey ||
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:110: space before tab in indent.
++ 			record.timezone !== precondition.knownCityTimezone
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:111: space before tab in indent.
++ 		) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:113: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:114: space before tab in indent.
++ 		return null;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:115: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:126: space before tab in indent.
++ 	return null;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:133: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:134: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:135: space before tab in indent.
++ 		try {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:151: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:152: space before tab in indent.
++ 				return revalidateBatchRowPrecondition({
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:153: space before tab in indent.
++ 					app: deps.app,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:155: space before tab in indent.
++ 					config: plan.config,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:156: space before tab in indent.
++ 					precondition,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:157: space before tab in indent.
++ 					batchResolvedCities,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:161: space before tab in indent.
++ 				});
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:162: space before tab in indent.
++ 			};
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:163: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:166: space before tab in indent.
++ 			if (rowToken.isCancelled()) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:167: space before tab in indent.
++ 				wasCancelled = true;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:168: space before tab in indent.
++ 				cancelled += 1;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:170: space before tab in indent.
++ 			const allowedWriteKeys = new Set<string>(precondition.allowedWriteKeys);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:171: space before tab in indent.
++ 			const batchGuard: BatchNoteGuard = {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:172: space before tab in indent.
++ 				allowedWriteKeys,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:195: space before tab in indent.
++ 						precondition,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:196: space before tab in indent.
++ 						alias,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:197: space before tab in indent.
++ 						record,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:198: space before tab in indent.
++ 						batchResolvedCities,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:202: space before tab in indent.
++ 				validateInTransaction: (fm) => {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:205: space before tab in indent.
++ 					if (preErr !== null) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:206: space before tab in indent.
++ 						return preErr;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:207: space before tab in indent.
++ 					}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:222: space before tab in indent.
++ 				continue;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:223: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:224: space before tab in indent.
++ 			if (frame.kind === "object-key") {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:228: space before tab in indent.
++ 				const keyText = `${JSON.stringify(frame.key)}:`;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:229: space before tab in indent.
++ 				if (!append(keyText)) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:230: space before tab in indent.
++ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:232: space before tab in indent.
++ 				continue;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:233: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:234: space before tab in indent.
++ 			if (valueType === "string") {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:238: space before tab in indent.
++ 				const encoded = JSON.stringify(value);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:239: space before tab in indent.
++ 				if (encoded === undefined || !append(encoded)) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:240: space before tab in indent.
++ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:242: space before tab in indent.
++ 					if (nodesVisited + obj.length > maxNodes) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:243: space before tab in indent.
++ 						return fail("node-limit", "快照数组长度超出节点预算");
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:244: space before tab in indent.
++ 					}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:248: space before tab in indent.
++ 					if (!append("[")) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:249: space before tab in indent.
++ 						return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:250: space before tab in indent.
++ 					}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:252: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:253: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:254: space before tab in indent.
++ 				if (isPlainObject(obj)) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:275: space before tab in indent.
++ 					if (keys.length === 0) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:276: space before tab in indent.
++ 						if (!append("{}")) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:277: space before tab in indent.
++ 							return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:278: space before tab in indent.
++ 						}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:279: space before tab in indent.
++ 						continue;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:280: space before tab in indent.
++ 					}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:288: space before tab in indent.
++ 					if (!append("{")) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:289: space before tab in indent.
++ 						return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:290: space before tab in indent.
++ 					}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:292: space before tab in indent.
++ 	frontmatter: unknown,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:293: space before tab in indent.
++ 	options: BoundedSnapshotOptions = {},
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:308: space before tab in indent.
++ 		return {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:309: space before tab in indent.
++ 			ok: false,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:312: space before tab in indent.
++ 			canonical: null,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:315: space before tab in indent.
++ 			nodesVisited: 0,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:316: space before tab in indent.
++ 			maxDepthObserved: 0,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:317: space before tab in indent.
++ 		};
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:323: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:325: space before tab in indent.
++ 	allowedWriteKeys: ReadonlySet<string>;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:329: space before tab in indent.
++ 	validateCityResolution?: (alias: string, record: CityRecord) => string | null;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:330: space before tab in indent.
++ 	validateInTransaction: (fm: Record<string, unknown>) => string | null;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:333: space before tab in indent.
++ 		return cancelledResult(settings, []);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:334: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:335: space before tab in indent.
++ 	const notices: string[] = [];
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:349: space before tab in indent.
++ 	if (batchGuard) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:355: space before tab in indent.
++ 		if (preErr !== null) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:356: space before tab in indent.
++ 			return conflictResult(settings, notices, preErr);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:357: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:358: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:361: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:404: space before tab in indent.
++ 	const dateField = getFieldState(frontmatter, settings.dateKey);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:405: space before tab in indent.
++ 	const dateResolution = resolveNoteDate(file, frontmatter, settings);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:406: space before tab in indent.
++ 	if (!dateResolution) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:408: space before tab in indent.
++ 		resolution.kind === "conflict" ||
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:409: space before tab in indent.
++ 		deps.getSettingsVersion() !== snapshot.configVersion
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:410: space before tab in indent.
++ 	) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:419: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:420: space before tab in indent.
++ 	if (resolution.kind === "skipped") {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:421: space before tab in indent.
++ 		notices.push(`已跳过城市「${locationName}」：${resolution.reason}`);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:423: space before tab in indent.
++ 			locationName,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:424: space before tab in indent.
++ 			resolution.record,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:425: space before tab in indent.
++ 		);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:429: space before tab in indent.
++ 		if (cityErr !== null) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:430: space before tab in indent.
++ 			return conflictResult(settings, notices, cityErr);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:431: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:432: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:442: space before tab in indent.
++ 	const location = resolution.location;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:443: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:444: space before tab in indent.
++ 	const updated: string[] = [];
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:446: space before tab in indent.
++ 		return cancelledResult(settings, []);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:447: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:448: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:459: space before tab in indent.
++ 	if (aqiFetch) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:460: space before tab in indent.
++ 		try {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:461: space before tab in indent.
++ 			const airQuality = await fetchAirQuality(location, dateISO, { signal: token });
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:463: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:464: space before tab in indent.
++ 	if (batchGuard) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:465: space before tab in indent.
++ 		const preCommitErr = batchGuard.validatePreRequest();
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:469: space before tab in indent.
++ 		if (preCommitErr !== null) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:470: space before tab in indent.
++ 			return conflictResult(settings, notices, preCommitErr);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:471: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:473: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:474: space before tab in indent.
++ 			if (batchGuard) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:475: space before tab in indent.
++ 				const txErr = batchGuard.validateInTransaction(fm);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:479: space before tab in indent.
++ 				if (txErr !== null) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:480: space before tab in indent.
++ 					throw new NoteWriteConflict(txErr);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:481: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:483: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:485: space before tab in indent.
++ 	| { kind: "found"; location: CityLocation; record: CityRecord }
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:488: space before tab in indent.
++ 	| { kind: "cancelled" }
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:489: space before tab in indent.
++ 	| { kind: "skipped"; reason: string };
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:490: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:492: space before tab in indent.
++ 	if (token?.isCancelled()) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:493: space before tab in indent.
++ 		return { kind: "cancelled" };
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:494: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:516: space before tab in indent.
++ 	const cachedLocation = await deps.cacheLocation(name, location, configVersion, token);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:517: space before tab in indent.
++ 	if (token?.isCancelled()) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:518: space before tab in indent.
++ 		return { kind: "cancelled" };
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:520: space before tab in indent.
++ 	if (!cachedLocation) {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:521: space before tab in indent.
++ 		return { kind: "conflict" };
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:522: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:531: space before tab in indent.
++ 	return {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:532: space before tab in indent.
++ 		kind: "found",
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:537: space before tab in indent.
++ 	};
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:539: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:545: space before tab in indent.
++ 		assert.equal(res.reason, "unsafe-frontmatter");
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:546: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:614: space before tab in indent.
++ 	computeBatchEstimateSummary,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:615: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:616: space before tab in indent.
++ 	revalidateBatchRowPrecondition,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:624: space before tab in indent.
++ 		}),
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:625: space before tab in indent.
++ 	);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:764: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:765: space before tab in indent.
++ 	let peakActiveTasks = 0;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:766: space before tab in indent.
++ 	let peakPendingTimers = 0;
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:771: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:772: space before tab in indent.
++ 	try {
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:773: space before tab in indent.
++ 		const planStart = Date.now();
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:775: space before tab in indent.
++ 			`Expected bounded paginated preview DOM <= 200 nodes, got ${peakPreviewDomNodes}`,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:776: space before tab in indent.
++ 		);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:777: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:800: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:801: space before tab in indent.
++ 		const execStart = Date.now();
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:802: space before tab in indent.
++ 		const execPromise = plugin.executeBatchPlan(
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:804: space before tab in indent.
++ 						peakQueueConcurrency: requests.maxActive,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:805: space before tab in indent.
++ 						peakPreviewDomNodes,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:806: space before tab in indent.
++ 						peakProgressDomNodes,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:810: space before tab in indent.
++ 						httpRequestsExecuted: requests.calls.length,
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:811: space before tab in indent.
++ 						finalActiveTasks: plugin.getActiveTaskCount(),
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:812: space before tab in indent.
++ 						finalPendingTimers: clock.pendingTimers(),
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:831: space before tab in indent.
++ 	await tick();
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:832: space before tab in indent.
++ 	assert.equal(vault.frontmatter(f3.path)["天气"], undefined);
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:1117: space before tab in indent.
++ 		rootPlugin.onunload();
+docs/audit/evidence/p5-3/attempt-2/qa/rework-r1.diff:1118: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-2/qa/runtime-deps.txt:3: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-2/worker/p53-guard-probes-before.txt:23: trailing whitespace.
++  
+docs/audit/evidence/p5-3/attempt-2/worker/p53-guard-probes-before.txt:25: trailing whitespace.
++  
+docs/audit/evidence/p5-3/attempt-2/worker/p53-independent-qa-before.txt:22: trailing whitespace.
++  
+docs/audit/evidence/p5-3/attempt-2/worker/p53-independent-qa-before.txt:24: trailing whitespace.
++  
+docs/audit/evidence/p5-3/attempt-2/worker/runtime-deps.txt:3: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-2/worker/tests-regressions-before-fix.txt:483: trailing whitespace.
++  
+docs/audit/evidence/p5-3/attempt-2/worker/tests-regressions-before-fix.txt:485: trailing whitespace.
++  
+docs/audit/evidence/p5-3/attempt-3/qa/independent/build.mjs.diff:7: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/build.mjs.diff:14: space before tab in indent.
++ 	const name = (entry.split("/").pop() || entry).replace(/\.test\.ts$/, "");
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:10: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:11: space before tab in indent.
++ 	validateBatchCityResolution,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:27: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:28: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:30: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:31: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:32: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:41: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:43: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-guard-probes.test.ts.diff:43: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:12: space before tab in indent.
++ 	assessNoteAutoFillReadiness,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:13: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:14: space before tab in indent.
++ 	canonicalFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:18: space before tab in indent.
++ 	computeBatchEstimateSummary,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:19: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:20: space before tab in indent.
++ 	revalidateBatchRowFrontmatter,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:21: space before tab in indent.
++ 	revalidateBatchRowPrecondition,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:22: space before tab in indent.
++ 	validateBatchCityResolution,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:30: space before tab in indent.
++ 	SNAPSHOT_MAX_CHARS,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:31: space before tab in indent.
++ 	SNAPSHOT_MAX_DEPTH,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:33: space before tab in indent.
++ 	boundedValueDigest,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:34: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:35: space before tab in indent.
++ 	createBoundedValueSnapshot,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:51: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:52: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:54: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:55: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:56: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:65: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-independent-qa.test.ts.diff:67: space before tab in indent.
++ 	id: string;
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:12: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:13: space before tab in indent.
++ 	canonicalFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:17: space before tab in indent.
++ 	boundedValueDigest,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:18: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:30: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:31: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:32: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:33: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:34: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:41: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:43: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-resources-and-stress.test.ts.diff:43: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:10: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:11: space before tab in indent.
++ 	assessNoteAutoFillReadiness,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:15: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:16: space before tab in indent.
++ 	revalidateBatchRowPrecondition,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:17: space before tab in indent.
++ 	validateBatchCityResolution,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:25: space before tab in indent.
++ 	SNAPSHOT_MAX_CHARS,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:26: space before tab in indent.
++ 	SNAPSHOT_MAX_NODES,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:27: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:28: space before tab in indent.
++ 	createBoundedValueSnapshot,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:36: space before tab in indent.
++ 	CURRENT_PROVENANCE_SCHEMA,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:37: space before tab in indent.
++ 	PROVENANCE_WRITER,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:38: space before tab in indent.
++ 	PROVENANCE_WRITER_VERSION,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:46: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:47: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:48: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:49: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:50: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:57: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:59: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/independent/p53-rework1-adversarial.test.ts.diff:59: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/build.mjs.diff:7: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/build.mjs.diff:14: space before tab in indent.
++ 	const name = (entry.split("/").pop() || entry).replace(/\.test\.ts$/, "");
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:14: space before tab in indent.
++ 	ProvenancePreviewModal,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:15: space before tab in indent.
++ 	type ProvenancePreviewOptions,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:19: space before tab in indent.
++ 	isFieldProvenance,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:20: space before tab in indent.
++ 	ownershipOf,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:21: space before tab in indent.
++ 	readProvenance,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:25: space before tab in indent.
++ 	previewLegacyAdoption,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:26: space before tab in indent.
++ 	previewProvenanceRemoval,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:27: space before tab in indent.
++ 	removeProvenanceFields,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:33: space before tab in indent.
++ 	CURRENT_PROVENANCE_SCHEMA,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:34: space before tab in indent.
++ 	PROVENANCE_WRITER,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:35: space before tab in indent.
++ 	type CityLocation,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:36: space before tab in indent.
++ 	type ProvenanceNamespace,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:46: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:47: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:48: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:49: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:50: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/g4-e2e-corrected.test.ts.diff:55: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:14: space before tab in indent.
++ 	fillNote,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:15: space before tab in indent.
++ 	autoUpdateWeatherNote,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:16: space before tab in indent.
++ 	type FillDeps,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:20: space before tab in indent.
++ 	adoptLegacyFields,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:21: space before tab in indent.
++ 	migrateNoteProvenance,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:23: space before tab in indent.
++ 	removeProvenanceFields,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:24: space before tab in indent.
++ 	rollbackProvenanceFields,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:25: space before tab in indent.
++ 	writeMigrationTransaction,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:29: space before tab in indent.
++ 	TaskCancelledError,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:30: space before tab in indent.
++ 	TaskLifecycleManager,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:31: space before tab in indent.
++ 	createTaskToken,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:32: space before tab in indent.
++ 	isCancelledError,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:36: space before tab in indent.
++ 	RequestQueue,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:37: space before tab in indent.
++ 	RequestQueueError,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:38: space before tab in indent.
++ 	configureRequestQueue,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:39: space before tab in indent.
++ 	defaultRequestQueue,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:40: space before tab in indent.
++ 	resetRequestQueue,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:44: space before tab in indent.
++ 	OpenMeteoError,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:45: space before tab in indent.
++ 	fetchAirQuality,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:46: space before tab in indent.
++ 	fetchWeather,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:47: space before tab in indent.
++ 	geocodeCity,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:67: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:68: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:70: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:71: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:72: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:77: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:79: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p51-independent-qa.test.ts.diff:79: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:20: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:21: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:22: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:23: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:24: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:29: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:31: space before tab in indent.
++ 	loadData: () => Promise<unknown>;
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:14: space before tab in indent.
++ 	AUTO_FILL_MIN_ABSOLUTE_DEADLINE_MS,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:15: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:17: space before tab in indent.
++ 	clampAutoFillQuietWindowMs,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:18: space before tab in indent.
++ 	computeAutoFillAbsoluteDeadlineMs,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:19: space before tab in indent.
++ 	describeAutoFillSkipReason,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:31: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:32: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:34: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:35: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:36: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:41: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/qa/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:43: space before tab in indent.
++ 	loadData: () => Promise<unknown>;
+docs/audit/evidence/p5-3/attempt-3/qa/runtime-deps.txt:3: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-3/worker/independent/build.mjs.diff:7: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/build.mjs.diff:14: space before tab in indent.
++ 	const name = (entry.split("/").pop() || entry).replace(/\.test\.ts$/, "");
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:10: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:11: space before tab in indent.
++ 	validateBatchCityResolution,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:27: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:28: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:30: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:31: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:32: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:41: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:43: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-guard-probes.test.ts.diff:43: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:12: space before tab in indent.
++ 	assessNoteAutoFillReadiness,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:13: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:14: space before tab in indent.
++ 	canonicalFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:18: space before tab in indent.
++ 	computeBatchEstimateSummary,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:19: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:20: space before tab in indent.
++ 	revalidateBatchRowFrontmatter,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:21: space before tab in indent.
++ 	revalidateBatchRowPrecondition,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:22: space before tab in indent.
++ 	validateBatchCityResolution,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:30: space before tab in indent.
++ 	SNAPSHOT_MAX_CHARS,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:31: space before tab in indent.
++ 	SNAPSHOT_MAX_DEPTH,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:33: space before tab in indent.
++ 	boundedValueDigest,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:34: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:35: space before tab in indent.
++ 	createBoundedValueSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:51: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:52: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:54: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:55: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:56: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:65: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-independent-qa.test.ts.diff:67: space before tab in indent.
++ 	id: string;
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:12: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:13: space before tab in indent.
++ 	canonicalFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:17: space before tab in indent.
++ 	boundedValueDigest,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:18: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:30: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:31: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:32: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:33: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:34: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:41: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:43: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-resources-and-stress.test.ts.diff:43: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:10: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:11: space before tab in indent.
++ 	assessNoteAutoFillReadiness,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:15: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:16: space before tab in indent.
++ 	revalidateBatchRowPrecondition,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:17: space before tab in indent.
++ 	validateBatchCityResolution,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:25: space before tab in indent.
++ 	SNAPSHOT_MAX_CHARS,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:26: space before tab in indent.
++ 	SNAPSHOT_MAX_NODES,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:27: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:28: space before tab in indent.
++ 	createBoundedValueSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:36: space before tab in indent.
++ 	CURRENT_PROVENANCE_SCHEMA,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:37: space before tab in indent.
++ 	PROVENANCE_WRITER,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:38: space before tab in indent.
++ 	PROVENANCE_WRITER_VERSION,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:46: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:47: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:48: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:49: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:50: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:57: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:59: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/independent/p53-rework1-adversarial.test.ts.diff:59: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/build.mjs.diff:7: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/build.mjs.diff:14: space before tab in indent.
++ 	const name = (entry.split("/").pop() || entry).replace(/\.test\.ts$/, "");
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:14: space before tab in indent.
++ 	ProvenancePreviewModal,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:15: space before tab in indent.
++ 	type ProvenancePreviewOptions,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:19: space before tab in indent.
++ 	isFieldProvenance,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:20: space before tab in indent.
++ 	ownershipOf,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:21: space before tab in indent.
++ 	readProvenance,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:25: space before tab in indent.
++ 	previewLegacyAdoption,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:26: space before tab in indent.
++ 	previewProvenanceRemoval,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:27: space before tab in indent.
++ 	removeProvenanceFields,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:33: space before tab in indent.
++ 	CURRENT_PROVENANCE_SCHEMA,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:34: space before tab in indent.
++ 	PROVENANCE_WRITER,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:35: space before tab in indent.
++ 	type CityLocation,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:36: space before tab in indent.
++ 	type ProvenanceNamespace,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:39: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:45: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:46: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:47: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:48: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:49: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/g4-e2e-corrected.test.ts.diff:54: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:14: space before tab in indent.
++ 	fillNote,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:15: space before tab in indent.
++ 	autoUpdateWeatherNote,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:16: space before tab in indent.
++ 	type FillDeps,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:20: space before tab in indent.
++ 	adoptLegacyFields,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:21: space before tab in indent.
++ 	migrateNoteProvenance,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:23: space before tab in indent.
++ 	removeProvenanceFields,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:24: space before tab in indent.
++ 	rollbackProvenanceFields,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:25: space before tab in indent.
++ 	writeMigrationTransaction,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:29: space before tab in indent.
++ 	TaskCancelledError,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:30: space before tab in indent.
++ 	TaskLifecycleManager,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:31: space before tab in indent.
++ 	createTaskToken,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:32: space before tab in indent.
++ 	isCancelledError,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:36: space before tab in indent.
++ 	RequestQueue,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:37: space before tab in indent.
++ 	RequestQueueError,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:38: space before tab in indent.
++ 	configureRequestQueue,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:39: space before tab in indent.
++ 	defaultRequestQueue,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:40: space before tab in indent.
++ 	resetRequestQueue,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:44: space before tab in indent.
++ 	OpenMeteoError,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:45: space before tab in indent.
++ 	fetchAirQuality,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:46: space before tab in indent.
++ 	fetchWeather,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:47: space before tab in indent.
++ 	geocodeCity,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:60: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:66: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:67: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:69: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:70: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:71: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:76: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:78: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p51-independent-qa.test.ts.diff:78: new blank line at EOF.
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:20: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:21: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:22: space before tab in indent.
++ 	airQualityResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:23: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:24: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:29: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-edge-probes-p53-adapted.test.ts.diff:31: space before tab in indent.
++ 	loadData: () => Promise<unknown>;
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:14: space before tab in indent.
++ 	AUTO_FILL_MIN_ABSOLUTE_DEADLINE_MS,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:15: space before tab in indent.
++ 	AutoFillReadinessCoordinator,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:17: space before tab in indent.
++ 	clampAutoFillQuietWindowMs,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:18: space before tab in indent.
++ 	computeAutoFillAbsoluteDeadlineMs,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:19: space before tab in indent.
++ 	describeAutoFillSkipReason,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:31: space before tab in indent.
++ 	SHANGHAI,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:32: space before tab in indent.
++ 	TestRequests,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:34: space before tab in indent.
++ 	startDateOf,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:35: space before tab in indent.
++ 	testSettings,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:36: space before tab in indent.
++ 	weatherResponse,
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:41: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/prior-suites/p52-independent-qa-p53-adapted.test.ts.diff:43: space before tab in indent.
++ 	loadData: () => Promise<unknown>;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:7: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:21: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:23: space before tab in indent.
++ 	createBoundedValueSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:27: space before tab in indent.
++ 	isFieldBlank,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:29: space before tab in indent.
++ 	unsubscribeCancel: () => void;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:31: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:46: space before tab in indent.
++ 	if (typeof delayMs !== "number" || !Number.isFinite(delayMs)) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:48: space before tab in indent.
++ 	if (file.extension !== "md") {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:49: space before tab in indent.
++ 		return { status: "not-ready", reason: "not-markdown" };
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:50: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:53: space before tab in indent.
++ 		return { status: "not-ready", reason: "missing-frontmatter" };
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:54: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:61: space before tab in indent.
++ 		return { status: "not-ready", reason: "unsafe-frontmatter" };
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:62: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:97: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:98: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:155: space before tab in indent.
++ 		if (
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:163: space before tab in indent.
++ 		) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:166: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:170: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:203: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:252: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:287: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:288: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:290: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:309: space before tab in indent.
++ 		return {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:314: space before tab in indent.
++ 			dateISO,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:315: space before tab in indent.
++ 			dateSource,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:316: space before tab in indent.
++ 			locationName,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:317: space before tab in indent.
++ 			locationSource,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:322: space before tab in indent.
++ 		};
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:325: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:338: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:341: space before tab in indent.
++ 			return;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:342: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:343: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:374: space before tab in indent.
++ 		const isFirstEvent = !entry.hasSeenMetadataChanged;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:375: space before tab in indent.
++ 		const factsChanged =
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:376: space before tab in indent.
++ 			isFirstEvent ||
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:378: space before tab in indent.
++ 			return;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:379: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:380: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:420: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:423: space before tab in indent.
++ 			entry.lastFrontmatterCanonical = null;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:424: space before tab in indent.
++ 			entry.lastRelevantChangeAt = now;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:425: space before tab in indent.
++ 			entry.lastStatus = latestAssessment.status;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:432: space before tab in indent.
++ 	boundedValueDigest,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:433: space before tab in indent.
++ 	createBoundedFrontmatterSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:439: space before tab in indent.
++ 	cityIdentityKey,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:440: space before tab in indent.
++ 	resolveCachedCityRecord,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:442: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:444: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:448: space before tab in indent.
++ 	return Object.prototype.hasOwnProperty.call(target, key);
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:450: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:460: space before tab in indent.
++ 	if (typeof globalThis.setTimeout === "function") {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:461: space before tab in indent.
++ 		return new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:463: space before tab in indent.
++ 	return { weatherAvailable, aqiAvailable };
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:465: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:508: space before tab in indent.
++ 	frontmatter: Record<string, unknown>,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:509: space before tab in indent.
++ 	key: string,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:521: space before tab in indent.
++ 	const digestRes = boundedValueDigest(raw);
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:522: space before tab in indent.
++ 	if (!digestRes.ok || digestRes.digest === null) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:523: space before tab in indent.
++ 		return null;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:525: space before tab in indent.
++ 		});
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:526: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:527: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:550: space before tab in indent.
++ 	if (rawFrontmatter !== undefined) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:555: space before tab in indent.
++ 			return makeNonEligibleRow({
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:556: space before tab in indent.
++ 				rowId,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:557: space before tab in indent.
++ 				file,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:559: space before tab in indent.
++ 				dateSource: "filename",
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:560: space before tab in indent.
++ 			});
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:561: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:564: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:568: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:569: space before tab in indent.
++ 	if (isFileBusy?.(file)) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:570: space before tab in indent.
++ 		return makeNonEligibleRow({
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:572: space before tab in indent.
++ 		});
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:573: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:574: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:669: space before tab in indent.
++ 			return makeNonEligibleRow({
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:670: space before tab in indent.
++ 				rowId,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:671: space before tab in indent.
++ 				file,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:672: space before tab in indent.
++ 				disposition: "conflict",
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:679: space before tab in indent.
++ 			});
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:680: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:687: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:716: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:731: space before tab in indent.
++ 			return makeNonEligibleRow({
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:732: space before tab in indent.
++ 				rowId,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:733: space before tab in indent.
++ 				file,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:734: space before tab in indent.
++ 				disposition: "conflict",
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:741: space before tab in indent.
++ 			});
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:742: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:778: space before tab in indent.
++ 			return makeNonEligibleRow({
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:779: space before tab in indent.
++ 				rowId,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:780: space before tab in indent.
++ 				file,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:789: space before tab in indent.
++ 				dateISO,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:790: space before tab in indent.
++ 				dateSource,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:791: space before tab in indent.
++ 			});
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:792: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:819: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:820: space before tab in indent.
++ 	// 8. 地点事实与只读缓存查询。
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:821: space before tab in indent.
++ 	let locationName: string;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:823: space before tab in indent.
++ 			willWriteProvenance,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:824: space before tab in indent.
++ 		},
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:825: space before tab in indent.
++ 	};
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:838: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:841: space before tab in indent.
++ 	config: BatchConfigSnapshot,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:842: space before tab in indent.
++ 	precondition: BatchRowPrecondition,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:861: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:898: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:909: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:925: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:927: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:959: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:966: space before tab in indent.
++ 	maxDepthObserved: number;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:968: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:994: space before tab in indent.
++ 	| { kind: "array-sep" }
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:995: space before tab in indent.
++ 	| { kind: "array-end"; obj: object }
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:996: space before tab in indent.
++ 	| { kind: "object-key"; key: string }
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:999: space before tab in indent.
++ 	| { kind: "object-sep" }
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1000: space before tab in indent.
++ 	| { kind: "object-end"; obj: object };
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1001: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1008: space before tab in indent.
++ 	if (typeof value !== "object" || value === null || Array.isArray(value)) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1009: space before tab in indent.
++ 		return false;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1016: space before tab in indent.
++ 	root: unknown,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1022: space before tab in indent.
++ 	const maxDepth = clampPositiveInt(options.maxDepth, SNAPSHOT_MAX_DEPTH);
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1023: space before tab in indent.
++ 	const maxNodes = clampPositiveInt(options.maxNodes, SNAPSHOT_MAX_NODES);
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1024: space before tab in indent.
++ 	const maxChars = clampPositiveInt(options.maxChars, SNAPSHOT_MAX_CHARS);
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1026: space before tab in indent.
++ 	let charCount = 0;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1027: space before tab in indent.
++ 	let nodesVisited = 0;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1028: space before tab in indent.
++ 	let maxDepthObserved = 0;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1034: space before tab in indent.
++ 	const ancestors = new Set<object>();
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1050: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1051: space before tab in indent.
++ 	const fail = (
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1052: space before tab in indent.
++ 		status: Exclude<BoundedSnapshotStatus, "ok">,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1053: space before tab in indent.
++ 		reason: string,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1056: space before tab in indent.
++ 		ancestors.clear();
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1059: space before tab in indent.
++ 		return {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1060: space before tab in indent.
++ 			ok: false,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1061: space before tab in indent.
++ 			status,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1063: space before tab in indent.
++ 			reason,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1064: space before tab in indent.
++ 			nodesVisited,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1065: space before tab in indent.
++ 			maxDepthObserved,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1068: space before tab in indent.
++ 		};
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1069: space before tab in indent.
++ 	};
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1070: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1072: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1073: space before tab in indent.
++ 				continue;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1074: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1086: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1089: space before tab in indent.
++ 			nodesVisited += 1;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1090: space before tab in indent.
++ 			if (nodesVisited > maxNodes) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1091: space before tab in indent.
++ 				return fail("node-limit", "快照遍历节点数超出预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1093: space before tab in indent.
++ 				if (!append("__undefined__")) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1094: space before tab in indent.
++ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1095: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1097: space before tab in indent.
++ 				continue;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1098: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1099: space before tab in indent.
++ 			if (value === null) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1100: space before tab in indent.
++ 				if (!append("null")) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1101: space before tab in indent.
++ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1102: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1104: space before tab in indent.
++ 				continue;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1105: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1106: space before tab in indent.
++ 			const valueType = typeof value;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1108: space before tab in indent.
++ 				if (!append(value ? "true" : "false")) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1109: space before tab in indent.
++ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1110: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1112: space before tab in indent.
++ 				continue;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1113: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1114: space before tab in indent.
++ 			if (valueType === "string") {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1116: space before tab in indent.
++ 				if (encoded === undefined || !append(encoded)) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1117: space before tab in indent.
++ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1118: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1120: space before tab in indent.
++ 				continue;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1121: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1122: space before tab in indent.
++ 			if (valueType === "number") {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1124: space before tab in indent.
++ 				if (!append(JSON.stringify(normalized))) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1125: space before tab in indent.
++ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1126: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1128: space before tab in indent.
++ 				continue;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1129: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1130: space before tab in indent.
++ 			if (
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1132: space before tab in indent.
++ 				if (!append(JSON.stringify(value.toISOString()))) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1133: space before tab in indent.
++ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1134: space before tab in indent.
++ 				}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1136: space before tab in indent.
++ 				continue;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1137: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1138: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1140: space before tab in indent.
++ 						if (!append("[]")) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1141: space before tab in indent.
++ 							return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1142: space before tab in indent.
++ 						}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1144: space before tab in indent.
++ 						continue;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1145: space before tab in indent.
++ 					}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1146: space before tab in indent.
++ 					if (depth >= maxDepth) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1148: space before tab in indent.
++ 					if (!append("[")) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1149: space before tab in indent.
++ 						return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1150: space before tab in indent.
++ 					}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1153: space before tab in indent.
++ 					ancestors.add(obj);
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1154: space before tab in indent.
++ 					stack.push({ kind: "array-end", obj });
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1155: space before tab in indent.
++ 					for (let i = obj.length - 1; i >= 0; i--) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1161: space before tab in indent.
++ 						if (!Object.prototype.hasOwnProperty.call(obj, i)) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1169: space before tab in indent.
++ 						} else {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1177: space before tab in indent.
++ 						}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1178: space before tab in indent.
++ 						if (i > 0) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1179: space before tab in indent.
++ 							stack.push({ kind: "array-sep" });
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1181: space before tab in indent.
++ 						if (!append("{}")) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1182: space before tab in indent.
++ 							return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1183: space before tab in indent.
++ 						}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1185: space before tab in indent.
++ 						continue;
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1186: space before tab in indent.
++ 					}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1187: space before tab in indent.
++ 					keys.sort();
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1188: space before tab in indent.
++ 					if (!append("{")) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1189: space before tab in indent.
++ 						return fail("size-limit", "快照序列化输出超出最大字符预算");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1190: space before tab in indent.
++ 					}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1196: space before tab in indent.
++ 					ancestors.add(obj);
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1197: space before tab in indent.
++ 					stack.push({ kind: "object-end", obj });
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1198: space before tab in indent.
++ 					for (let i = keys.length - 1; i >= 0; i--) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1199: space before tab in indent.
++ 						const key = keys[i];
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1203: space before tab in indent.
++ 						stack.push({
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1204: space before tab in indent.
++ 							kind: "value",
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1205: space before tab in indent.
++ 							value: obj[key],
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1206: space before tab in indent.
++ 							depth: depth + 1,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1217: space before tab in indent.
++ 						});
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1221: space before tab in indent.
++ 						stack.push({ kind: "object-key", key });
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1222: space before tab in indent.
++ 						if (i > 0) {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1223: space before tab in indent.
++ 							stack.push({ kind: "object-sep" });
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1225: space before tab in indent.
++ 			canonical: parts.join(""),
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1226: space before tab in indent.
++ 			nodesVisited,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1227: space before tab in indent.
++ 			maxDepthObserved,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1230: space before tab in indent.
++ 		};
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1231: space before tab in indent.
++ 	} catch {
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1232: space before tab in indent.
++ 		return fail("unsupported-value", "快照读取值时发生异常");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1234: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1236: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1267: space before tab in indent.
++ 	return createBoundedValueSnapshot(frontmatter, options);
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1269: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1426: space before tab in indent.
++ 	AUTO_FILL_MAX_ABSOLUTE_DEADLINE_MS,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1427: space before tab in indent.
++ 	AUTO_FILL_MIN_ABSOLUTE_DEADLINE_MS,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1429: space before tab in indent.
++ 	assert.equal(createBoundedValueSnapshot("abc", { maxChars: 5 }).ok, true);
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1430: space before tab in indent.
++ 	assert.equal(createBoundedValueSnapshot("abcd", { maxChars: 5 }).status, "size-limit");
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1679: space before tab in indent.
++ 	computeBatchEstimateSummary,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1680: space before tab in indent.
++ 	planBatchFill,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1682: space before tab in indent.
++ 	revalidateBatchRowPrecondition,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1683: space before tab in indent.
++ 	validateBatchCityResolution,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1693: space before tab in indent.
++ 		null,
+docs/audit/evidence/p5-3/attempt-3/worker/rework-r2.diff:1694: space before tab in indent.
++ 	);
+docs/audit/evidence/p5-3/attempt-3/worker/runtime-deps.txt:3: new blank line at EOF.
+docs/audit/evidence/p5-3/qa/independent/p53-guard-probes-la.txt:23: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/independent/p53-guard-probes-la.txt:25: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/independent/p53-guard-probes.txt:23: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/independent/p53-guard-probes.txt:25: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/independent/p53-independent-qa-la.txt:22: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/independent/p53-independent-qa-la.txt:24: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/independent/p53-independent-qa.txt:22: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/independent/p53-independent-qa.txt:24: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/independent/root-m3-recheck.txt:19: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/independent/root-m3-recheck.txt:21: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/modified.diff:14: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:15: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:31: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:33: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:43: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:45: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:56: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:58: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:69: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:91: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:93: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:107: space before tab in indent.
++ 	isFieldBlank,
+docs/audit/evidence/p5-3/qa/modified.diff:108: space before tab in indent.
++ 	parseDateValue,
+docs/audit/evidence/p5-3/qa/modified.diff:110: space before tab in indent.
++ 	return typeof value === "string" && UNRESOLVED_TEMPLATE_PATTERN.test(value);
+docs/audit/evidence/p5-3/qa/modified.diff:112: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:159: space before tab in indent.
++ 	frontmatter: unknown,
+docs/audit/evidence/p5-3/qa/modified.diff:167: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:169: space before tab in indent.
++ 	settings: PluginSettings,
+docs/audit/evidence/p5-3/qa/modified.diff:170: space before tab in indent.
++ 	folder: string,
+docs/audit/evidence/p5-3/qa/modified.diff:205: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:208: space before tab in indent.
++ 	if (!cache || !isPlainObject(cache.frontmatter)) {
+docs/audit/evidence/p5-3/qa/modified.diff:209: space before tab in indent.
++ 		return { status: "not-ready", reason: "missing-frontmatter" };
+docs/audit/evidence/p5-3/qa/modified.diff:210: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:215: space before tab in indent.
++ 	const frontmatter = cache.frontmatter;
+docs/audit/evidence/p5-3/qa/modified.diff:216: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:217: space before tab in indent.
++ 	// 1. 日期事实：若 dateKey 非空，必须本身合法且不含模板标记，绝不静默回退文件名。
+docs/audit/evidence/p5-3/qa/modified.diff:219: space before tab in indent.
++ 			return "无法确定有效地点，跳过自动填充，请手动重试";
+docs/audit/evidence/p5-3/qa/modified.diff:220: space before tab in indent.
++ 		case "invalid-provenance":
+docs/audit/evidence/p5-3/qa/modified.diff:221: space before tab in indent.
++ 			return "来源命名空间不可用或与现有结构冲突，跳过自动填充";
+docs/audit/evidence/p5-3/qa/modified.diff:224: space before tab in indent.
++ 		case "readiness-unstable-timeout":
+docs/audit/evidence/p5-3/qa/modified.diff:225: space before tab in indent.
++ 			return "元数据在超时上限内未稳定，跳过自动填充，请手动重试";
+docs/audit/evidence/p5-3/qa/modified.diff:226: space before tab in indent.
++ 		case "already-filled":
+docs/audit/evidence/p5-3/qa/modified.diff:228: space before tab in indent.
++ 			return;
+docs/audit/evidence/p5-3/qa/modified.diff:229: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:230: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:234: space before tab in indent.
++ 		const assessment = assessNoteAutoFillReadiness(
+docs/audit/evidence/p5-3/qa/modified.diff:235: space before tab in indent.
++ 			file,
+docs/audit/evidence/p5-3/qa/modified.diff:236: space before tab in indent.
++ 			cache,
+docs/audit/evidence/p5-3/qa/modified.diff:238: space before tab in indent.
++ 		);
+docs/audit/evidence/p5-3/qa/modified.diff:239: space before tab in indent.
++ 		const isFirstEvent = !entry.hasSeenMetadataChanged;
+docs/audit/evidence/p5-3/qa/modified.diff:240: space before tab in indent.
++ 		const factsChanged =
+docs/audit/evidence/p5-3/qa/modified.diff:246: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:247: space before tab in indent.
++ 		entry.hasSeenMetadataChanged = true;
+docs/audit/evidence/p5-3/qa/modified.diff:248: space before tab in indent.
++ 		entry.lastStatus = assessment.status;
+docs/audit/evidence/p5-3/qa/modified.diff:250: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:251: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:252: space before tab in indent.
++ 		const latestCache = this.deps.app.metadataCache.getFileCache(entry.file);
+docs/audit/evidence/p5-3/qa/modified.diff:255: space before tab in indent.
++ 			latestCache?.frontmatter,
+docs/audit/evidence/p5-3/qa/modified.diff:256: space before tab in indent.
++ 		);
+docs/audit/evidence/p5-3/qa/modified.diff:258: space before tab in indent.
++ 		const latestAssessment = assessNoteAutoFillReadiness(
+docs/audit/evidence/p5-3/qa/modified.diff:259: space before tab in indent.
++ 			entry.file,
+docs/audit/evidence/p5-3/qa/modified.diff:260: space before tab in indent.
++ 			latestCache,
+docs/audit/evidence/p5-3/qa/modified.diff:261: space before tab in indent.
++ 			this.deps.getSettings(),
+docs/audit/evidence/p5-3/qa/modified.diff:262: space before tab in indent.
++ 		);
+docs/audit/evidence/p5-3/qa/modified.diff:263: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:277: space before tab in indent.
++ 		// 捕获隐式原地/嵌套突变（未触发 changed 事件但最新缓存已改变）。
+docs/audit/evidence/p5-3/qa/modified.diff:283: space before tab in indent.
++ 			entry.lastFrontmatterCanonical = latestCanonical;
+docs/audit/evidence/p5-3/qa/modified.diff:284: space before tab in indent.
++ 			entry.lastRelevantChangeAt = now;
+docs/audit/evidence/p5-3/qa/modified.diff:285: space before tab in indent.
++ 			entry.lastStatus = latestAssessment.status;
+docs/audit/evidence/p5-3/qa/modified.diff:291: space before tab in indent.
++ 	isCancelledError,
+docs/audit/evidence/p5-3/qa/modified.diff:299: space before tab in indent.
++ 	assertValidSettings,
+docs/audit/evidence/p5-3/qa/modified.diff:300: space before tab in indent.
++ 	isForbiddenObjectKey,
+docs/audit/evidence/p5-3/qa/modified.diff:302: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:311: space before tab in indent.
++ 	app: App;
+docs/audit/evidence/p5-3/qa/modified.diff:312: space before tab in indent.
++ 	settings: PluginSettings;
+docs/audit/evidence/p5-3/qa/modified.diff:314: space before tab in indent.
++ 	hash?: HashText;
+docs/audit/evidence/p5-3/qa/modified.diff:315: space before tab in indent.
++ 	/** 接受响应时的 UTC ISO 时钟；默认使用 window.moment。 */
+docs/audit/evidence/p5-3/qa/modified.diff:316: space before tab in indent.
++ 	now?: () => string;
+docs/audit/evidence/p5-3/qa/modified.diff:320: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:324: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:333: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:337: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:340: space before tab in indent.
++ 	file: TFile,
+docs/audit/evidence/p5-3/qa/modified.diff:341: space before tab in indent.
++ 	force: boolean,
+docs/audit/evidence/p5-3/qa/modified.diff:345: space before tab in indent.
++ 	assertValidSettings(settings);
+docs/audit/evidence/p5-3/qa/modified.diff:346: space before tab in indent.
++ 	if (token?.isCancelled()) {
+docs/audit/evidence/p5-3/qa/modified.diff:347: space before tab in indent.
++ 		return cancelledResult(settings, []);
+docs/audit/evidence/p5-3/qa/modified.diff:348: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:356: space before tab in indent.
++ 	const hash = deps.hash ?? sha256Hex;
+docs/audit/evidence/p5-3/qa/modified.diff:357: space before tab in indent.
++ 	const now = deps.now ?? (() => window.moment().toISOString());
+docs/audit/evidence/p5-3/qa/modified.diff:358: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:360: space before tab in indent.
++ 		);
+docs/audit/evidence/p5-3/qa/modified.diff:361: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:362: space before tab in indent.
++ 	const dateISO = dateResolution;
+docs/audit/evidence/p5-3/qa/modified.diff:364: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:365: space before tab in indent.
++ 	// 城市未知时也能确定：超出天气和空气质量共同外界限的日期既无法取数，
+docs/audit/evidence/p5-3/qa/modified.diff:366: space before tab in indent.
++ 	// 也不应为了补写默认地点而先提交地理编码。地点级范围仍由各接口独立判定。
+docs/audit/evidence/p5-3/qa/modified.diff:368: space before tab in indent.
++ 				`来源属性「${settings.provenanceKey}」${read.reason}`,
+docs/audit/evidence/p5-3/qa/modified.diff:369: space before tab in indent.
++ 			);
+docs/audit/evidence/p5-3/qa/modified.diff:370: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:382: space before tab in indent.
++ 		provenanceSnapshot = {
+docs/audit/evidence/p5-3/qa/modified.diff:383: space before tab in indent.
++ 			read,
+docs/audit/evidence/p5-3/qa/modified.diff:388: space before tab in indent.
++ 		};
+docs/audit/evidence/p5-3/qa/modified.diff:389: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:390: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:392: space before tab in indent.
++ 		notices.push(`已跳过城市「${locationName}」：${resolution.reason}`);
+docs/audit/evidence/p5-3/qa/modified.diff:393: space before tab in indent.
++ 		return skippedResult(settings, notices, resolution.reason);
+docs/audit/evidence/p5-3/qa/modified.diff:394: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:404: space before tab in indent.
++ 	const location = resolution.location;
+docs/audit/evidence/p5-3/qa/modified.diff:405: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:406: space before tab in indent.
++ 	const updated: string[] = [];
+docs/audit/evidence/p5-3/qa/modified.diff:408: space before tab in indent.
++ 	if (deps.getSettingsVersion() !== snapshot.configVersion) {
+docs/audit/evidence/p5-3/qa/modified.diff:409: space before tab in indent.
++ 		return conflictResult(settings, notices, "插件设置在请求期间已变化，未写入");
+docs/audit/evidence/p5-3/qa/modified.diff:410: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:417: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:418: space before tab in indent.
++ 	const fields: Record<string, FieldResult> = buildFields(settings, {
+docs/audit/evidence/p5-3/qa/modified.diff:419: space before tab in indent.
++ 		location: plan.location
+docs/audit/evidence/p5-3/qa/modified.diff:421: space before tab in indent.
++ 			if (deps.getSettingsVersion() !== snapshot.configVersion) {
+docs/audit/evidence/p5-3/qa/modified.diff:422: space before tab in indent.
++ 				throw new NoteWriteConflict("插件设置在请求期间已变化，未写入");
+docs/audit/evidence/p5-3/qa/modified.diff:423: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/qa/modified.diff:430: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:431: space before tab in indent.
++ 			const currentDate = getFieldState(fm, settings.dateKey);
+docs/audit/evidence/p5-3/qa/modified.diff:432: space before tab in indent.
++ 			const currentLocation = getFieldState(fm, settings.locationKey);
+docs/audit/evidence/p5-3/qa/modified.diff:434: space before tab in indent.
++ 			if (!sameFieldState(currentLocation, snapshot.locationField)) {
+docs/audit/evidence/p5-3/qa/modified.diff:435: space before tab in indent.
++ 				throw new NoteWriteConflict("笔记地点属性在请求期间被修改，未写入");
+docs/audit/evidence/p5-3/qa/modified.diff:436: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/qa/modified.diff:448: space before tab in indent.
++ 				);
+docs/audit/evidence/p5-3/qa/modified.diff:458: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/qa/modified.diff:459: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:460: space before tab in indent.
++ 			if (plan.location) {
+docs/audit/evidence/p5-3/qa/modified.diff:464: space before tab in indent.
++ 				fm[plan.location.key] = plan.location.value;
+docs/audit/evidence/p5-3/qa/modified.diff:465: space before tab in indent.
++ 				updated.push(plan.location.key);
+docs/audit/evidence/p5-3/qa/modified.diff:466: space before tab in indent.
++ 				fields[plan.location.key] = createFieldResult(plan.location.key, "written");
+docs/audit/evidence/p5-3/qa/modified.diff:467: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/qa/modified.diff:468: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:469: space before tab in indent.
++ 			if (plan.weather) {
+docs/audit/evidence/p5-3/qa/modified.diff:473: space before tab in indent.
++ 				const current = getFieldState(fm, plan.weather.key);
+docs/audit/evidence/p5-3/qa/modified.diff:474: space before tab in indent.
++ 				if (!isTextValueWritable(current, plan.weather.original, force)) {
+docs/audit/evidence/p5-3/qa/modified.diff:475: space before tab in indent.
++ 					fields[plan.weather.key] = createFieldResult(
+docs/audit/evidence/p5-3/qa/modified.diff:477: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/qa/modified.diff:478: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:479: space before tab in indent.
++ 			if (plan.aqi) {
+docs/audit/evidence/p5-3/qa/modified.diff:483: space before tab in indent.
++ 				const current = getFieldState(fm, plan.aqi.key);
+docs/audit/evidence/p5-3/qa/modified.diff:484: space before tab in indent.
++ 				if (!isTextValueWritable(current, plan.aqi.original, force)) {
+docs/audit/evidence/p5-3/qa/modified.diff:485: space before tab in indent.
++ 					fields[plan.aqi.key] = createFieldResult(
+docs/audit/evidence/p5-3/qa/modified.diff:487: space before tab in indent.
++ 				(writtenWeatherRecord !== undefined ||
+docs/audit/evidence/p5-3/qa/modified.diff:488: space before tab in indent.
++ 					writtenAqiRecord !== undefined)
+docs/audit/evidence/p5-3/qa/modified.diff:489: space before tab in indent.
++ 			) {
+docs/audit/evidence/p5-3/qa/modified.diff:493: space before tab in indent.
++ 				const base =
+docs/audit/evidence/p5-3/qa/modified.diff:494: space before tab in indent.
++ 					provenanceSnapshot?.read.kind === "plugin"
+docs/audit/evidence/p5-3/qa/modified.diff:495: space before tab in indent.
++ 						? provenanceSnapshot.read.namespace
+docs/audit/evidence/p5-3/qa/modified.diff:497: space before tab in indent.
++ 		dateField,
+docs/audit/evidence/p5-3/qa/modified.diff:498: space before tab in indent.
++ 		locationField,
+docs/audit/evidence/p5-3/qa/modified.diff:499: space before tab in indent.
++ 	};
+docs/audit/evidence/p5-3/qa/modified.diff:502: space before tab in indent.
++ 		frontmatter[settings.provenanceKey],
+docs/audit/evidence/p5-3/qa/modified.diff:503: space before tab in indent.
++ 	);
+docs/audit/evidence/p5-3/qa/modified.diff:511: space before tab in indent.
++ 	const snapshotIsCurrent = (): boolean => {
+docs/audit/evidence/p5-3/qa/modified.diff:512: space before tab in indent.
++ 		if (deps.getSettingsVersion() !== configVersion) {
+docs/audit/evidence/p5-3/qa/modified.diff:513: space before tab in indent.
++ 			return false;
+docs/audit/evidence/p5-3/qa/modified.diff:515: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:516: space before tab in indent.
++ 		const current =
+docs/audit/evidence/p5-3/qa/modified.diff:517: space before tab in indent.
++ 			app.metadataCache.getFileCache(file)?.frontmatter ?? {};
+docs/audit/evidence/p5-3/qa/modified.diff:519: space before tab in indent.
++ 		return (
+docs/audit/evidence/p5-3/qa/modified.diff:525: space before tab in indent.
++ 		);
+docs/audit/evidence/p5-3/qa/modified.diff:526: space before tab in indent.
++ 	};
+docs/audit/evidence/p5-3/qa/modified.diff:527: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:529: space before tab in indent.
++ 		) {
+docs/audit/evidence/p5-3/qa/modified.diff:530: space before tab in indent.
++ 			throw new NoteWriteConflict("笔记地点属性在请求期间被修改，未写入");
+docs/audit/evidence/p5-3/qa/modified.diff:531: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:533: space before tab in indent.
++ 		if (
+docs/audit/evidence/p5-3/qa/modified.diff:539: space before tab in indent.
++ 		) {
+docs/audit/evidence/p5-3/qa/modified.diff:540: space before tab in indent.
++ 			throw new NoteWriteConflict("来源属性在请求期间被修改，未写入");
+docs/audit/evidence/p5-3/qa/modified.diff:541: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:547: space before tab in indent.
++ 	| "archive-update"
+docs/audit/evidence/p5-3/qa/modified.diff:548: space before tab in indent.
++ 	| "auto-fill"
+docs/audit/evidence/p5-3/qa/modified.diff:549: space before tab in indent.
++ 	| "batch"
+docs/audit/evidence/p5-3/qa/modified.diff:552: space before tab in indent.
++ 	| "adopt-preview"
+docs/audit/evidence/p5-3/qa/modified.diff:553: space before tab in indent.
++ 	| "adopt-confirm"
+docs/audit/evidence/p5-3/qa/modified.diff:554: space before tab in indent.
++ 	| "rollback-preview"
+docs/audit/evidence/p5-3/qa/modified.diff:565: space before tab in indent.
++ 	autoUpdateWeatherNote,
+docs/audit/evidence/p5-3/qa/modified.diff:566: space before tab in indent.
++ 	fillNote,
+docs/audit/evidence/p5-3/qa/modified.diff:568: space before tab in indent.
++ 	toErrorMessage,
+docs/audit/evidence/p5-3/qa/modified.diff:582: space before tab in indent.
++ 	cityIdentityKey,
+docs/audit/evidence/p5-3/qa/modified.diff:583: space before tab in indent.
++ 	cityLocationFromRecord,
+docs/audit/evidence/p5-3/qa/modified.diff:587: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:610: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:612: space before tab in indent.
++ 	if (
+docs/audit/evidence/p5-3/qa/modified.diff:614: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:615: space before tab in indent.
++ 	/** 统一任务生命周期与基于 TFile 对象身份的文件锁（旧世代 finally 绝不解锁新世代）。 */
+docs/audit/evidence/p5-3/qa/modified.diff:616: space before tab in indent.
++ 	private readonly lifecycle = new TaskLifecycleManager();
+docs/audit/evidence/p5-3/qa/modified.diff:619: space before tab in indent.
++ 	private readonly previewGenerations = new WeakMap<object, number>();
+docs/audit/evidence/p5-3/qa/modified.diff:621: space before tab in indent.
++ 	private readonly eventDetachers: Array<() => void> = [];
+docs/audit/evidence/p5-3/qa/modified.diff:622: space before tab in indent.
++ 	private autoFillCoordinator: AutoFillReadinessCoordinator | null = null;
+docs/audit/evidence/p5-3/qa/modified.diff:623: space before tab in indent.
++ 	private settingsWrites: Promise<void> = Promise.resolve();
+docs/audit/evidence/p5-3/qa/modified.diff:624: space before tab in indent.
++ 	private batchRunning = false;
+docs/audit/evidence/p5-3/qa/modified.diff:626: space before tab in indent.
++ 	private settingsIssues: SettingsValidationIssue[] = [];
+docs/audit/evidence/p5-3/qa/modified.diff:627: space before tab in indent.
++ 	private settingsVersion = 1;
+docs/audit/evidence/p5-3/qa/modified.diff:628: space before tab in indent.
++ 	private cityCacheMigrationConflicts: string[] = [];
+docs/audit/evidence/p5-3/qa/modified.diff:630: space before tab in indent.
++ 		this.addCommand({
+docs/audit/evidence/p5-3/qa/modified.diff:631: space before tab in indent.
++ 			id: "fill-diary-folder",
+docs/audit/evidence/p5-3/qa/modified.diff:632: space before tab in indent.
++ 			name: "批量补全日记文件夹缺失的天气与 AQI",
+docs/audit/evidence/p5-3/qa/modified.diff:635: space before tab in indent.
++ 		});
+docs/audit/evidence/p5-3/qa/modified.diff:636: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:637: space before tab in indent.
++ 		this.addCommand({
+docs/audit/evidence/p5-3/qa/modified.diff:639: space before tab in indent.
++ 			}
+docs/audit/evidence/p5-3/qa/modified.diff:640: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:641: space before tab in indent.
++ 		this.batchRunning = false;
+docs/audit/evidence/p5-3/qa/modified.diff:643: space before tab in indent.
++ 		clearRequestQueueCache();
+docs/audit/evidence/p5-3/qa/modified.diff:644: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:645: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:647: space before tab in indent.
++ 		return true;
+docs/audit/evidence/p5-3/qa/modified.diff:648: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:649: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:652: space before tab in indent.
++ 		this.openModals.add(modal);
+docs/audit/evidence/p5-3/qa/modified.diff:653: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:654: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:656: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:657: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:658: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:683: space before tab in indent.
++ 		if (!this.lifecycle.isLoaded()) {
+docs/audit/evidence/p5-3/qa/modified.diff:686: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:687: space before tab in indent.
++ 		if (this.settingsIssues.length > 0) {
+docs/audit/evidence/p5-3/qa/modified.diff:688: space before tab in indent.
++ 			new Notice("配置有误，批量补全已取消。请先在设置页修复。");
+docs/audit/evidence/p5-3/qa/modified.diff:691: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:692: space before tab in indent.
++ 		const issues = validateSettings(this.settings);
+docs/audit/evidence/p5-3/qa/modified.diff:693: space before tab in indent.
++ 		if (issues.length > 0) {
+docs/audit/evidence/p5-3/qa/modified.diff:695: space before tab in indent.
++ 					.map((issue) => `${issue.field}：${issue.message}`)
+docs/audit/evidence/p5-3/qa/modified.diff:696: space before tab in indent.
++ 					.join("；")}`,
+docs/audit/evidence/p5-3/qa/modified.diff:697: space before tab in indent.
++ 			);
+docs/audit/evidence/p5-3/qa/modified.diff:700: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:702: space before tab in indent.
++ 		const folder = this.getDiaryFolderPath();
+docs/audit/evidence/p5-3/qa/modified.diff:703: space before tab in indent.
++ 		if (!folder) {
+docs/audit/evidence/p5-3/qa/modified.diff:704: space before tab in indent.
++ 			new Notice("请先在插件设置中填写日记文件夹。");
+docs/audit/evidence/p5-3/qa/modified.diff:826: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:827: space before tab in indent.
++ 		if (this.batchRunning) {
+docs/audit/evidence/p5-3/qa/modified.diff:828: space before tab in indent.
++ 			new Notice("批量补全正在进行中，请稍候。");
+docs/audit/evidence/p5-3/qa/modified.diff:831: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:832: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:844: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:845: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:853: space before tab in indent.
++ 		if (batchToken.isCancelled()) {
+docs/audit/evidence/p5-3/qa/modified.diff:854: space before tab in indent.
++ 			batchToken.dispose();
+docs/audit/evidence/p5-3/qa/modified.diff:865: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:866: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:868: space before tab in indent.
++ 		this.batchRunning = true;
+docs/audit/evidence/p5-3/qa/modified.diff:908: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:928: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:964: space before tab in indent.
++ 						}
+docs/audit/evidence/p5-3/qa/modified.diff:972: space before tab in indent.
++ 		} finally {
+docs/audit/evidence/p5-3/qa/modified.diff:973: space before tab in indent.
++ 			this.batchRunning = false;
+docs/audit/evidence/p5-3/qa/modified.diff:975: space before tab in indent.
++ 			batchToken.dispose();
+docs/audit/evidence/p5-3/qa/modified.diff:976: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:977: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:982: space before tab in indent.
++ 		if (this.lifecycle.isGenerationCurrent(batchToken.generation)) {
+docs/audit/evidence/p5-3/qa/modified.diff:995: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:1010: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:1011: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:1040: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:1057: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:1071: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:1100: space before tab in indent.
++ 		}
+docs/audit/evidence/p5-3/qa/modified.diff:1101: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:1160: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:1161: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:1162: space before tab in indent.
++ 	private getDiaryFolderPath(): string | null {
+docs/audit/evidence/p5-3/qa/modified.diff:1168: space before tab in indent.
++ 	margin: 6px 0 0;
+docs/audit/evidence/p5-3/qa/modified.diff:1169: space before tab in indent.
++ 	padding-left: 20px;
+docs/audit/evidence/p5-3/qa/modified.diff:1243: space before tab in indent.
++ 	isEligibleAutoFillPath,
+docs/audit/evidence/p5-3/qa/modified.diff:1244: space before tab in indent.
++ 	normalizeDiaryFolderPath,
+docs/audit/evidence/p5-3/qa/modified.diff:1258: space before tab in indent.
++ 	assert.equal(dispatched.length, 501);
+docs/audit/evidence/p5-3/qa/modified.diff:1259: space before tab in indent.
++ 	assert.equal(skipped.length, 500);
+docs/audit/evidence/p5-3/qa/modified.diff:1378: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/modified.diff:1380: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/modified.diff:1494: space before tab in indent.
++ 	app: unknown;
+docs/audit/evidence/p5-3/qa/modified.diff:1495: space before tab in indent.
++ 	contentEl: HTMLElement | null = null;
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes-la.txt:22: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes-la.txt:24: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes-p53-adapted.diff:4: space before tab in indent.
++ 	for (let i = 0; i < 200; i++) {
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes-p53-adapted.diff:5: space before tab in indent.
++ 		cur = { child: cur };
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes-p53-adapted.diff:6: space before tab in indent.
++ 	}
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes-p53-adapted.diff:8: space before tab in indent.
++ 	const deepSnap = canonicalFrontmatterSnapshot(cur);
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes-p53-adapted.diff:11: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes-p53-adapted.diff:12: space before tab in indent.
++ 	let stackThrew = false;
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes-p53-adapted.diff:13: space before tab in indent.
++ 	let veryDeep: Record<string, unknown> = { leaf: 1 };
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes.txt:22: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/prior-suites/p52-edge-probes.txt:24: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-la.txt:27: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-la.txt:29: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:4: space before tab in indent.
++ 	arr.push(arr);
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:5: space before tab in indent.
++ 	circular.arr = arr;
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:6: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:8: space before tab in indent.
++ 	const snap = canonicalFrontmatterSnapshot(circular);
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:11: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:12: space before tab in indent.
++ 	const pollutedFm = JSON.parse('{"__proto__":{"polluted":true},"日期":"2026-03-10","地点":"上海"}') as Record<string, unknown>;
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:13: space before tab in indent.
++ 	assert.equal(typeof canonicalFrontmatterSnapshot(pollutedFm), "string");
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:15: space before tab in indent.
++ 		{ frontmatter: circular } as CachedMetadata,
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:16: space before tab in indent.
++ 		testSettings({ defaultCity: "上海", provenanceEnabled: true }),
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:17: space before tab in indent.
++ 	);
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:21: trailing whitespace.
++ 
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:22: space before tab in indent.
++ 	// 2) In-place provenance namespace mutation detected between events/wake
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa-p53-adapted.diff:23: space before tab in indent.
++ 	const clock = new FakeClock(Date.UTC(2026, 2, 10, 4, 0, 0));
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa.txt:27: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/prior-suites/p52-independent-qa.txt:29: trailing whitespace.
++  
+docs/audit/evidence/p5-3/qa/runtime-deps.txt:3: new blank line at EOF.
+docs/audit/evidence/p5-3/worker/tests-before.txt:432: trailing whitespace.
++  
+docs/audit/evidence/p5-3/worker/tests-before.txt:434: trailing whitespace.
++  

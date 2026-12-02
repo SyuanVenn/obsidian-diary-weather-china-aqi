@@ -1,0 +1,30 @@
+deb8975 audit(p5.3): accept final independent review and verified safe integration
+8c3e32f fix(p5.3-r2): guard readiness and batch planner frontmatter access fail-closed
+8008c4f fix(p5.3): revalidate exact snapshot/post-await guards, enforce full batch city identity, and tighten snapshot budgets
+fdba92a feat(p5.3): batch dry-run preview, revalidation, progress cancel, and bounded snapshot
+3167a41 audit(p5.3): record final reviewer conversation and actual tool activity
+0ab58cb audit(p5.3): archive final rework and commission independent final review
+a1e5348 audit(p5.3): persist final worker conversation and live tool evidence
+0979a1d audit(p5.3): record residual unsafe metadata blocker and dispatch final rework
+15970e3 audit(p5.3): persist reviewer evidence mapping and live tool confirmation
+d7ebbb2 audit(p5.3): archive first rework and dispatch fresh independent review
+0ae0633 audit(p5.3): reconcile active rework worker and recovery completion
+3b83783 audit(p5.3): record formal guard failures and dispatch first targeted rework
+7752184 audit(p5.3): resume same reviewer after scheduled quota reset
+2283290 audit(p5.3): preserve interrupted QA and schedule quota-reset continuation
+6535db5 audit(p5.3): receive batch candidate and dispatch independent resource review
+6f4e3cf audit(p5.3): dispatch bounded batch preview and execution workflow
+91db161 audit(p5.2): mark readiness PASS and unlock bounded batch planning
+6461e59 docs: clarify independently reviewed first-event and complex-YAML limits
+74a01d5 Integrate independently reviewed P5.2 metadata readiness
+5ea6854 audit(p5.2): archive independent readiness PASS
+1830586 audit(p5.2): receive readiness candidate and dispatch independent event review
+603bd71 feat(p5.2): metadata-driven auto-fill readiness and bounded debounce
+cfb8c4b audit(p5.2): dispatch metadata-driven auto-fill readiness
+ec59ead audit(p5.1): mark lifecycle PASS after verified integration
+ad768e5 style: remove reviewed lifecycle test trailing blank line
+736a51c Integrate independently reviewed P5.1 task lifecycle
+24548fd audit(p5.1): archive independent lifecycle PASS
+8e00451 audit(p5.1): receive lifecycle candidate and launch independent cancellation review
+929951d P5.1: add unified task lifecycle and cancellation guards
+66d42f7 audit(p5.1): dispatch unified lifecycle and cancellation implementation

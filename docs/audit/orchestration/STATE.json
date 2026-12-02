@@ -443,24 +443,29 @@
       "worker_conversation_id": "a91a525b-14fe-499a-88e2-723b8e0dbdf4"
     },
     "G5": {
-      "status": "RUNNING",
+      "status": "PASS",
       "depends_on": [
         "P5.3"
       ],
       "attempts": 1,
       "base_sha": "deb897505b9627acc3f9eafaf382ab24c0609b48",
       "candidate_sha": "deb897505b9627acc3f9eafaf382ab24c0609b48",
-      "integrated_sha": null,
+      "integrated_sha": "9a50ac74e84f516ee8d74f80d394dab3264de3fd",
       "evidence": [
         "docs/audit/evidence/g5/contract.md",
-        "docs/audit/evidence/g5/launch.json"
+        "docs/audit/evidence/g5/launch.json",
+        "docs/audit/evidence/g5/verdict.json",
+        "docs/audit/evidence/g5/report.md"
       ],
       "blockers": [],
       "qa_provider": "agy",
       "qa_session": "agy:408228",
       "qa_worktree": "/tmp/diary-g5-qa",
       "qa_evidence_dir": "/tmp/diary-g5-evidence",
-      "qa_conversation_id": "03109823-827d-4745-8371-5cd9ffad2484"
+      "qa_conversation_id": "03109823-827d-4745-8371-5cd9ffad2484",
+      "notes": [
+        "Independent fullPhase5 gatePASS:393tests2TZ,6newcrosscomponent groups,16prior suites with exact fixture adaptations,actual1000writable commits pools1/2/cancel. Producttree equal to revieweddeb8975 excludingaudit. G5-NB2 cancelledmodal fixture adaptation independently adjudicated; root reviewed exactdiff and confirmed cancelled-confirm blocked plus fresh modal preserves original assertions. No blockers; realdevices/Sync/liveAPI/remoteCI not claimed."
+      ]
     },
     "P6.1": {
       "status": "PENDING",

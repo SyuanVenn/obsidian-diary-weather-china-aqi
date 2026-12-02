@@ -21,9 +21,9 @@
 | A07 | Phase 4 | 无 forecast/provisional/archive 生命周期与更新策略 | PASS (G4) |
 | A08 | Phase 2 | absent/空/null 与 false/0/复杂值区分不完整，非字符串会被强转 | PASS (G02) |
 | A09 | Phase 3 | 网络无 abort、重试、429/Retry-After、并发队列与 capability 表 | PASS (G3) |
-| A10 | Phase 5 | 无取消令牌；卸载后批量与在途写入不会被取消 | IMPLEMENTED (P5.1 PASS; pending G5) |
+| A10 | Phase 5 | 无取消令牌；卸载后批量与在途写入不会被取消 | PASS (G5) |
 | A11 | Phase 3 | 城市以名称为键、自动取第一条，无 provider ID/地区/别名 | PASS (G3; NB-1 follow-up) |
-| A12 | Phase 5 | 固定延迟 + 缓存存在检查不能证明模板完成；批量无 dry run | PARTIAL |
+| A12 | Phase 5 | 固定延迟 + 缓存存在检查不能证明模板完成；批量无 dry run | PASS (G5) |
 | A13 | Phase 2/5 | 结果状态过粗，无 partial/conflict/cancelled/per-field | PASS (G02) |
 | A14 | Phase 6 | 隐私文档未覆盖连接元数据、批量风险、缓存清除 | OPEN |
 | A15 | Phase 6 | manifest 作者为空、无 LICENSE、无上游署名/条款说明 | OPEN |
@@ -272,3 +272,5 @@ Formal QA atd19540f **FAIL** afterquotaresetresume: **P53-B1 OPEN/high/blocking*
 P5.3 QA2 at1503719: **P53-B1/B2 independently CLOSED**; NB1/NB3 CLOSED,390tests2TZ and prior regression/resource suites PASS. **P53-R1-B1 OPEN/medium/blocking** remains from NB2: uncaught metadata/cache/Proxy/field getter errors in autoFillReadiness public/event/timer boundaries and batchPlanner assessment/revalidation. Five adversarial failures; [formal verdict](evidence/p5-3/attempt-2/qa/verdict.json), [new suite](evidence/p5-3/attempt-2/qa/independent/p53-rework1-adversarial.test.ts). Final rework2/2 dispatched AGY398875 on1503719, narrowly includes owning autoFillReadiness.ts. If fresh independent review still fails, markP5.3BLOCKED; no third automatic rework. SourceNOTintegrated; G5–G7PENDING.
 
 P5.3 final independentQA3 **PASS** on0c1f633: P53-B1/B2/NB1/NB2/NB3/P53-R1-B1 and P52-NB1 **RESOLVED**; all prior failures10/10 and4new adversarial groups pass in2TZ,393tests and actual1000commits pool1/2/cancel pass. [Final verdict](evidence/p5-3/attempt-3/qa/verdict.json). Only final reviewed product tree integrated8c3e32f, source/test/build/docs equal excluding audit; clean integration npmci/typecheck/test/build and matchinghash pass. A10/A12 final closure still requires G5 originalphase gate.
+
+G5 independent originalPhase5 **PASS** atdeb8975; A10/A12 closed.393tests2TZ,6newcrosscomponent suites,16prior suites preserved with explicit cancelled-modal fixture adaptation,actual1000writable note resources in both pools and cancellation pass. [Verdict](evidence/g5/verdict.json). Product tree unchanged in root integration afterreview; historical audit log whitespace not rewritten. Realdevice/Sync/liveAPI and remoteCI gates preserved forPhase6–7.
