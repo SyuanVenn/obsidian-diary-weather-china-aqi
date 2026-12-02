@@ -1,0 +1,5 @@
+backgrounded · df5cbc3d
+  claude agents             list sessions
+  claude attach df5cbc3d    open in this terminal
+  claude logs df5cbc3d      show recent output
+  claude stop df5cbc3d      stop this session
