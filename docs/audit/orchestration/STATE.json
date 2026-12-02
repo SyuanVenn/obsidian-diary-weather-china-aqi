@@ -320,22 +320,31 @@
       ]
     },
     "P5.1": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "G4"
       ],
       "attempts": 1,
       "base_sha": "646fde0a4dc3f90d933c52d7be00a47228364a90",
-      "candidate_sha": null,
+      "candidate_sha": "929951d2b6b5bca399fd2f25afe8635ed77efca4",
       "integrated_sha": null,
       "evidence": [
-        "docs/audit/evidence/p5-1/contract.md"
+        "docs/audit/evidence/p5-1/contract.md",
+        "docs/audit/evidence/p5-1/worker/result.json",
+        "docs/audit/evidence/p5-1/qa/contract.md"
       ],
       "blockers": [],
       "worker_provider": "agy",
       "worker_session": "agy:354093",
       "worktree": "/tmp/diary-p51-worker",
-      "worker_evidence_dir": "/tmp/diary-p51-evidence"
+      "worker_evidence_dir": "/tmp/diary-p51-evidence",
+      "qa_provider": "agy",
+      "qa_session": "agy:361415",
+      "qa_worktree": "/tmp/diary-p51-qa",
+      "qa_evidence_dir": "/tmp/diary-p51-qa-evidence",
+      "notes": [
+        "Workerreports348tests default+LA/typecheck/buildPASS; candidateclean and15changedpathswithinallowlist. gitdiffcheckexit2 solely blankEOF test/main-lifecycle.test.ts559, minorQA item. Independent functional/lifecycle review pending; sourceNOTintegrated."
+      ]
     },
     "P5.2": {
       "status": "PENDING",
@@ -646,12 +655,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P5.1-worker-agy-1796211381996",
+      "watch_id": "P5.1-reviewer-agy-1796214479943",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 354094
+      "agy_exit_watch_pid": 361416
     },
     "provider_reset": {
       "status": "COMPLETED",
