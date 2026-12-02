@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import {spawn} from 'node:child_process';
-const [cwd,contract,evidenceDir,role='worker',taskId='UNKNOWN']=process.argv.slice(2);
+const [cwd,contract,evidenceDir,role='worker',taskId='UNKNOWN',conversationId]=process.argv.slice(2);
 if(!cwd||!contract||!evidenceDir||!['worker','reviewer'].includes(role))throw Error('cwd contract evidenceDir worker|reviewer taskId required');
 fs.mkdirSync(evidenceDir,{recursive:true});
 const startedAt=Date.now();
 const out=fs.openSync(evidenceDir+'/agy-output.jsonl','a');
 const err=fs.openSync(evidenceDir+'/agy-stderr.private.log','a');
-const child=spawn('/home/primeverose/.local/bin/agy',['-p',fs.readFileSync(contract,'utf8'),'--output-format','stream-json','--log-file',evidenceDir+'/agy-session.log'],{cwd,detached:true,stdio:['ignore',out,err]});
+const child=spawn('/home/primeverose/.local/bin/agy',[...(conversationId?['-r',conversationId]:[]),'-p',fs.readFileSync(contract,'utf8'),'--output-format','stream-json','--log-file',evidenceDir+'/agy-session.log'],{cwd,detached:true,stdio:['ignore',out,err]});
 child.unref();
-const receipt={pid:child.pid,startedAt,provider:'agy',cwd,contract,evidenceDir,role,taskId};
+const receipt={pid:child.pid,startedAt,provider:'agy',cwd,contract,evidenceDir,role,taskId,conversationId:conversationId||null};
 fs.writeFileSync(evidenceDir+'/launch.json',JSON.stringify(receipt,null,2)+'\n');
 const configFile='/tmp/diary-agy-supervisor/returns-config.json';
 fs.writeFileSync(configFile+'.tmp',JSON.stringify({watchId:taskId+'-'+role+'-agy-'+startedAt,sessionId:'agy:'+child.pid,cwd,evidenceDir,role,createdAt:startedAt},null,2)+'\n');

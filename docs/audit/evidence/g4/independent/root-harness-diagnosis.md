@@ -1,0 +1,1 @@
+Root preparation only; not a gate verdict. Original G4 suite and original failure logs preserved. A helper-only copy drains native WebCrypto/I/O jobs using setImmediate+15ms rather than only resolved Promise microtasks. No assertion/source changes. Reviewer must independently adjudicate all outcomes, including fixture assumptions, when quota resets.

@@ -287,7 +287,7 @@
       ]
     },
     "G4": {
-      "status": "RUNNING",
+      "status": "PENDING",
       "depends_on": [
         "P4.3"
       ],
@@ -296,13 +296,26 @@
       "candidate_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
       "integrated_sha": null,
       "evidence": [
-        "docs/audit/evidence/g4/contract.md"
+        "docs/audit/evidence/g4/contract.md",
+        "docs/audit/evidence/g4/process-exit.json",
+        "docs/audit/evidence/g4/recovery-notes.md",
+        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json"
       ],
       "blockers": [],
       "qa_provider": "agy",
       "qa_session": "agy:334522",
       "qa_worktree": "/tmp/diary-g4-qa",
-      "qa_evidence_dir": "/tmp/diary-g4-evidence"
+      "qa_evidence_dir": "/tmp/diary-g4-evidence",
+      "resume_plan_id": "G4-AGY-429-1796201431367",
+      "resume_not_before": "2026-12-02T11:29:29.367Z",
+      "wait_reason": {
+        "code": "AGY_QUOTA",
+        "http_status": 429,
+        "provider": "agy",
+        "source_message": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 2h37m28s.",
+        "resume_at": "2026-12-02T11:29:29.367Z"
+      },
+      "qa_conversation_id": "d6e73564-6b78-4929-af24-13547c2f65fb"
     },
     "P5.1": {
       "status": "PENDING",
@@ -631,6 +644,14 @@
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
       "agy_exit_watch_pid": 334523
+    },
+    "provider_reset": {
+      "status": "SCHEDULED",
+      "plan_id": "G4-AGY-429-1796201431367",
+      "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
+      "resume_at": "2026-12-02T11:29:29.367Z",
+      "scope": "Wake root to resume same independent G4 conversation after provider quota reset; no human action needed",
+      "pid": 339047
     }
   },
   "human_gate": {
