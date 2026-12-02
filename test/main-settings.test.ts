@@ -397,3 +397,23 @@ for (const malformed of [null, []]) {
 		assert.ok(plugin.getSettingsIssues().some((issue) => issue.field === "savedLocations"));
 	});
 }
+
+test("settings writes preserve unknown top-level keys", async () => {
+	const raw = {
+		dateKey: "",
+		savedLocations: {
+			上海: { name: "上海", lat: 31.2222, lon: 121.4581, timezone: "Asia/Shanghai" },
+		},
+		futureSchema: { keep: true },
+	};
+	const { plugin, saved } = await createPlugin(raw);
+	const version = plugin.getSettingsVersion();
+
+	plugin.settings.dateKey = "日期";
+	assert.equal(await plugin.saveSettings(), true);
+	const persisted = saved.value as Record<string, unknown>;
+	assert.deepEqual(persisted.futureSchema, { keep: true });
+	assert.equal((persisted as { cityCacheVersion: number }).cityCacheVersion, 1);
+	assert.deepEqual(plugin.getSettingsIssues(), []);
+	assert.equal(plugin.getSettingsVersion(), version + 1);
+});
