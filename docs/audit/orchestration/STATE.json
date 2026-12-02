@@ -251,13 +251,18 @@
       "evidence": [
         "docs/audit/evidence/p4-3/contract.md",
         "docs/audit/evidence/p4-3/worker/result.json",
-        "docs/audit/evidence/p4-3/qa/contract.md"
+        "docs/audit/evidence/p4-3/qa/contract.md",
+        "docs/audit/evidence/p4-3/qa/agy/contract.md",
+        "docs/audit/evidence/p4-3/qa/agy/provider-recovery.json"
       ],
       "blockers": [],
       "worker_session": "3828ee48",
       "worktree": "/tmp/diary-p43-worker",
-      "qa_session": "007da02a",
-      "qa_worktree": "/tmp/diary-p43-qa"
+      "qa_session": "agy:303019",
+      "qa_worktree": "/tmp/diary-p43-qa",
+      "qa_provider": "agy",
+      "qa_evidence_dir": "/tmp/diary-p43-qa-agy-evidence",
+      "previous_qa_session": "007da02a"
     },
     "G4": {
       "status": "PENDING",
@@ -590,10 +595,11 @@
       "daemon_pid": 300696,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "007da02a",
+      "watch_id": "p43-qa-agy-1796195857293",
       "tests": "10/10 independently rerun PASS",
-      "live_wakeup_observed": false,
-      "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md"
+      "live_wakeup_observed": true,
+      "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
+      "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified"
     }
   }
 }

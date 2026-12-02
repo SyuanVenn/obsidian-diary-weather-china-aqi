@@ -31,6 +31,7 @@
     "/tmp/diary-agy-supervisor": "docs/audit/evidence/automation-supervisor",
     "/tmp/diary-p42-integration-evidence": "docs/audit/evidence/p4-2/integration",
     "/tmp/diary-p43-evidence": "docs/audit/evidence/p4-3/worker",
-    "/tmp/diary-p43-qa-evidence": "docs/audit/evidence/p4-3/qa"
+    "/tmp/diary-p43-qa-evidence": "docs/audit/evidence/p4-3/qa",
+    "/tmp/diary-p43-qa-agy-evidence": "docs/audit/evidence/p4-3/qa/agy"
   }
 }
