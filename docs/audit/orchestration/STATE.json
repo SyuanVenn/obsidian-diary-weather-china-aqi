@@ -382,13 +382,13 @@
       ]
     },
     "P5.3": {
-      "status": "REWORK",
+      "status": "VERIFYING",
       "depends_on": [
         "P5.2"
       ],
       "attempts": 3,
       "base_sha": "1503719cdca0d2d42608e3e2c616489eb4beeb00",
-      "candidate_sha": null,
+      "candidate_sha": "0c1f6339ca522d4d26bb801330896e783f167e03",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p5-3/contract.md",
@@ -407,7 +407,10 @@
         "docs/audit/evidence/p5-3/attempt-2/qa/contract.md",
         "docs/audit/evidence/p5-3/attempt-2/qa/verdict.json",
         "docs/audit/evidence/p5-3/attempt-2/qa/report.md",
-        "docs/audit/evidence/p5-3/attempt-3/contract.md"
+        "docs/audit/evidence/p5-3/attempt-3/contract.md",
+        "docs/audit/evidence/p5-3/attempt-3/worker/result.json",
+        "docs/audit/evidence/p5-3/attempt-3/worker/report.md",
+        "docs/audit/evidence/p5-3/attempt-3/qa/contract.md"
       ],
       "blockers": [
         "P53-R1-B1 medium: unsafe metadata/cache/Proxy/field reads escape readiness event/timer and batch planning/revalidation boundaries"
@@ -417,13 +420,14 @@
       "worktree": "/tmp/diary-p53-r2",
       "worker_evidence_dir": "/tmp/diary-p53-r2-evidence",
       "qa_provider": "agy",
-      "qa_session": "agy:394792",
-      "qa_worktree": "/tmp/diary-p53-qa2",
-      "qa_evidence_dir": "/tmp/diary-p53-qa2-evidence",
+      "qa_session": "agy:403928",
+      "qa_worktree": "/tmp/diary-p53-qa3",
+      "qa_evidence_dir": "/tmp/diary-p53-qa3-evidence",
       "notes": [
         "Workerreports387tests2TZ/typecheck/buildPASS;1000syntheticnotesrealmocked-fill commits1000files/2000fields/2000HTTPcalls; rootchecked21pathsallowlisted/clean. MinorblankEOF test/main-batch.test.ts666 diffcheckexit2. Independentdryrun/snapshot/resource review pending; metricsnotacceptedwithoutindependentreproduction. P52-NB1 closureworkerclaimed, awaitingQA.",
         "Rework1 delivered1503719: root checked clean SHA and ten allowlisted paths, diff-check0; author reports390tests2TZ and original independent probes passing. Fresh independent AGY394792 reviewing full candidate; blockers retained pending independent closure; no P5.3 source integrated.",
-        "Independent QA2 FAIL at1503719: P53-B1/B2/NB1/NB3 independently closed, 390tests2TZ and actual1000 resource probes PASS; residual P53-R1-B1 with five uncaught-error adversarial failures. Final code rework2/2 dispatched; no source integration."
+        "Independent QA2 FAIL at1503719: P53-B1/B2/NB1/NB3 independently closed, 390tests2TZ and actual1000 resource probes PASS; residual P53-R1-B1 with five uncaught-error adversarial failures. Final code rework2/2 dispatched; no source integration.",
+        "Final rework2 delivered0c1f633, six allowed paths/clean SHA/diffcheck0 verified by root. Author reports393tests2TZ and original independent adversarial10/10+resource/prior suites PASS; fresh independent reviewer403928 required, residual blocker retained pending closure. No third automatic rework; no P5.3 source integrated."
       ],
       "resume_plan_id": null,
       "resume_not_before": null,
@@ -720,12 +724,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P5.3-worker-agy-1796230650643",
+      "watch_id": "P5.3-reviewer-agy-1796231361666",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 398876
+      "agy_exit_watch_pid": 403929
     },
     "provider_reset": {
       "status": "COMPLETED",

@@ -1,0 +1,11 @@
+{
+  "pid": 403928,
+  "startedAt": 1796231361666,
+  "provider": "agy",
+  "cwd": "/tmp/diary-p53-qa3",
+  "contract": "/tmp/diary-p53-qa3-contract.md",
+  "evidenceDir": "/tmp/diary-p53-qa3-evidence",
+  "role": "reviewer",
+  "taskId": "P5.3",
+  "conversationId": null
+}
