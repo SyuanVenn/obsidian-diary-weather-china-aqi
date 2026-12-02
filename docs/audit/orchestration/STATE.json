@@ -156,7 +156,7 @@
       "blockers": []
     },
     "P4.1": {
-      "status": "PENDING",
+      "status": "READY",
       "depends_on": [
         "G3",
         "REPAIR-003"
@@ -166,7 +166,10 @@
       "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "notes": [
+        "REPAIR-003 PASS; reviewed design prepared; waiting for explicit user approval of D1-D8 product semantics, requested asynchronously this turn. No Phase 4 implementation dispatched."
+      ]
     },
     "P4.2": {
       "status": "PENDING",
@@ -377,22 +380,55 @@
       "blockers": []
     },
     "REPAIR-003": {
-      "status": "RUNNING",
+      "status": "PASS",
       "depends_on": [
         "G3"
       ],
       "attempts": 1,
       "base_sha": "f0cda85",
-      "candidate_sha": null,
-      "integrated_sha": null,
+      "candidate_sha": "b665a3044e9ee55bb210437599bda4581ada2afe",
+      "integrated_sha": "ca031272394d01b0a0f10cd06ea95fd0cf617bcc",
       "evidence": [
-        "/tmp/diary-repair003-contract.md",
-        "/tmp/diary-repair003-evidence/launch.txt"
+        "docs/audit/evidence/repair-003/worker/result.json",
+        "docs/audit/evidence/repair-003/qa/verdict.json",
+        "docs/audit/evidence/repair-003/integration/checks.json"
       ],
       "blockers": [],
       "objective": "G3 NB-1: preserve migration backup/version invariant after deferred city-cache migration",
       "worker_session": "071b9a8d",
-      "worktree": "/tmp/diary-repair003-worker"
+      "worktree": "/tmp/diary-repair003-worker",
+      "qa_session": "52de039e",
+      "qa_worktree": "/tmp/diary-repair003-qa",
+      "notes": [
+        "Independent QA PASS: 165 repository tests, 13 independent counterexamples; baseline 12/13 expected failures. Integrated source/test/package tree identical to reviewed b665a30; full installation/typecheck/test/build passed and main.js SHA256 matched.",
+        "QA-NB-1 existing rollback bypasses settings queue, allowing an in-flight snapshot to supersede rollback. Phase 4 schema work must queue rollback and invalidate stale generations.",
+        "QA-NB-2/3: rollback suppression is session scoped; later city selection may set v1 without backup; reload may re-migrate. Preserve data and define durable rollback policy in Phase 4.",
+        "QA-NB-4 conflicts may be reported before a failing write commits; existing stale repeat logs are not claimed as validation of final 165-test suite."
+      ]
+    },
+    "DESIGN-PREP-P4": {
+      "status": "REPORTED_COMPLETE",
+      "depends_on": [],
+      "attempts": 1,
+      "base_sha": "f0cda85",
+      "worker_session": "3d852de2",
+      "evidence": [
+        "docs/audit/designs/phase-4-provenance-draft.md",
+        "/tmp/diary-p41-design-evidence/result.json"
+      ],
+      "notes": [
+        "Read-only design preparation; not a substitute for P4.1 prerequisite or product approval."
+      ]
+    }
+  },
+  "product_decisions": {
+    "phase4": {
+      "status": "AWAITING_USER",
+      "proposal": "docs/audit/designs/phase-4-provenance-draft.md",
+      "approval_required_by": [
+        "docs/audit/orchestration/ORCHESTRATOR.md",
+        "docs/audit/orchestration/QUEUE.md"
+      ]
     }
   }
 }

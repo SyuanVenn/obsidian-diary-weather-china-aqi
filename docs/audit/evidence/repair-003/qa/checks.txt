@@ -1,0 +1,50 @@
+REPAIR-003 independent QA — executed checks (all commands run in /tmp/diary-repair003-qa at reviewed SHA b665a3044e9ee55bb210437599bda4581ada2afe)
+
+1) npm ci
+   exit_code: 0
+   result: added 19 packages, audited 20, found 0 vulnerabilities; esbuild postinstall blocked by npm allowScripts (does not affect test/build)
+   log: /tmp/diary-repair003-qa-evidence/npm-ci.txt
+
+2) npm run typecheck
+   exit_code: 0
+   result: tsc -noEmit -skipLibCheck clean, no diagnostics
+   log: /tmp/diary-repair003-qa-evidence/typecheck.txt
+
+3) npm test
+   exit_code: 0
+   result: tests 165 / pass 165 / fail 0 / cancelled 0 / skipped 0 / todo 0
+   log: /tmp/diary-repair003-qa-evidence/tests.txt
+
+4) npm run build
+   exit_code: 0
+   result: typecheck + esbuild production success; main.js = 121256 bytes
+   log: /tmp/diary-repair003-qa-evidence/build.txt
+
+5) sha256sum main.js
+   exit_code: 0
+   result: 4a7c110bf42d9bf28468e537d2d4265a62b537eb92edb559662d5687250cd39d (matches worker evidence)
+   log: /tmp/diary-repair003-qa-evidence/main.js.sha256
+
+6) git diff --check f0cda85..HEAD
+   exit_code: 0
+   result: no whitespace errors
+   log: /tmp/diary-repair003-qa-evidence/scope-check.txt
+
+7) independent counterexamples vs candidate (13 tests, reviewer-authored)
+   exit_code: 0
+   result: tests 13 / pass 13 / fail 0
+   log: /tmp/diary-repair003-qa-evidence/qa-counterexamples-candidate.txt
+   bundle: /tmp/diary-repair003-qa-evidence/bundle-candidate.txt
+
+8) same independent counterexamples vs baseline f0cda85 (regression-test sanity)
+   exit_code: 1 (expected: the defect must be detectable before the fix)
+   result: tests 13 / pass 1 / fail 12
+   log: /tmp/diary-repair003-qa-evidence/qa-counterexamples-baseline.txt
+   bundle: /tmp/diary-repair003-qa-evidence/bundle-baseline.txt
+   note: the only baseline-passing case is "rollback then same-session save does not re-migrate",
+   which passes there because the baseline never migrates on saveSettings at all (not because it
+   implements suppression).
+
+9) exploratory probes (candidate and baseline)
+   exit_code: 0 / 0
+   logs: qa-probe-output.txt, qa-probe-baseline-output.txt
