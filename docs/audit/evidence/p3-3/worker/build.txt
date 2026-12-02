@@ -1,0 +1,13 @@
+npm notice run diary-weather-china-aqi@0.1.0 build
+npm notice run npm run typecheck && node esbuild.config.mjs production
+npm notice run diary-weather-china-aqi@0.1.0 typecheck
+npm notice run tsc -noEmit -skipLibCheck
+EXIT=0
+--- artifact ---
+-rw-r--r-- 1 primeverose primeverose 117714 Dec  2 03:20 main.js
+caa343029dca05d73152c0c3ea8554128de9b0e4475bcf05a9ff347b054715ce  main.js
+
+--- direct esbuild rebuild ---
+node esbuild.config.mjs production EXIT=0 (no stdout/stderr)
+sha256sum main.js
+caa343029dca05d73152c0c3ea8554128de9b0e4475bcf05a9ff347b054715ce  main.js
