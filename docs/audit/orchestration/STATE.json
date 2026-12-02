@@ -351,22 +351,31 @@
       ]
     },
     "P5.2": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "P5.1"
       ],
       "attempts": 1,
       "base_sha": "ec59eade361ea7b98553e0b2f73d9d98f1270d54",
-      "candidate_sha": null,
+      "candidate_sha": "603bd71e874e9e0ff3e3d5ee25bf7a4c308ef080",
       "integrated_sha": null,
       "evidence": [
-        "docs/audit/evidence/p5-2/contract.md"
+        "docs/audit/evidence/p5-2/contract.md",
+        "docs/audit/evidence/p5-2/worker/result.json",
+        "docs/audit/evidence/p5-2/qa/contract.md"
       ],
       "blockers": [],
       "worker_provider": "agy",
       "worker_session": "agy:364865",
       "worktree": "/tmp/diary-p52-worker",
-      "worker_evidence_dir": "/tmp/diary-p52-evidence"
+      "worker_evidence_dir": "/tmp/diary-p52-evidence",
+      "qa_provider": "agy",
+      "qa_session": "agy:369136",
+      "qa_worktree": "/tmp/diary-p52-qa",
+      "qa_evidence_dir": "/tmp/diary-p52-qa-evidence",
+      "notes": [
+        "Workerreports373tests(default+LA),typecheck/buildPASS;13allowedpaths,cleantrackedtree,diffcheckexit0. Independentreadiness/lifecycle review pending; sourceNOTintegrated."
+      ]
     },
     "P5.3": {
       "status": "PENDING",
@@ -665,12 +674,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P5.2-worker-agy-1796215412790",
+      "watch_id": "P5.2-reviewer-agy-1796216380016",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 364866
+      "agy_exit_watch_pid": 369137
     },
     "provider_reset": {
       "status": "COMPLETED",
