@@ -1,5 +1,7 @@
 # Phase 4–7 编排续接报告
 
+> 后续更新：维护者已明确回复“批准。”，P4.1 人工门禁在 7720b60 关闭，P4.2 已派发。以下为先前门禁停点的历史交付；当前状态见 STATE.json，批准记录见 ../evidence/p4-1/product-approval.md。
+
 日期：2026-12-02。集成分支：`audit/phase-3-7`；独立工作树：`/tmp/diary-g02.Was4HG/integration`。
 
 ## 当前结论

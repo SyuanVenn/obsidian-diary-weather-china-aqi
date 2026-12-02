@@ -195,20 +195,26 @@
       "worker_session": "98117a57",
       "worktree": "/tmp/diary-p41-design-w3",
       "technical_status": "PASS",
-      "supplement_session": "f27fc6ec"
+      "supplement_session": "f27fc6ec",
+      "approval_sha": "7720b60350d37ffc9618790e630b3151fe87fb03"
     },
     "P4.2": {
-      "status": "READY",
+      "status": "RUNNING",
       "depends_on": [
         "P4.1",
         "REPAIR-004"
       ],
-      "attempts": 0,
-      "base_sha": null,
+      "attempts": 1,
+      "base_sha": "7720b60350d37ffc9618790e630b3151fe87fb03",
       "candidate_sha": null,
       "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "docs/audit/evidence/p4-2/contract.md",
+        "docs/audit/evidence/p4-2/launch.txt"
+      ],
+      "blockers": [],
+      "worker_session": "9c9823d4",
+      "worktree": "/tmp/diary-p42-worker"
     },
     "P4.3": {
       "status": "PENDING",
