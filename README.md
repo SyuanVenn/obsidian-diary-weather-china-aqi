@@ -143,8 +143,8 @@ npm run build
 
 按目标日期自动选择适用中国国家标准（基于 Open-Meteo 提供的 **CAMS 模式**逐小时估算浓度在本地计算，非中国官方监测站实测日报；详见 [docs/attribution.md](docs/attribution.md)）：
 
-- **`2026-03-01` 及之后**：适用 **HJ 633-2026**（6 项指标，含 O3 日最大 8 小时；日均值按 GB/T 8170 四舍六入五成双修约一次：CO 保留 1 位小数，其余保留整数）。
-- **`2016-01-01` 至 `2026-02-28`**：适用 **HJ 633-2012**（含 `O3-1h` 共 7 项指标，日均保留未修约浓度）。
+- **`2026-03-01` 及之后**：适用 **HJ 633-2026**（6 项指标，含 O3 日最大 8 小时；日评价浓度（含 24 小时均值与 O3 日最大 8 小时浓度）按 GB/T 8170 四舍六入五成双修约一次：CO 保留 1 位小数，其余保留整数）。
+- **`2016-01-01` 至 `2026-02-28`**：适用 **HJ 633-2012**（含 `O3-1h` 共 7 项指标，日评价浓度保留未修约值）。
 - **早于 `2016-01-01`**：无适用标准，返回不可用（NA，不写成 `0`）。
 
 | 污染物 | 日浓度聚合 | HJ 633-2026 断点（µg/m³；CO 为 mg/m³） | HJ 633-2012 差异 |
@@ -158,7 +158,7 @@ npm run build
 
 - **有效小时与窗口**：24 小时均值项目要求至少 `20` 个有效小时；O3 日最大 8 小时在当日 17 个连续 8 小时窗口中要求单窗至少 `6` 个有效小时、全日至少 `14` 个有效窗口（不足 14 窗但日最大 8h 浓度 `> 160 µg/m³` 时按 HJ 663 6.1.2 例外有效）。负值与非有限值视为无效，`0` 为有效值。
 - **单位与修约**：CO 返回 `µg/m³` 时先除以 `1000` 换算为 `mg/m³`；无法识别的单位拒绝参与计算。
-- **IAQI 取整与缺失规则**：`IAQI = ceil((I_hi - I_lo) / (BP_hi - BP_lo) × (C - BP_lo) + I_lo - 1e-9)`；超过最高断点时取最高档位上限。所有污染物缺项则 AQI 为 NA；存在缺项时仅当可用污染物最大 IAQI `> 100` 才返回部分结果并标明缺项，若最大 IAQI `<= 100` 则 AQI 为 NA（不写 `0`）。
+- **IAQI 取整与缺失规则**：`IAQI = ceil((I_hi - I_lo) / (BP_hi - BP_lo) × (C - BP_lo) + I_lo - 1e-9)`；除 **HJ 633-2012** 下的 O3-8h 外，浓度超过最高断点时取对应最高档位上限（`HJ 633-2026` 的 O3-8h 上限为 IAQI `300`，其余 5 项为 `500`）；在 **HJ 633-2012** 下，O3-8h 浓度 `> 800 µg/m³` 时**不**按 IAQI `300` 封顶，而是记 O3-8h 缺项并回退使用 `O3-1h`（超过 `1200 µg/m³` 时按 IAQI `500` 封顶）。所有污染物缺项则 AQI 为 NA；存在缺项时仅当可用污染物最大 IAQI `> 100` 才返回部分结果并标明缺项，若最大 IAQI `<= 100` 则 AQI 为 NA（不写 `0`）。
 
 | AQI | 级别 |
 | --- | --- |
@@ -174,11 +174,11 @@ AQI 大于 50 时，所有 IAQI 等于 AQI 的污染物并列记录为首要污�
 ## 数据源、隐私与署名
 
 - 地理编码：`https://geocoding-api.open-meteo.com/v1/search`（仅发送搜索/城市名、数量与语言参数）
-- 天气预报：`https://api.open-meteo.com/v1/forecast`（仅发送经纬度、日期与时区，不发送城市名）
-- 历史天气：`https://archive-api.open-meteo.com/v1/archive`（仅发送经纬度、日期与时区，不发送城市名）
-- 空气质量：`https://air-quality-api.open-meteo.com/v1/air-quality`（仅发送经纬度、日期与时区，不发送城市名）
+- 天气预报：`https://api.open-meteo.com/v1/forecast`（发送 `latitude`、`longitude`、`daily=weather_code,temperature_2m_max,temperature_2m_min`、`temperature_unit=celsius`、`timezone` 与 `start_date` / `end_date`；不发送用户城市别名，但会发送已解析城市的 IANA 时区标识）
+- 历史天气：`https://archive-api.open-meteo.com/v1/archive`（同天气预报参数；不发送用户城市别名，但会发送已解析城市的 IANA 时区标识）
+- 空气质量：`https://air-quality-api.open-meteo.com/v1/air-quality`（发送 `latitude`、`longitude`、`hourly=pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,carbon_monoxide,ozone`、`timezone` 与 `start_date` / `end_date`；不发送用户城市别名，但会发送已解析城市的 IANA 时区标识）
 
-插件**不读取或上传笔记正文**，**不包含客户端遥测或广告**，但 HTTPS 请求会按网络协议向 Open-Meteo 暴露连接元数据（IP 地址、请求时间戳与客户端请求头）。配置与城市缓存保存在 `<vault>/.obsidian/plugins/diary-weather-china-aqi/data.json`，可选来源记录保存于笔记 Frontmatter（不含明文经纬度）。
+插件自身源码**不读取或上传笔记正文**（写入 Frontmatter 时由 Obsidian `processFrontMatter` 在本地内部读取并重新序列化文件），**不包含客户端遥测或广告**，但 HTTPS 请求会按网络协议向 Open-Meteo 暴露连接元数据（IP 地址、请求时间戳与客户端请求头）。配置与城市缓存保存在 `<vault>/.obsidian/plugins/diary-weather-china-aqi/data.json`，可选来源记录保存于笔记 Frontmatter（不含明文经纬度）。
 
 - 完整网络请求、批处理风险、物理取消限制与缓存清除步骤见 [docs/privacy.md](docs/privacy.md)。
 - Open-Meteo（CC BY 4.0 / 免费非商业条款）、Copernicus CAMS / C3S 与 GeoNames 署名及模型限制见 [docs/attribution.md](docs/attribution.md)。
@@ -238,6 +238,6 @@ Python 维护策略：插件本体与测试均不使用 Python，早期 `weather
 
 ## 许可与发布门禁
 
-- **插件代码许可证（待定）**：当前仓库根目录**尚无 `LICENSE` 文件**（`package.json` 历史字段包含 `"license": "MIT"`，但尚无维护者正式授权决定）。代码许可证、作者署名与发布版本均在 [docs/maintainer-decisions.md](docs/maintainer-decisions.md) 待决，当前不可正式发布。
+- **插件代码许可证（待定）**：当前仓库根目录**尚无 `LICENSE` 文件**；依据本项目发布治理门禁，在维护者书面选定许可证并补齐根目录 `LICENSE` 前，不将 `package.json` 中的历史 `"license": "MIT"` 字段视作维护者已确认的发布授权。代码许可证、作者署名与版本确认均在 [docs/maintainer-decisions.md](docs/maintainer-decisions.md) 待决，当前不可正式发布。
 - **上游数据许可**：天气、空气质量与地名数据依赖 Open-Meteo（CC BY 4.0，免费端点限非商业用途）、Copernicus CAMS/C3S 与 GeoNames，详见 [docs/attribution.md](docs/attribution.md)。
 - **发布检查清单**：见 [docs/release-checklist.md](docs/release-checklist.md)。

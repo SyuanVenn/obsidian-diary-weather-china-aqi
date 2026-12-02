@@ -1,12 +1,12 @@
 # 上游数据源、署名与服务条款说明
 
-本文档区分**上游数据许可/署名/服务条款**与**本插件自身代码许可证**，并记录对 Open-Meteo、CAMS 与 GeoNames 一手官方页面核验的事实。本插件当前默认不需填写 API Key 即可使用，但这**不代表**无限制使用或已获商业 API 授权；插件代码许可证与产品条款策略仍待维护者正式确认（见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
+本文档区分**上游数据许可/署名/服务条款**与**本插件自身代码许可证**，并记录对 Open-Meteo、CAMS 与 GeoNames 一手官方页面核验的事实。本插件当前默认不需填写 API Key 即可使用，但这**不代表**无限制使用或已获商业 API 授权；本插件自身的代码许可证与作者署名仍待维护者正式确认（见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
 
 ## 1. 三个不同层面的法律与许可边界
 
 1. **上游 API 数据许可与署名要求（CC BY 4.0 等）**：由 Open-Meteo、Copernicus（CAMS / C3S）及 GeoNames 等数据提供方规定，约束插件及用户对所获取气象、空气质量与地名数据的使用与署名。
-2. **Open-Meteo 服务端源码许可（AGPLv3+）**：仅约束 Open-Meteo 服务端软件本身的源码分发与自托管，不等于本插件源码的许可证。
-3. **本插件源码许可证（待维护者决定）**：当前仓库根目录尚无 `LICENSE` 文件；`package.json` 中的历史 `"license": "MIT"` 字段不构成维护者正式授权（详见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
+2. **Open-Meteo 服务端源码许可（AGPLv3+）**：约束 Open-Meteo 服务端软件本身的修改、分发，以及通过计算机网络向用户提供修改版服务端远程交互服务时的对应源码提供义务（见 GNU AGPLv3 第 13 条）；该服务端许可独立于 API 数据的 CC BY 4.0 许可，也不决定本插件客户端源码的许可证。
+3. **本插件源码许可证（待维护者决定）**：当前仓库根目录尚无 `LICENSE` 文件；依据本项目发布治理门禁，在存在维护者书面选定记录与根目录 `LICENSE` 文件前，不将 `package.json` 中的历史 `"license": "MIT"` 字段视作维护者已确认的发布授权（这属于项目治理约束，而非对历史元数据法律效力的裁定；详见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
 
 ## 2. 官方一手来源核验记录
 
@@ -28,8 +28,8 @@
 - **免 API Key ≠ 无限制 / 可商用**：本插件当前调用的公开端点无需用户申请或填写 API Key，仅因为使用的是 Open-Meteo **免费非商业层级**。
 - 根据 Open-Meteo 官方《Terms of Use》：
   - 免费端点**仅允许非商业用途**（如个人用途、非营利开源应用且无订阅/广告等），并受限于单 IP/应用级别的频率上限（`< 10,000` 次/日、`5,000` 次/小时、`600` 次/分钟、`300,000` 次/月）。
-  - 商业产品、含付费订阅/广告的服务或商业实体内部未公开研究等属于**商业用途**，须向 Open-Meteo 购买商业订阅（`customer-api.open-meteo.com`）或依法自托管开源服务端。
-- 本插件当前**未实现**商业 API Key 输入、付费代理或自托管端点配置。有关本插件自身对外发布定位的条款决策，须由维护者在 [docs/maintainer-decisions.md](maintainer-decisions.md) 中确认。
+  - 商业产品、含付费订阅/广告的服务或商业实体内部未公开研究等属于**商业用途**，须向 Open-Meteo 购买商业订阅（`customer-api.open-meteo.com`）或依据 AGPLv3+ 许可条款自托管开源服务端（若对服务端作出修改并提供远程网络交互服务，须履行 AGPLv3+ 对应源码提供义务）。
+- 本插件当前**未实现**商业 API Key 输入、付费代理或自托管端点配置；文档仅客观披露上述上游条款与当前代码事实，不涉及商业化产品策略变更。若未来计划新增商业付费或自托管配置，须由维护者另行立项决策。
 
 ## 4. 数值模式数据与官方监测站实测的区别
 
@@ -39,7 +39,7 @@
 
 ## 5. 建议署名文本草案（供维护者确认并展示于发布页）
 
-根据 CC BY 4.0 及 Open-Meteo / CAMS / C3S / GeoNames 一手文档要求，建议在 [README.md](../README.md) 及插件发布说明中保留以下规范署名（在维护者确认最终发布定位与许可证后一并生效）：
+根据 CC BY 4.0 及 Open-Meteo / CAMS / C3S / GeoNames 一手文档要求，建议在 [README.md](../README.md) 及插件发布说明中保留以下规范署名（在维护者确认根目录 `LICENSE` 与公开作者署名后随发布准备一并生效）：
 
 > **数据来源与署名（Attribution）**
 > - 天气预报、历史天气、空气质量与地理编码接口由 [Open-Meteo.com](https://open-meteo.com/) 提供（数据基于 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可；免费公开接口仅限非商业用途）。

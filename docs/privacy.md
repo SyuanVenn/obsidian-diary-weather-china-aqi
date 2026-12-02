@@ -6,7 +6,7 @@
 
 通过对 `src/` 全量扫描（详见开发侧证据记录），当前版本具备以下已核实事实：
 
-- **不读取、不上传笔记正文**：插件从不调用 `app.vault.read` 或 `app.vault.cachedRead`，仅读取 Obsidian `metadataCache` 解析出的 Frontmatter 对象、文件路径与文件名；`metadataCache.on("changed")` 回调中的全文参数（`_data`）在源码中被明确忽略（`src/core/autoFillReadiness.ts`）。
+- **不读取、不上传笔记正文**：插件自身源码从不调用 `app.vault.read` 或 `app.vault.cachedRead`，仅读取 Obsidian `metadataCache` 解析出的 Frontmatter 对象、文件路径与文件名；`metadataCache.on("changed")` 回调中的全文参数（`_data`）在源码中被明确忽略（`src/core/autoFillReadiness.ts`）。仅在需要写回属性时调用 `app.fileManager.processFrontMatter`，该 API 会在本地由 Obsidian 内部负责读取并重新序列化整个 Markdown 文件，插件回调本身仅读写指定 Frontmatter 键值，不读取、解析或上传笔记正文。
 - **无遥测、无广告、无第三方追踪**：源码中不存在 `fetch`、`XMLHttpRequest`、`WebSocket` 或任何分析/上报端点；所有网络调用均通过 Obsidian `requestUrl` 发往 4 个固定的 `*.open-meteo.com` HTTPS 端点（`src/api/openMeteo.ts`）。
 - **默认不自动写入**：新建笔记自动填充（`autoFillOnCreate`）、字段来源记录（`provenanceEnabled`）与天气归档自动更新（`autoUpdateWeatherArchive`）默认均关闭。
 
@@ -15,9 +15,9 @@
 | 用途 | 固定 HTTPS 端点 | 实际发送的查询参数 | 不发送的内容 |
 | --- | --- | --- | --- |
 | 城市地理编码 | `https://geocoding-api.open-meteo.com/v1/search` | `name`（搜索词或城市别名）、`count=5`、`language=zh`、`format=json` | 笔记正文、坐标、日期、Vault 路径 |
-| 天气预报 | `https://api.open-meteo.com/v1/forecast` | `latitude`、`longitude`、`timezone`、`start_date`、`end_date`、`daily=weather_code,temperature_2m_max,temperature_2m_min`、`temperature_unit=celsius` | 城市名称文本、笔记正文、Vault 路径 |
-| 历史天气归档 | `https://archive-api.open-meteo.com/v1/archive` | 同天气预报（当目标日期早于地点当地今天 5 天时路由至此端点） | 城市名称文本、笔记正文、Vault 路径 |
-| 空气质量（AQI 输入） | `https://air-quality-api.open-meteo.com/v1/air-quality` | `latitude`、`longitude`、`timezone`、`start_date`、`end_date`、`hourly=pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,carbon_monoxide,ozone` | 城市名称文本、笔记正文、Vault 路径 |
+| 天气预报 | `https://api.open-meteo.com/v1/forecast` | `latitude`、`longitude`、`timezone`、`start_date`、`end_date`、`daily=weather_code,temperature_2m_max,temperature_2m_min`、`temperature_unit=celsius` | 用户城市名称/别名文本、笔记正文、Vault 路径（注：会发送已解析城市的 IANA 时区标识 `timezone`，如 `Asia/Shanghai`，可能间接反映地区或代表城市） |
+| 历史天气归档 | `https://archive-api.open-meteo.com/v1/archive` | 同天气预报（当目标日期早于地点当地今天 5 天时路由至此端点） | 同天气预报（不发送用户城市名称/别名文本，但会发送 IANA 时区标识 `timezone`） |
+| 空气质量（AQI 输入） | `https://air-quality-api.open-meteo.com/v1/air-quality` | `latitude`、`longitude`、`timezone`、`start_date`、`end_date`、`hourly=pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,carbon_monoxide,ozone` | 用户城市名称/别名文本、笔记正文、Vault 路径（注：会发送已解析城市的 IANA 时区标识 `timezone`，如 `Asia/Shanghai`） |
 
 ### 2.1 连接元数据与服务端日志
 
@@ -64,14 +64,14 @@
 
 ### 4.3 持久化到笔记 Frontmatter
 
-仅在写入发生时通过 `app.fileManager.processFrontMatter` 写入：
+仅在写入发生时通过 `app.fileManager.processFrontMatter` 写入（由 Obsidian 在本地内部读取并重新序列化目标笔记文件，插件回调仅操作指定 Frontmatter 字段，不接触正文）：
 
 - 常规字段：天气字段、AQI 字段，以及（当笔记地点字段原本为空时）由 `defaultCity` 补全的地点字段。
 - 可选来源命名空间（仅当 `provenanceEnabled` 开启时，默认属性名 `diary_weather_meta`）：包含字段快照与 SHA-256 摘要、日期、地点身份摘要（`identity` SHA-256）、地点别名/名称/提供方 ID/地区/国家/时区、端点与数据集、标准版本、抓取时间、覆盖率与状态等。**笔记中不保存明文经纬度**，但别名、城市名、时区、日期与抓取时间仍随笔记保存（若启用同步也会随笔记同步），可能间接反映使用地点与时间。详见 [docs/provenance.md](provenance.md)。
 
 ### 4.4 日志与提示
 
-界面 `Notice` 与控制台日志（`console.warn` / `console.error`）仅记录笔记路径（`file.path`）、字段名、脱敏后的错误类别或跳过原因；**不记录**明文经纬度、完整请求 URL、API 原始错误正文或笔记正文。
+界面 `Notice` 与控制台日志（`console.warn` / `console.error`）按场景记录：笔记路径（`file.path`）、写入字段名、跳过/拒绝原因（其中城市跳过与来源采用拒绝提示会包含用户输入或笔记中的城市别名/名称，如 `已跳过城市「...」`、`地点「...」不在城市缓存中`），以及错误文本。对于插件网络层主动抛出的 `OpenMeteoError`（`src/api/openMeteo.ts`），消息经过脱敏（仅含错误类别、HTTP 状态码或超时说明），不包含明文经纬度、完整请求 URL 或上游 HTTP 错误正文；但对于其他非 `OpenMeteoError` 的意外异常（如 Obsidian API 或运行时抛错），`Notice` 与 `console.error` 会通过 `toErrorMessage(error)` 直接输出 `error.message`（或 `String(error)`），插件代码无法保证任意外部意外异常 `message` 的具体内容。插件自身源码从不主动在日志或 `Notice` 中写入明文经纬度、完整请求 URL、上游错误正文或笔记正文。
 
 ## 5. 如何查看与清除本地缓存
 
