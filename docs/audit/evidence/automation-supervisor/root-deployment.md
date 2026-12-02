@@ -8,5 +8,3 @@ AGY implementation and targeted rework independently reviewed by root. 13/13 det
 - Runtime systemd-inhibit wrapper PID286032 prevents idle/sleep for daemon lifetime; exits/releases when daemon stops. No persistent power configuration change. Reboot/power loss still stops this /tmp runtime.
 - Exactly one queue+resume attempt per exhausted reset key; actual future reset/resume has NOT happened yet, no live continuation was injected during active root work. Failed-resume warnings are retained instead of repeatedly enqueueing.
 - Release READY_FOR_RELEASE or explicit human blocker stops daemon. Codes, contract, tests and receipts archived; runtime state remains authoritative.
-
-Second independent liveness/heartbeat check PASS: PID286035, last poll 2026-12-02T06:49:56.726Z, primary 85%, no premature wake armed.

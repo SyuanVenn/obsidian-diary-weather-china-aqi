@@ -240,20 +240,24 @@
       "rework_round": 1
     },
     "P4.3": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "P4.2"
       ],
       "attempts": 1,
       "base_sha": "05f8f96e6d8e0c4b5c64e7dd876e8e35b957980a",
-      "candidate_sha": null,
+      "candidate_sha": "ef02bb4918caf546e4ea978ad3fd127475f2e3f3",
       "integrated_sha": null,
       "evidence": [
-        "docs/audit/evidence/p4-3/contract.md"
+        "docs/audit/evidence/p4-3/contract.md",
+        "docs/audit/evidence/p4-3/worker/result.json",
+        "docs/audit/evidence/p4-3/qa/contract.md"
       ],
       "blockers": [],
       "worker_session": "3828ee48",
-      "worktree": "/tmp/diary-p43-worker"
+      "worktree": "/tmp/diary-p43-worker",
+      "qa_session": "007da02a",
+      "qa_worktree": "/tmp/diary-p43-qa"
     },
     "G4": {
       "status": "PENDING",
@@ -582,9 +586,14 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "SETTING_UP",
-      "agy_pid": 292959,
-      "contract": "docs/audit/evidence/automation-supervisor/returns-contract.md"
+      "status": "RUNNING",
+      "daemon_pid": 299363,
+      "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
+      "config": "/tmp/diary-agy-supervisor/returns-config.json",
+      "watch_id": "007da02a",
+      "tests": "10/10 independently rerun PASS",
+      "live_wakeup_observed": false,
+      "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md"
     }
   }
 }

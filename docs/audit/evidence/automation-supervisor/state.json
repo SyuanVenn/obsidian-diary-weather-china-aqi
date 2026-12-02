@@ -4,28 +4,28 @@
     "pid": 286035,
     "running": true,
     "startedAtMs": 1796193431643,
-    "lastPollAtMs": 1796193431643,
+    "lastPollAtMs": 1796195321848,
     "stoppedAtMs": null,
     "stopReason": null
   },
   "reader": {
     "inode": 856514,
     "dev": 46,
-    "offset": 7371169,
+    "offset": 8313883,
     "sourceMissing": false,
     "malformedLines": 0
   },
   "latestQuota": {
-    "observedAtMs": 1796193431645,
-    "eventTsMs": 1796193431618,
-    "eventTimestamp": "2026-12-02T06:37:11.618Z",
+    "observedAtMs": 1796195321849,
+    "eventTsMs": 1796195306465,
+    "eventTimestamp": "2026-12-02T07:08:26.465Z",
     "primary": {
-      "usedPercent": 81,
+      "usedPercent": 94,
       "resetsAt": 1796204775,
       "windowMinutes": 300
     },
     "secondary": {
-      "usedPercent": 13,
+      "usedPercent": 15,
       "resetsAt": 1796791575,
       "windowMinutes": 10080
     },
@@ -36,14 +36,14 @@
   "requestFileDigestSeen": null,
   "lastInvalidRequestDigest": null,
   "lastStopEvaluation": {
-    "atMs": 1796193431644,
+    "atMs": 1796195321848,
     "shouldStop": false,
     "reason": "active_tasks_present",
     "details": {
       "activeTasks": [
         {
-          "taskId": "P4.2",
-          "status": "VERIFYING"
+          "taskId": "P4.3",
+          "status": "RUNNING"
         }
       ]
     }

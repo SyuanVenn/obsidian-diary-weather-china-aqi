@@ -1,0 +1,33 @@
+✔ a city selection freezes its nested location at synchronous call time (17.209917ms)
+✖ unknown object-valued settings are stored by value, not aliased to live drafts (1.92004ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.379892
+
+✖ failing tests:
+
+test at .test-dist/settings-migration.test.cjs:7047:27
+✖ unknown object-valued settings are stored by value, not aliased to live drafts (1.92004ms)
+  AssertionError [ERR_ASSERTION]: persisted payload must not observe a later live mutation
+  + actual - expected
+  
+    {
+  +   keep: false
+  -   keep: true
+    }
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-worker/.test-dist/settings-migration.test.cjs:7056:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { keep: false },
+    expected: { keep: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
