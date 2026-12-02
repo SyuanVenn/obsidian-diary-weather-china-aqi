@@ -67,7 +67,8 @@ import {
 
 export interface BatchNoteGuard {
 	allowedWriteKeys: ReadonlySet<string>;
-	validatePreRequest: () => string | null;
+	validatePreRequest: (frontmatter?: unknown) => string | null;
+	validateFrontmatter?: (fm: Record<string, unknown>) => string | null;
 	validateCityResolution?: (alias: string, record: CityRecord) => string | null;
 	validateInTransaction: (fm: Record<string, unknown>) => string | null;
 }
@@ -264,17 +265,69 @@ export async function fillNote(
 		return cancelledResult(settings, []);
 	}
 	const notices: string[] = [];
+	const hash = deps.hash ?? sha256Hex;
+	const now = deps.now ?? (() => window.moment().toISOString());
+
+	let rawFrontmatter: unknown;
+	try {
+		rawFrontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
+	} catch (error) {
+		if (batchGuard) {
+			return conflictResult(settings, notices, "读取笔记 Frontmatter 失败，未写入");
+		}
+		throw error;
+	}
+
 	if (batchGuard) {
-		const preErr = batchGuard.validatePreRequest();
+		const preErr = batchGuard.validatePreRequest(rawFrontmatter);
+		if (token?.isCancelled()) {
+			return cancelledResult(settings, []);
+		}
 		if (preErr !== null) {
 			return conflictResult(settings, notices, preErr);
 		}
 	}
-	const hash = deps.hash ?? sha256Hex;
-	const now = deps.now ?? (() => window.moment().toISOString());
 
-	const frontmatter: Record<string, unknown> =
-		app.metadataCache.getFileCache(file)?.frontmatter ?? {};
+	let frontmatter: Record<string, unknown>;
+	if (batchGuard) {
+		const captured: Record<string, unknown> = {};
+		const sourceFm =
+			rawFrontmatter !== undefined &&
+			rawFrontmatter !== null &&
+			typeof rawFrontmatter === "object"
+				? (rawFrontmatter as Record<string, unknown>)
+				: {};
+		const relevantKeys = [
+			settings.dateKey,
+			settings.locationKey,
+			settings.weatherKey,
+			settings.aqiKey,
+		];
+		if (settings.provenanceEnabled) {
+			relevantKeys.push(settings.provenanceKey);
+		}
+		try {
+			for (const key of relevantKeys) {
+				if (Object.prototype.hasOwnProperty.call(sourceFm, key)) {
+					setFrontmatterEntry(captured, key, sourceFm[key]);
+				}
+			}
+		} catch {
+			return conflictResult(settings, notices, "读取笔记 Frontmatter 字段失败，未写入");
+		}
+		if (batchGuard.validateFrontmatter) {
+			const fmErr = batchGuard.validateFrontmatter(captured);
+			if (token?.isCancelled()) {
+				return cancelledResult(settings, []);
+			}
+			if (fmErr !== null) {
+				return conflictResult(settings, notices, fmErr);
+			}
+		}
+		frontmatter = captured;
+	} else {
+		frontmatter = (rawFrontmatter ?? {}) as Record<string, unknown>;
+	}
 	const dateField = getFieldState(frontmatter, settings.dateKey);
 	const dateResolution = resolveNoteDate(file, frontmatter, settings);
 	if (!dateResolution) {
@@ -366,7 +419,13 @@ export async function fillNote(
 		resolution.kind === "conflict" ||
 		deps.getSettingsVersion() !== snapshot.configVersion
 	) {
-		return conflictResult(settings, notices, "插件设置在请求期间已变化，未写入");
+		return conflictResult(
+			settings,
+			notices,
+			resolution.kind === "conflict" && resolution.reason
+				? resolution.reason
+				: "插件设置在请求期间已变化，未写入",
+		);
 	}
 	if (resolution.kind === "skipped") {
 		notices.push(`已跳过城市「${locationName}」：${resolution.reason}`);
@@ -377,8 +436,20 @@ export async function fillNote(
 			locationName,
 			resolution.record,
 		);
+		if (token?.isCancelled()) {
+			return cancelledResult(settings, []);
+		}
 		if (cityErr !== null) {
 			return conflictResult(settings, notices, cityErr);
+		}
+	}
+	if (batchGuard) {
+		const postResolveErr = batchGuard.validatePreRequest();
+		if (token?.isCancelled()) {
+			return cancelledResult(settings, []);
+		}
+		if (postResolveErr !== null) {
+			return conflictResult(settings, notices, postResolveErr);
 		}
 	}
 	const location = resolution.location;
@@ -421,6 +492,16 @@ export async function fillNote(
 
 	if (token?.isCancelled()) {
 		return cancelledResult(settings, []);
+	}
+
+	if (aqiFetch && weatherFetch && batchGuard) {
+		const preAqiErr = batchGuard.validatePreRequest();
+		if (token?.isCancelled()) {
+			return cancelledResult(settings, []);
+		}
+		if (preAqiErr !== null) {
+			return conflictResult(settings, notices, preAqiErr);
+		}
 	}
 
 	if (aqiFetch) {
@@ -605,6 +686,9 @@ export async function fillNote(
 	}
 	if (batchGuard) {
 		const preCommitErr = batchGuard.validatePreRequest();
+		if (token?.isCancelled()) {
+			return cancelledResult(settings, []);
+		}
 		if (preCommitErr !== null) {
 			return conflictResult(settings, notices, preCommitErr);
 		}
@@ -640,6 +724,9 @@ export async function fillNote(
 			}
 			if (batchGuard) {
 				const txErr = batchGuard.validateInTransaction(fm);
+				if (token?.isCancelled()) {
+					throw new TaskCancelledError("任务已取消，未写入");
+				}
 				if (txErr !== null) {
 					throw new NoteWriteConflict(txErr);
 				}
@@ -1049,7 +1136,7 @@ export function parseDateValue(value: unknown): string | null {
 
 type CityResolution =
 	| { kind: "found"; location: CityLocation; record: CityRecord }
-	| { kind: "conflict" }
+	| { kind: "conflict"; reason?: string }
 	| { kind: "cancelled" }
 	| { kind: "skipped"; reason: string };
 
@@ -1138,6 +1225,27 @@ async function resolveCityLocation(
 	if (token?.isCancelled()) {
 		return { kind: "cancelled" };
 	}
+	if (deps.batchGuard) {
+		const preCacheErr = deps.batchGuard.validatePreRequest();
+		if (token?.isCancelled()) {
+			return { kind: "cancelled" };
+		}
+		if (preCacheErr !== null) {
+			return { kind: "conflict", reason: preCacheErr };
+		}
+		if (deps.batchGuard.validateCityResolution) {
+			const cityErr = deps.batchGuard.validateCityResolution(
+				name,
+				cityRecordFromLocation(name, location, CITY_PROVIDER),
+			);
+			if (token?.isCancelled()) {
+				return { kind: "cancelled" };
+			}
+			if (cityErr !== null) {
+				return { kind: "conflict", reason: cityErr };
+			}
+		}
+	}
 	const cachedLocation = await deps.cacheLocation(name, location, configVersion, token);
 	if (token?.isCancelled()) {
 		return { kind: "cancelled" };
@@ -1145,10 +1253,18 @@ async function resolveCityLocation(
 	if (!cachedLocation) {
 		return { kind: "conflict" };
 	}
+	const postCache = resolveCachedCityRecord(deps.settings, name);
+	const effectiveRecord = postCache
+		? postCache.record
+		: cityRecordFromLocation(
+				name,
+				cachedLocation.providerId !== undefined ? cachedLocation : location,
+				CITY_PROVIDER,
+			);
 	return {
 		kind: "found",
-		location: cachedLocation,
-		record: cityRecordFromLocation(name, location, CITY_PROVIDER),
+		location: postCache ? postCache.location : cachedLocation,
+		record: effectiveRecord,
 	};
 }
 

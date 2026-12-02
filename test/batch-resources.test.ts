@@ -101,7 +101,9 @@ test("1000 synthetic eligible writable notes plan and execute with bounded tasks
 
 	let peakActiveTasks = 0;
 	let peakPendingTimers = 0;
-	let peakPlanMetadataBytesApprox = 0;
+	let planSummaryUtf8Bytes = 0;
+	let planRowsUtf8Bytes = 0;
+	let avgRowUtf8Bytes = 0;
 
 	try {
 		const planStart = Date.now();
@@ -123,9 +125,25 @@ test("1000 synthetic eligible writable notes plan and execute with bounded tasks
 			`Expected bounded paginated preview DOM <= 200 nodes, got ${peakPreviewDomNodes}`,
 		);
 
-		// Verify plan row metadata does not store whole frontmatter/body clones
-		peakPlanMetadataBytesApprox = JSON.stringify(pm.options.plan.summary).length;
-		assert.ok(peakPlanMetadataBytesApprox < 4096);
+		// Verify plan row metadata does not store whole frontmatter/body clones (actual UTF-8 bytes)
+		planSummaryUtf8Bytes = Buffer.byteLength(
+			JSON.stringify(pm.options.plan.summary),
+			"utf8",
+		);
+		assert.ok(planSummaryUtf8Bytes < 4096);
+		const rowPayload = pm.options.plan.rows.map((r) => ({
+			...r,
+			file: r.file.path,
+			precondition: r.precondition
+				? { ...r.precondition, file: r.precondition.file.path }
+				: null,
+		}));
+		planRowsUtf8Bytes = Buffer.byteLength(JSON.stringify(rowPayload), "utf8");
+		avgRowUtf8Bytes = Math.round(planRowsUtf8Bytes / pm.options.plan.rows.length);
+		assert.ok(
+			avgRowUtf8Bytes < 2048,
+			`Expected compact O(1) per-row snapshot <2048 UTF-8 B, got ${avgRowUtf8Bytes}B`,
+		);
 
 		const execStart = Date.now();
 		const execPromise = plugin.executeBatchPlan(
@@ -209,6 +227,9 @@ test("1000 synthetic eligible writable notes plan and execute with bounded tasks
 						peakQueueConcurrency: requests.maxActive,
 						peakPreviewDomNodes,
 						peakProgressDomNodes,
+						planSummaryUtf8Bytes,
+						planRowsUtf8Bytes,
+						avgRowUtf8Bytes,
 						httpRequestsExecuted: requests.calls.length,
 						finalActiveTasks: plugin.getActiveTaskCount(),
 						finalPendingTimers: clock.pendingTimers(),

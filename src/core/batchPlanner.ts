@@ -25,6 +25,7 @@ import {
 	resolveFilenameDate,
 } from "./noteProcessor";
 import { readProvenance } from "./provenance";
+import { sha256HexPure } from "./provenanceHash";
 import { isForbiddenObjectKey } from "./settingsValidation";
 import { currentEpochNowMs } from "./taskLifecycle";
 import type { TaskToken } from "./taskLifecycle";
@@ -933,6 +934,12 @@ export function revalidateBatchRowFrontmatter(
 	return null;
 }
 
+function batchCityFullIdentity(record: CityRecord): string {
+	return sha256HexPure(
+		JSON.stringify([cityIdentityKey(record), record.timezone]),
+	);
+}
+
 export function revalidateBatchRowPrecondition(params: {
 	app: App;
 	settings: PluginSettings;
@@ -940,6 +947,8 @@ export function revalidateBatchRowPrecondition(params: {
 	config: BatchConfigSnapshot;
 	precondition: BatchRowPrecondition;
 	batchResolvedCities: ReadonlyMap<string, string>;
+	frontmatter?: unknown;
+	hasFrontmatter?: boolean;
 }): string | null {
 	const {
 		app,
@@ -980,15 +989,22 @@ export function revalidateBatchRowPrecondition(params: {
 		return "笔记已被删除、移动或替换为新文件，未写入";
 	}
 
-	const cache = app.metadataCache.getFileCache(file);
-	const rawFm = cache?.frontmatter;
+	let rawFm: unknown;
+	try {
+		rawFm = params.hasFrontmatter
+			? params.frontmatter
+			: app.metadataCache.getFileCache(file)?.frontmatter;
+	} catch {
+		return "笔记 Frontmatter 读取失败，已跳过写入";
+	}
 	if (rawFm !== undefined) {
 		const fmSnap = createBoundedFrontmatterSnapshot(rawFm);
 		if (!fmSnap.ok) {
-			return "笔记 Frontmatter 超出安全限制或包含不支持的值，未写入";
+			return "笔记 Frontmatter 超出安全限制或包含不支持的值，已跳过写入";
 		}
 	}
-	const fm: Record<string, unknown> = isPlainObject(rawFm) ? rawFm : {};
+	const fm: Record<string, unknown> =
+		rawFm !== undefined ? (rawFm as Record<string, unknown>) : {};
 	const fmErr = revalidateBatchRowFrontmatter(fm, config, precondition);
 	if (fmErr !== null) {
 		return fmErr;
@@ -1008,7 +1024,10 @@ export function revalidateBatchRowPrecondition(params: {
 	} else {
 		if (cached) {
 			const batchKey = batchResolvedCities.get(precondition.locationName);
-			if (batchKey !== cityIdentityKey(cached.record)) {
+			if (
+				batchKey === undefined ||
+				batchKey !== batchCityFullIdentity(cached.record)
+			) {
 				return "城市缓存自预览后被外部修改，未写入";
 			}
 		}
@@ -1023,10 +1042,12 @@ export function validateBatchCityResolution(
 	record: CityRecord,
 	batchResolvedCities: Map<string, string>,
 ): string | null {
+	if (alias !== precondition.locationName) {
+		return "城市别名与预览快照不一致，禁止静默重定位";
+	}
 	const resolvedKey = cityIdentityKey(record);
 	if (precondition.cityStatus === "cached") {
 		if (
-			alias !== precondition.locationName ||
 			resolvedKey !== precondition.knownCityIdentityKey ||
 			record.timezone !== precondition.knownCityTimezone
 		) {
@@ -1034,6 +1055,14 @@ export function validateBatchCityResolution(
 		}
 		return null;
 	}
-	batchResolvedCities.set(alias, resolvedKey);
+	const fullIdentity = batchCityFullIdentity(record);
+	const existing = batchResolvedCities.get(alias);
+	if (existing !== undefined) {
+		if (existing !== fullIdentity) {
+			return "城市解析身份与批内已确立身份不一致，禁止静默重定位";
+		}
+		return null;
+	}
+	batchResolvedCities.set(alias, fullIdentity);
 	return null;
 }

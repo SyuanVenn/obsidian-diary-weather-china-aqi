@@ -431,3 +431,64 @@ test("boundedSnapshot handles depth/node/size limits, cycles, BigInt, non-finite
 		assert.equal(res.reason, "unsafe-frontmatter");
 	}
 });
+
+test("boundedSnapshot covers root Proxy traps without throwing and enforces budgets before sort/stringify", () => {
+	// Root Proxy with throwing getPrototypeOf trap must fail closed without throwing
+	const protoProxy = new Proxy(
+		{},
+		{
+			getPrototypeOf() {
+				throw new Error("root proxy getPrototypeOf boom");
+			},
+		},
+	);
+	const protoRes = createBoundedFrontmatterSnapshot(protoProxy);
+	assert.equal(protoRes.ok, false);
+	assert.equal(protoRes.canonical, null);
+
+	// Root Proxy with throwing ownKeys trap must fail closed without throwing
+	const keysProxy = new Proxy(
+		{},
+		{
+			ownKeys() {
+				throw new Error("root proxy ownKeys boom");
+			},
+		},
+	);
+	const keysRes = createBoundedFrontmatterSnapshot(keysProxy);
+	assert.equal(keysRes.ok, false);
+	assert.equal(keysRes.canonical, null);
+
+	// Over-budget wide object must stop at bounded prefix without reading later properties
+	let touchedHighKey = false;
+	const wideGuarded: Record<string, unknown> = {};
+	for (let i = 0; i < SNAPSHOT_MAX_NODES + 200; i++) {
+		if (i === SNAPSHOT_MAX_NODES + 150) {
+			Object.defineProperty(wideGuarded, `k_${i}`, {
+				enumerable: true,
+				get() {
+					touchedHighKey = true;
+					return i;
+				},
+			});
+		} else {
+			wideGuarded[`k_${i}`] = i;
+		}
+	}
+	const wideRes = createBoundedFrontmatterSnapshot(wideGuarded);
+	assert.equal(wideRes.ok, false);
+	assert.equal(wideRes.status, "node-limit");
+	assert.equal(touchedHighKey, false);
+
+	// Huge object key exceeding SNAPSHOT_MAX_CHARS must fail closed cleanly with size-limit
+	const hugeKeyObj: Record<string, unknown> = {
+		["k".repeat(SNAPSHOT_MAX_CHARS + 10)]: 1,
+	};
+	const hugeKeyRes = createBoundedFrontmatterSnapshot(hugeKeyObj);
+	assert.equal(hugeKeyRes.ok, false);
+	assert.equal(hugeKeyRes.status, "size-limit");
+
+	// Exact char boundary check (UTF-16 code units)
+	assert.equal(createBoundedValueSnapshot("abc", { maxChars: 5 }).ok, true);
+	assert.equal(createBoundedValueSnapshot("abcd", { maxChars: 5 }).status, "size-limit");
+});

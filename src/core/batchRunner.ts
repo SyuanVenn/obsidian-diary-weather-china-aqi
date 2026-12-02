@@ -216,12 +216,15 @@ export async function runBatchPlan(
 		}
 
 		try {
-			const validatePre = (): string | null => {
-				if (
-					rowToken.isCancelled() ||
-					!deps.lifecycle.isGenerationCurrent(plan.generation)
-				) {
-					return null;
+			const validatePre = (
+				hasFrontmatter = false,
+				frontmatterOverride?: unknown,
+			): string | null => {
+				if (rowToken.isCancelled()) {
+					return "任务已取消，未写入";
+				}
+				if (!deps.lifecycle.isGenerationCurrent(plan.generation)) {
+					return "预览已过期（插件已重载或配置世代已切换），未写入";
 				}
 				return revalidateBatchRowPrecondition({
 					app: deps.app,
@@ -230,10 +233,13 @@ export async function runBatchPlan(
 					config: plan.config,
 					precondition,
 					batchResolvedCities,
+					...(hasFrontmatter
+						? { hasFrontmatter: true, frontmatter: frontmatterOverride }
+						: {}),
 				});
 			};
 
-			const initialErr = validatePre();
+			const initialErr = validatePre(false);
 			if (rowToken.isCancelled()) {
 				wasCancelled = true;
 				cancelled += 1;
@@ -249,16 +255,33 @@ export async function runBatchPlan(
 			const allowedWriteKeys = new Set<string>(precondition.allowedWriteKeys);
 			const batchGuard: BatchNoteGuard = {
 				allowedWriteKeys,
-				validatePreRequest: validatePre,
-				validateCityResolution: (alias, record) =>
-					validateBatchCityResolution(
+				validatePreRequest: (...args: unknown[]) =>
+					args.length > 0 ? validatePre(true, args[0]) : validatePre(false),
+				validateFrontmatter: (fm) => {
+					if (rowToken.isCancelled()) {
+						return "任务已取消，未写入";
+					}
+					if (!deps.lifecycle.isGenerationCurrent(plan.generation)) {
+						return "预览已过期（插件已重载或配置世代已切换），未写入";
+					}
+					return revalidateBatchRowFrontmatter(fm, plan.config, precondition);
+				},
+				validateCityResolution: (alias, record) => {
+					if (rowToken.isCancelled()) {
+						return "任务已取消，未写入";
+					}
+					if (!deps.lifecycle.isGenerationCurrent(plan.generation)) {
+						return "预览已过期（插件已重载或配置世代已切换），未写入";
+					}
+					return validateBatchCityResolution(
 						precondition,
 						alias,
 						record,
 						batchResolvedCities,
-					),
+					);
+				},
 				validateInTransaction: (fm) => {
-					const preErr = validatePre();
+					const preErr = validatePre(false);
 					if (preErr !== null) {
 						return preErr;
 					}

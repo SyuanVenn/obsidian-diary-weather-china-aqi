@@ -4,7 +4,9 @@ import {
 	computeBatchEstimateSummary,
 	planBatchFill,
 	revalidateBatchRowPrecondition,
+	validateBatchCityResolution,
 } from "../src/core/batchPlanner";
+import type { BatchRowPrecondition } from "../src/core/batchPlanner";
 import { TaskLifecycleManager } from "../src/core/taskLifecycle";
 import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER } from "../src/types";
 import { FakeClock, installWindow } from "./harness/clock";
@@ -319,5 +321,137 @@ test("revalidateBatchRowPrecondition detects stale file, whitespace, settings, p
 			precondition: pre,
 			batchResolvedCities: resolved,
 		}),
+	);
+});
+
+test("validateBatchCityResolution enforces alias match, full identity+timezone immutability, and alias independence", async () => {
+	const recHangzhou = {
+		provider: "open-meteo",
+		providerId: 1796236,
+		name: "杭州",
+		lat: 30.2741,
+		lon: 120.1551,
+		timezone: "Asia/Shanghai",
+	};
+	const recHangzhouDifferentId = {
+		...recHangzhou,
+		providerId: 9999999,
+		lat: 30.5,
+		lon: 120.5,
+	};
+	const recHangzhouDifferentTz = {
+		...recHangzhou,
+		timezone: "Asia/Tokyo",
+	};
+	const recNanjing = {
+		provider: "open-meteo",
+		providerId: 1799962,
+		name: "南京",
+		lat: 32.0617,
+		lon: 118.7778,
+		timezone: "Asia/Shanghai",
+	};
+
+	const resolved = new Map<string, string>();
+	const unknownPre = {
+		cityStatus: "requires-lookup",
+		locationName: "杭州",
+		knownCityIdentityKey: null,
+		knownCityTimezone: null,
+	} as unknown as BatchRowPrecondition;
+
+	// Alias mismatch must be rejected for both requires-lookup and cached without mutating map
+	const aliasErrUnknown = validateBatchCityResolution(
+		unknownPre,
+		"杭州别名",
+		recHangzhou,
+		resolved,
+	);
+	assert.notEqual(aliasErrUnknown, null);
+	assert.equal(resolved.size, 0);
+
+	const cachedPre = {
+		cityStatus: "cached",
+		locationName: "上海",
+		knownCityIdentityKey: "open-meteo|1796228|||31.222220|121.458060",
+		knownCityTimezone: "Asia/Shanghai",
+	} as unknown as BatchRowPrecondition;
+	assert.notEqual(
+		validateBatchCityResolution(cachedPre, "上海别名", recHangzhou, resolved),
+		null,
+	);
+
+	// First requires-lookup resolution records stable identity; identical repeat is idempotent
+	assert.equal(validateBatchCityResolution(unknownPre, "杭州", recHangzhou, resolved), null);
+	const established = resolved.get("杭州");
+	assert.ok(established);
+	assert.equal(validateBatchCityResolution(unknownPre, "杭州", { ...recHangzhou }, resolved), null);
+	assert.equal(resolved.get("杭州"), established);
+
+	// Different providerId/coords OR different timezone must conflict without overwriting established entry
+	assert.notEqual(
+		validateBatchCityResolution(unknownPre, "杭州", recHangzhouDifferentId, resolved),
+		null,
+	);
+	assert.equal(resolved.get("杭州"), established);
+
+	assert.notEqual(
+		validateBatchCityResolution(unknownPre, "杭州", recHangzhouDifferentTz, resolved),
+		null,
+	);
+	assert.equal(resolved.get("杭州"), established);
+
+	// Distinct alias remains independent
+	const nanjingPre = {
+		...unknownPre,
+		locationName: "南京",
+	} as BatchRowPrecondition;
+	assert.equal(validateBatchCityResolution(nanjingPre, "南京", recNanjing, resolved), null);
+	assert.equal(resolved.get("杭州"), established);
+	assert.ok(resolved.get("南京"));
+	assert.notEqual(resolved.get("南京"), established);
+
+	// Revalidate catches external timezone-only mutation for requires-lookup city already established in batch
+	const clock = new FakeClock(Date.UTC(2024, 0, 10, 12, 0, 0));
+	installWindow(clock);
+	const vault = new SyntheticVault();
+	vault.createFile("日记/2024-01-01.md", { 日期: "2024-01-01", 地点: "杭州" });
+	const app = vault.createApp();
+	const settings = testSettings({ diaryFolder: "日记" });
+	const lifecycle = new TaskLifecycleManager();
+	const gen = lifecycle.startGeneration();
+	const planRes = await planBatchFill({
+		app,
+		settings,
+		getSettingsVersion: () => 1,
+		generation: gen,
+	});
+	assert.equal(planRes.status, "ready");
+	if (planRes.status !== "ready") return;
+	const rowPre = planRes.plan.rows[0].precondition!;
+	const batchMap = new Map<string, string>();
+	assert.equal(validateBatchCityResolution(rowPre, "杭州", recHangzhou, batchMap), null);
+	const driftedSettings = testSettings({
+		diaryFolder: "日记",
+		savedLocations: {
+			...settings.savedLocations,
+			杭州: {
+				name: "杭州",
+				lat: recHangzhou.lat,
+				lon: recHangzhou.lon,
+				timezone: "Asia/Tokyo",
+			},
+		},
+	});
+	assert.notEqual(
+		revalidateBatchRowPrecondition({
+			app,
+			settings: driftedSettings,
+			settingsVersion: 1,
+			config: planRes.plan.config,
+			precondition: rowPre,
+			batchResolvedCities: batchMap,
+		}),
+		null,
 	);
 });

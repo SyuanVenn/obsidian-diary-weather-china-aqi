@@ -22,8 +22,8 @@ This document defines the dry-run batch planning, preview/confirm UI, per-file r
 - `src/core/boundedSnapshot.ts`:
   - `SNAPSHOT_MAX_DEPTH = 64`
   - `SNAPSHOT_MAX_NODES = 4096`
-  - `SNAPSHOT_MAX_CHARS = 262_144`
-  - Iterative explicit-stack traversal; cycles, `BigInt`, `Symbol`, `Function`, `NaN`/`Infinity`/`-Infinity`, invalid `Date`, non-plain objects, and over-budget inputs fail closed (`ok: false`, `canonical: null`) without throwing `RangeError`/`TypeError` or returning matching sentinels.
+  - `SNAPSHOT_MAX_CHARS = 262_144` (UTF-16 code units via JS `string.length`, ~256 KiB for ASCII)
+  - Iterative explicit-stack traversal with pre-budget checks before key sorting/`JSON.stringify` and guarded root/nested `Proxy` handling; cycles, `BigInt`, `Symbol`, `Function`, `NaN`/`Infinity`/`-Infinity`, invalid `Date`, non-plain objects, and over-budget inputs fail closed (`ok: false`, `canonical: null`) without throwing `RangeError`/`TypeError` or returning matching sentinels.
 - `src/core/batchPlanner.ts`:
   - `BATCH_PLAN_YIELD_CHUNK_SIZE = 50`: cooperatively yields to the event loop during planning so UI cancel/unload remains responsive across 1,000+ notes.
   - Compact per-row facts and SHA-256 field digests (`O(rowcount)`), never cloning whole Frontmatter objects or reading Markdown bodies.
@@ -36,5 +36,6 @@ This document defines the dry-run batch planning, preview/confirm UI, per-file r
 ## Revalidation & Concurrency Guarantees
 
 1. **Before execution (`revalidateBatchRowPrecondition`)**: Verifies generation/token validity, `settingsVersion` & `configDigest`, `TFile` object identity (`getAbstractFileByPath(path) === file`), normalized folder membership, bounded Frontmatter validity, compact snapshots (`rawDigest`) of `dateKey`/`locationKey`/`weatherKey`/`aqiKey`/`provenanceKey` (catching leading/trailing whitespace and empty-string vs blank changes), and known cached city identity (`cityIdentityKey` + `timezone`).
-2. **Inside `processFrontMatter` (`BatchNoteGuard`)**: Re-checks `token.isCancelled()`, `TFile` identity, `settingsVersion`, live `fm` bounded snapshot, live field snapshots against frozen preview preconditions, and restricts writes strictly to planned `allowedWriteKeys`.
-3. **Programmatic Compatibility API (`runBatch`)**: Retained for explicit programmatic/test invocation; executes the same dry-run planner + per-file revalidation without bypassing UI for the registered user command `fill-diary-folder`.
+2. **Per-request & post-await revalidation (`fillNote` + `BatchNoteGuard`)**: Validates the exact `frontmatter` object read into `NoteSnapshot` before the first request, re-validates before automatic city cache writes (`cacheLocation`), re-validates after `resolveCityLocation()` before weather/AQI requests, re-validates independently before `fetchAirQuality()` if `fetchWeather()` ran, and enforces `validateBatchCityResolution` alias + full identity (`cityIdentityKey` + `timezone`) immutability across `requires-lookup` and `cached` cities.
+3. **Inside `processFrontMatter` (`BatchNoteGuard`)**: Re-checks `token.isCancelled()`, `TFile` identity, `settingsVersion`, live `fm` bounded snapshot, live field snapshots against frozen preview preconditions, and restricts writes strictly to planned `allowedWriteKeys`.
+4. **Programmatic Compatibility API (`runBatch`)**: Retained for explicit programmatic/test invocation; executes the same dry-run planner + per-file revalidation without bypassing UI for the registered user command `fill-diary-folder`.

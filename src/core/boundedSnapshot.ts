@@ -4,7 +4,7 @@ import { sha256HexPure } from "./provenanceHash";
  * 共享有界快照序列化常量：
  * - 最大嵌套深度：64 层，足够覆盖合法 Frontmatter/配置，同时对超深嵌套快速阻断；
  * - 最大遍历节点数：4096 个节点，限制宽对象/稀疏数组引起的 CPU 与内存开销；
- * - 最大输出字符数：262,144 字符（256 KiB），限制巨型文本/对象序列化体积。
+ * - 最大输出长度：262,144 个 UTF-16 码元（JS `string.length`，ASCII 下约 256 KiB），限制巨型文本/对象序列化体积。
  */
 export const SNAPSHOT_MAX_DEPTH = 64;
 export const SNAPSHOT_MAX_NODES = 4096;
@@ -137,6 +137,9 @@ export function createBoundedValueSnapshot(
 				continue;
 			}
 			if (frame.kind === "object-key") {
+				if (charCount + frame.key.length + 3 > maxChars) {
+					return fail("size-limit", "快照序列化输出超出最大字符预算");
+				}
 				const keyText = `${JSON.stringify(frame.key)}:`;
 				if (!append(keyText)) {
 					return fail("size-limit", "快照序列化输出超出最大字符预算");
@@ -176,6 +179,9 @@ export function createBoundedValueSnapshot(
 				continue;
 			}
 			if (valueType === "string") {
+				if (charCount + (value as string).length + 2 > maxChars) {
+					return fail("size-limit", "快照序列化输出超出最大字符预算");
+				}
 				const encoded = JSON.stringify(value);
 				if (encoded === undefined || !append(encoded)) {
 					return fail("size-limit", "快照序列化输出超出最大字符预算");
@@ -230,6 +236,9 @@ export function createBoundedValueSnapshot(
 					if (nodesVisited + obj.length > maxNodes) {
 						return fail("node-limit", "快照数组长度超出节点预算");
 					}
+					if (charCount + obj.length * 2 + 1 > maxChars) {
+						return fail("size-limit", "快照序列化输出超出最大字符预算");
+					}
 					if (!append("[")) {
 						return fail("size-limit", "快照序列化输出超出最大字符预算");
 					}
@@ -249,19 +258,32 @@ export function createBoundedValueSnapshot(
 				}
 
 				if (isPlainObject(obj)) {
-					const keys = Object.keys(obj).sort();
+					const remainingNodes = maxNodes - nodesVisited;
+					const keys: string[] = [];
+					let minObjectChars = 1;
+					for (const key in obj) {
+						if (!Object.prototype.hasOwnProperty.call(obj, key)) {
+							continue;
+						}
+						if (depth >= maxDepth) {
+							return fail("depth-limit", "快照嵌套深度超出限制");
+						}
+						if (keys.length >= remainingNodes) {
+							return fail("node-limit", "快照对象键数超出节点预算");
+						}
+						minObjectChars += key.length + 5;
+						if (charCount + minObjectChars > maxChars) {
+							return fail("size-limit", "快照序列化输出超出最大字符预算");
+						}
+						keys.push(key);
+					}
 					if (keys.length === 0) {
 						if (!append("{}")) {
 							return fail("size-limit", "快照序列化输出超出最大字符预算");
 						}
 						continue;
 					}
-					if (depth >= maxDepth) {
-						return fail("depth-limit", "快照嵌套深度超出限制");
-					}
-					if (nodesVisited + keys.length > maxNodes) {
-						return fail("node-limit", "快照对象键数超出节点预算");
-					}
+					keys.sort();
 					if (!append("{")) {
 						return fail("size-limit", "快照序列化输出超出最大字符预算");
 					}
@@ -310,12 +332,23 @@ export function createBoundedFrontmatterSnapshot(
 	frontmatter: unknown,
 	options: BoundedSnapshotOptions = {},
 ): BoundedSnapshotResult {
-	if (!isPlainObject(frontmatter)) {
+	try {
+		if (!isPlainObject(frontmatter)) {
+			return {
+				ok: false,
+				status: "not-plain-object",
+				canonical: null,
+				reason: "Frontmatter 不是普通对象",
+				nodesVisited: 0,
+				maxDepthObserved: 0,
+			};
+		}
+	} catch {
 		return {
 			ok: false,
-			status: "not-plain-object",
+			status: "unsupported-value",
 			canonical: null,
-			reason: "Frontmatter 不是普通对象",
+			reason: "读取 Frontmatter 对象时发生异常",
 			nodesVisited: 0,
 			maxDepthObserved: 0,
 		};
