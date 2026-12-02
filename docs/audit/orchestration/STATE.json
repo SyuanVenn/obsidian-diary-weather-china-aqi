@@ -468,7 +468,7 @@
       ]
     },
     "P6.1": {
-      "status": "REWORK",
+      "status": "PENDING",
       "depends_on": [
         "G5"
       ],
@@ -484,7 +484,10 @@
         "docs/audit/evidence/p6-1/qa/contract.md",
         "docs/audit/evidence/p6-1/qa/verdict.json",
         "docs/audit/evidence/p6-1/qa/report.md",
-        "docs/audit/evidence/p6-1/attempt-2/contract.md"
+        "docs/audit/evidence/p6-1/attempt-2/contract.md",
+        "docs/audit/evidence/p6-1/attempt-2/worker/provider-quota-recovery.json",
+        "docs/audit/evidence/p6-1/attempt-2/worker/provider-recovery-notes.md",
+        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json"
       ],
       "blockers": [
         "P61-QA-B1 server-license scope/operational gate precision",
@@ -502,7 +505,8 @@
       "notes": [
         "Docs-only P6.1 preparation authorized; all license/author/version human decisions remain unmade. Worker must prepare concrete reviewable docs/source tables/decision brief before root asks necessary decisions; no taskPASS implied by candidate delivery.",
         "Candidate d1c38e2 docs-only7paths/clean/diffcheck0;393tests/buildhash unchanged perworker. Fresh independent QA416014 audits all sourceclaims/officialsources/decisiongate scope. Separatetechnicalverdict and humanacceptancegaps; no prematuretaskPASS/dependentP6.2/nointegration.",
-        "Independent QA1 technicalFAIL atd1c38e2,6concrete doc defects;393tests/build/linkchecks/sourceonly scope pass. Rework1/2 docs-only dispatched beforehumanquestion; genuineLICENSE/author remainunmade, unnecessarydescription/terms approvals and postREADYpublishconflation mustremove. P6.1notintegrated, P6.2pendingdependency."
+        "Independent QA1 technicalFAIL atd1c38e2,6concrete doc defects;393tests/build/linkchecks/sourceonly scope pass. Rework1/2 docs-only dispatched beforehumanquestion; genuineLICENSE/author remainunmade, unnecessarydescription/terms approvals and postREADYpublishconflation mustremove. P6.1notintegrated, P6.2pendingdependency.",
+        "Worker418450 exited actual provider429 Individualquota/reset3h28m57s before edits; operational FAILED receipt not taskFAIL. Sameconversation quota recovery scheduled, attempts2/rework1 unchanged. No candidate or docs integrated."
       ],
       "worker_conversation_id": "beb9406a-5cdd-4d1f-ba0a-65e811cd9d2f",
       "qa_provider": "agy",
@@ -511,7 +515,15 @@
       "qa_evidence_dir": "/tmp/diary-p61-qa-evidence",
       "qa_conversation_id": "d8eb4abb-3060-47e0-875a-abb1bb7d4c22",
       "phase_base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
-      "last_reviewed_sha": "d1c38e2c1236219a85ca0ca52355fee39defedcb"
+      "last_reviewed_sha": "d1c38e2c1236219a85ca0ca52355fee39defedcb",
+      "resume_plan_id": "P6.1-AGY-429-1796234341968",
+      "resume_not_before": "2026-12-02T21:29:28.968Z",
+      "wait_reason": {
+        "code": "AGY_QUOTA",
+        "http_status": 429,
+        "source_message": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h28m57s.",
+        "resume_at": "2026-12-02T21:29:28.968Z"
+      }
     },
     "P6.2": {
       "status": "PENDING",
@@ -774,7 +786,7 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P6.1-worker-agy-1796234250458",
+      "watch_id": "P6.1-AGY-429-1796234341968-wait",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
@@ -782,15 +794,13 @@
       "agy_exit_watch_pid": 418451
     },
     "provider_reset": {
-      "status": "COMPLETED",
-      "task_id": "P5.3",
-      "plan_id": "P5.3-AGY-429-1796219440547",
+      "status": "SCHEDULED",
+      "task_id": "P6.1",
+      "plan_id": "P6.1-AGY-429-1796234341968",
       "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
-      "resume_at": "2026-12-02T16:29:29.547Z",
-      "pid": 380687,
-      "actual_wake_observed": true,
-      "woken_at": "2026-12-02T16:29:37.982Z",
-      "resume_pid": 389541
+      "resume_at": "2026-12-02T21:29:28.968Z",
+      "pid": 419081,
+      "actual_wake_observed": false
     }
   },
   "human_gate": {
