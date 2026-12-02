@@ -382,7 +382,7 @@
       ]
     },
     "P5.3": {
-      "status": "VERIFYING",
+      "status": "PENDING",
       "depends_on": [
         "P5.2"
       ],
@@ -394,7 +394,10 @@
         "docs/audit/evidence/p5-3/contract.md",
         "docs/audit/evidence/p5-3/worker/result.json",
         "docs/audit/evidence/p5-3/worker/resource-evidence.json",
-        "docs/audit/evidence/p5-3/qa/contract.md"
+        "docs/audit/evidence/p5-3/qa/contract.md",
+        "docs/audit/evidence/p5-3/qa/provider-quota-recovery.json",
+        "docs/audit/evidence/p5-3/qa/provider-recovery-notes.md",
+        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json"
       ],
       "blockers": [],
       "worker_provider": "agy",
@@ -407,6 +410,18 @@
       "qa_evidence_dir": "/tmp/diary-p53-qa-evidence",
       "notes": [
         "Workerreports387tests2TZ/typecheck/buildPASS;1000syntheticnotesrealmocked-fill commits1000files/2000fields/2000HTTPcalls; rootchecked21pathsallowlisted/clean. MinorblankEOF test/main-batch.test.ts666 diffcheckexit2. Independentdryrun/snapshot/resource review pending; metricsnotacceptedwithoutindependentreproduction. P52-NB1 closureworkerclaimed, awaitingQA."
+      ],
+      "resume_plan_id": "P5.3-AGY-429-1796219440547",
+      "resume_not_before": "2026-12-02T16:29:29.547Z",
+      "wait_reason": {
+        "code": "AGY_QUOTA",
+        "http_status": 429,
+        "source_message": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 2h37m19s.",
+        "resume_at": "2026-12-02T16:29:29.547Z"
+      },
+      "qa_conversation_id": "241e8df2-a0be-4b0d-8768-022b74100998",
+      "preliminary_findings": [
+        "IndependentQA-M3 partialsuitefailed(2requestsafterpreviewdrift;0commits), rootrecheckexit1; formalreview/fixtureadjudicationpending, NOTignored"
       ]
     },
     "G5": {
@@ -694,7 +709,7 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P5.3-reviewer-agy-1796218916557",
+      "watch_id": "P5.3-AGY-429-1796219440547-wait",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
@@ -702,17 +717,13 @@
       "agy_exit_watch_pid": 378145
     },
     "provider_reset": {
-      "status": "COMPLETED",
-      "plan_id": "G4-AGY-429-recheck-1796204353167",
+      "status": "SCHEDULED",
+      "task_id": "P5.3",
+      "plan_id": "P5.3-AGY-429-1796219440547",
       "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
-      "resume_at": "2026-12-02T11:29:29.167Z",
-      "scope": "Wake root to resume same independent G4 conversation after provider quota reset; no human action needed",
-      "pid": 342628,
-      "reason": "Original G4 session still429 after lightprobeREADY; use actualreviewerror as authority",
-      "resumed_at": "2026-12-02T09:40:00.941Z",
-      "actual_wake_observed": true,
-      "woken_at": "2026-12-02T11:29:57.112Z",
-      "resume_pid": 353215
+      "resume_at": "2026-12-02T16:29:29.547Z",
+      "pid": 380687,
+      "actual_wake_observed": false
     }
   },
   "human_gate": {
