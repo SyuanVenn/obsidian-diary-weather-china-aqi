@@ -587,7 +587,7 @@
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
       "status": "RUNNING",
-      "daemon_pid": 299363,
+      "daemon_pid": 300696,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
       "watch_id": "007da02a",

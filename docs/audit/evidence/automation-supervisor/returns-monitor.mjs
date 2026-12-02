@@ -539,7 +539,7 @@ export function buildReturnWakeMessage({ watch, completion }) {
     `Downstream ${watch.role} return detected for watchId ${watch.watchId}: ${triggerDesc}. ` +
     `Context: sessionId=${watch.sessionId || 'n/a'}, cwd=${watch.cwd || 'n/a'}, evidenceDir=${watch.evidenceDir}, expectedReceipt=${watch.receiptPath}. ` +
     `Reconcile and continue Phase 4-7 orchestration on this thread: ` +
-    `(1) Reload docs/audit/orchestration/STATE.json and inspect ${watch.receiptPath} and evidence in ${watch.evidenceDir}; ` +
+    `(1) Work in the integration checkout /tmp/diary-g02.Was4HG/integration. Reload docs/audit/orchestration/STATE.json there (absolute /tmp/diary-g02.Was4HG/integration/docs/audit/orchestration/STATE.json), read docs/audit/evidence/automation-supervisor/resume-checkpoint.md there, and inspect ${watch.receiptPath} and evidence in ${watch.evidenceDir}; ` +
     `(2) Reconcile actual Claude/agy background workers, git worktrees, and actual git HEAD/diff state before trusting historical status; ` +
     `(3) Continue Phase 4-7 with independent QA/Reviewer verification and at most 2 rework rounds per task (mark BLOCKED if still failing); ` +
     `(4) On any Claude HTTP 402 error, fall back to agy (/home/primeverose/.local/bin/agy) under the same contract and worktree isolation; ` +
