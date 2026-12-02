@@ -1,0 +1,59 @@
+{
+  "task_id": "P5.3",
+  "rework_round": 1,
+  "status": "CANDIDATE_READY",
+  "branch": "audit/p5-3-r1",
+  "base_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+  "candidate_sha": "1503719cdca0d2d42608e3e2c616489eb4beeb00",
+  "worktree": "/tmp/diary-p53-r1",
+  "evidence_dir": "/tmp/diary-p53-r1-evidence",
+  "changed_paths": [
+    "docs/batch-fill.md",
+    "src/core/batchPlanner.ts",
+    "src/core/batchRunner.ts",
+    "src/core/boundedSnapshot.ts",
+    "src/core/noteProcessor.ts",
+    "test/auto-fill-readiness.test.ts",
+    "test/batch-planner.test.ts",
+    "test/batch-resources.test.ts",
+    "test/batch-runner.test.ts",
+    "test/main-batch.test.ts"
+  ],
+  "findings": {
+    "P53-B1": "resolved",
+    "P53-B2": "resolved",
+    "P53-NB1": "resolved",
+    "P53-NB2": "resolved",
+    "P53-NB3": "resolved"
+  },
+  "checks": {
+    "npm_ci": { "exit_code": 0, "evidence": "/tmp/diary-p53-r1-evidence/npm-ci.txt" },
+    "typecheck": { "exit_code": 0, "evidence": "/tmp/diary-p53-r1-evidence/typecheck.txt" },
+    "tests_before": { "exit_code": 0, "pass": 387, "total": 387, "evidence": "/tmp/diary-p53-r1-evidence/tests-before.txt" },
+    "tests_regressions_before_fix": { "exit_code": 1, "pass": 387, "fail": 3, "total": 390, "evidence": "/tmp/diary-p53-r1-evidence/tests-regressions-before-fix.txt" },
+    "tests_default": { "exit_code": 0, "pass": 390, "fail": 0, "skipped": 0, "total": 390, "evidence": "/tmp/diary-p53-r1-evidence/tests.txt" },
+    "tests_la": { "exit_code": 0, "pass": 390, "fail": 0, "skipped": 0, "total": 390, "evidence": "/tmp/diary-p53-r1-evidence/tests-la.txt" },
+    "build": {
+      "exit_code": 0,
+      "main_js_sha256": "72f64707d03e3a2daa55c5a4c373e140ec97fa5ebaca47beaff8243239f8945a",
+      "evidence": "/tmp/diary-p53-r1-evidence/build.txt"
+    },
+    "git_diff_check": { "exit_code": 0, "evidence": "/tmp/diary-p53-r1-evidence/diff-check.txt" },
+    "bundle_requires": { "requires": ["obsidian"], "node_runtime_hits": 0, "runtime_deps": 0 },
+    "independent_p53_qa_before": { "exit_code": 1, "evidence": "/tmp/diary-p53-r1-evidence/p53-independent-qa-before.txt" },
+    "independent_p53_qa_after": { "exit_code": 0, "default_exit": 0, "la_exit": 0, "evidence": "/tmp/diary-p53-r1-evidence/p53-independent-qa-after.txt" },
+    "independent_p53_guard_probes_before": { "exit_code": 1, "evidence": "/tmp/diary-p53-r1-evidence/p53-guard-probes-before.txt" },
+    "independent_p53_guard_probes_after": { "exit_code": 0, "default_exit": 0, "la_exit": 0, "evidence": "/tmp/diary-p53-r1-evidence/p53-guard-probes-after.txt" },
+    "independent_p53_resources_before": { "exit_code": 0, "evidence": "/tmp/diary-p53-r1-evidence/p53-resources-and-stress-before.txt" },
+    "independent_p53_resources_after": { "exit_code": 0, "default_exit": 0, "la_exit": 0, "evidence": "/tmp/diary-p53-r1-evidence/p53-resources-and-stress-after.txt" },
+    "prior_g4": { "default_exit": 0, "la_exit": 0, "evidence": "/tmp/diary-p53-r1-evidence/prior-repro/g4-e2e-corrected.txt" },
+    "prior_p51": { "default_exit": 0, "la_exit": 0, "evidence": "/tmp/diary-p53-r1-evidence/prior-repro/p51-independent-qa.txt" },
+    "prior_p52_adapted": { "default_exit": 0, "la_exit": 0, "evidence": "/tmp/diary-p53-r1-evidence/prior-repro/p52-independent-qa-p53-adapted.txt" },
+    "prior_p52_edge_adapted": { "default_exit": 0, "la_exit": 0, "evidence": "/tmp/diary-p53-r1-evidence/prior-repro/p52-edge-probes-p53-adapted.txt" }
+  },
+  "limits": [
+    "Offline synthetic verification only (SyntheticVault, FakeClock, TestRequests, test/stubs/obsidian.ts). Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and live Open-Meteo APIs were not executed.",
+    "Mid-batch cancellation preserves and reports already-committed processFrontMatter transactions rather than rolling them back."
+  ],
+  "rollback": "git reset --hard d19540f2a6e0219b5f6b3c4e1839dfef6cc98691"
+}
