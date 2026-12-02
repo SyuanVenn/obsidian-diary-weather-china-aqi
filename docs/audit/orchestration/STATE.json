@@ -287,7 +287,7 @@
       ]
     },
     "G4": {
-      "status": "PENDING",
+      "status": "RUNNING",
       "depends_on": [
         "P4.3"
       ],
@@ -304,17 +304,12 @@
       ],
       "blockers": [],
       "qa_provider": "agy",
-      "qa_session": "agy:342250",
+      "qa_session": "agy:353215",
       "qa_worktree": "/tmp/diary-g4-qa",
       "qa_evidence_dir": "/tmp/diary-g4-evidence",
-      "resume_plan_id": "G4-AGY-429-recheck-1796204353167",
-      "resume_not_before": "2026-12-02T11:29:29.167Z",
-      "wait_reason": {
-        "code": "AGY_QUOTA",
-        "http_status": 429,
-        "source_message": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h48m46s.",
-        "resume_at": "2026-12-02T11:29:29.167Z"
-      },
+      "resume_plan_id": null,
+      "resume_not_before": null,
+      "wait_reason": null,
       "qa_conversation_id": "d6e73564-6b78-4929-af24-13547c2f65fb"
     },
     "P5.1": {
@@ -638,22 +633,25 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "G4-AGY-429-recheck-1796204353167-wait",
+      "watch_id": "G4-reviewer-agy-1796211031719",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 342251
+      "agy_exit_watch_pid": 353216
     },
     "provider_reset": {
-      "status": "SCHEDULED",
+      "status": "TRIGGERED",
       "plan_id": "G4-AGY-429-recheck-1796204353167",
       "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
       "resume_at": "2026-12-02T11:29:29.167Z",
       "scope": "Wake root to resume same independent G4 conversation after provider quota reset; no human action needed",
       "pid": 342628,
       "reason": "Original G4 session still429 after lightprobeREADY; use actualreviewerror as authority",
-      "resumed_at": "2026-12-02T09:40:00.941Z"
+      "resumed_at": "2026-12-02T09:40:00.941Z",
+      "actual_wake_observed": true,
+      "woken_at": "2026-12-02T11:29:57.112Z",
+      "resume_pid": 353215
     }
   },
   "human_gate": {
