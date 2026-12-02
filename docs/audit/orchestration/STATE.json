@@ -459,14 +459,14 @@
       ]
     },
     "REPAIR-004": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "REPAIR-003",
         "RESUME-G02-G3"
       ],
       "attempts": 3,
       "base_sha": "4025c842ad736e3014aeb3598cea9c2e0debe75c",
-      "candidate_sha": null,
+      "candidate_sha": "85f7faf7cad1d0bc1d11f06a75ec6f42fc45c2ac",
       "integrated_sha": null,
       "worker_session": "a926f02c",
       "worktree": "/tmp/diary-repair004-w3",
@@ -484,8 +484,8 @@
       "notes": [
         "Independent existing rollback-race fix while product approval is pending. Does not implement provenance or change persistence defaults. Parallel only with read-only P4.1 design review; isolated branch."
       ],
-      "qa_session": "df5cbc3d",
-      "qa_worktree": "/tmp/diary-repair004-qa2"
+      "qa_session": "fb53604b",
+      "qa_worktree": "/tmp/diary-repair004-qa3"
     }
   },
   "product_decisions": {
