@@ -382,22 +382,32 @@
       ]
     },
     "P5.3": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "P5.2"
       ],
       "attempts": 1,
       "base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
-      "candidate_sha": null,
+      "candidate_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
       "integrated_sha": null,
       "evidence": [
-        "docs/audit/evidence/p5-3/contract.md"
+        "docs/audit/evidence/p5-3/contract.md",
+        "docs/audit/evidence/p5-3/worker/result.json",
+        "docs/audit/evidence/p5-3/worker/resource-evidence.json",
+        "docs/audit/evidence/p5-3/qa/contract.md"
       ],
       "blockers": [],
       "worker_provider": "agy",
       "worker_session": "agy:372990",
       "worktree": "/tmp/diary-p53-worker",
-      "worker_evidence_dir": "/tmp/diary-p53-evidence"
+      "worker_evidence_dir": "/tmp/diary-p53-evidence",
+      "qa_provider": "agy",
+      "qa_session": "agy:378144",
+      "qa_worktree": "/tmp/diary-p53-qa",
+      "qa_evidence_dir": "/tmp/diary-p53-qa-evidence",
+      "notes": [
+        "Workerreports387tests2TZ/typecheck/buildPASS;1000syntheticnotesrealmocked-fill commits1000files/2000fields/2000HTTPcalls; rootchecked21pathsallowlisted/clean. MinorblankEOF test/main-batch.test.ts666 diffcheckexit2. Independentdryrun/snapshot/resource review pending; metricsnotacceptedwithoutindependentreproduction. P52-NB1 closureworkerclaimed, awaitingQA."
+      ]
     },
     "G5": {
       "status": "PENDING",
@@ -684,12 +694,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P5.3-worker-agy-1796217657109",
+      "watch_id": "P5.3-reviewer-agy-1796218916557",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 372991
+      "agy_exit_watch_pid": 378145
     },
     "provider_reset": {
       "status": "COMPLETED",
