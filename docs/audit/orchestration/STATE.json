@@ -432,7 +432,7 @@
       "resume_plan_id": null,
       "resume_not_before": null,
       "wait_reason": null,
-      "qa_conversation_id": null,
+      "qa_conversation_id": "0605b956-929b-4ee4-b07c-2501275c1ae8",
       "preliminary_findings": [],
       "rework_round": 2,
       "phase_base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
