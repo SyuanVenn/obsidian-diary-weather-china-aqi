@@ -1,0 +1,165 @@
+{
+  "task_id": "P5.2",
+  "attempt": 1,
+  "verdict": "PASS",
+  "reviewed_sha": "603bd71e874e9e0ff3e3d5ee25bf7a4c308ef080",
+  "base_sha": "ec59eade361ea7b98553e0b2f73d9d98f1270d54",
+  "checks": [
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS (clean install)",
+      "evidence": "/tmp/diary-p52-qa-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS (0 errors)",
+      "evidence": "/tmp/diary-p52-qa-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 373/373 tests pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p52-qa-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS: 373/373 tests pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p52-qa-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS (tsc -noEmit + production main.js)",
+      "evidence": "/tmp/diary-p52-qa-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS: matches expected 3c52a11e8216cb29c51a87de8e3407f1df1f505fa94b3ff15df94a53d4f82d64",
+      "evidence": "/tmp/diary-p52-qa-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p52-qa-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:|from \"crypto\"|require\\(\"crypto\"\\)|require\\(\"fs\"\\)|require\\(\"path\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: exit 1 (0 Node runtime API matches)",
+      "evidence": "/tmp/diary-p52-qa-evidence/bundle-node-scan.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p52-qa-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "git diff --check ec59eade361ea7b98553e0b2f73d9d98f1270d54..HEAD",
+      "exit_code": 0,
+      "result": "PASS: exit 0, clean tracked state, 13 allowlisted files",
+      "evidence": "/tmp/diary-p52-qa-evidence/diff-scope.txt"
+    },
+    {
+      "command": "node --test prior-suites/g4-e2e-corrected.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 8/8 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p52-qa-evidence/prior-suites/g4-e2e-corrected.txt"
+    },
+    {
+      "command": "node --test prior-suites/acceptance.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 13/13 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p52-qa-evidence/prior-suites/acceptance.txt"
+    },
+    {
+      "command": "node --test prior-suites/adversarial.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 7/7 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p52-qa-evidence/prior-suites/adversarial.txt"
+    },
+    {
+      "command": "node --test prior-suites/p51-independent-qa.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 8/8 pass in both default TZ and America/Los_Angeles (import paths adapted only)",
+      "evidence": "/tmp/diary-p52-qa-evidence/prior-suites/p51-independent-qa.txt"
+    },
+    {
+      "command": "node --test independent/p52-independent-qa.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 6/6 independent adversarial matrix tests pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p52-qa-evidence/independent/p52-independent-qa.txt"
+    },
+    {
+      "command": "node --test independent/p52-edge-probes.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 4/4 edge probe tests pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p52-qa-evidence/independent/p52-edge-probes.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault I/O, live Open-Meteo APIs, third-party Templater plugin",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": [
+    {
+      "clause": "1. Real post-create metadataCache changed required; pre-create/lag/wrong-TFile/other-file/body-only isolation",
+      "status": "PASS",
+      "evidence": "src/main.ts:526-565, src/core/autoFillReadiness.ts:468-512,619-650; verified by QA-M1 in /tmp/diary-p52-qa-evidence/independent/p52-independent-qa.txt"
+    },
+    {
+      "clause": "2. Slow templates past fixed delay, exact readiness facts, safe fallbacks, provenance/placeholder checks, no network for readiness, geocode ambiguity skip, silent mutation guard",
+      "status": "PASS",
+      "evidence": "src/core/autoFillReadiness.ts:219-349,628-650, src/core/noteProcessor.ts:937-982; verified by QA-M2 and Probe-3"
+    },
+    {
+      "clause": "3. autoFillDelayMs (1500, 500..5000) quiet window, bounded deadline (8000..15000) from first create, storms/duplicate creates, own-write non-retrigger, stale snapshot isolation",
+      "status": "PASS",
+      "evidence": "src/core/autoFillReadiness.ts:14-19,81-104,432-447,590-689,691-701; verified by QA-M3 and Probe-1"
+    },
+    {
+      "clause": "4. Strict normalized directory + .md boundaries, rename/delete/same-path replacement/move protection, TFile === identity, existing-note metadata-only zero auto-fill, file-lock intact",
+      "status": "PASS",
+      "evidence": "src/core/autoFillReadiness.ts:107-134,514-588, src/main.ts:545-561; verified by QA-M4 and adapted test/main-lifecycle.test.ts:521-549"
+    },
+    {
+      "clause": "5. P5.1 integration: cancel/unload/reload, config/city/rollback invalidation without resurrection, scheduler cancel isolates unrelated manual task, early listeners & onload/onunload race",
+      "status": "PASS",
+      "evidence": "src/main.ts:444-597,1657-1660,1834-1837,1894-1897, src/core/taskLifecycle.ts:270-294; verified by QA-M5, Probe-2, and prior P5.1/G4/P4.2 suites"
+    },
+    {
+      "clause": "6. In-place frontmatter/namespace mutation, cycle/prototype-pollution safety, zero raw content/coords/secrets in skip logs, truthful docs/settings UI",
+      "status": "PASS",
+      "evidence": "src/core/autoFillReadiness.ts:68-78,141-191,351-380, src/settings.ts:252-256, docs/auto-fill-readiness.md, README.md, PRD.md; verified by QA-M6 and Probe-4"
+    }
+  ],
+  "blocking_findings": [],
+  "non_blocking_findings": [
+    {
+      "id": "NB-1",
+      "summary": "canonicalFrontmatterSnapshot / serializeCanonicalValue (src/core/autoFillReadiness.ts:141-179) handles cycles and prototype-polluting keys cleanly, but has no max-depth/node-budget limit (15,000-level nesting throws RangeError) or BigInt guard (JSON.stringify(BigInt) throws TypeError).",
+      "evidence": "Probe-4 in /tmp/diary-p52-qa-evidence/independent/p52-edge-probes.txt (PROBE_OBS bigIntThrew=true deep200Ok=true deep15000StackThrew=true)"
+    },
+    {
+      "id": "NB-2",
+      "summary": "On the very first metadataCache 'changed' event after create (hasSeenMetadataChanged === false), Obsidian's API provides no pre-event diff, so a body-only edit on a note that already had valid frontmatter at create will start the quiet window; subsequent identical-frontmatter 'changed' events do not reset it. Worth clarifying alongside docs/auto-fill-readiness.md:47.",
+      "evidence": "src/core/autoFillReadiness.ts:499-511, docs/auto-fill-readiness.md:47"
+    },
+    {
+      "id": "NB-3",
+      "summary": "hasUnresolvedTemplateMarker only checks strings; unquoted YAML template syntax (e.g. `天气: {{weather}}`) parses as a plain object and is treated as non-writable complex user data by noteProcessor.ts.",
+      "evidence": "src/core/autoFillReadiness.ts:137-139,295-307"
+    }
+  ],
+  "limits": [
+    "All runtime checks executed offline using SyntheticVault, FakeClock, TestRequests, and test/stubs/obsidian.ts; real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, third-party Templater plugin runtime, and live Open-Meteo APIs were not executed.",
+    "Quiet stability is bounded observation over metadataCache updates and does not guarantee completion of arbitrary third-party template plugins."
+  ]
+}
