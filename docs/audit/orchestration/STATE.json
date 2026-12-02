@@ -433,7 +433,7 @@
       "rework_round": 2,
       "phase_base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
       "last_reviewed_sha": "1503719cdca0d2d42608e3e2c616489eb4beeb00",
-      "worker_conversation_id": null
+      "worker_conversation_id": "a91a525b-14fe-499a-88e2-723b8e0dbdf4"
     },
     "G5": {
       "status": "PENDING",
