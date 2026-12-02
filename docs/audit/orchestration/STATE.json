@@ -157,7 +157,7 @@
       "blockers": []
     },
     "P4.1": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "G3",
         "REPAIR-003",
@@ -165,7 +165,7 @@
       ],
       "attempts": 2,
       "base_sha": "cf401fc",
-      "candidate_sha": "3f5f5b3",
+      "candidate_sha": "1a3acdd40112f15b1aab69a03b1703a7a10b7493",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/designs/phase-4-provenance-draft.md",
@@ -181,8 +181,8 @@
       "notes": [
         "REPAIR-003 PASS; reviewed design prepared; waiting for explicit user approval of D1-D8 product semantics, requested asynchronously this turn. No Phase 4 implementation dispatched."
       ],
-      "qa_session": "b3e08332",
-      "qa_worktree": "/tmp/diary-p41-design-qa",
+      "qa_session": "97041102",
+      "qa_worktree": "/tmp/diary-p41-design-qa2",
       "worker_session": "51f12435",
       "worktree": "/tmp/diary-p41-design-w2"
     },
