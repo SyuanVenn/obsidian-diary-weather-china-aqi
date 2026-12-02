@@ -24,6 +24,7 @@ interface PluginInternals {
 		location: CityLocation,
 		version: number,
 	): Promise<CityLocation | null>;
+	lastCommittedSettings: PluginSettings;
 }
 
 interface WriteGate {
@@ -359,7 +360,7 @@ test("editing a key back to the committed value while an intent is pending stays
 	assert.equal(last.diaryFolder, "", "the revert is explicit and persisted");
 });
 
-test("failed migration only reverts system-owned staged keys, never user drafts", async () => {
+test("failed migration restores owned staged keys when no newer live edit exists and retries via pending intent (4.7.4(e))", async () => {
 	const raw = {
 		dateKey: "",
 		savedLocations: { 上海: { ...SHANGHAI } },
@@ -371,7 +372,10 @@ test("failed migration only reverts system-owned staged keys, never user drafts"
 
 	plugin.settings.dateKey = "日期";
 	await assert.rejects(plugin.saveSettings(), /mock disk failure/);
-	assert.equal(plugin.settings.dateKey, "日期", "user draft preserved");
+	// Per approved 4.7.4(e)/T2: when no newer live edit occurred during the
+	// failure window, owned staged keys matching staged values revert in live
+	// while an explicit pending retry intent preserves retry via saveSettings().
+	assert.equal(plugin.settings.dateKey, "", "owned staged key reverted when no newer edit occurred");
 	assert.equal(plugin.settings.cityCacheVersion, 0);
 	assert.equal(plugin.settings.cityCacheBackup, null);
 	assert.deepEqual({ ...plugin.settings.cityRecords }, {});
@@ -379,8 +383,40 @@ test("failed migration only reverts system-owned staged keys, never user drafts"
 
 	assert.equal(await plugin.saveSettings(), true);
 	assert.equal(disk.writes.length, 1);
+	assert.equal(disk.writes[0].dateKey, "日期");
 	assert.equal(disk.writes[0].cityCacheVersion, 1);
 	assert.ok(disk.writes[0].cityCacheBackup);
+	assert.equal(plugin.settings.dateKey, "日期");
+});
+
+test("failed save reverts owned keys without newer edits while preserving unrelated and newer drafts (4.7.4(e)/T2)", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin(null, disk);
+	const gate = disk.blockCall(1);
+	disk.failCall(1);
+
+	plugin.settings.dateKey = "D1";
+	plugin.settings.diaryFolder = "F1";
+	const saving = plugin.saveSettings();
+	await gate.started.promise;
+
+	// Newer edit on dateKey only + unowned edit on weatherKey; diaryFolder has no newer edit.
+	plugin.settings.dateKey = "D2";
+	plugin.settings.weatherKey = "W2";
+	gate.release.resolve();
+
+	await assert.rejects(saving, /mock disk failure/);
+	assert.equal(plugin.settings.dateKey, "D2", "newer same-key live edit retained");
+	assert.equal(plugin.settings.weatherKey, "W2", "unowned live draft untouched");
+	assert.equal(plugin.settings.diaryFolder, "", "owned key without newer edit restored");
+
+	// When the user then leaves diaryFolder at ""? Retry intent replays F1 unless user edits diaryFolder.
+	plugin.settings.diaryFolder = "F2";
+	assert.equal(await plugin.saveSettings(), true);
+	const last = disk.writes[disk.writes.length - 1];
+	assert.equal(last.dateKey, "D2");
+	assert.equal(last.weatherKey, "W2");
+	assert.equal(last.diaryFolder, "F2");
 });
 
 /* -------------------------------------------------------------------------- */
@@ -560,4 +596,149 @@ test("settings migration only changes config and never scans or rewrites notes",
 		日期: "2024-01-01",
 		天气: "手写天气",
 	});
+});
+
+/* -------------------------------------------------------------------------- */
+/* Rework regressions: B1, B2, NB2                                            */
+/* -------------------------------------------------------------------------- */
+
+test("B1: concurrent saveSettings or saveCityChoice(false) never reverts in-flight setAsDefault=true", async () => {
+	// 1) Concurrent saveSettings() on unrelated key
+	{
+		const disk = createDisk();
+		const { plugin } = await createPlugin(LEGACY_RAW, disk);
+		const gate = disk.blockCall(disk.calls + 1);
+		const c1 = plugin.saveCityChoice(BEIJING, true);
+		await gate.started.promise;
+
+		plugin.settings.diaryFolder = "日记";
+		const s2 = plugin.saveSettings();
+		gate.release.resolve();
+
+		assert.deepEqual(await Promise.all([c1, s2]), [true, true]);
+		const last = disk.writes[disk.writes.length - 1];
+		assert.equal(last.defaultCity, "北京");
+		assert.equal(last.diaryFolder, "日记");
+		assert.equal(plugin.settings.defaultCity, "北京");
+	}
+
+	// 2) Concurrent saveCityChoice(false)
+	{
+		const disk = createDisk();
+		const { plugin } = await createPlugin(LEGACY_RAW, disk);
+		const gate = disk.blockCall(disk.calls + 1);
+		const c1 = plugin.saveCityChoice(BEIJING, true);
+		await gate.started.promise;
+
+		const guangzhou: CityLocation = {
+			name: "广州",
+			lat: 23.1291,
+			lon: 113.2644,
+			timezone: "Asia/Shanghai",
+		};
+		const c2 = plugin.saveCityChoice(guangzhou, false);
+		gate.release.resolve();
+
+		assert.deepEqual(await Promise.all([c1, c2]), [true, true]);
+		const last = disk.writes[disk.writes.length - 1];
+		assert.equal(last.defaultCity, "北京");
+		assert.ok("广州" in last.cityAliases);
+	}
+
+	// 3) Failed first saveCityChoice(true) + concurrent unrelated saveSettings() keeps committed defaultCity
+	{
+		const disk = createDisk();
+		const { plugin } = await createPlugin(LEGACY_RAW, disk);
+		const failCall = disk.calls + 1;
+		const gate = disk.blockCall(failCall);
+		disk.failCall(failCall);
+		const c1 = plugin.saveCityChoice(BEIJING, true);
+		await gate.started.promise;
+
+		plugin.settings.diaryFolder = "日记";
+		const s2 = plugin.saveSettings();
+		gate.release.resolve();
+
+		await assert.rejects(c1, /mock disk failure/);
+		assert.equal(await s2, true);
+		const last = disk.writes[disk.writes.length - 1];
+		assert.equal(last.defaultCity, "上海");
+		assert.equal(last.diaryFolder, "日记");
+	}
+
+	// 4) Newer explicit user defaultCity edit wins during in-flight saveCityChoice(true), and later explicit revert works
+	{
+		const disk = createDisk();
+		const { plugin } = await createPlugin(LEGACY_RAW, disk);
+		const gate = disk.blockCall(disk.calls + 1);
+		const c1 = plugin.saveCityChoice(BEIJING, true);
+		await gate.started.promise;
+
+		plugin.settings.defaultCity = "广州";
+		const s2 = plugin.saveSettings();
+		gate.release.resolve();
+
+		assert.deepEqual(await Promise.all([c1, s2]), [true, true]);
+		assert.equal(disk.writes[disk.writes.length - 1].defaultCity, "广州");
+
+		plugin.settings.defaultCity = "上海";
+		assert.equal(await plugin.saveSettings(), true);
+		assert.equal(disk.writes[disk.writes.length - 1].defaultCity, "上海");
+	}
+});
+
+test("B2: rollback barrier owns only CITY_SYSTEM_KEYS; valid pre-rollback drafts are separate explicit intents and invalid drafts do not block rollback", async () => {
+	// 1) Pre-rollback valid draft + live revert during blocked rollback -> revert wins
+	{
+		const disk = createDisk();
+		const { plugin } = await createPlugin(LEGACY_RAW, disk);
+		plugin.settings.diaryFolder = "Draft1";
+		const gate = disk.blockCall(disk.calls + 1);
+		const rolling = plugin.rollbackCityCacheMigration();
+		await gate.started.promise;
+
+		plugin.settings.diaryFolder = "";
+		const reverting = plugin.saveSettings();
+		gate.release.resolve();
+
+		assert.deepEqual(await Promise.all([rolling, reverting]), [true, true]);
+		const last = disk.writes[disk.writes.length - 1];
+		assert.equal(last.diaryFolder, "");
+		assert.equal(last.cityCacheVersion, 0);
+		assert.equal(last.cityCacheBackup, null);
+	}
+
+	// 2) Unrelated invalid draft must not block rollback and must not be persisted
+	{
+		const disk = createDisk();
+		const { plugin } = await createPlugin(LEGACY_RAW, disk);
+		plugin.settings.weatherKey = "";
+		assert.equal(await plugin.saveSettings(), false);
+		assert.equal(await plugin.rollbackCityCacheMigration(), true);
+
+		const last = disk.writes[disk.writes.length - 1];
+		assert.equal(last.cityCacheVersion, 0);
+		assert.equal(last.cityCacheBackup, null);
+		assert.equal(last.weatherKey, "天气", "invalid live draft must not be persisted");
+		assert.equal(plugin.settings.weatherKey, "", "invalid live draft stays in live");
+	}
+});
+
+test("NB2: cacheLocation fallback returns a deep clone isolated from lastCommittedSettings", async () => {
+	const disk = createDisk();
+	const { plugin } = await createPlugin(LEGACY_RAW, disk);
+	const internals = plugin as unknown as PluginInternals;
+
+	// Clear live savedLocations so cacheLocation falls back to lastCommittedSettings.
+	plugin.settings.savedLocations = {};
+	const loc = await internals.cacheLocation(
+		"上海",
+		{ ...SHANGHAI },
+		plugin.getSettingsVersion(),
+	);
+	assert.ok(loc);
+	loc.lat = 0;
+	loc.lon = 0;
+	assert.equal(internals.lastCommittedSettings.savedLocations["上海"].lat, SHANGHAI.lat);
+	assert.equal(internals.lastCommittedSettings.savedLocations["上海"].lon, SHANGHAI.lon);
 });

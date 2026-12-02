@@ -19,6 +19,7 @@ import { fillNote, autoUpdateWeatherNote } from "../src/core/noteProcessor";
 import type { PluginSettings } from "../src/settings";
 import type { FieldProvenance, ProvenanceNamespace } from "../src/types";
 import { FakeClock, installWindow } from "./harness/clock";
+import { deferred } from "./harness/deferred";
 import {
 	SHANGHAI,
 	TestRequests,
@@ -746,5 +747,258 @@ test("P4.3 commands are registered as single-active-file entry points", async ()
 		"update-current-note-archived-weather",
 	]) {
 		assert.ok(ids.includes(id));
+	}
+});
+
+/* -------------------------------------------------------------------------- */
+/* Rework regressions: B3 & B4                                                */
+/* -------------------------------------------------------------------------- */
+
+test("B3: previewLegacyAdoption freezes settings/enabled/templates before first await and blocks hash/fetch/modal races", async () => {
+	// 1) provenanceEnabled=false, cache identity change, template change, and settingsVersion bump during fetch
+	{
+		const h = createHarness({ 日期: DATE, 地点: "上海", 天气: WEATHER });
+		const fetchGate = deferred<{ json: unknown }>();
+		h.requests.handler = async (url) =>
+			url.includes("air-quality")
+				? { json: airQualityResponse(DATE) }
+				: fetchGate.promise;
+		let version = 1;
+		const deps: ProvenanceActionDeps = {
+			...h.deps,
+			getSettingsVersion: () => version,
+		};
+		const previewing = previewLegacyAdoption(deps, h.file);
+		await new Promise<void>((resolve) => setImmediate(resolve));
+
+		h.settings.provenanceEnabled = false;
+		h.settings.savedLocations["上海"].lat = 35.0;
+		h.settings.weatherTemplate = "{{condition}}!";
+		version = 2;
+		fetchGate.resolve({ json: weatherResponse(DATE) });
+
+		const preview = await previewing;
+		assert.notEqual(preview.status, "ready");
+		assert.equal(h.vault.frontmatter(h.file.path)[META], undefined);
+	}
+
+	// 2) Settings/template/cache change during hash (before fetch) blocks preview
+	{
+		const h = createHarness({ 日期: DATE, 地点: "上海", 天气: WEATHER });
+		const hashGate = deferred<string>();
+		let version = 1;
+		const deps: ProvenanceActionDeps = {
+			...h.deps,
+			getSettingsVersion: () => version,
+			hash: async () => hashGate.promise,
+		};
+		const previewing = previewLegacyAdoption(deps, h.file);
+		await new Promise<void>((resolve) => setImmediate(resolve));
+
+		h.settings.weatherTemplate = "{{condition}} changed";
+		version = 2;
+		hashGate.resolve("a".repeat(64));
+
+		const preview = await previewing;
+		assert.notEqual(preview.status, "ready");
+		assert.equal(h.vault.frontmatter(h.file.path)[META], undefined);
+	}
+
+	// 3) Disabling provenanceEnabled or mutating same-name cached city during modal window blocks adoptLegacyFields
+	{
+		const h = createHarness({ 日期: DATE, 地点: "上海", 天气: WEATHER });
+		const preview = await previewLegacyAdoption(h.deps, h.file);
+		assert.equal(preview.status, "ready");
+		if (preview.status !== "ready") {
+			return;
+		}
+		h.settings.provenanceEnabled = false;
+		const disabledRes = await adoptLegacyFields(h.deps, h.file, preview.preview, {
+			weather: true,
+		});
+		assert.equal(disabledRes.status, "conflict");
+		assert.equal(h.vault.frontmatter(h.file.path)[META], undefined);
+
+		h.settings.provenanceEnabled = true;
+		h.settings.savedLocations["上海"].lat = 35.0;
+		const mutatedCityRes = await adoptLegacyFields(
+			h.deps,
+			h.file,
+			preview.preview,
+			{ weather: true },
+		);
+		assert.equal(mutatedCityRes.status, "conflict");
+		assert.equal(h.vault.frontmatter(h.file.path)[META], undefined);
+	}
+});
+
+test("B4: rollback validates date, location, cache identity, template, file, and YAMLDate/default-city fixation without geocoding", async () => {
+	// 1) Already-mismatched date or location before preview refuses rollback
+	{
+		const h = await seedArchivedWeather({ autoUpdateWeatherArchive: true });
+		const fm = h.vault.frontmatter(h.file.path);
+		h.vault.setFrontmatter(h.file.path, { ...fm, 日期: "2024-01-09" });
+		assert.equal(previewProvenanceRollback(h.deps, h.file).status, "refused");
+
+		h.vault.setFrontmatter(h.file.path, { ...fm, 地点: "北京" });
+		assert.equal(previewProvenanceRollback(h.deps, h.file).status, "refused");
+		assert.equal(h.requests.geoCalls().length, 0, "never triggers geocoding");
+	}
+
+	// 2) Date/location/same-name cache identity/template/file/provenanceEnabled race between preview and confirm -> conflict
+	{
+		const h = await seedArchivedWeather({ autoUpdateWeatherArchive: true });
+		const preview = previewProvenanceRollback(h.deps, h.file);
+		assert.equal(preview.status, "ready");
+		if (preview.status !== "ready") {
+			return;
+		}
+
+		// Date + location change in modal
+		const origFm = structuredClone(h.vault.frontmatter(h.file.path));
+		h.vault.setFrontmatter(h.file.path, {
+			...origFm,
+			日期: "2024-01-09",
+			地点: "北京",
+		});
+		assert.equal(
+			(
+				await rollbackProvenanceFields(h.deps, h.file, preview.preview, {
+					weather: true,
+				})
+			).status,
+			"conflict",
+		);
+		assert.equal(h.vault.frontmatter(h.file.path).天气, origFm.天气);
+
+		// Restore note, mutate same-name cache coordinates without bumping settingsVersion
+		h.vault.setFrontmatter(h.file.path, origFm);
+		const origLat = h.settings.savedLocations["上海"].lat;
+		h.settings.savedLocations["上海"].lat = 35.0;
+		assert.equal(previewProvenanceRollback(h.deps, h.file).status, "refused");
+		assert.equal(
+			(
+				await rollbackProvenanceFields(h.deps, h.file, preview.preview, {
+					weather: true,
+				})
+			).status,
+			"conflict",
+		);
+		h.settings.savedLocations["上海"].lat = origLat;
+
+		// Template mutation without bumping settingsVersion
+		const origTpl = h.settings.weatherTemplate;
+		h.settings.weatherTemplate = "{{condition}}!";
+		assert.equal(previewProvenanceRollback(h.deps, h.file).status, "refused");
+		assert.equal(
+			(
+				await rollbackProvenanceFields(h.deps, h.file, preview.preview, {
+					weather: true,
+				})
+			).status,
+			"conflict",
+		);
+		h.settings.weatherTemplate = origTpl;
+
+		// provenanceEnabled toggle during modal
+		h.settings.provenanceEnabled = false;
+		assert.equal(
+			(
+				await rollbackProvenanceFields(h.deps, h.file, preview.preview, {
+					weather: true,
+				})
+			).status,
+			"conflict",
+		);
+		h.settings.provenanceEnabled = true;
+
+		// Missing cached city triggers zero geocoding and rejects
+		const savedLoc = h.settings.savedLocations["上海"];
+		delete h.settings.savedLocations["上海"];
+		assert.equal(previewProvenanceRollback(h.deps, h.file).status, "refused");
+		assert.equal(
+			(
+				await rollbackProvenanceFields(h.deps, h.file, preview.preview, {
+					weather: true,
+				})
+			).status,
+			"conflict",
+		);
+		assert.equal(h.requests.geoCalls().length, 0);
+		h.settings.savedLocations["上海"] = savedLoc;
+
+		// File rename during modal
+		h.vault.renameFile(h.file.path, "2024-01-01-renamed.md");
+		assert.equal(
+			(
+				await rollbackProvenanceFields(h.deps, h.file, preview.preview, {
+					weather: true,
+				})
+			).status,
+			"conflict",
+		);
+	}
+
+	// 3) YAMLDate matching succeeds, mismatched YAMLDate rejects
+	{
+		const h = await seedArchivedWeather({ autoUpdateWeatherArchive: true });
+		const fm = h.vault.frontmatter(h.file.path);
+		h.vault.setFrontmatter(h.file.path, {
+			...fm,
+			日期: new Date("2024-01-09T00:00:00Z"),
+		});
+		assert.equal(previewProvenanceRollback(h.deps, h.file).status, "refused");
+
+		h.vault.setFrontmatter(h.file.path, {
+			...fm,
+			日期: new Date("2024-01-01T00:00:00Z"),
+		});
+		const preview = previewProvenanceRollback(h.deps, h.file);
+		assert.equal(preview.status, "ready");
+		if (preview.status === "ready") {
+			const res = await rollbackProvenanceFields(
+				h.deps,
+				h.file,
+				preview.preview,
+				{ weather: true },
+			);
+			assert.equal(res.status, "applied");
+		}
+	}
+
+	// 4) default-city fixation: fixed 地点 in frontmatter survives defaultCity change, while blank 地点 rejects
+	{
+		const h = createHarness(
+			{ 日期: DATE },
+			{ defaultCity: "上海", autoUpdateWeatherArchive: true },
+		);
+		const fillDeps = {
+			app: h.app,
+			settings: h.settings,
+			cacheLocation: async (_name: string, location: unknown) => location,
+			getSettingsVersion: () => 1,
+		};
+		assert.equal((await fillNote(fillDeps as never, h.file, false)).status, "success");
+		h.clock.advance(6 * DAY_MS);
+		assert.equal((await autoUpdateWeatherNote(fillDeps as never, h.file)).status, "updated");
+		assert.equal(h.vault.frontmatter(h.file.path).地点, "上海");
+
+		// Change defaultCity after note's 地点 was already fixed to 上海
+		h.settings.defaultCity = "北京";
+		h.settings.savedLocations["北京"] = {
+			name: "北京",
+			lat: 39.9042,
+			lon: 116.4074,
+			timezone: "Asia/Shanghai",
+		};
+		const fixedPreview = previewProvenanceRollback(h.deps, h.file);
+		assert.equal(fixedPreview.status, "ready");
+
+		// If frontmatter 地点 is blank and record was resolvedFrom="default", defaultCity change rejects
+		const fm = h.vault.frontmatter(h.file.path);
+		delete fm.地点;
+		h.vault.setFrontmatter(h.file.path, fm);
+		assert.equal(previewProvenanceRollback(h.deps, h.file).status, "refused");
+		assert.equal(h.requests.geoCalls().length, 0);
 	}
 });

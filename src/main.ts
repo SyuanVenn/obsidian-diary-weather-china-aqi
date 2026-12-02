@@ -171,7 +171,10 @@ function settingValueEqual(left: unknown, right: unknown): boolean {
 	return canonicalProvenanceJson(left) === canonicalProvenanceJson(right);
 }
 
-/** 以 lastCommitted 为基线重放未执行的显式意图，得到投影基线。 */
+/**
+ * 以 lastCommitted 为基线重放未执行的显式意图，得到投影基线。
+ * 包含 `explicit-city` 对缓存与 `defaultCity` 的效果，用于迁移/回滚资格判定。
+ */
 function projectPendingIntents(
 	base: PluginSettings,
 	intents: readonly PendingSettingsIntent[],
@@ -190,6 +193,50 @@ function projectPendingIntents(
 		}
 	}
 	return projected;
+}
+
+/**
+ * 计算 live 用户字段补丁所用的投影基线（仅重放来源于 live 草稿的 `patch` 意图）。
+ *
+ * `explicit-city` 的 `setAsDefault: true` 在 saveData 成功前尚未发布到 `this.settings.defaultCity`，
+ * 因此不能投影到本基线中；否则并发的 `saveSettings()` 或 `saveCityChoice(..., false)`
+ * 会把未更新的 `this.settings.defaultCity` 误判为用户主动改回旧值。
+ */
+function projectUserPatchBaseline(
+	base: PluginSettings,
+	intents: readonly PendingSettingsIntent[],
+): PluginSettings {
+	let projected = copySettings(base);
+	for (const intent of intents) {
+		if (intent.patch) {
+			projected = applySettingsPatch(projected, intent.patch);
+		}
+	}
+	return projected;
+}
+
+function filterValidUserPatch(
+	baseline: PluginSettings,
+	rawPatch: Record<string, unknown>,
+): Record<string, unknown> {
+	const entries = Object.entries(rawPatch);
+	if (entries.length === 0) {
+		return {};
+	}
+	if (validateSettings(applySettingsPatch(baseline, rawPatch)).length === 0) {
+		return rawPatch;
+	}
+	const valid: Record<string, unknown> = {};
+	for (const [key, value] of entries) {
+		const candidate = applySettingsPatch(baseline, {
+			...valid,
+			[key]: value,
+		});
+		if (validateSettings(candidate).length === 0) {
+			valid[key] = value;
+		}
+	}
+	return valid;
 }
 
 function computeSettingsPatch(
@@ -369,6 +416,8 @@ export default class DiaryWeatherPlugin extends Plugin {
 	private barrierEpochIssued = 0;
 	private committedBarrierEpoch = 0;
 	private readonly pendingIntents: PendingSettingsIntent[] = [];
+	private pendingRetryPatch: Record<string, unknown> = {};
+	private pendingRollbackCount = 0;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -608,7 +657,9 @@ export default class DiaryWeatherPlugin extends Plugin {
 						weather: selected.includes("weather"),
 						aqi: selected.includes("aqi"),
 					};
-					void this.confirmAdoption(file, preview, selection);
+					return this.confirmAdoption(file, preview, selection).then(
+						() => undefined,
+					);
 				},
 			}).open();
 			return "previewed";
@@ -676,12 +727,11 @@ export default class DiaryWeatherPlugin extends Plugin {
 				checked: true,
 			})),
 			confirmLabel: "确认回滚",
-			onConfirm: (selected) => {
-				void this.confirmRollback(file, preview, {
+			onConfirm: (selected) =>
+				this.confirmRollback(file, preview, {
 					weather: selected.includes("weather"),
 					aqi: selected.includes("aqi"),
-				});
-			},
+				}).then(() => undefined),
 		}).open();
 		return "previewed";
 	}
@@ -740,12 +790,11 @@ export default class DiaryWeatherPlugin extends Plugin {
 				checked: true,
 			})),
 			confirmLabel: "确认移除",
-			onConfirm: (selected) => {
-				void this.confirmRemoval(file, result.preview, {
+			onConfirm: (selected) =>
+				this.confirmRemoval(file, result.preview, {
 					weather: selected.includes("weather"),
 					aqi: selected.includes("aqi"),
-				});
-			},
+				}).then(() => undefined),
 		}).open();
 		return "previewed";
 	}
@@ -1033,6 +1082,8 @@ export default class DiaryWeatherPlugin extends Plugin {
 		this.settingsIssues = [];
 		this.cityCacheMigrationConflicts = [];
 		this.pendingMigrationConflicts = [];
+		this.pendingRetryPatch = {};
+		this.pendingRollbackCount = 0;
 		if (data !== null && !isPlainObject(data)) {
 			shapeIssues.push({
 				field: "settings",
@@ -1135,43 +1186,101 @@ export default class DiaryWeatherPlugin extends Plugin {
 	 * 恢复迁移前快照；仅用于城市缓存字段，不触碰笔记。
 	 * 回滚是同步预留世代的屏障条目，按调用顺序排在已入队写入之后，
 	 * 因此旧快照不可能在回滚落盘之后再把迁移结果写回磁盘。
+	 *
+	 * 回滚屏障本身只拥有 `CITY_SYSTEM_KEYS`；若调用时 live 中已存在合法的非缓存草稿，
+	 * 先作为独立的 `explicit-settings` 显式意图登记并在屏障前提交，
+	 * 不在屏障内隐式携带非缓存补丁，也不因无关的非法草稿阻断缓存回滚。
 	 */
 	async rollbackCityCacheMigration(): Promise<boolean> {
-		// 屏障在入队前同步推进“已发出”世代；失败不回退、不复用。
-		this.barrierEpochIssued += 1;
-		const epochAtCall = this.barrierEpochIssued;
-		const liveAtCall = copySettings(this.settings);
-		// 回滚只拥有缓存键，但不应丢弃同一会话中用户尚未保存的非缓存草稿。
-		const baseline = projectPendingIntents(
+		const patchBaseline = projectUserPatchBaseline(
 			this.lastCommittedSettings,
 			this.pendingIntents,
 		);
-		const patch = computeSettingsPatch(this.settings, baseline);
+		const rawPatch = computeSettingsPatch(this.settings, patchBaseline);
+		const validPatch = filterValidUserPatch(patchBaseline, rawPatch);
+		const fullBaseline = projectPendingIntents(
+			this.lastCommittedSettings,
+			this.pendingIntents,
+		);
+
+		let preIntent: PendingSettingsIntent | null = null;
+		const preEpoch = this.barrierEpochIssued;
+		let preLiveAtCall: PluginSettings | null = null;
+		if (
+			Object.keys(validPatch).length > 0 &&
+			(this.pendingRollbackCount > 0 ||
+				rollbackCityCache(fullBaseline) !== null)
+		) {
+			const preSeq = this.reserveSettingsSeq();
+			preIntent = {
+				seq: preSeq,
+				kind: "explicit-settings",
+				patch: validPatch,
+			};
+			this.pendingIntents.push(preIntent);
+			preLiveAtCall = copySettings(this.settings);
+		}
+
+		// 屏障在入队前同步推进“已发出”世代；失败不回退、不复用。
+		this.barrierEpochIssued += 1;
+		const epochAtCall = this.barrierEpochIssued;
+		this.pendingRollbackCount += 1;
+
+		let preFailed = false;
+		if (preIntent && preLiveAtCall) {
+			const capturedIntent = preIntent;
+			const capturedLive = preLiveAtCall;
+			void this.enqueueSettingsWrite(async () => {
+				if (rollbackCityCache(this.lastCommittedSettings) === null) {
+					return true;
+				}
+				try {
+					return await this.runExplicitSettings({
+						seq: capturedIntent.seq,
+						epochAtCall: preEpoch,
+						patch: capturedIntent.patch ?? {},
+						liveAtCall: capturedLive,
+					});
+				} catch {
+					preFailed = true;
+					return false;
+				} finally {
+					this.removeIntent(capturedIntent);
+				}
+			}).catch(() => {
+				preFailed = true;
+				this.removeIntent(capturedIntent);
+			});
+		}
+
 		return this.enqueueSettingsWrite(async () => {
-			const base = copySettings(this.lastCommittedSettings);
-			const restored = rollbackCityCache(base);
-			if (!restored) {
-				return false;
-			}
-			const next = applySettingsPatch(restored, patch);
-			if (validateSettings(next).length > 0) {
-				return false;
-			}
 			try {
-				await this.saveData(copySettings(next));
-			} catch {
-				this.recoverSystemKeys(next, base);
-				return false;
+				if (preFailed) {
+					return false;
+				}
+				const base = copySettings(this.lastCommittedSettings);
+				const restored = rollbackCityCache(base);
+				if (!restored) {
+					return false;
+				}
+				try {
+					await this.saveData(copySettings(restored));
+				} catch {
+					this.recoverCacheSystemKeys(restored, base);
+					return false;
+				}
+				this.lastCommittedSettings = copySettings(restored);
+				if (epochAtCall > this.committedBarrierEpoch) {
+					this.committedBarrierEpoch = epochAtCall;
+				}
+				this.publishRollback(restored, base);
+				this.settingsVersion++;
+				this.settingsIssues = validateSettings(this.settings);
+				this.cityCacheMigrationSuppressed = true;
+				return true;
+			} finally {
+				this.pendingRollbackCount -= 1;
 			}
-			this.lastCommittedSettings = copySettings(next);
-			if (epochAtCall > this.committedBarrierEpoch) {
-				this.committedBarrierEpoch = epochAtCall;
-			}
-			this.publishRollback(next, base, liveAtCall, patch);
-			this.settingsVersion++;
-			this.settingsIssues = validateSettings(this.settings);
-			this.cityCacheMigrationSuppressed = true;
-			return true;
 		});
 	}
 
@@ -1182,22 +1291,13 @@ export default class DiaryWeatherPlugin extends Plugin {
 	private publishRollback(
 		next: PluginSettings,
 		base: PluginSettings,
-		liveAtCall: PluginSettings,
-		patch: Record<string, unknown>,
 	): void {
-		for (const key of Object.keys(patch)) {
-			const typed = key as keyof PluginSettings;
-			if (settingValueEqual(this.settings[typed], liveAtCall[typed])) {
-				(this.settings as unknown as Record<string, unknown>)[key] =
-					next[typed];
-			}
-		}
 		if (!this.cityCityFieldsEqual(this.settings, base)) {
 			return;
 		}
-		this.settings.savedLocations = next.savedLocations;
-		this.settings.cityRecords = next.cityRecords;
-		this.settings.cityAliases = next.cityAliases;
+		this.settings.savedLocations = cloneSettingValue(next.savedLocations);
+		this.settings.cityRecords = cloneSettingValue(next.cityRecords);
+		this.settings.cityAliases = cloneSettingValue(next.cityAliases);
 		this.settings.cityCacheVersion = next.cityCacheVersion;
 		this.settings.cityCacheBackup =
 			cloneCityCacheSnapshot(next.cityCacheBackup);
@@ -1228,6 +1328,18 @@ export default class DiaryWeatherPlugin extends Plugin {
 		);
 	}
 
+	private recoverCacheSystemKeys(
+		staged: PluginSettings,
+		base: PluginSettings,
+	): void {
+		for (const key of CITY_SYSTEM_KEYS) {
+			if (settingValueEqual(this.settings[key], staged[key])) {
+				(this.settings as unknown as Record<string, unknown>)[key] =
+					cloneSettingValue(base[key]);
+			}
+		}
+	}
+
 	/**
 	 * 失败恢复：只回退该事务拥有的系统键中仍等于暂存值的项，
 	 * 绝不 Object.assign 整份旧设置，也不回退用户自己的草稿键。
@@ -1236,7 +1348,69 @@ export default class DiaryWeatherPlugin extends Plugin {
 		for (const key of SETTINGS_SYSTEM_KEYS) {
 			if (settingValueEqual(this.settings[key], staged[key])) {
 				(this.settings as unknown as Record<string, unknown>)[key] =
-					base[key];
+					cloneSettingValue(base[key]);
+			}
+		}
+	}
+
+	/**
+	 * 4.7.4(e) 失败恢复：
+	 * - owned 系统键若仍等于暂存值，回退为执行前基线值；
+	 * - owned 用户补丁键若仍等于暂存值（失败窗口内无更新的 live 编辑），回退为执行前基线值
+	 *   并在 `pendingRetryPatch` 保留显式待重试意图；
+	 * - 若失败窗口内用户已在 live 写入更新的值，保留 live 更新值并清除该键旧重试值。
+	 */
+	private recoverOwnedKeys(
+		staged: PluginSettings,
+		base: PluginSettings,
+		liveAtCall: PluginSettings,
+		patchKeys: readonly string[],
+	): void {
+		this.recoverSystemKeys(staged, base);
+		for (const key of patchKeys) {
+			const typed = key as keyof PluginSettings;
+			if (settingValueEqual(this.settings[typed], staged[typed])) {
+				(this.settings as unknown as Record<string, unknown>)[key] =
+					cloneSettingValue(base[typed]);
+				this.pendingRetryPatch[key] = cloneSettingValue(staged[typed]);
+			} else if (
+				settingValueEqual(this.settings[typed], liveAtCall[typed])
+			) {
+				this.pendingRetryPatch[key] = cloneSettingValue(staged[typed]);
+			} else {
+				delete this.pendingRetryPatch[key];
+			}
+		}
+	}
+
+	private resolveEffectiveLiveSettings(
+		patchBaseline: PluginSettings,
+		commitConsumeRetry: boolean,
+	): PluginSettings {
+		const effectiveLive = copySettings(this.settings);
+		for (const key of USER_PATCH_KEYS) {
+			if (!hasOwn(this.pendingRetryPatch, key)) {
+				continue;
+			}
+			if (!settingValueEqual(this.settings[key], patchBaseline[key])) {
+				if (commitConsumeRetry) {
+					delete this.pendingRetryPatch[key];
+				}
+				continue;
+			}
+			(effectiveLive as unknown as Record<string, unknown>)[key] =
+				cloneSettingValue(this.pendingRetryPatch[key]);
+		}
+		return effectiveLive;
+	}
+
+	private clearCommittedRetryPatch(patch: Record<string, unknown>): void {
+		for (const [key, value] of Object.entries(patch)) {
+			if (
+				hasOwn(this.pendingRetryPatch, key) &&
+				settingValueEqual(this.pendingRetryPatch[key], value)
+			) {
+				delete this.pendingRetryPatch[key];
 			}
 		}
 	}
@@ -1248,19 +1422,27 @@ export default class DiaryWeatherPlugin extends Plugin {
 	async saveSettings(): Promise<boolean> {
 		// 版本必须同步递增：缓存命中的填充不经过设置队列，只能靠版本号失效。
 		this.settingsVersion++;
-		this.settingsIssues = validateSettings(this.settings);
+		const patchBaseline = projectUserPatchBaseline(
+			this.lastCommittedSettings,
+			this.pendingIntents,
+		);
+		const effectiveLive = this.resolveEffectiveLiveSettings(
+			patchBaseline,
+			true,
+		);
+		this.settingsIssues = validateSettings(effectiveLive);
 		if (this.settingsIssues.length > 0) {
 			return false;
 		}
 
 		const seq = this.reserveSettingsSeq();
-		const baseline = projectPendingIntents(
+		const fullBaseline = projectPendingIntents(
 			this.lastCommittedSettings,
 			this.pendingIntents,
 		);
-		const patch = computeSettingsPatch(this.settings, baseline);
+		const patch = computeSettingsPatch(effectiveLive, patchBaseline);
 		let epochAtCall = this.barrierEpochIssued;
-		if (this.migrationNeeded(baseline)) {
+		if (this.migrationNeeded(fullBaseline)) {
 			this.barrierEpochIssued += 1;
 			epochAtCall = this.barrierEpochIssued;
 		}
@@ -1302,7 +1484,15 @@ export default class DiaryWeatherPlugin extends Plugin {
 			location: frozenLocation,
 			setAsDefault,
 		};
-		const nextPreview = withCitySelection(this.settings, {
+		const patchBaseline = projectUserPatchBaseline(
+			this.lastCommittedSettings,
+			this.pendingIntents,
+		);
+		const previewLive = this.resolveEffectiveLiveSettings(
+			patchBaseline,
+			false,
+		);
+		const nextPreview = withCitySelection(previewLive, {
 			alias: change.name,
 			location: change.location,
 			setAsDefault: change.setAsDefault,
@@ -1310,17 +1500,21 @@ export default class DiaryWeatherPlugin extends Plugin {
 		if (validateSettings(nextPreview).length > 0) {
 			return false;
 		}
+		const effectiveLive = this.resolveEffectiveLiveSettings(
+			patchBaseline,
+			true,
+		);
 
 		const seq = this.reserveSettingsSeq();
-		const baseline = projectPendingIntents(
+		const fullBaseline = projectPendingIntents(
 			this.lastCommittedSettings,
 			this.pendingIntents,
 		);
 		// 显式选择同样携带用户已在 live 中、尚未落盘的非缓存草稿；
 		// 否则排队中的修复会在城市写入时被旧基线判为非法。
-		const patch = computeSettingsPatch(this.settings, baseline);
+		const patch = computeSettingsPatch(effectiveLive, patchBaseline);
 		let epochAtCall = this.barrierEpochIssued;
-		if (this.migrationNeeded(baseline)) {
+		if (this.migrationNeeded(fullBaseline)) {
 			this.barrierEpochIssued += 1;
 			epochAtCall = this.barrierEpochIssued;
 		}
@@ -1360,7 +1554,12 @@ export default class DiaryWeatherPlugin extends Plugin {
 		try {
 			await this.saveData(copySettings(next));
 		} catch (error) {
-			this.recoverSystemKeys(next, base);
+			this.recoverOwnedKeys(
+				next,
+				base,
+				entry.liveAtCall,
+				Object.keys(entry.patch),
+			);
 			if (cityPlan) {
 				this.pendingMigrationConflicts = uniqueStrings(
 					this.pendingMigrationConflicts,
@@ -1370,6 +1569,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 			throw error;
 		}
 		this.lastCommittedSettings = copySettings(next);
+		this.clearCommittedRetryPatch(entry.patch);
 		if (entry.epochAtCall > this.committedBarrierEpoch) {
 			this.committedBarrierEpoch = entry.epochAtCall;
 		}
@@ -1400,7 +1600,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 			const typed = key as keyof PluginSettings;
 			if (settingValueEqual(this.settings[typed], liveAtCall[typed])) {
 				(this.settings as unknown as Record<string, unknown>)[key] =
-					next[typed];
+					cloneSettingValue(next[typed]);
 			}
 		}
 		if (cityPlan?.applied) {
@@ -1436,7 +1636,12 @@ export default class DiaryWeatherPlugin extends Plugin {
 		try {
 			await this.saveData(copySettings(next));
 		} catch (error) {
-			this.recoverSystemKeys(next, base);
+			this.recoverOwnedKeys(
+				next,
+				base,
+				entry.liveAtCall,
+				Object.keys(entry.patch),
+			);
 			if (cityPlan) {
 				this.pendingMigrationConflicts = uniqueStrings(
 					this.pendingMigrationConflicts,
@@ -1446,6 +1651,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 			throw error;
 		}
 		this.lastCommittedSettings = copySettings(next);
+		this.clearCommittedRetryPatch(entry.patch);
 		if (entry.epochAtCall > this.committedBarrierEpoch) {
 			this.committedBarrierEpoch = entry.epochAtCall;
 		}
@@ -1453,7 +1659,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 			const typed = key as keyof PluginSettings;
 			if (settingValueEqual(this.settings[typed], entry.liveAtCall[typed])) {
 				(this.settings as unknown as Record<string, unknown>)[key] =
-					next[typed];
+					cloneSettingValue(next[typed]);
 			}
 		}
 		this.publishCityChange(entry.change, next, base, entry.liveAtCall, cityPlan);
@@ -1583,7 +1789,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 				cachedLocation(this.settings, name) ??
 				cachedLocation(this.lastCommittedSettings, name);
 			if (existing) {
-				return existing;
+				return cloneSettingValue(existing);
 			}
 
 			const base = copySettings(this.lastCommittedSettings);

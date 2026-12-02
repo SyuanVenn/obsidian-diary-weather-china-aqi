@@ -23,7 +23,7 @@ import type {
 	WeatherProvenanceCoverage,
 } from "../types";
 import { computeDailyAqi } from "./aqi";
-import { resolveCachedCityRecord } from "./cityCache";
+import { cityIdentityKey, resolveCachedCityRecord } from "./cityCache";
 import type { ResolvedCachedCity } from "./cityCache";
 import { renderTemplate } from "./noteProcessor";
 import {
@@ -40,7 +40,7 @@ import {
 	weatherState,
 } from "./provenance";
 import type { HashText, ProvenanceRead } from "./provenance";
-import { sha256Hex } from "./provenanceHash";
+import { sha256Hex, sha256HexPure } from "./provenanceHash";
 
 export interface ProvenanceActionDeps {
 	app: App;
@@ -78,12 +78,20 @@ export interface AdoptionPreview {
 	filePath: string;
 	basename: string;
 	settingsVersion: number;
+	provenanceEnabled: boolean;
 	date: string;
 	alias: string;
 	locationText: string;
+	cityIdentityKey: string;
 	location: ProvenanceLocation;
 	namespace: ProvenanceNamespace | null;
 	namespaceCanonical: string;
+	dateKey: string;
+	locationKey: string;
+	weatherKey: string;
+	aqiKey: string;
+	provenanceKey: string;
+	dateFormat: string;
 	weatherTemplate: string;
 	aqiTemplate: string;
 	fields: AdoptionFieldSnapshot[];
@@ -129,8 +137,9 @@ function parseDateValue(value: unknown): string | null {
 		return null;
 	}
 	if (value instanceof Date) {
-		const parsed = window.moment(value);
-		return parsed.isValid() ? parsed.format("YYYY-MM-DD") : null;
+		return Number.isNaN(value.getTime())
+			? null
+			: value.toISOString().slice(0, 10);
 	}
 	if (typeof value !== "string") {
 		return null;
@@ -277,37 +286,55 @@ export async function previewLegacyAdoption(
 	if (!settings.provenanceEnabled) {
 		return { status: "refused", reason: "未开启来源记录，无法采用旧字段" };
 	}
+	// 所有设置、文件身份与快照必须在第一个 await（hash/网络请求）前同步冻结。
+	const settingsVersion = deps.getSettingsVersion();
+	const filePath = file.path;
+	const basename = file.basename;
+	const dateKey = settings.dateKey;
+	const locationKey = settings.locationKey;
+	const weatherKey = settings.weatherKey;
+	const aqiKey = settings.aqiKey;
+	const provenanceKey = settings.provenanceKey;
+	const dateFormat = settings.dateFormat;
+	const weatherTemplate = settings.weatherTemplate;
+	const aqiTemplate = settings.aqiTemplate;
+
 	const frontmatter = splitFrontmatter(app, file);
 	const dateISO = resolveNoteDate(file, frontmatter, settings);
 	if (!dateISO) {
 		return { status: "failed", reason: "无法解析日期" };
 	}
-	const locationText = locationTextOf(frontmatter, settings.locationKey);
+	const locationText = locationTextOf(frontmatter, locationKey);
 	if (!locationText) {
 		return {
 			status: "refused",
 			reason: "地点字段为空；采用命令要求笔记已明确地点，不使用默认城市",
 		};
 	}
-	const cached: ResolvedCachedCity | undefined = resolveCachedCityRecord(
-		settings,
-		locationText.trim(),
-	);
-	if (!cached) {
+	const alias = locationText.trim();
+	const resolvedCached: ResolvedCachedCity | undefined =
+		resolveCachedCityRecord(settings, alias);
+	if (!resolvedCached) {
 		return {
 			status: "refused",
-			reason: `地点「${locationText.trim()}」不在城市缓存中；采用命令不触发地理编码`,
+			reason: `地点「${alias}」不在城市缓存中；采用命令不触发地理编码`,
 		};
 	}
+	const cachedRecord = { ...resolvedCached.record };
+	const cachedLocation = { ...resolvedCached.location };
+	const expectedCityIdentityKey = cityIdentityKey(cachedRecord);
 
-	const read = readProvenance(frontmatter, settings.provenanceKey);
+	const read = readProvenance(frontmatter, provenanceKey);
 	if (read.kind !== "absent" && read.kind !== "plugin") {
 		return { status: "refused", reason: `来源属性不可用：${read.reason}` };
 	}
 	const namespace = namespaceBase(read);
+	const namespaceCanonical = canonicalProvenanceJson(
+		frontmatter[provenanceKey],
+	);
 
-	const weatherRaw = rawText(frontmatter[settings.weatherKey]);
-	const aqiRaw = rawText(frontmatter[settings.aqiKey]);
+	const weatherRaw = rawText(frontmatter[weatherKey]);
+	const aqiRaw = rawText(frontmatter[aqiKey]);
 	const weatherCandidate =
 		weatherRaw !== null &&
 		weatherRaw.trim().length > 0 &&
@@ -326,24 +353,24 @@ export async function previewLegacyAdoption(
 	const now = deps.now ?? (() => window.moment().toISOString());
 	const hash = deps.hash ?? sha256Hex;
 	const provenanceLocation = await buildProvenanceLocation({
-		alias: locationText.trim(),
+		alias,
 		resolvedFrom: "note",
-		record: cached.record,
+		record: cachedRecord,
 		hash,
 	});
-	const localToday = localTodayISO(cached.location);
+	const localToday = localTodayISO(cachedLocation);
 	const fields: AdoptionFieldSnapshot[] = [];
 
 	if (weatherCandidate) {
 		try {
-			const weather = await fetchWeather(cached.location, dateISO);
+			const weather = await fetchWeather(cachedLocation, dateISO);
 			const rendered = renderTemplate(
-				settings.weatherTemplate,
+				weatherTemplate,
 				weatherTemplateValues(weather),
 			);
 			fields.push({
 				field: "weather",
-				fieldKey: settings.weatherKey,
+				fieldKey: weatherKey,
 				currentValue: weatherRaw as string,
 				renderedValue: rendered,
 				source: weatherSource(weather.route),
@@ -366,12 +393,12 @@ export async function previewLegacyAdoption(
 
 	if (aqiCandidate) {
 		try {
-			const airQuality = await fetchAirQuality(cached.location, dateISO);
+			const airQuality = await fetchAirQuality(cachedLocation, dateISO);
 			const aqi = computeDailyAqi(airQuality, dateISO);
 			if (aqi.value === null) {
 				fields.push({
 					field: "aqi",
-					fieldKey: settings.aqiKey,
+					fieldKey: aqiKey,
 					currentValue: aqiRaw as string,
 					renderedValue: "",
 					source: aqiSource(),
@@ -384,12 +411,12 @@ export async function previewLegacyAdoption(
 				});
 			} else {
 				const rendered = renderTemplate(
-					settings.aqiTemplate,
+					aqiTemplate,
 					aqiTemplateValues(aqi),
 				);
 				fields.push({
 					field: "aqi",
-					fieldKey: settings.aqiKey,
+					fieldKey: aqiKey,
 					currentValue: aqiRaw as string,
 					renderedValue: rendered,
 					source: aqiSource(),
@@ -418,25 +445,48 @@ export async function previewLegacyAdoption(
 		};
 	}
 
-	return {
-		status: "ready",
-		preview: {
-			filePath: file.path,
-			basename: file.basename,
-			settingsVersion: deps.getSettingsVersion(),
-			date: dateISO,
-			alias: locationText.trim(),
-			locationText,
-			location: provenanceLocation,
-			namespace,
-			namespaceCanonical: canonicalProvenanceJson(
-				frontmatter[settings.provenanceKey],
-			),
-			weatherTemplate: settings.weatherTemplate,
-			aqiTemplate: settings.aqiTemplate,
-			fields,
-		},
+	const preview: AdoptionPreview = {
+		filePath,
+		basename,
+		settingsVersion,
+		provenanceEnabled: true,
+		date: dateISO,
+		alias,
+		locationText,
+		cityIdentityKey: expectedCityIdentityKey,
+		location: provenanceLocation,
+		namespace,
+		namespaceCanonical,
+		dateKey,
+		locationKey,
+		weatherKey,
+		aqiKey,
+		provenanceKey,
+		dateFormat,
+		weatherTemplate,
+		aqiTemplate,
+		fields,
 	};
+
+	if (!settings.provenanceEnabled) {
+		return {
+			status: "refused",
+			reason: "来源记录已在预览抓取期间关闭，未生成采用预览",
+		};
+	}
+	try {
+		verifyAdoptionSnapshot(deps, file, preview, splitFrontmatter(app, file), {
+			weather: fields.some((field) => field.field === "weather" && field.eligible),
+			aqi: fields.some((field) => field.field === "aqi" && field.eligible),
+		});
+	} catch (error) {
+		if (error instanceof ProvenanceActionConflict) {
+			return { status: "failed", reason: error.message };
+		}
+		throw error;
+	}
+
+	return { status: "ready", preview };
 }
 
 function verifyAdoptionSnapshot(
@@ -447,8 +497,21 @@ function verifyAdoptionSnapshot(
 	selection: AdoptionSelection,
 ): void {
 	const { app, settings } = deps;
+	if (!settings.provenanceEnabled || !preview.provenanceEnabled) {
+		throw new ProvenanceActionConflict("来源记录已关闭，未写入");
+	}
 	if (deps.getSettingsVersion() !== preview.settingsVersion) {
 		throw new ProvenanceActionConflict("插件设置在预览后已变化，未写入");
+	}
+	if (
+		settings.dateKey !== preview.dateKey ||
+		settings.locationKey !== preview.locationKey ||
+		settings.weatherKey !== preview.weatherKey ||
+		settings.aqiKey !== preview.aqiKey ||
+		settings.provenanceKey !== preview.provenanceKey ||
+		settings.dateFormat !== preview.dateFormat
+	) {
+		throw new ProvenanceActionConflict("插件字段配置在预览后已变化，未写入");
 	}
 	if (!matchesFile(app, file, preview.filePath, preview.basename)) {
 		throw new ProvenanceActionConflict("笔记已被删除或重命名，未写入");
@@ -458,6 +521,14 @@ function verifyAdoptionSnapshot(
 	}
 	if (locationTextOf(frontmatter, settings.locationKey) !== preview.locationText) {
 		throw new ProvenanceActionConflict("笔记地点在预览后已变化，未写入");
+	}
+	const currentCached = resolveCachedCityRecord(settings, preview.alias);
+	if (
+		!currentCached ||
+		cityIdentityKey(currentCached.record) !== preview.cityIdentityKey ||
+		currentCached.record.timezone !== preview.location.timezone
+	) {
+		throw new ProvenanceActionConflict("城市缓存身份在预览后已变化，未写入");
 	}
 	if (settings.weatherTemplate !== preview.weatherTemplate) {
 		throw new ProvenanceActionConflict("天气模板在预览后已变化，未写入");
@@ -501,6 +572,25 @@ export async function adoptLegacyFields(
 	if (selected.length === 0) {
 		return { status: "cancelled", written: [], notices: [] };
 	}
+	try {
+		verifyAdoptionSnapshot(
+			deps,
+			file,
+			preview,
+			splitFrontmatter(app, file),
+			selection,
+		);
+	} catch (error) {
+		if (error instanceof ProvenanceActionConflict) {
+			return { status: "conflict", written: [], notices: [error.message] };
+		}
+		return {
+			status: "failed",
+			written: [],
+			notices: [`校验采用快照失败：${toErrorMessage(error)}`],
+		};
+	}
+
 	const now = deps.now ?? (() => window.moment().toISOString());
 	const hash = deps.hash ?? sha256Hex;
 	const adoptedAt = now();
@@ -654,12 +744,28 @@ export interface RollbackFieldPlan {
 	fieldKey: string;
 	currentValue: string;
 	previousValue: string;
+	date: string;
+	locationAlias: string;
+	locationResolvedFrom: "note" | "default";
+	locationIdentity: string;
+	locationTimezone: string;
+	templateSha256: string;
 }
 
 export interface RollbackPreview {
 	filePath: string;
 	basename: string;
 	settingsVersion: number;
+	provenanceEnabled: boolean;
+	date: string | null;
+	dateKey: string;
+	locationKey: string;
+	weatherKey: string;
+	aqiKey: string;
+	provenanceKey: string;
+	dateFormat: string;
+	weatherTemplate: string;
+	aqiTemplate: string;
 	namespaceCanonical: string;
 	fields: RollbackFieldPlan[];
 }
@@ -668,12 +774,78 @@ export type RollbackPreviewResult =
 	| { status: "ready"; preview: RollbackPreview }
 	| { status: "skipped" | "refused"; reason: string };
 
+function noteLocationMatchesRecord(
+	settings: PluginSettings,
+	frontmatter: Record<string, unknown>,
+	location: Pick<ProvenanceLocation, "alias" | "resolvedFrom">,
+): boolean {
+	const rawLocation = frontmatter[settings.locationKey];
+	if (typeof rawLocation === "string") {
+		const trimmed = rawLocation.trim();
+		if (trimmed.length > 0) {
+			return trimmed === location.alias;
+		}
+		return (
+			location.resolvedFrom === "default" &&
+			settings.defaultCity.trim() === location.alias
+		);
+	}
+	if (rawLocation === undefined || rawLocation === null) {
+		return (
+			location.resolvedFrom === "default" &&
+			settings.defaultCity.trim() === location.alias
+		);
+	}
+	return false;
+}
+
+function validateRollbackRecordContext(
+	file: TFile,
+	settings: PluginSettings,
+	frontmatter: Record<string, unknown>,
+	field: ProvenanceField,
+	record: FieldProvenance,
+): string | null {
+	const currentDate = resolveNoteDate(file, frontmatter, settings);
+	const recordDate = normalizeDateOnly(record.date);
+	if (!currentDate || !recordDate || currentDate !== recordDate) {
+		return "笔记当前日期与来源记录不一致，拒绝回滚";
+	}
+	if (!noteLocationMatchesRecord(settings, frontmatter, record.location)) {
+		return "笔记当前地点与来源记录不一致，拒绝回滚";
+	}
+	const cached = resolveCachedCityRecord(settings, record.location.alias);
+	if (!cached) {
+		return `地点「${record.location.alias}」不在城市缓存中；回滚不触发地理编码`;
+	}
+	const identity = sha256HexPure(
+		JSON.stringify([
+			cityIdentityKey(cached.record),
+			cached.record.timezone,
+		]),
+	);
+	if (
+		identity !== record.location.identity ||
+		cached.record.timezone !== record.location.timezone
+	) {
+		return "城市缓存身份与来源记录不一致，拒绝回滚";
+	}
+	const template =
+		field === "weather" ? settings.weatherTemplate : settings.aqiTemplate;
+	if (sha256HexPure(template) !== record.templateSha256) {
+		return "字段模板与来源记录不一致，拒绝回滚";
+	}
+	return null;
+}
+
 function rollbackPlans(
+	file: TFile,
 	namespace: ProvenanceNamespace,
 	settings: PluginSettings,
 	frontmatter: Record<string, unknown>,
-): RollbackFieldPlan[] {
+): { plans: RollbackFieldPlan[]; mismatchReason: string | null } {
 	const plans: RollbackFieldPlan[] = [];
+	let mismatchReason: string | null = null;
 	for (const [field, fieldKey] of [
 		["weather", settings.weatherKey],
 		["aqi", settings.aqiKey],
@@ -693,14 +865,36 @@ function rollbackPlans(
 		if (text === null) {
 			continue;
 		}
+		const mismatch = validateRollbackRecordContext(
+			file,
+			settings,
+			frontmatter,
+			field,
+			record,
+		);
+		if (mismatch !== null) {
+			mismatchReason ??= mismatch;
+			continue;
+		}
+		const recordDate = normalizeDateOnly(record.date);
+		if (!recordDate) {
+			mismatchReason ??= "来源记录日期无效，拒绝回滚";
+			continue;
+		}
 		plans.push({
 			field,
 			fieldKey,
 			currentValue: text,
 			previousValue: previous.value,
+			date: recordDate,
+			locationAlias: record.location.alias,
+			locationResolvedFrom: record.location.resolvedFrom,
+			locationIdentity: record.location.identity,
+			locationTimezone: record.location.timezone,
+			templateSha256: record.templateSha256,
 		});
 	}
-	return plans;
+	return { plans, mismatchReason };
 }
 
 export function previewProvenanceRollback(
@@ -719,8 +913,16 @@ export function previewProvenanceRollback(
 					: read.reason,
 		};
 	}
-	const fields = rollbackPlans(read.namespace, settings, frontmatter);
-	if (fields.length === 0) {
+	const { plans, mismatchReason } = rollbackPlans(
+		file,
+		read.namespace,
+		settings,
+		frontmatter,
+	);
+	if (plans.length === 0) {
+		if (mismatchReason !== null) {
+			return { status: "refused", reason: mismatchReason };
+		}
 		return {
 			status: "skipped",
 			reason: "没有可回滚的一层 previous；普通强制刷新不保存历史值",
@@ -732,10 +934,20 @@ export function previewProvenanceRollback(
 			filePath: file.path,
 			basename: file.basename,
 			settingsVersion: deps.getSettingsVersion(),
+			provenanceEnabled: settings.provenanceEnabled,
+			date: resolveNoteDate(file, frontmatter, settings),
+			dateKey: settings.dateKey,
+			locationKey: settings.locationKey,
+			weatherKey: settings.weatherKey,
+			aqiKey: settings.aqiKey,
+			provenanceKey: settings.provenanceKey,
+			dateFormat: settings.dateFormat,
+			weatherTemplate: settings.weatherTemplate,
+			aqiTemplate: settings.aqiTemplate,
 			namespaceCanonical: canonicalProvenanceJson(
 				frontmatter[settings.provenanceKey],
 			),
-			fields,
+			fields: plans,
 		},
 	};
 }
@@ -767,6 +979,70 @@ function verifyNamespaceSnapshot(
 	}
 }
 
+function verifyRollbackSnapshot(
+	deps: ProvenanceActionDeps,
+	file: TFile,
+	preview: RollbackPreview,
+	frontmatter: Record<string, unknown>,
+	selected: readonly RollbackFieldPlan[],
+): void {
+	const { settings } = deps;
+	verifyNamespaceSnapshot(deps, file, preview, frontmatter);
+	if (settings.provenanceEnabled !== preview.provenanceEnabled) {
+		throw new ProvenanceActionConflict("来源记录开关在预览后已变化，未回滚");
+	}
+	if (
+		settings.dateKey !== preview.dateKey ||
+		settings.locationKey !== preview.locationKey ||
+		settings.weatherKey !== preview.weatherKey ||
+		settings.aqiKey !== preview.aqiKey ||
+		settings.provenanceKey !== preview.provenanceKey ||
+		settings.dateFormat !== preview.dateFormat ||
+		settings.weatherTemplate !== preview.weatherTemplate ||
+		settings.aqiTemplate !== preview.aqiTemplate
+	) {
+		throw new ProvenanceActionConflict("插件设置在预览后已变化，未回滚");
+	}
+	const currentDate = resolveNoteDate(file, frontmatter, settings);
+	if (!currentDate || currentDate !== preview.date) {
+		throw new ProvenanceActionConflict("笔记日期在预览后已变化，未回滚");
+	}
+	const read = readProvenance(frontmatter, settings.provenanceKey);
+	if (read.kind !== "plugin") {
+		throw new ProvenanceActionConflict("来源属性已不可用，未回滚");
+	}
+	for (const field of selected) {
+		const record = read.namespace[field.field];
+		if (record === undefined) {
+			throw new ProvenanceActionConflict(
+				`没有「${field.fieldKey}」来源记录，未回滚`,
+			);
+		}
+		if (normalizeDateOnly(record.date) !== field.date) {
+			throw new ProvenanceActionConflict("来源记录日期与预览不一致，未回滚");
+		}
+		if (
+			record.location.alias !== field.locationAlias ||
+			record.location.resolvedFrom !== field.locationResolvedFrom ||
+			record.location.identity !== field.locationIdentity ||
+			record.location.timezone !== field.locationTimezone ||
+			record.templateSha256 !== field.templateSha256
+		) {
+			throw new ProvenanceActionConflict("来源记录快照在预览后已变化，未回滚");
+		}
+		const mismatch = validateRollbackRecordContext(
+			file,
+			settings,
+			frontmatter,
+			field.field,
+			record,
+		);
+		if (mismatch !== null) {
+			throw new ProvenanceActionConflict(mismatch);
+		}
+	}
+}
+
 export async function rollbackProvenanceFields(
 	deps: ProvenanceActionDeps,
 	file: TFile,
@@ -784,7 +1060,7 @@ export async function rollbackProvenanceFields(
 	const suppressedAt = now();
 	const before = splitFrontmatter(app, file);
 	try {
-		verifyNamespaceSnapshot(deps, file, preview, before);
+		verifyRollbackSnapshot(deps, file, preview, before, selected);
 	} catch (error) {
 		if (error instanceof ProvenanceActionConflict) {
 			return { status: "conflict", written: [], notices: [error.message] };
@@ -799,7 +1075,7 @@ export async function rollbackProvenanceFields(
 	const written: string[] = [];
 	try {
 		await app.fileManager.processFrontMatter(file, (fm) => {
-			verifyNamespaceSnapshot(deps, file, preview, fm);
+			verifyRollbackSnapshot(deps, file, preview, fm, selected);
 			const read = readProvenance(fm, settings.provenanceKey);
 			if (read.kind !== "plugin") {
 				throw new ProvenanceActionConflict("来源属性已不可用，未回滚");
