@@ -287,16 +287,22 @@
       ]
     },
     "G4": {
-      "status": "READY",
+      "status": "RUNNING",
       "depends_on": [
         "P4.3"
       ],
-      "attempts": 0,
-      "base_sha": null,
-      "candidate_sha": null,
+      "attempts": 1,
+      "base_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
+      "candidate_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
       "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "docs/audit/evidence/g4/contract.md"
+      ],
+      "blockers": [],
+      "qa_provider": "agy",
+      "qa_session": "agy:334522",
+      "qa_worktree": "/tmp/diary-g4-qa",
+      "qa_evidence_dir": "/tmp/diary-g4-evidence"
     },
     "P5.1": {
       "status": "PENDING",
@@ -619,12 +625,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P4.3-reviewer-agy-1796200490025",
+      "watch_id": "G4-reviewer-agy-1796201007920",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 330879
+      "agy_exit_watch_pid": 334523
     }
   },
   "human_gate": {
