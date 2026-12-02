@@ -1,5 +1,5 @@
-import { Notice, Plugin, TFile, normalizePath } from "obsidian";
-import type { App, TAbstractFile } from "obsidian";
+import { Notice, Plugin, normalizePath } from "obsidian";
+import type { App, TFile } from "obsidian";
 import { clearRequestQueueCache } from "./api/requestQueue";
 import {
 	autoUpdateWeatherNote,
@@ -52,17 +52,17 @@ import { canonicalProvenanceJson } from "./core/provenance";
 import {
 	TaskLifecycleManager,
 	TaskToken,
-	currentEpochNowMs,
 	isCancelledError,
 } from "./core/taskLifecycle";
 import type { TaskKind } from "./core/taskLifecycle";
+import {
+	AutoFillReadinessCoordinator,
+	describeAutoFillSkipReason,
+	normalizeDiaryFolderPath,
+} from "./core/autoFillReadiness";
 import type { CityLocation } from "./types";
 
 const BATCH_DELAY_MS = 500;
-const AUTO_FILL_MIN_DELAY_MS = 500;
-const AUTO_FILL_MAX_DELAY_MS = 5000;
-const METADATA_WAIT_TIMEOUT_MS = 3000;
-const METADATA_POLL_MS = 200;
 
 export interface BatchResult {
 	status: "completed" | "cancelled" | "aborted";
@@ -415,7 +415,8 @@ export default class DiaryWeatherPlugin extends Plugin {
 	private readonly lifecycle = new TaskLifecycleManager();
 	private readonly openModals = new Set<ProvenancePreviewModal>();
 	private readonly previewGenerations = new WeakMap<object, number>();
-	private createEventRef: ReturnType<App["vault"]["on"]> | null = null;
+	private readonly eventDetachers: Array<() => void> = [];
+	private autoFillCoordinator: AutoFillReadinessCoordinator | null = null;
 	private settingsWrites: Promise<void> = Promise.resolve();
 	private batchRunning = false;
 	private settingsIssues: SettingsValidationIssue[] = [];
@@ -504,11 +505,60 @@ export default class DiaryWeatherPlugin extends Plugin {
 				this.handleProvenanceCommand(checking, "remove"),
 		});
 
-		const createRef = this.app.vault.on("create", (file) =>
-			this.handleFileCreated(file),
+		this.autoFillCoordinator = new AutoFillReadinessCoordinator({
+			app: this.app,
+			lifecycle: this.lifecycle,
+			getSettings: () => this.settings,
+			getSettingsVersion: () => this.getSettingsVersion(),
+			hasSettingsIssues: () => this.settingsIssues.length > 0,
+			getDiaryFolderPath: () => this.getDiaryFolderPath(),
+			onDispatch: (file, token) =>
+				this.runFill(file, false, true, token).then(() => undefined),
+			onSkip: (file, reason) => {
+				if (this.lifecycle.isLoaded()) {
+					console.warn(
+						`[Diary Weather] ${file.path}: ${describeAutoFillSkipReason(reason)}`,
+					);
+				}
+			},
+		});
+
+		const metadataChangedRef = this.app.metadataCache.on(
+			"changed",
+			(file, data, cache) =>
+				this.autoFillCoordinator?.handleMetadataChanged(file, data, cache),
 		);
-		this.createEventRef = createRef;
+		this.registerEvent(metadataChangedRef);
+		this.eventDetachers.push(() =>
+			this.app.metadataCache.offref?.(metadataChangedRef),
+		);
+
+		const metadataDeletedRef = this.app.metadataCache.on(
+			"deleted",
+			(file) => this.autoFillCoordinator?.handleDelete(file),
+		);
+		this.registerEvent(metadataDeletedRef);
+		this.eventDetachers.push(() =>
+			this.app.metadataCache.offref?.(metadataDeletedRef),
+		);
+
+		const createRef = this.app.vault.on("create", (file) =>
+			this.autoFillCoordinator?.handleCreate(file),
+		);
 		this.registerEvent(createRef);
+		this.eventDetachers.push(() => this.app.vault.offref?.(createRef));
+
+		const deleteRef = this.app.vault.on("delete", (file) =>
+			this.autoFillCoordinator?.handleDelete(file),
+		);
+		this.registerEvent(deleteRef);
+		this.eventDetachers.push(() => this.app.vault.offref?.(deleteRef));
+
+		const renameRef = this.app.vault.on("rename", (file) =>
+			this.autoFillCoordinator?.handleRename(file),
+		);
+		this.registerEvent(renameRef);
+		this.eventDetachers.push(() => this.app.vault.offref?.(renameRef));
 
 		this.register(() => {
 			this.cleanupLifecycle();
@@ -528,18 +578,19 @@ export default class DiaryWeatherPlugin extends Plugin {
 	/** 严格先使 generation 失效，再清理任务/定时器/等待器/监听器/弹窗/请求缓存；完全幂等。 */
 	private cleanupLifecycle(): void {
 		this.lifecycle.invalidateAndUnload();
+		this.autoFillCoordinator?.reset("plugin-unloaded");
+		this.autoFillCoordinator = null;
 		for (const modal of Array.from(this.openModals)) {
 			modal.close();
 		}
 		this.openModals.clear();
 
-		const ref = this.createEventRef;
-		this.createEventRef = null;
-		if (ref) {
-			const vault = this.app.vault as unknown as {
-				offref?: (eventRef: unknown) => void;
-			};
-			vault.offref?.(ref);
+		for (const detach of this.eventDetachers.splice(0)) {
+			try {
+				detach();
+			} catch {
+				// 卸载清理必须尽力完成全部监听器注销。
+			}
 		}
 		this.batchRunning = false;
 		clearRequestQueueCache();
@@ -1140,98 +1191,6 @@ export default class DiaryWeatherPlugin extends Plugin {
 		}
 	}
 
-	private handleFileCreated(file: TAbstractFile): void {
-		if (!this.lifecycle.isLoaded()) {
-			return;
-		}
-		if (this.settingsIssues.length > 0) {
-			return;
-		}
-		if (!this.settings.autoFillOnCreate) {
-			return;
-		}
-		if (!(file instanceof TFile) || file.extension !== "md") {
-			return;
-		}
-
-		const folder = this.getDiaryFolderPath();
-		if (!folder || !isPathInFolder(file.path, folder)) {
-			return;
-		}
-
-		const delay = Math.min(
-			AUTO_FILL_MAX_DELAY_MS,
-			Math.max(AUTO_FILL_MIN_DELAY_MS, this.settings.autoFillDelayMs),
-		);
-
-		const token = this.lifecycle.createTask("auto-fill", file.path);
-		if (token.isCancelled()) {
-			token.dispose();
-			return;
-		}
-		void this.autoFillCreatedFile(file, delay, token);
-	}
-
-	private async autoFillCreatedFile(
-		file: TFile,
-		delay: number,
-		token: TaskToken,
-	): Promise<void> {
-		try {
-			await token.sleep(delay);
-			token.throwIfCancelled();
-
-			// 延迟期间设置可能被改动，触发时再确认一次。
-			if (this.settingsIssues.length > 0 || !this.settings.autoFillOnCreate) {
-				return;
-			}
-			const folder = this.getDiaryFolderPath();
-			if (!folder || !isPathInFolder(file.path, folder)) {
-				return;
-			}
-			if (!(this.app.vault.getAbstractFileByPath(file.path) instanceof TFile)) {
-				return;
-			}
-			// 新文件的元数据可能还没进缓存，贸然填充会读不到笔记里的地点。
-			if (!(await this.waitForMetadataCache(file, token))) {
-				if (!token.isCancelled() && this.lifecycle.isGenerationCurrent(token.generation)) {
-					console.warn(
-						`[Diary Weather] ${file.path}: 元数据缓存未就绪，跳过自动填充`,
-					);
-				}
-				return;
-			}
-			token.throwIfCancelled();
-
-			await this.runFill(file, false, true, token);
-		} catch (error) {
-			if (!isCancelledError(error) && !token.isCancelled()) {
-				console.error(
-					`[Diary Weather] ${file.path}: ${toErrorMessage(error)}`,
-				);
-			}
-		} finally {
-			token.dispose();
-		}
-	}
-
-	private async waitForMetadataCache(
-		file: TFile,
-		token: TaskToken,
-	): Promise<boolean> {
-		const deadline = currentEpochNowMs() + METADATA_WAIT_TIMEOUT_MS;
-		while (!token.isCancelled() && currentEpochNowMs() < deadline) {
-			if (this.app.metadataCache.getFileCache(file)) {
-				return true;
-			}
-			await token.sleep(METADATA_POLL_MS);
-		}
-		if (token.isCancelled()) {
-			return false;
-		}
-		return this.app.metadataCache.getFileCache(file) !== null;
-	}
-
 	private async runFill(
 		file: TFile,
 		force: boolean,
@@ -1496,16 +1455,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	private getDiaryFolderPath(): string | null {
-		const raw = this.settings.diaryFolder.trim();
-		if (!raw) {
-			return null;
-		}
-
-		const normalized = normalizePath(raw);
-		if (normalized === "/") {
-			return "/";
-		}
-		return normalized.replace(/^\/+/, "").replace(/\/+$/, "");
+		return normalizeDiaryFolderPath(this.settings.diaryFolder);
 	}
 
 	private async loadSettings(): Promise<void> {
@@ -1707,6 +1657,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 				}
 				this.publishRollback(restored, base);
 				this.settingsVersion++;
+				this.autoFillCoordinator?.invalidatePending("settings-changed");
 				this.settingsIssues = validateSettings(this.settings);
 				this.cityCacheMigrationSuppressed = true;
 				return true;
@@ -1883,6 +1834,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 	async saveSettings(): Promise<boolean> {
 		// 版本必须同步递增：缓存命中的填充不经过设置队列，只能靠版本号失效。
 		this.settingsVersion++;
+		this.autoFillCoordinator?.invalidatePending("settings-changed");
 		const patchBaseline = projectUserPatchBaseline(
 			this.lastCommittedSettings,
 			this.pendingIntents,
@@ -1942,6 +1894,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 			return false;
 		}
 		this.settingsVersion++;
+		this.autoFillCoordinator?.invalidatePending("settings-changed");
 		// 同步入口冻结嵌套地点对象；调用方之后修改原对象不得改变 payload。
 		const frozenLocation = cloneSettingValue(location);
 		const change: CitySettingsChange = {

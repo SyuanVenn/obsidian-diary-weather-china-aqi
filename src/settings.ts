@@ -250,8 +250,10 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("自动填充延迟")
-			.setDesc("等待日记模板写入完成后再执行，单位毫秒。")
+			.setName("自动填充延迟（静默窗口）")
+			.setDesc(
+				"在元数据缓存更新且日期/地点稳定后等待的静默观测窗口（500–5000 毫秒，受限于总超时上限）。这是有界观测而非保证任意第三方模板已完成；未就绪或超时将跳过，可手动补全。",
+			)
 			.addSlider((slider) => {
 				slider
 					.setLimits(500, 5000, 100)

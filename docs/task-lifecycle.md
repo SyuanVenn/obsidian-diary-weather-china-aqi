@@ -9,13 +9,13 @@ This document defines the unified task lifetime and cancellation contract introd
     - Manual single-note fill and force-refresh (`fill-current-note`, `force-refresh-current-note`)
     - Manual weather archive update (`update-current-note-archived-weather`)
     - Batch folder fill (`fill-diary-folder`)
-    - Automatic note-create fill (`create` event → delay timer → metadata cache wait → `runFill`)
+    - Automatic note-create fill (`create` event → `metadataCache` `"changed"` readiness + bounded quiet window → `runFill`, see [docs/auto-fill-readiness.md](auto-fill-readiness.md))
     - Provenance preview/confirm and migration actions (`adopt-legacy-provenance-current-note`, `rollback-provenance-current-note`, `remove-provenance-current-note`, `ProvenancePreviewModal`, `migrateNoteProvenance`)
   - Minimal cancellation control: command `cancel-running-tasks` and `DiaryWeatherPlugin.cancelActiveTasks()`.
-  - Idempotent `onunload()` / `unload()` cleanup: invalidates the active generation **before** cancelling owned tasks, timers, metadata polling sleeps, batch delays, open `ProvenancePreviewModal` sessions/callbacks, `create` listeners, and clearing `RequestQueue` response cache.
-- **Deferred to P5.2 / P5.3**:
-  - Template-completion readiness via `metadataCache` events and bounded debounce/timeout (`P5.2`). P5.1 preserves the existing fixed auto-fill delay + metadata polling strategy while owning/cancelling its timers.
-  - Batch dry-run preview UI, extended progress UI, and 1000-task resource bounds (`P5.3`).
+  - Idempotent `onunload()` / `unload()` cleanup: invalidates the active generation **before** cancelling owned tasks, timers, metadata readiness controllers, batch delays, open `ProvenancePreviewModal` sessions/callbacks, `vault`/`metadataCache` listeners, and clearing `RequestQueue` response cache.
+- **Added in P5.2 / Deferred to P5.3**:
+  - Metadata-driven automatic-create readiness (`metadataCache.on("changed")` + bounded quiet stability window + bounded absolute deadline + duplicate-event coordination) is implemented in `P5.2` ([docs/auto-fill-readiness.md](auto-fill-readiness.md)).
+  - Batch dry-run preview UI, extended progress UI, and 1000-task batch resource bounds remain deferred to `P5.3`.
 
 ## Cancellation & Generation Guarantees
 
