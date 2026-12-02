@@ -468,16 +468,27 @@
       ]
     },
     "P6.1": {
-      "status": "PENDING",
+      "status": "RUNNING",
       "depends_on": [
         "G5"
       ],
-      "attempts": 0,
-      "base_sha": null,
+      "attempts": 1,
+      "base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
       "candidate_sha": null,
       "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "docs/audit/evidence/p6-1/contract.md",
+        "docs/audit/evidence/p6-1/launch.json"
+      ],
+      "blockers": [],
+      "rework_round": 0,
+      "worker_provider": "agy",
+      "worker_session": "agy:413113",
+      "worktree": "/tmp/diary-p61-worker",
+      "worker_evidence_dir": "/tmp/diary-p61-evidence",
+      "notes": [
+        "Docs-only P6.1 preparation authorized; all license/author/version human decisions remain unmade. Worker must prepare concrete reviewable docs/source tables/decision brief before root asks necessary decisions; no taskPASS implied by candidate delivery."
+      ]
     },
     "P6.2": {
       "status": "PENDING",
@@ -740,12 +751,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "G5-reviewer-agy-1796231882149",
+      "watch_id": "P6.1-worker-agy-1796232803579",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 408229
+      "agy_exit_watch_pid": 413114
     },
     "provider_reset": {
       "status": "COMPLETED",
