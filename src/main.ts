@@ -11,6 +11,7 @@ import {
 	rollbackCityCache,
 	withCitySelection,
 } from "./core/cityCache";
+import type { CityCacheMigrationPlan } from "./core/cityCache";
 import {
 	assertValidSettings,
 	validateSettings,
@@ -83,6 +84,20 @@ function mergeSettingsData(data: unknown): PluginSettings {
 		}
 	}
 
+	// 未知键可能来自更新版本的插件或用户数据；保留以免一次保存丢字段。
+	// 使用 defineProperty 写入，避免 "__proto__" 等名字触发原型 setter。
+	for (const key of Object.keys(data)) {
+		if (Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, key)) {
+			continue;
+		}
+		Object.defineProperty(result, key, {
+			value: data[key],
+			enumerable: true,
+			configurable: true,
+			writable: true,
+		});
+	}
+
 	return result;
 }
 
@@ -112,6 +127,62 @@ function cachedLocation(settings: PluginSettings, name: string): CityLocation | 
 		: undefined;
 }
 
+function hasOwn(target: object, key: string): boolean {
+	return Object.prototype.hasOwnProperty.call(target, key);
+}
+
+function defineEntry<T>(target: Record<string, T>, key: string, value: T): void {
+	Object.defineProperty(target, key, {
+		value,
+		enumerable: true,
+		configurable: true,
+		writable: true,
+	});
+}
+
+/**
+ * 将已成功落盘的迁移结果合并进目标设置（实时设置或排队快照）。
+ * 只补缺失项：并发写入已经更新的记录、别名、快照优先，避免过期回写。
+ */
+function mergeCityMigrationInto(
+	target: PluginSettings,
+	next: CityCacheMigrationPlan["next"],
+): void {
+	if (isPlainObject(target.cityRecords) && isPlainObject(next.cityRecords)) {
+		const records = copyMap(target.cityRecords);
+		let changed = false;
+		for (const [key, record] of Object.entries(next.cityRecords)) {
+			if (!hasOwn(records, key)) {
+				defineEntry(records, key, record);
+				changed = true;
+			}
+		}
+		if (changed) {
+			target.cityRecords = records;
+		}
+	}
+	if (isPlainObject(target.cityAliases) && isPlainObject(next.cityAliases)) {
+		const aliases = copyMap(target.cityAliases);
+		let changed = false;
+		for (const [alias, key] of Object.entries(next.cityAliases)) {
+			if (!hasOwn(aliases, alias)) {
+				defineEntry(aliases, alias, key);
+				changed = true;
+			}
+		}
+		if (changed) {
+			target.cityAliases = aliases;
+		}
+	}
+	if (target.cityCacheBackup == null && next.cityCacheBackup) {
+		target.cityCacheBackup = cloneCityCacheSnapshot(next.cityCacheBackup);
+	}
+	target.cityCacheVersion = Math.max(
+		typeof target.cityCacheVersion === "number" ? target.cityCacheVersion : 0,
+		next.cityCacheVersion,
+	);
+}
+
 export default class DiaryWeatherPlugin extends Plugin {
 	settings!: PluginSettings;
 
@@ -124,6 +195,8 @@ export default class DiaryWeatherPlugin extends Plugin {
 	private settingsIssues: SettingsValidationIssue[] = [];
 	private settingsVersion = 1;
 	private cityCacheMigrationConflicts: string[] = [];
+	/** 显式回滚后，本会话不再自动补跑旧缓存迁移，避免立刻抵消回滚。 */
+	private cityCacheMigrationSuppressed = false;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -505,7 +578,50 @@ export default class DiaryWeatherPlugin extends Plugin {
 		}
 		this.settingsVersion++;
 		this.settingsIssues = issues;
+		this.cityCacheMigrationSuppressed = true;
 		return true;
+	}
+
+	/**
+	 * 计算待执行的旧缓存迁移，并返回应用后的设置副本。
+	 * 入参可以是实时设置，也可以是即将落盘的队列快照；不修改入参。
+	 */
+	private prepareCityCacheMigration(source: PluginSettings): {
+		settings: PluginSettings;
+		plan: CityCacheMigrationPlan | null;
+	} {
+		if (this.cityCacheMigrationSuppressed) {
+			return { settings: source, plan: null };
+		}
+		const plan = planCityMigration(source);
+		if (!plan.applied) {
+			return { settings: source, plan };
+		}
+		return { settings: { ...source, ...plan.next }, plan };
+	}
+
+	private recordMigrationConflicts(conflicts: string[]): void {
+		for (const conflict of conflicts) {
+			if (!this.cityCacheMigrationConflicts.includes(conflict)) {
+				this.cityCacheMigrationConflicts.push(conflict);
+			}
+		}
+	}
+
+	/** 迁移成功后发布到实时设置与仍在排队的快照，避免后续写入回退版本。 */
+	private publishCityMigration(
+		plan: CityCacheMigrationPlan | null,
+		targets: Iterable<PluginSettings> = [
+			...this.pendingSettingsSnapshots,
+			this.settings,
+		],
+	): void {
+		if (!plan?.applied) {
+			return;
+		}
+		for (const target of targets) {
+			mergeCityMigrationInto(target, plan.next);
+		}
 	}
 
 	/** 设置页调用：先递增配置版本，再校验；无效时不覆盖已有 data.json。 */
@@ -515,7 +631,13 @@ export default class DiaryWeatherPlugin extends Plugin {
 		if (this.settingsIssues.length > 0) {
 			return false;
 		}
-		await this.enqueueSettingsSnapshot((snapshot) => this.saveData(snapshot));
+		// 之前因其他配置无效而推迟的旧缓存迁移，在配置修复后的第一次保存补跑。
+		const migration = this.prepareCityCacheMigration(this.settings);
+		this.recordMigrationConflicts(migration.plan?.conflicts ?? []);
+		await this.enqueueSettingsSnapshot(async (snapshot) => {
+			await this.saveData(snapshot);
+			this.publishCityMigration(migration.plan);
+		}, migration.settings);
 		return true;
 	}
 
@@ -546,8 +668,11 @@ export default class DiaryWeatherPlugin extends Plugin {
 		return true;
 	}
 
-	private enqueueSettingsSnapshot(write: (snapshot: PluginSettings) => Promise<void>): Promise<void> {
-		const snapshot = copySettings(this.settings);
+	private enqueueSettingsSnapshot(
+		write: (snapshot: PluginSettings) => Promise<void>,
+		source: PluginSettings = this.settings,
+	): Promise<void> {
+		const snapshot = copySettings(source);
 		this.pendingSettingsSnapshots.add(snapshot);
 		return this.enqueueSettingsWrite(() => {
 			this.pendingSettingsSnapshots.delete(snapshot);
@@ -582,13 +707,19 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	private async persistCity(before: PluginSettings, change: CitySettingsChange): Promise<void> {
-		const snapshot = withCitySelection(before, {
+		// 选城市同样可能发生在配置修复后的同一会话：先补跑被推迟的迁移，
+		// 否则会把版本直接置 1 而丢掉迁移快照。
+		const migration = this.prepareCityCacheMigration(before);
+		const snapshot = withCitySelection(migration.settings, {
 			alias: change.name,
 			location: change.location,
 			setAsDefault: change.setAsDefault,
 		});
 		assertValidSettings(snapshot);
 		await this.saveData(snapshot);
+
+		this.recordMigrationConflicts(migration.plan?.conflicts ?? []);
+		this.publishCityMigration(migration.plan);
 
 		// 只发布落盘的字段。后续队列和实时草稿中显式变更的字段优先。
 		const record = cityRecordFromLocation(change.name, change.location);
