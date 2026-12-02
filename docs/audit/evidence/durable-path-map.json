@@ -28,6 +28,7 @@
     "/tmp/diary-p42-qa-evidence": "docs/audit/evidence/p4-2/qa",
     "/tmp/diary-p42-r1-evidence": "docs/audit/evidence/p4-2/attempt-2/worker",
     "/tmp/diary-p42-qa2-evidence": "docs/audit/evidence/p4-2/attempt-2/qa",
-    "/tmp/diary-agy-supervisor": "docs/audit/evidence/automation-supervisor"
+    "/tmp/diary-agy-supervisor": "docs/audit/evidence/automation-supervisor",
+    "/tmp/diary-p42-integration-evidence": "docs/audit/evidence/p4-2/integration"
   }
 }

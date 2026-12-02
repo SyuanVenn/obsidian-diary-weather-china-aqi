@@ -199,7 +199,7 @@
       "approval_sha": "7720b60350d37ffc9618790e630b3151fe87fb03"
     },
     "P4.2": {
-      "status": "VERIFYING",
+      "status": "PASS",
       "depends_on": [
         "P4.1",
         "REPAIR-004"
@@ -207,7 +207,7 @@
       "attempts": 2,
       "base_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
       "candidate_sha": "7b7117fe8b31b984bc3c0e1db6bb314ba11f2573",
-      "integrated_sha": null,
+      "integrated_sha": "1af0d3310100c8f2dc224f49584c1b12b1be2d81",
       "evidence": [
         "docs/audit/evidence/p4-2/contract.md",
         "docs/audit/evidence/p4-2/launch.txt",
@@ -219,16 +219,19 @@
         "docs/audit/evidence/p4-2/qa/verdict.json",
         "docs/audit/evidence/p4-2/attempt-2/contract.md",
         "docs/audit/evidence/p4-2/attempt-2/worker/result.json",
-        "docs/audit/evidence/p4-2/attempt-2/qa/contract.md"
+        "docs/audit/evidence/p4-2/attempt-2/qa/contract.md",
+        "docs/audit/evidence/p4-2/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/p4-2/integration/checks.json",
+        "docs/audit/evidence/p4-2/integration/reviewed-tree-comparison.json"
       ],
-      "blockers": [
-        "P4.2-QA-B1: worker reports fixed; awaiting independent re-review, not integrated"
-      ],
+      "blockers": [],
       "worker_session": "984a3ed4",
       "worktree": "/tmp/diary-p42-r1",
       "notes": [
         "Initial implementation in progress; baseline 190 tests passed. Upstream identified Promise-flattening in new test helper (test harness only) and sent source-safety preview notes via the same Claude background session before candidate delivery; no extra worker or rework round started.",
-        "Claude stopped with 402 before delivery. User topped up; original session resumed successfully (new model response observed). Temporary fallback agent stopped with no tracked edits. Future 402 must switch to agy as user explicitly instructed."
+        "Claude stopped with 402 before delivery. User topped up; original session resumed successfully (new model response observed). Temporary fallback agent stopped with no tracked edits. Future 402 must switch to agy as user explicitly instructed.",
+        "Independent re-review PASS at 7b7117f: 262 repository tests, original13+7 and new18+additional independent probes. Blocking B1 and N1–N4 resolved. Integration source/test/build-input tree identical, npm ci/typecheck/test/build exit0 and main.js SHA256 matches.",
+        "P4.2-QA2-NB1 semantic coherence hardening (source endpoint/state, adoption marker/record consistency) assigned to P4.3; no current automatic overwrite reproduced."
       ],
       "worker_provider": "claude-code",
       "qa_session": "a25c507e",
@@ -237,7 +240,7 @@
       "rework_round": 1
     },
     "P4.3": {
-      "status": "PENDING",
+      "status": "READY",
       "depends_on": [
         "P4.2"
       ],
