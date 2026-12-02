@@ -317,6 +317,13 @@ function validateFieldRecord(
 	) {
 		return false;
 	}
+	// 直接观测记录不得残留采用标记；采用标记只能描述 adopted-match 自身。
+	if (
+		value.provenanceOrigin === "observed" &&
+		(value.adoptedAt !== undefined || value.matchedAgainst !== undefined)
+	) {
+		return false;
+	}
 	if (
 		value.matchedAgainst !== undefined &&
 		!isAdoptedMatch(value.matchedAgainst)
@@ -350,6 +357,20 @@ function validateFieldRecord(
 		if (value.stateBasis !== "endpoint+plugin-policy") {
 			return false;
 		}
+		// 状态必须与实际路由一致：归档端点只产生 historical-model，
+		// 预报端点只产生 forecast/provisional。否则记录自相矛盾，失败关闭。
+		if (
+			source.endpoint === "archive" &&
+			value.state !== "historical-model"
+		) {
+			return false;
+		}
+		if (
+			source.endpoint === "forecast" &&
+			value.state === "historical-model"
+		) {
+			return false;
+		}
 	} else {
 		if (source.endpoint !== "air-quality") {
 			return false;
@@ -367,6 +388,33 @@ function validateFieldRecord(
 			return false;
 		}
 		if (value.stateBasis !== "plugin-policy") {
+			return false;
+		}
+	}
+
+	// matchedAgainst 只证明“本次新抓取与旧字段匹配”，必须与本记录描述的
+	// 那次抓取完全一致；不一致即视为损坏数据，不制造/修补标记。
+	if (
+		value.provenanceOrigin === "adopted-match" &&
+		value.matchedAgainst !== undefined
+	) {
+		const match = value.matchedAgainst;
+		if (match.value !== value.value) {
+			return false;
+		}
+		if (normalizeDateOnly(match.date) !== normalizeDateOnly(value.date)) {
+			return false;
+		}
+		if (match.identity !== value.location.identity) {
+			return false;
+		}
+		if (match.endpoint !== source.endpoint) {
+			return false;
+		}
+		if (
+			normalizeIsoTimestamp(match.fetchedAt) !==
+			normalizeIsoTimestamp(value.fetchedAt)
+		) {
 			return false;
 		}
 	}
@@ -498,6 +546,50 @@ export function readProvenance(
 		}
 	}
 	return { kind: "plugin", namespace };
+}
+
+export type ProvenanceMigrationResult =
+	| { ok: true; value: ProvenanceNamespace; changed: boolean }
+	| { ok: false; reason: string };
+
+/**
+ * 纯函数：迁移笔记内的来源命名空间。
+ *
+ * 当前版本（schemaVersion 1）只做结构校验并原样保留（`changed=false`，
+ * 未知顶层/子键不动）。更高版本、外来 writer、损坏结构和未知旧版本一律
+ * 拒绝，绝不降级或猜测转换。没有命名空间的旧字段不属于迁移范围。
+ */
+export function migrateProvenanceNamespace(
+	value: unknown,
+): ProvenanceMigrationResult {
+	if (!isPlainObject(value)) {
+		return { ok: false, reason: "来源属性不是对象" };
+	}
+	if (value.writer !== PROVENANCE_WRITER) {
+		return { ok: false, reason: "来源属性不属于本插件" };
+	}
+	const version = value.schemaVersion;
+	if (typeof version !== "number" || !Number.isInteger(version)) {
+		return { ok: false, reason: "来源属性的 schemaVersion 非法" };
+	}
+	if (version > CURRENT_PROVENANCE_SCHEMA) {
+		return { ok: false, reason: "来源属性来自更高版本，拒绝降级" };
+	}
+	if (version !== CURRENT_PROVENANCE_SCHEMA) {
+		return { ok: false, reason: "来源属性版本不受支持，需要人工处理" };
+	}
+	if (!validNamespaceShape(value)) {
+		return { ok: false, reason: "来源属性结构损坏" };
+	}
+
+	const namespace = cloneObject(value) as ProvenanceNamespace;
+	for (const field of ["weather", "aqi"] as const) {
+		const record = value[field];
+		if (isPlainObject(record)) {
+			namespace[field] = cloneObject(record) as unknown as FieldProvenance;
+		}
+	}
+	return { ok: true, value: namespace, changed: false };
 }
 
 function parseIsoTimestampText(text: string): number | null {

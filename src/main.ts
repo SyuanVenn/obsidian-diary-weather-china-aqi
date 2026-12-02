@@ -24,6 +24,28 @@ import {
 } from "./core/settingsValidation";
 import { DEFAULT_SETTINGS, DiaryWeatherSettingTab } from "./settings";
 import type { PluginSettings } from "./settings";
+import {
+	adoptLegacyFields,
+	previewLegacyAdoption,
+	previewProvenanceRemoval,
+	previewProvenanceRollback,
+	removeProvenanceFields,
+	rollbackProvenanceFields,
+} from "./core/provenanceActions";
+import type {
+	AdoptionPreview,
+	AdoptionResult,
+	AdoptionSelection,
+	ProvenanceActionDeps,
+	ProvenanceActionResult,
+	RollbackPreview,
+} from "./core/provenanceActions";
+import { ProvenancePreviewModal } from "./ui/provenancePreviewModal";
+import {
+	describeSettingsMigrationIssue,
+	planSettingsMigration,
+} from "./core/settingsMigration";
+import { canonicalProvenanceJson } from "./core/provenance";
 import type { CityLocation } from "./types";
 
 const BATCH_DELAY_MS = 500;
@@ -112,27 +134,197 @@ interface CitySettingsChange {
 	setAsDefault: boolean;
 }
 
+/** 已同步登记、尚未成功落盘的显式用户意图（4.7.4(c)）。 */
+interface PendingSettingsIntent {
+	seq: number;
+	kind: "explicit-settings" | "explicit-city";
+	patch?: Record<string, unknown>;
+	city?: CitySettingsChange;
+}
+
+const CITY_SYSTEM_KEYS = [
+	"savedLocations",
+	"cityRecords",
+	"cityAliases",
+	"cityCacheVersion",
+	"cityCacheBackup",
+] as const;
+
+/** 只由迁移/缓存/回滚屏障或城市选择拥有的系统键。 */
+const SETTINGS_SYSTEM_KEYS = [
+	...CITY_SYSTEM_KEYS,
+	"settingsSchemaVersion",
+] as const;
+
+/**
+ * `explicit-settings` 允许拥有的用户键：全部非缓存键（含 defaultCity）。
+ * 城市缓存与迁移版本键永远不属于普通设置保存。
+ */
+const USER_PATCH_KEYS = (
+	Object.keys(DEFAULT_SETTINGS) as Array<keyof PluginSettings>
+).filter(
+	(key) =>
+		!(SETTINGS_SYSTEM_KEYS as readonly string[]).includes(key as string),
+);
+
+function settingValueEqual(left: unknown, right: unknown): boolean {
+	return canonicalProvenanceJson(left) === canonicalProvenanceJson(right);
+}
+
+/**
+ * 以 lastCommitted 为基线重放未执行的显式意图，得到投影基线。
+ * 包含 `explicit-city` 对缓存与 `defaultCity` 的效果，用于迁移/回滚资格判定。
+ */
+function projectPendingIntents(
+	base: PluginSettings,
+	intents: readonly PendingSettingsIntent[],
+): PluginSettings {
+	let projected = copySettings(base);
+	for (const intent of intents) {
+		if (intent.patch) {
+			projected = applySettingsPatch(projected, intent.patch);
+		}
+		if (intent.kind === "explicit-city" && intent.city) {
+			projected = withCitySelection(projected, {
+				alias: intent.city.name,
+				location: intent.city.location,
+				setAsDefault: intent.city.setAsDefault,
+			});
+		}
+	}
+	return projected;
+}
+
+/**
+ * 计算 live 用户字段补丁所用的投影基线（仅重放来源于 live 草稿的 `patch` 意图）。
+ *
+ * `explicit-city` 的 `setAsDefault: true` 在 saveData 成功前尚未发布到 `this.settings.defaultCity`，
+ * 因此不能投影到本基线中；否则并发的 `saveSettings()` 或 `saveCityChoice(..., false)`
+ * 会把未更新的 `this.settings.defaultCity` 误判为用户主动改回旧值。
+ */
+function projectUserPatchBaseline(
+	base: PluginSettings,
+	intents: readonly PendingSettingsIntent[],
+): PluginSettings {
+	let projected = copySettings(base);
+	for (const intent of intents) {
+		if (intent.patch) {
+			projected = applySettingsPatch(projected, intent.patch);
+		}
+	}
+	return projected;
+}
+
+function filterValidUserPatch(
+	baseline: PluginSettings,
+	rawPatch: Record<string, unknown>,
+): Record<string, unknown> {
+	const entries = Object.entries(rawPatch);
+	if (entries.length === 0) {
+		return {};
+	}
+	if (validateSettings(applySettingsPatch(baseline, rawPatch)).length === 0) {
+		return rawPatch;
+	}
+	const valid: Record<string, unknown> = {};
+	for (const [key, value] of entries) {
+		const candidate = applySettingsPatch(baseline, {
+			...valid,
+			[key]: value,
+		});
+		if (validateSettings(candidate).length === 0) {
+			valid[key] = value;
+		}
+	}
+	return valid;
+}
+
+function computeSettingsPatch(
+	live: PluginSettings,
+	baseline: PluginSettings,
+): Record<string, unknown> {
+	const patch: Record<string, unknown> = {};
+	for (const key of USER_PATCH_KEYS) {
+		if (!settingValueEqual(live[key], baseline[key])) {
+			// 冻结为独立副本：调用后的 live 变化不得改变已登记意图。
+			patch[key] = cloneSettingValue(live[key]);
+		}
+	}
+	return patch;
+}
+
+function applySettingsPatch(
+	base: PluginSettings,
+	patch: Record<string, unknown>,
+): PluginSettings {
+	const next = copySettings(base);
+	for (const [key, value] of Object.entries(patch)) {
+		(next as unknown as Record<string, unknown>)[key] =
+			cloneSettingValue(value);
+	}
+	return next;
+}
+
+function uniqueStrings(...groups: string[][]): string[] {
+	const seen = new Set<string>();
+	const result: string[] = [];
+	for (const group of groups) {
+		for (const entry of group) {
+			if (seen.has(entry)) {
+				continue;
+			}
+			seen.add(entry);
+			result.push(entry);
+		}
+	}
+	return result;
+}
+
 function copyMap<T>(value: Record<string, T>): Record<string, T> {
 	return isPlainObject(value) ? { ...value } : value;
 }
 
-function copySettings(settings: PluginSettings): PluginSettings {
-	return {
-		...settings,
-		savedLocations: copyMap(settings.savedLocations),
-		cityRecords: copyMap(settings.cityRecords),
-		cityAliases: copyMap(settings.cityAliases),
-		cityCacheBackup: cloneCityCacheSnapshot(settings.cityCacheBackup),
-	};
+/**
+ * JSON 兼容存储数据的按值深拷贝（原型安全，无新依赖）。
+ * - 普通对象用 defineProperty 写入，`__proto__` 等只作为自有数据键；
+ * - 数组逐项复制；Date 复制实例；
+ * - 非普通对象保持引用（不属于 JSON 配置数据）。
+ */
+function cloneSettingValue<T>(
+	value: T,
+	seen: Map<object, unknown> = new Map(),
+): T {
+	if (value === null || typeof value !== "object") {
+		return value;
+	}
+	if (value instanceof Date) {
+		return new Date(value.getTime()) as unknown as T;
+	}
+	if (seen.has(value as object)) {
+		return seen.get(value as object) as T;
+	}
+	if (Array.isArray(value)) {
+		const copy: unknown[] = [];
+		seen.set(value as object, copy);
+		for (const entry of value) {
+			copy.push(cloneSettingValue(entry, seen));
+		}
+		return copy as unknown as T;
+	}
+	if (isPlainObject(value)) {
+		const copy: Record<string, unknown> = {};
+		seen.set(value as object, copy);
+		for (const [key, entry] of Object.entries(value)) {
+			defineEntry(copy, key, cloneSettingValue(entry, seen));
+		}
+		return copy as unknown as T;
+	}
+	return value;
 }
 
-/** 只恢复城市缓存字段，保留回滚期间用户对其它设置的就地编辑。 */
-function restoreCityCacheFields(target: PluginSettings, source: PluginSettings): void {
-	target.savedLocations = source.savedLocations;
-	target.cityRecords = source.cityRecords;
-	target.cityAliases = source.cityAliases;
-	target.cityCacheVersion = source.cityCacheVersion;
-	target.cityCacheBackup = cloneCityCacheSnapshot(source.cityCacheBackup);
+/** 每次写入/比较都用独立副本：live 草稿、持久基线与冻结 payload 互不共享。 */
+function copySettings(settings: PluginSettings): PluginSettings {
+	return cloneSettingValue(settings);
 }
 
 function cachedLocation(settings: PluginSettings, name: string): CityLocation | undefined {
@@ -203,19 +395,29 @@ export default class DiaryWeatherPlugin extends Plugin {
 	/** 记录正在处理的文件对象，重命名不会释放文件锁。 */
 	private readonly processing = new Set<TFile>();
 	private settingsWrites: Promise<void> = Promise.resolve();
-	private readonly pendingSettingsSnapshots = new Set<PluginSettings>();
 	private readonly autoFillTimers = new Set<number>();
 	private batchRunning = false;
 	private settingsIssues: SettingsValidationIssue[] = [];
 	private settingsVersion = 1;
 	private cityCacheMigrationConflicts: string[] = [];
+	/** 迁移冲突只在对应 saveData 成功后发布；失败时留在这里等待重试。 */
+	private pendingMigrationConflicts: string[] = [];
 	/** 显式回滚后，本会话不再自动补跑旧缓存迁移，避免立刻抵消回滚。 */
 	private cityCacheMigrationSuppressed = false;
+
 	/**
-	 * 排队中的回滚屏障。回滚在队列内执行，晚于它的快照必须等回滚落盘后再创建，
-	 * 否则会用回滚前的设置覆盖磁盘。
+	 * 4.7.4 串行写入协议：
+	 * - `lastCommittedSettings` 是最近一次成功落盘的精确配置，是唯一 diff 基线；
+	 * - `settings`（live）只是 UI 草稿，绝不整份写回；
+	 * - `pendingIntents` 保存已登记但尚未落盘的显式用户意图，用于计算投影基线。
 	 */
-	private pendingSettingsRollback: Promise<void> | null = null;
+	private lastCommittedSettings!: PluginSettings;
+	private nextSettingsSeq = 1;
+	private barrierEpochIssued = 0;
+	private committedBarrierEpoch = 0;
+	private readonly pendingIntents: PendingSettingsIntent[] = [];
+	private pendingRetryPatch: Record<string, unknown> = {};
+	private pendingRollbackCount = 0;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -246,6 +448,27 @@ export default class DiaryWeatherPlugin extends Plugin {
 			id: "update-current-note-archived-weather",
 			name: "更新当前笔记的归档天气来源",
 			checkCallback: (checking: boolean) => this.handleArchiveCommand(checking),
+		});
+
+		// P4.3 显式单文件命令：预览 → 用户确认 → 同一文件锁内重新校验后写入。
+		// 没有批量入口，也不会在自动流程中隐式采用旧字段。
+		this.addCommand({
+			id: "adopt-legacy-provenance-current-note",
+			name: "采用当前笔记旧字段的来源记录（预览后确认）",
+			checkCallback: (checking: boolean) =>
+				this.handleProvenanceCommand(checking, "adopt"),
+		});
+		this.addCommand({
+			id: "rollback-provenance-current-note",
+			name: "回滚当前笔记的来源记录（预览后确认）",
+			checkCallback: (checking: boolean) =>
+				this.handleProvenanceCommand(checking, "rollback"),
+		});
+		this.addCommand({
+			id: "remove-provenance-current-note",
+			name: "移除当前笔记的来源记录（预览后确认）",
+			checkCallback: (checking: boolean) =>
+				this.handleProvenanceCommand(checking, "remove"),
 		});
 
 		this.registerEvent(
@@ -354,6 +577,254 @@ export default class DiaryWeatherPlugin extends Plugin {
 				new Notice(`天气归档更新失败：${toErrorMessage(error)}`);
 			}
 			return "failed";
+		} finally {
+			this.processing.delete(file);
+		}
+	}
+
+	private actionDeps(): ProvenanceActionDeps {
+		return {
+			app: this.app,
+			settings: this.settings,
+			getSettingsVersion: () => this.getSettingsVersion(),
+		};
+	}
+
+	private handleProvenanceCommand(
+		checking: boolean,
+		kind: "adopt" | "rollback" | "remove",
+	): boolean {
+		const file = this.app.workspace.getActiveFile();
+		if (!file || file.extension !== "md") {
+			return false;
+		}
+		if (!checking) {
+			if (kind === "adopt") {
+				void this.runAdoptionPreview(file);
+			} else if (kind === "rollback") {
+				void this.runRollbackPreview(file);
+			} else {
+				void this.runRemovalPreview(file);
+			}
+		}
+		return true;
+	}
+
+	/** 采用预览；取消时零写入。 */
+	async runAdoptionPreview(
+		file: TFile,
+	): Promise<"previewed" | "busy" | "failed" | "skipped" | "refused"> {
+		if (this.processing.has(file)) {
+			new Notice("该笔记正在处理中，请稍候。");
+			return "busy";
+		}
+		this.processing.add(file);
+		try {
+			const result = await previewLegacyAdoption(this.actionDeps(), file);
+			if (result.status !== "ready") {
+				new Notice(`无法采用旧字段：${result.reason}`);
+				return result.status;
+			}
+			const preview = result.preview;
+			const lines = [
+				`日期：${preview.date}；地点：${preview.alias}（来自城市缓存，不触发地理编码）`,
+				"匹配方式：对同一日期/地点重新抓取，只有新渲染值与当前字段完全相等时才可标记 adopted-match。",
+				"旧字段的原始作者与原始来源未知；采用记录只证明本次匹配，不证明历史来源。",
+				...preview.fields.map(
+					(field) =>
+						`${field.fieldKey}：当前「${field.currentValue}」 / 新抓取「${field.renderedValue}」${
+							field.eligible
+								? "（可匹配）"
+								: `（跳过：${field.reason ?? "不匹配"}）`
+						}`,
+				),
+			];
+			new ProvenancePreviewModal(this.app, {
+				title: "采用旧字段来源",
+				lines,
+				choices: preview.fields.map((field) => ({
+					key: field.field,
+					label: field.fieldKey,
+					checked: field.eligible,
+					disabled: !field.eligible,
+					description: field.eligible
+						? "新抓取渲染值与当前值完全相等"
+						: field.reason,
+				})),
+				confirmLabel: "确认采用",
+				onConfirm: (selected) => {
+					const selection: AdoptionSelection = {
+						weather: selected.includes("weather"),
+						aqi: selected.includes("aqi"),
+					};
+					return this.confirmAdoption(file, preview, selection).then(
+						() => undefined,
+					);
+				},
+			}).open();
+			return "previewed";
+		} catch (error) {
+			new Notice(`采用预览失败：${toErrorMessage(error)}`);
+			return "failed";
+		} finally {
+			this.processing.delete(file);
+		}
+	}
+
+	async confirmAdoption(
+		file: TFile,
+		preview: AdoptionPreview,
+		selection: AdoptionSelection,
+	): Promise<AdoptionResult> {
+		if (this.processing.has(file)) {
+			new Notice("该笔记正在处理中，请稍候。");
+			return { status: "failed", written: [], notices: ["笔记正忙"] };
+		}
+		this.processing.add(file);
+		try {
+			const result = await adoptLegacyFields(
+				this.actionDeps(),
+				file,
+				preview,
+				selection,
+			);
+			for (const notice of result.notices) {
+				new Notice(notice);
+			}
+			return result;
+		} finally {
+			this.processing.delete(file);
+		}
+	}
+
+	/** 回滚预览；普通强制刷新没有历史值，因此只对存在一层 previous 的记录可用。 */
+	async runRollbackPreview(
+		file: TFile,
+	): Promise<"previewed" | "busy" | "failed" | "skipped" | "refused"> {
+		if (this.processing.has(file)) {
+			new Notice("该笔记正在处理中，请稍候。");
+			return "busy";
+		}
+		const result = previewProvenanceRollback(this.actionDeps(), file);
+		if (result.status !== "ready") {
+			new Notice(`无法回滚：${result.reason}`);
+			return result.status;
+		}
+		const preview = result.preview;
+		new ProvenancePreviewModal(this.app, {
+			title: "回滚来源记录",
+			lines: [
+				"仅当当前字段值仍精确等于新记录、来源命名空间未被改写且存在一层 previous 时才允许回滚。",
+				"回滚会恢复旧值与旧记录，并抑制该字段后续自动更新；普通强制刷新不保存历史值。",
+				...preview.fields.map(
+					(field) =>
+						`${field.fieldKey}：当前「${field.currentValue}」→ 恢复「${field.previousValue}」`,
+				),
+			],
+			choices: preview.fields.map((field) => ({
+				key: field.field,
+				label: field.fieldKey,
+				checked: true,
+			})),
+			confirmLabel: "确认回滚",
+			onConfirm: (selected) =>
+				this.confirmRollback(file, preview, {
+					weather: selected.includes("weather"),
+					aqi: selected.includes("aqi"),
+				}).then(() => undefined),
+		}).open();
+		return "previewed";
+	}
+
+	async confirmRollback(
+		file: TFile,
+		preview: RollbackPreview,
+		selection: { weather?: boolean; aqi?: boolean },
+	): Promise<ProvenanceActionResult> {
+		if (this.processing.has(file)) {
+			new Notice("该笔记正在处理中，请稍候。");
+			return { status: "failed", written: [], notices: ["笔记正忙"] };
+		}
+		this.processing.add(file);
+		try {
+			const result = await rollbackProvenanceFields(
+				this.actionDeps(),
+				file,
+				preview,
+				selection,
+			);
+			for (const notice of result.notices) {
+				new Notice(notice);
+			}
+			return result;
+		} finally {
+			this.processing.delete(file);
+		}
+	}
+
+	/** 移除来源记录预览：不改动天气/AQI 值，也不删除其它字段记录或未知键。 */
+	async runRemovalPreview(
+		file: TFile,
+	): Promise<"previewed" | "busy" | "failed" | "skipped" | "refused"> {
+		if (this.processing.has(file)) {
+			new Notice("该笔记正在处理中，请稍候。");
+			return "busy";
+		}
+		const result = previewProvenanceRemoval(this.actionDeps(), file);
+		if (result.status !== "ready") {
+			new Notice(`无法移除来源记录：${result.reason}`);
+			return result.status;
+		}
+		new ProvenancePreviewModal(this.app, {
+			title: "移除来源记录",
+			lines: [
+				"只移除当前值仍与记录一致的字段来源；天气/AQI 值本身保持不变。",
+				"其它字段记录与未知命名空间键会保留；不会删除外来数据。",
+				...result.fields.map(
+					(field) => `${field.fieldKey}：移除来源记录「${field.value}」`,
+				),
+			],
+			choices: result.fields.map((field) => ({
+				key: field.field,
+				label: field.fieldKey,
+				checked: true,
+			})),
+			confirmLabel: "确认移除",
+			onConfirm: (selected) =>
+				this.confirmRemoval(file, result.preview, {
+					weather: selected.includes("weather"),
+					aqi: selected.includes("aqi"),
+				}).then(() => undefined),
+		}).open();
+		return "previewed";
+	}
+
+	async confirmRemoval(
+		file: TFile,
+		preview: {
+			filePath: string;
+			basename: string;
+			settingsVersion: number;
+			namespaceCanonical: string;
+		},
+		selection: { weather?: boolean; aqi?: boolean },
+	): Promise<ProvenanceActionResult> {
+		if (this.processing.has(file)) {
+			new Notice("该笔记正在处理中，请稍候。");
+			return { status: "failed", written: [], notices: ["笔记正忙"] };
+		}
+		this.processing.add(file);
+		try {
+			const result = await removeProvenanceFields(
+				this.actionDeps(),
+				file,
+				preview,
+				selection,
+			);
+			for (const notice of result.notices) {
+				new Notice(notice);
+			}
+			return result;
 		} finally {
 			this.processing.delete(file);
 		}
@@ -607,51 +1078,104 @@ export default class DiaryWeatherPlugin extends Plugin {
 
 	private async loadSettings(): Promise<void> {
 		const data = await this.loadData();
+		const shapeIssues: SettingsValidationIssue[] = [];
 		this.settingsIssues = [];
+		this.cityCacheMigrationConflicts = [];
+		this.pendingMigrationConflicts = [];
+		this.pendingRetryPatch = {};
+		this.pendingRollbackCount = 0;
 		if (data !== null && !isPlainObject(data)) {
-			this.settingsIssues.push({
+			shapeIssues.push({
 				field: "settings",
 				message: "设置数据必须是对象",
 			});
 		}
 		this.settings = mergeSettingsData(data);
-		await this.migrateCityCache();
-		this.settingsIssues.push(...validateSettings(this.settings));
+		this.lastCommittedSettings = copySettings(this.settings);
+
+		// 配置无效时保持 data.json 原样，等待用户在会话内修复后再迁移。
+		// 全新安装（没有 data.json）不额外写盘，首次保存时再写入版本。
+		if (
+			data !== null &&
+			isPlainObject(data) &&
+			validateSettings(this.settings).length === 0
+		) {
+			await this.migrateLoadedSettings();
+		}
+		this.settingsIssues = [
+			...shapeIssues,
+			...this.settingsIssues,
+			...validateSettings(this.settings),
+		];
 		this.settingsVersion = 1;
 	}
 
 	/**
-	 * 一次性迁移旧 savedLocations 到 provider 身份记录 + 别名索引。
-	 * 迁移前快照写入 cityCacheBackup；写入失败时保留原设置并报告错误。
-	 * 只处理插件自身的城市缓存，不触碰任何笔记。
+	 * 在加载时一次性提交城市缓存与 settingsSchemaVersion 迁移。
+	 * 两类迁移共享同一快照、同一次 saveData；失败时磁盘保持原样，
+	 * 不发布任何“已迁移”的冲突或版本事实。
 	 */
-	private async migrateCityCache(): Promise<void> {
-		// 其他配置无效时保持 data.json 原样，等待用户修复后再迁移。
-		if (validateSettings(this.settings).length > 0) {
+	private async migrateLoadedSettings(): Promise<void> {
+		const { next, cityPlan, settingsPlan } = this.migratedBase(
+			this.settings,
+		);
+		const migrationApplied = cityPlan?.applied === true;
+		if (!migrationApplied && !settingsPlan.changed) {
 			return;
 		}
-		const plan = planCityMigration(this.settings);
-		this.cityCacheMigrationConflicts = plan.conflicts;
-		if (!plan.applied) {
-			return;
-		}
-
-		const before = copySettings(this.settings);
-		Object.assign(this.settings, plan.next);
 		try {
-			await this.saveData(copySettings(this.settings));
+			await this.saveData(copySettings(next));
 		} catch (error) {
-			Object.assign(this.settings, before);
+			const migrationIssue = describeSettingsMigrationIssue(settingsPlan);
+			this.pendingMigrationConflicts = [
+				...(cityPlan?.conflicts ?? []),
+			];
 			this.settingsIssues.push({
-				field: "cityCache",
-				message: `城市缓存迁移失败，已保留原数据：${toErrorMessage(error)}`,
+				field: cityPlan !== null ? "cityCache" : "settingsSchema",
+				message: `设置迁移失败，已保留原数据：${toErrorMessage(error)}${
+					migrationIssue ? `；${migrationIssue}` : ""
+				}`,
 			});
-			try {
-				await this.saveData(copySettings(before));
-			} catch {
-				// 原数据仍在内存中；再次写入失败时保持旧状态，等待下次加载重试。
+			return;
+		}
+		this.settings = next;
+		this.lastCommittedSettings = copySettings(next);
+		this.publishMigrationConflicts(cityPlan?.conflicts ?? []);
+	}
+
+	/** 在当前基线上应用尚未完成的配置迁移；只返回新对象，不修改入参。 */
+	private migratedBase(base: PluginSettings): {
+		next: PluginSettings;
+		cityPlan: CityCacheMigrationPlan | null;
+		settingsPlan: ReturnType<typeof planSettingsMigration>;
+	} {
+		let next = copySettings(base);
+		let cityPlan: CityCacheMigrationPlan | null = null;
+		if (!this.cityCacheMigrationSuppressed) {
+			const plan = planCityMigration(next);
+			if (plan.applied) {
+				cityPlan = plan;
+				next = { ...next, ...plan.next };
+			} else if (plan.conflicts.length > 0) {
+				// 没有可迁移别名时仍保留冲突，供成功落盘后如实报告。
+				cityPlan = plan;
 			}
 		}
+		const settingsPlan = planSettingsMigration(next);
+		if (settingsPlan.changed) {
+			next = settingsPlan.next;
+		}
+		return { next, cityPlan, settingsPlan };
+	}
+
+	private migrationNeeded(base: PluginSettings): boolean {
+		if (
+			!this.cityCacheMigrationSuppressed &&
+			planCityMigration(base).applied
+		) {
+			return true;
+		}
+		return planSettingsMigration(base).changed;
 	}
 
 	getCityCacheMigrationConflicts(): string[] {
@@ -660,116 +1184,324 @@ export default class DiaryWeatherPlugin extends Plugin {
 
 	/**
 	 * 恢复迁移前快照；仅用于城市缓存字段，不触碰笔记。
-	 * 回滚本身也进入设置写入队列：它严格排在已入队快照之后执行，
-	 * 从而保证旧快照不可能在回滚落盘之后再把迁移结果写回磁盘。
+	 * 回滚是同步预留世代的屏障条目，按调用顺序排在已入队写入之后，
+	 * 因此旧快照不可能在回滚落盘之后再把迁移结果写回磁盘。
+	 *
+	 * 回滚屏障本身只拥有 `CITY_SYSTEM_KEYS`；若调用时 live 中已存在合法的非缓存草稿，
+	 * 先作为独立的 `explicit-settings` 显式意图登记并在屏障前提交，
+	 * 不在屏障内隐式携带非缓存补丁，也不因无关的非法草稿阻断缓存回滚。
 	 */
 	async rollbackCityCacheMigration(): Promise<boolean> {
-		const rollback = this.enqueueSettingsWrite(async () => {
-			// 在队列内读取当前设置，已完成的迁移（包括排队期间落盘的迁移）都可回滚。
-			const restored = rollbackCityCache(this.settings);
-			if (!restored) {
-				return false;
-			}
-			const issues = validateSettings(restored);
-			if (issues.length > 0) {
-				return false;
-			}
-			const before = copySettings(this.settings);
-			Object.assign(this.settings, restored);
-			try {
-				await this.saveData(copySettings(this.settings));
-			} catch {
-				restoreCityCacheFields(this.settings, before);
-				return false;
-			}
-			this.settingsVersion++;
-			this.settingsIssues = issues;
-			this.cityCacheMigrationSuppressed = true;
-			return true;
-		});
-
-		// 回滚失败不是未捕获异常：同步保存调用只需等待它结束，再按当前状态快照。
-		const barrier = rollback.then(
-			() => undefined,
-			() => undefined,
+		const patchBaseline = projectUserPatchBaseline(
+			this.lastCommittedSettings,
+			this.pendingIntents,
 		);
-		this.pendingSettingsRollback = barrier;
-		void barrier.then(() => {
-			if (this.pendingSettingsRollback === barrier) {
-				this.pendingSettingsRollback = null;
+		const rawPatch = computeSettingsPatch(this.settings, patchBaseline);
+		const validPatch = filterValidUserPatch(patchBaseline, rawPatch);
+		const fullBaseline = projectPendingIntents(
+			this.lastCommittedSettings,
+			this.pendingIntents,
+		);
+
+		let preIntent: PendingSettingsIntent | null = null;
+		const preEpoch = this.barrierEpochIssued;
+		let preLiveAtCall: PluginSettings | null = null;
+		if (
+			Object.keys(validPatch).length > 0 &&
+			(this.pendingRollbackCount > 0 ||
+				rollbackCityCache(fullBaseline) !== null)
+		) {
+			const preSeq = this.reserveSettingsSeq();
+			preIntent = {
+				seq: preSeq,
+				kind: "explicit-settings",
+				patch: validPatch,
+			};
+			this.pendingIntents.push(preIntent);
+			preLiveAtCall = copySettings(this.settings);
+		}
+
+		// 屏障在入队前同步推进“已发出”世代；失败不回退、不复用。
+		this.barrierEpochIssued += 1;
+		const epochAtCall = this.barrierEpochIssued;
+		this.pendingRollbackCount += 1;
+
+		let preFailed = false;
+		if (preIntent && preLiveAtCall) {
+			const capturedIntent = preIntent;
+			const capturedLive = preLiveAtCall;
+			void this.enqueueSettingsWrite(async () => {
+				if (rollbackCityCache(this.lastCommittedSettings) === null) {
+					return true;
+				}
+				try {
+					return await this.runExplicitSettings({
+						seq: capturedIntent.seq,
+						epochAtCall: preEpoch,
+						patch: capturedIntent.patch ?? {},
+						liveAtCall: capturedLive,
+					});
+				} catch {
+					preFailed = true;
+					return false;
+				} finally {
+					this.removeIntent(capturedIntent);
+				}
+			}).catch(() => {
+				preFailed = true;
+				this.removeIntent(capturedIntent);
+			});
+		}
+
+		return this.enqueueSettingsWrite(async () => {
+			try {
+				if (preFailed) {
+					return false;
+				}
+				const base = copySettings(this.lastCommittedSettings);
+				const restored = rollbackCityCache(base);
+				if (!restored) {
+					return false;
+				}
+				try {
+					await this.saveData(copySettings(restored));
+				} catch {
+					this.recoverCacheSystemKeys(restored, base);
+					return false;
+				}
+				this.lastCommittedSettings = copySettings(restored);
+				if (epochAtCall > this.committedBarrierEpoch) {
+					this.committedBarrierEpoch = epochAtCall;
+				}
+				this.publishRollback(restored, base);
+				this.settingsVersion++;
+				this.settingsIssues = validateSettings(this.settings);
+				this.cityCacheMigrationSuppressed = true;
+				return true;
+			} finally {
+				this.pendingRollbackCount -= 1;
 			}
 		});
-		return rollback;
 	}
 
 	/**
-	 * 计算待执行的旧缓存迁移，并返回应用后的设置副本。
-	 * 入参可以是实时设置，也可以是即将落盘的队列快照；不修改入参。
+	 * 只把仍与权威基线（包含已排队条目效果）一致的城市字段发布到 live；
+	 * 用户其它非缓存草稿保持不动。
 	 */
-	private prepareCityCacheMigration(source: PluginSettings): {
-		settings: PluginSettings;
-		plan: CityCacheMigrationPlan | null;
-	} {
-		if (this.cityCacheMigrationSuppressed) {
-			return { settings: source, plan: null };
+	private publishRollback(
+		next: PluginSettings,
+		base: PluginSettings,
+	): void {
+		if (!this.cityCityFieldsEqual(this.settings, base)) {
+			return;
 		}
-		const plan = planCityMigration(source);
-		if (!plan.applied) {
-			return { settings: source, plan };
-		}
-		return { settings: { ...source, ...plan.next }, plan };
+		this.settings.savedLocations = cloneSettingValue(next.savedLocations);
+		this.settings.cityRecords = cloneSettingValue(next.cityRecords);
+		this.settings.cityAliases = cloneSettingValue(next.cityAliases);
+		this.settings.cityCacheVersion = next.cityCacheVersion;
+		this.settings.cityCacheBackup =
+			cloneCityCacheSnapshot(next.cityCacheBackup);
 	}
 
-	private recordMigrationConflicts(conflicts: string[]): void {
-		for (const conflict of conflicts) {
-			if (!this.cityCacheMigrationConflicts.includes(conflict)) {
-				this.cityCacheMigrationConflicts.push(conflict);
+	private cityCityFieldsEqual(left: PluginSettings, right: PluginSettings): boolean {
+		return CITY_SYSTEM_KEYS.every((key) =>
+			settingValueEqual(left[key], right[key]),
+		);
+	}
+
+	private reserveSettingsSeq(): number {
+		return this.nextSettingsSeq++;
+	}
+
+	private removeIntent(intent: PendingSettingsIntent): void {
+		const index = this.pendingIntents.indexOf(intent);
+		if (index >= 0) {
+			this.pendingIntents.splice(index, 1);
+		}
+	}
+
+	/** 迁移冲突只在 saveData 成功后发布，绝不提前呈现为既成事实。 */
+	private publishMigrationConflicts(conflicts: string[]): void {
+		this.cityCacheMigrationConflicts = uniqueStrings(
+			this.cityCacheMigrationConflicts,
+			conflicts,
+		);
+	}
+
+	private recoverCacheSystemKeys(
+		staged: PluginSettings,
+		base: PluginSettings,
+	): void {
+		for (const key of CITY_SYSTEM_KEYS) {
+			if (settingValueEqual(this.settings[key], staged[key])) {
+				(this.settings as unknown as Record<string, unknown>)[key] =
+					cloneSettingValue(base[key]);
 			}
 		}
 	}
 
-	/** 迁移成功后发布到实时设置与仍在排队的快照，避免后续写入回退版本。 */
-	private publishCityMigration(
-		plan: CityCacheMigrationPlan | null,
-		targets: Iterable<PluginSettings> = [
-			...this.pendingSettingsSnapshots,
-			this.settings,
-		],
-	): void {
-		if (!plan?.applied) {
-			return;
-		}
-		for (const target of targets) {
-			mergeCityMigrationInto(target, plan.next);
+	/**
+	 * 失败恢复：只回退该事务拥有的系统键中仍等于暂存值的项，
+	 * 绝不 Object.assign 整份旧设置，也不回退用户自己的草稿键。
+	 */
+	private recoverSystemKeys(staged: PluginSettings, base: PluginSettings): void {
+		for (const key of SETTINGS_SYSTEM_KEYS) {
+			if (settingValueEqual(this.settings[key], staged[key])) {
+				(this.settings as unknown as Record<string, unknown>)[key] =
+					cloneSettingValue(base[key]);
+			}
 		}
 	}
 
-	/** 设置页调用：先递增配置版本，再校验；无效时不覆盖已有 data.json。 */
-	async saveSettings(): Promise<boolean> {
-		// 版本在调用时同步递增：排队回滚的落盘可能很慢，而缓存命中的填充不经过
-		// 设置队列，只能靠版本号失效。等待屏障只推迟快照创建，不推迟失效。
-		this.settingsVersion++;
-		// 只在确实存在排队回滚时让步。普通保存必须保持同步递增版本并立即入队，
-		// 否则同一同步轮内先发出的保存会被随后登记的回滚抢先，旧快照反而最后落盘。
-		while (this.pendingSettingsRollback) {
-			await this.pendingSettingsRollback;
+	private hasNewerPendingPatchOwner(key: string, seq: number): boolean {
+		return this.pendingIntents.some(
+			(intent) =>
+				intent.seq > seq &&
+				intent.patch !== undefined &&
+				hasOwn(intent.patch, key),
+		);
+	}
+
+	/**
+	 * 4.7.4(e) 失败恢复：
+	 * - owned 系统键若仍等于暂存值，回退为执行前基线值；
+	 * - 若已有更新的排队显式意图拥有同一用户键，则不覆盖其草稿或重试值；
+	 * - owned 用户补丁键若仍等于暂存值（失败窗口内无更新的 live 编辑），回退为执行前基线值
+	 *   并在 `pendingRetryPatch` 保留显式待重试意图；
+	 * - 若失败窗口内用户已在 live 写入更新的值，保留 live 更新值并清除该键旧重试值。
+	 */
+	private recoverOwnedKeys(
+		seq: number,
+		stagedSystem: PluginSettings,
+		stagedPatch: PluginSettings,
+		base: PluginSettings,
+		patchKeys: readonly string[],
+	): void {
+		this.recoverSystemKeys(stagedSystem, base);
+		for (const key of patchKeys) {
+			if (this.hasNewerPendingPatchOwner(key, seq)) {
+				continue;
+			}
+			const typed = key as keyof PluginSettings;
+			if (settingValueEqual(this.settings[typed], stagedPatch[typed])) {
+				(this.settings as unknown as Record<string, unknown>)[key] =
+					cloneSettingValue(base[typed]);
+				this.pendingRetryPatch[key] = cloneSettingValue(stagedPatch[typed]);
+			} else {
+				delete this.pendingRetryPatch[key];
+			}
 		}
-		this.settingsIssues = validateSettings(this.settings);
+	}
+
+	/**
+	 * 合成包含待重试意图的用户设置视图；当 `stageIntoLive` 为真（校验已通过，
+	 * 即将入队执行显式重试）时，同步把未被更新草稿覆盖的重试值暂存进 `this.settings`，
+	 * 使并发操作把其视为当前已暂存意图而非“用户回退到基线”。
+	 */
+	private resolveEffectiveLiveSettings(
+		patchBaseline: PluginSettings,
+		stageIntoLive: boolean,
+	): PluginSettings {
+		const effectiveLive = copySettings(this.settings);
+		for (const key of USER_PATCH_KEYS) {
+			if (!hasOwn(this.pendingRetryPatch, key)) {
+				continue;
+			}
+			if (!settingValueEqual(this.settings[key], patchBaseline[key])) {
+				if (stageIntoLive) {
+					delete this.pendingRetryPatch[key];
+				}
+				continue;
+			}
+			const stagedValue = cloneSettingValue(this.pendingRetryPatch[key]);
+			(effectiveLive as unknown as Record<string, unknown>)[key] =
+				stagedValue;
+			if (stageIntoLive) {
+				(this.settings as unknown as Record<string, unknown>)[key] =
+					cloneSettingValue(stagedValue);
+			}
+		}
+		return effectiveLive;
+	}
+
+	private clearCommittedRetryPatch(keys: readonly string[]): void {
+		for (const key of keys) {
+			delete this.pendingRetryPatch[key];
+		}
+	}
+
+	private publishPatchKeys(
+		patch: Record<string, unknown>,
+		next: PluginSettings,
+		liveAtCall: PluginSettings,
+	): void {
+		for (const key of Object.keys(patch)) {
+			const typed = key as keyof PluginSettings;
+			if (settingValueEqual(this.settings[typed], liveAtCall[typed])) {
+				(this.settings as unknown as Record<string, unknown>)[key] =
+					cloneSettingValue(next[typed]);
+			}
+		}
+	}
+
+	/**
+	 * 设置页调用：先同步递增配置版本并校验，再登记不可变意图并排队。
+	 * 失败时返回拒绝（磁盘错误）或 false（配置无效），绝不报成功。
+	 */
+	async saveSettings(): Promise<boolean> {
+		// 版本必须同步递增：缓存命中的填充不经过设置队列，只能靠版本号失效。
+		this.settingsVersion++;
+		const patchBaseline = projectUserPatchBaseline(
+			this.lastCommittedSettings,
+			this.pendingIntents,
+		);
+		const previewLive = this.resolveEffectiveLiveSettings(
+			patchBaseline,
+			false,
+		);
+		this.settingsIssues = validateSettings(previewLive);
 		if (this.settingsIssues.length > 0) {
 			return false;
 		}
-		// 之前因其他配置无效而推迟的旧缓存迁移，在配置修复后的第一次保存补跑。
-		const migration = this.prepareCityCacheMigration(this.settings);
-		this.recordMigrationConflicts(migration.plan?.conflicts ?? []);
-		await this.enqueueSettingsSnapshot(async (snapshot) => {
-			await this.saveData(snapshot);
-			this.publishCityMigration(migration.plan);
-		}, migration.settings);
-		return true;
+		const effectiveLive = this.resolveEffectiveLiveSettings(
+			patchBaseline,
+			true,
+		);
+
+		const seq = this.reserveSettingsSeq();
+		const fullBaseline = projectPendingIntents(
+			this.lastCommittedSettings,
+			this.pendingIntents,
+		);
+		const patch = computeSettingsPatch(effectiveLive, patchBaseline);
+		let epochAtCall = this.barrierEpochIssued;
+		if (this.migrationNeeded(fullBaseline)) {
+			this.barrierEpochIssued += 1;
+			epochAtCall = this.barrierEpochIssued;
+		}
+		const intent: PendingSettingsIntent = {
+			seq,
+			kind: "explicit-settings",
+			patch,
+		};
+		this.pendingIntents.push(intent);
+		const liveAtCall = copySettings(this.settings);
+		try {
+			return await this.enqueueSettingsWrite(() =>
+				this.runExplicitSettings({
+					seq,
+					epochAtCall,
+					patch,
+					liveAtCall,
+				}),
+			);
+		} finally {
+			this.removeIntent(intent);
+		}
 	}
 
 	async saveCityChoice(location: CityLocation, setAsDefault: boolean): Promise<boolean> {
-		// 结构损坏时必须保持原版本（与既有语义一致），因此先做纯同步的结构检查。
+		// 结构损坏时必须保持原版本（与既有语义一致），因此先做纯同步结构检查。
 		if (
 			!isPlainObject(this.settings.savedLocations) ||
 			!isPlainObject(this.settings.cityRecords) ||
@@ -777,41 +1509,271 @@ export default class DiaryWeatherPlugin extends Plugin {
 		) {
 			return false;
 		}
-		// 版本在调用时同步递增：与 saveSettings 相同，等待回滚屏障只推迟快照创建，
-		// 不得推迟在途填充对设置变化的感知。
 		this.settingsVersion++;
-		// 无待执行回滚时不得多让出一个 microtask。
-		while (this.pendingSettingsRollback) {
-			await this.pendingSettingsRollback;
-		}
-		const change = { name: location.name, location, setAsDefault };
-		const next = withCitySelection(this.settings, {
-			alias: change.name,
-			location,
+		// 同步入口冻结嵌套地点对象；调用方之后修改原对象不得改变 payload。
+		const frozenLocation = cloneSettingValue(location);
+		const change: CitySettingsChange = {
+			name: frozenLocation.name,
+			location: frozenLocation,
 			setAsDefault,
+		};
+		const patchBaseline = projectUserPatchBaseline(
+			this.lastCommittedSettings,
+			this.pendingIntents,
+		);
+		const previewLive = this.resolveEffectiveLiveSettings(
+			patchBaseline,
+			false,
+		);
+		const nextPreview = withCitySelection(previewLive, {
+			alias: change.name,
+			location: change.location,
+			setAsDefault: change.setAsDefault,
 		});
-		if (validateSettings(next).length > 0) {
+		if (validateSettings(nextPreview).length > 0) {
 			return false;
 		}
+		const effectiveLive = this.resolveEffectiveLiveSettings(
+			patchBaseline,
+			true,
+		);
 
-		await this.enqueueSettingsSnapshot(async (snapshot) => {
-			await this.persistCity(snapshot, change);
-			this.settingsIssues = validateSettings(this.settings);
-			this.settingsVersion++;
-		});
+		const seq = this.reserveSettingsSeq();
+		const fullBaseline = projectPendingIntents(
+			this.lastCommittedSettings,
+			this.pendingIntents,
+		);
+		// 显式选择同样携带用户已在 live 中、尚未落盘的非缓存草稿；
+		// 否则排队中的修复会在城市写入时被旧基线判为非法。
+		const patch = computeSettingsPatch(effectiveLive, patchBaseline);
+		let epochAtCall = this.barrierEpochIssued;
+		if (this.migrationNeeded(fullBaseline)) {
+			this.barrierEpochIssued += 1;
+			epochAtCall = this.barrierEpochIssued;
+		}
+		const intent: PendingSettingsIntent = {
+			seq,
+			kind: "explicit-city",
+			city: change,
+			patch,
+		};
+		this.pendingIntents.push(intent);
+		const liveAtCall = copySettings(this.settings);
+		try {
+			return await this.enqueueSettingsWrite(() =>
+				this.runCityChoice({
+					seq,
+					epochAtCall,
+					change,
+					patch,
+					liveAtCall,
+				}),
+			);
+		} finally {
+			this.removeIntent(intent);
+		}
+	}
+
+	private async runExplicitSettings(entry: {
+		seq: number;
+		epochAtCall: number;
+		patch: Record<string, unknown>;
+		liveAtCall: PluginSettings;
+	}): Promise<boolean> {
+		const base = copySettings(this.lastCommittedSettings);
+		const withPatch = applySettingsPatch(base, entry.patch);
+		const { next, cityPlan, settingsPlan } = this.migratedBase(withPatch);
+		assertValidSettings(next);
+		try {
+			await this.saveData(copySettings(next));
+		} catch (error) {
+			this.recoverOwnedKeys(
+				entry.seq,
+				next,
+				next,
+				base,
+				Object.keys(entry.patch),
+			);
+			if (cityPlan) {
+				this.pendingMigrationConflicts = uniqueStrings(
+					this.pendingMigrationConflicts,
+					cityPlan.conflicts,
+				);
+			}
+			throw error;
+		}
+		this.lastCommittedSettings = copySettings(next);
+		this.clearCommittedRetryPatch(Object.keys(entry.patch));
+		if (entry.epochAtCall > this.committedBarrierEpoch) {
+			this.committedBarrierEpoch = entry.epochAtCall;
+		}
+		this.publishExplicitSettings(
+			entry.patch,
+			next,
+			entry.liveAtCall,
+			cityPlan,
+			settingsPlan.changed,
+		);
+		this.publishMigrationConflicts([
+			...(cityPlan?.conflicts ?? []),
+			...this.pendingMigrationConflicts,
+		]);
+		this.pendingMigrationConflicts = [];
+		this.settingsIssues = validateSettings(this.settings);
 		return true;
 	}
 
-	private enqueueSettingsSnapshot(
-		write: (snapshot: PluginSettings) => Promise<void>,
-		source: PluginSettings = this.settings,
-	): Promise<void> {
-		const snapshot = copySettings(source);
-		this.pendingSettingsSnapshots.add(snapshot);
-		return this.enqueueSettingsWrite(() => {
-			this.pendingSettingsSnapshots.delete(snapshot);
-			return write(snapshot);
+	private publishExplicitSettings(
+		patch: Record<string, unknown>,
+		next: PluginSettings,
+		liveAtCall: PluginSettings,
+		cityPlan: CityCacheMigrationPlan | null,
+		schemaChanged: boolean,
+	): void {
+		this.publishPatchKeys(patch, next, liveAtCall);
+		if (cityPlan?.applied) {
+			mergeCityMigrationInto(this.settings, cityPlan.next);
+		}
+		if (
+			schemaChanged &&
+			settingValueEqual(
+				this.settings.settingsSchemaVersion,
+				liveAtCall.settingsSchemaVersion,
+			)
+		) {
+			this.settings.settingsSchemaVersion = next.settingsSchemaVersion;
+		}
+	}
+
+	private async runCityChoice(entry: {
+		seq: number;
+		epochAtCall: number;
+		change: CitySettingsChange;
+		patch: Record<string, unknown>;
+		liveAtCall: PluginSettings;
+	}): Promise<boolean> {
+		const base = copySettings(this.lastCommittedSettings);
+		const withPatch = applySettingsPatch(base, entry.patch);
+		const { next: migrated, cityPlan } = this.migratedBase(withPatch);
+		const next = withCitySelection(migrated, {
+			alias: entry.change.name,
+			location: entry.change.location,
+			setAsDefault: entry.change.setAsDefault,
 		});
+		assertValidSettings(next);
+		try {
+			await this.saveData(copySettings(next));
+		} catch (error) {
+			this.recoverOwnedKeys(
+				entry.seq,
+				next,
+				withPatch,
+				base,
+				Object.keys(entry.patch),
+			);
+			if (cityPlan) {
+				this.pendingMigrationConflicts = uniqueStrings(
+					this.pendingMigrationConflicts,
+					cityPlan.conflicts,
+				);
+			}
+			throw error;
+		}
+		this.lastCommittedSettings = copySettings(next);
+		const committedKeys = entry.change.setAsDefault
+			? [...Object.keys(entry.patch), "defaultCity"]
+			: Object.keys(entry.patch);
+		this.clearCommittedRetryPatch(committedKeys);
+		if (entry.epochAtCall > this.committedBarrierEpoch) {
+			this.committedBarrierEpoch = entry.epochAtCall;
+		}
+		this.publishPatchKeys(entry.patch, next, entry.liveAtCall);
+		this.publishCityChange(entry.change, next, base, entry.liveAtCall, cityPlan);
+		this.publishMigrationConflicts([
+			...(cityPlan?.conflicts ?? []),
+			...this.pendingMigrationConflicts,
+		]);
+		this.pendingMigrationConflicts = [];
+		this.settingsIssues = validateSettings(this.settings);
+		this.settingsVersion++;
+		return true;
+	}
+
+	/**
+	 * 把一次城市选择的结果增量发布到 live：只写本次别名/记录/默认城市，
+	 * 不覆盖用户在同一别名上的更新草稿，也不整份替换 live。
+	 */
+	private publishCityChange(
+		change: CitySettingsChange,
+		next: PluginSettings,
+		base: PluginSettings,
+		liveAtCall: PluginSettings,
+		cityPlan: CityCacheMigrationPlan | null,
+	): void {
+		if (cityPlan?.applied) {
+			mergeCityMigrationInto(this.settings, cityPlan.next);
+		}
+		const record = cityRecordFromLocation(change.name, change.location);
+		const key = cityIdentityKey(record);
+		const liveAlias = isPlainObject(this.settings.savedLocations)
+			? cachedLocation(this.settings, change.name)
+			: undefined;
+		const callAlias = isPlainObject(liveAtCall.savedLocations)
+			? cachedLocation(liveAtCall, change.name)
+			: undefined;
+		const baseAlias = isPlainObject(base.savedLocations)
+			? cachedLocation(base, change.name)
+			: undefined;
+		if (
+			settingValueEqual(liveAlias, callAlias) ||
+			settingValueEqual(liveAlias, baseAlias)
+		) {
+			if (isPlainObject(this.settings.savedLocations)) {
+				this.settings.savedLocations = {
+					...this.settings.savedLocations,
+					[change.name]: cityLocationFromRecord(record),
+				};
+			}
+			if (isPlainObject(this.settings.cityRecords)) {
+				const records = { ...this.settings.cityRecords };
+				Object.defineProperty(records, key, {
+					value: record,
+					enumerable: true,
+					configurable: true,
+					writable: true,
+				});
+				this.settings.cityRecords = records;
+			}
+			if (isPlainObject(this.settings.cityAliases)) {
+				const aliases = { ...this.settings.cityAliases };
+				Object.defineProperty(aliases, change.name, {
+					value: key,
+					enumerable: true,
+					configurable: true,
+					writable: true,
+				});
+				this.settings.cityAliases = aliases;
+			}
+			this.settings.cityCacheVersion = Math.max(
+				this.settings.cityCacheVersion ?? 0,
+				next.cityCacheVersion,
+			);
+		}
+		if (
+			change.setAsDefault &&
+			(settingValueEqual(this.settings.defaultCity, liveAtCall.defaultCity) ||
+				settingValueEqual(this.settings.defaultCity, base.defaultCity))
+		) {
+			this.settings.defaultCity = change.name;
+		}
+		if (
+			settingValueEqual(
+				this.settings.settingsSchemaVersion,
+				liveAtCall.settingsSchemaVersion,
+			)
+		) {
+			this.settings.settingsSchemaVersion = next.settingsSchemaVersion;
+		}
 	}
 
 	private enqueueSettingsWrite<Result>(write: () => Promise<Result>): Promise<Result> {
@@ -820,82 +1782,79 @@ export default class DiaryWeatherPlugin extends Plugin {
 		return result;
 	}
 
-	/** 过期任务不会启动自动缓存写入，且不能用已提交缓存继续写笔记。 */
+	/**
+	 * 自动缓存写入：允许跳过的只有“已过期且无显式意图”的纯缓存工作。
+	 * 显式设置/城市选择永远不会因世代旧而被丢弃。
+	 */
 	private cacheLocation(
 		name: string,
 		location: CityLocation,
 		version: number,
 	): Promise<CityLocation | null> {
+		// 自动缓存同样在同步入口冻结传入地点，避免排队期间被调用方改写。
+		const frozenLocation = cloneSettingValue(location);
+		const baseline = projectPendingIntents(
+			this.lastCommittedSettings,
+			this.pendingIntents,
+		);
+		let epochAtCall = this.barrierEpochIssued;
+		if (this.migrationNeeded(baseline)) {
+			this.barrierEpochIssued += 1;
+			epochAtCall = this.barrierEpochIssued;
+		}
+		const liveAtCall = copySettings(this.settings);
 		return this.enqueueSettingsWrite(async () => {
-			if (version !== this.settingsVersion) {
+			// 纯过期自动缓存：版本失效或已被后成功的屏障取代时可以静默跳过。
+			if (
+				version !== this.settingsVersion ||
+				epochAtCall < this.committedBarrierEpoch
+			) {
 				return null;
 			}
-			const existing = cachedLocation(this.settings, name);
+			const existing =
+				cachedLocation(this.settings, name) ??
+				cachedLocation(this.lastCommittedSettings, name);
 			if (existing) {
-				return existing;
+				return cloneSettingValue(existing);
 			}
 
-			await this.persistCity(copySettings(this.settings), { name, location, setAsDefault: false });
-			return version === this.settingsVersion ? location : null;
-		});
-	}
-
-	private async persistCity(before: PluginSettings, change: CitySettingsChange): Promise<void> {
-		// 选城市同样可能发生在配置修复后的同一会话：先补跑被推迟的迁移，
-		// 否则会把版本直接置 1 而丢掉迁移快照。
-		const migration = this.prepareCityCacheMigration(before);
-		const snapshot = withCitySelection(migration.settings, {
-			alias: change.name,
-			location: change.location,
-			setAsDefault: change.setAsDefault,
-		});
-		assertValidSettings(snapshot);
-		await this.saveData(snapshot);
-
-		this.recordMigrationConflicts(migration.plan?.conflicts ?? []);
-		this.publishCityMigration(migration.plan);
-
-		// 只发布落盘的字段。后续队列和实时草稿中显式变更的字段优先。
-		const record = cityRecordFromLocation(change.name, change.location);
-		const key = cityIdentityKey(record);
-		const previousLocation = cachedLocation(before, change.name);
-		let mergeLocation = true;
-		let mergeDefault = change.setAsDefault;
-		for (const settings of [...this.pendingSettingsSnapshots, this.settings]) {
-			mergeLocation &&= isPlainObject(settings.savedLocations) &&
-				cachedLocation(settings, change.name) === previousLocation;
-			if (mergeLocation) {
-				settings.savedLocations = {
-					...settings.savedLocations,
-					[change.name]: cityLocationFromRecord(record),
-				};
-				if (isPlainObject(settings.cityRecords)) {
-					settings.cityRecords = { ...settings.cityRecords };
-					Object.defineProperty(settings.cityRecords, key, {
-						value: record,
-						enumerable: true,
-						configurable: true,
-						writable: true,
-					});
+			const base = copySettings(this.lastCommittedSettings);
+			const { next: migrated, cityPlan } = this.migratedBase(base);
+			const next = withCitySelection(migrated, {
+				alias: name,
+				location: frozenLocation,
+				setAsDefault: false,
+			});
+			assertValidSettings(next);
+			try {
+				await this.saveData(copySettings(next));
+			} catch (error) {
+				this.recoverSystemKeys(next, base);
+				if (cityPlan) {
+					this.pendingMigrationConflicts = uniqueStrings(
+						this.pendingMigrationConflicts,
+						cityPlan.conflicts,
+					);
 				}
-				if (isPlainObject(settings.cityAliases)) {
-					settings.cityAliases = { ...settings.cityAliases };
-					Object.defineProperty(settings.cityAliases, change.name, {
-						value: key,
-						enumerable: true,
-						configurable: true,
-						writable: true,
-					});
-				}
-				settings.cityCacheVersion = Math.max(
-					settings.cityCacheVersion ?? 0,
-					1,
-				);
+				throw error;
 			}
-			mergeDefault &&= settings.defaultCity === before.defaultCity;
-			if (mergeDefault) {
-				settings.defaultCity = change.name;
+			this.lastCommittedSettings = copySettings(next);
+			if (epochAtCall > this.committedBarrierEpoch) {
+				this.committedBarrierEpoch = epochAtCall;
 			}
-		}
+			this.publishCityChange(
+				{ name, location: frozenLocation, setAsDefault: false },
+				next,
+				base,
+				liveAtCall,
+				cityPlan,
+			);
+			this.publishMigrationConflicts([
+				...(cityPlan?.conflicts ?? []),
+				...this.pendingMigrationConflicts,
+			]);
+			this.pendingMigrationConflicts = [];
+			return version === this.settingsVersion ? frozenLocation : null;
+		});
 	}
 }

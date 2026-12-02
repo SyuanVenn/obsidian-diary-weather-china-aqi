@@ -37,7 +37,12 @@ export interface PluginSettings {
 	autoUpdateWeatherArchive: boolean;
 	/** AQI 自动归档更新；默认关闭，P4.2 不启用（归档可用性未验证）。 */
 	autoUpdateAqiArchive: boolean;
+	/** data.json 设置 schema 版本，与 cityCacheVersion 独立；0 表示待迁移。 */
+	settingsSchemaVersion: number;
 }
+
+/** 当前设置 schema 版本。迁移只改配置，不扫描或重写笔记。 */
+export const CURRENT_SETTINGS_SCHEMA = 1;
 
 export const DEFAULT_SETTINGS: PluginSettings = {
 	diaryFolder: "",
@@ -60,6 +65,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	provenanceKey: "diary_weather_meta",
 	autoUpdateWeatherArchive: false,
 	autoUpdateAqiArchive: false,
+	settingsSchemaVersion: 0,
 };
 
 type TextSettingKey =

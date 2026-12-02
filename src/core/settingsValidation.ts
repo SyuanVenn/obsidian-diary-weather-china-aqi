@@ -1,3 +1,4 @@
+import { CURRENT_SETTINGS_SCHEMA } from "../settings";
 import type { PluginSettings } from "../settings";
 
 export interface SettingsValidationIssue {
@@ -375,6 +376,20 @@ export function validateSettings(
 		settings.cityCacheVersion < 0
 	) {
 		add("cityCacheVersion", "必须是非负整数");
+	}
+
+	if (
+		typeof settings.settingsSchemaVersion !== "number" ||
+		!Number.isInteger(settings.settingsSchemaVersion) ||
+		settings.settingsSchemaVersion < 0
+	) {
+		add("settingsSchemaVersion", "必须是非负整数");
+	} else if (settings.settingsSchemaVersion > CURRENT_SETTINGS_SCHEMA) {
+		// 不静默降级：更高版本的配置可能含未知语义，写入会破坏它们。
+		add(
+			"settingsSchemaVersion",
+			"由更新版本的插件写入，拒绝降级保存；请升级插件后再编辑",
+		);
 	}
 	validateCityRecords(settings.cityRecords, add);
 	validateCityAliases(settings.cityAliases, add);
