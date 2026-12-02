@@ -459,7 +459,8 @@
       "qa_provider": "agy",
       "qa_session": "agy:408228",
       "qa_worktree": "/tmp/diary-g5-qa",
-      "qa_evidence_dir": "/tmp/diary-g5-evidence"
+      "qa_evidence_dir": "/tmp/diary-g5-evidence",
+      "qa_conversation_id": "03109823-827d-4745-8371-5cd9ffad2484"
     },
     "P6.1": {
       "status": "PENDING",
