@@ -3,7 +3,7 @@ import { describeWeatherCode } from "../core/weatherCodes";
 import { POLLUTANT_KEYS } from "../types";
 import type { AirQualityData, CityLocation, GeoCandidate, WeatherData } from "../types";
 import { defaultRequestQueue, RequestQueueError } from "./requestQueue";
-import type { Attempt, RetryDecision } from "./requestQueue";
+import type { Attempt, RequestSignal, RetryDecision } from "./requestQueue";
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
@@ -35,7 +35,7 @@ type ErrorKind =
 
 /** 可选的请求控制。signal 只取消逻辑任务；底层 requestUrl 不支持中止。 */
 export interface OpenMeteoRequestOptions {
-	signal?: AbortSignal;
+	signal?: RequestSignal;
 }
 
 export class OpenMeteoError extends Error {
@@ -244,23 +244,43 @@ export function isDateBeyondAllForecastGateways(dateISO: string): boolean {
 	return day < dateStamp(FIRST_ARCHIVE_DATE) || day > latestForecastDay;
 }
 
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
-	return new Promise<T>((resolve, reject) => {
-		const timer = window.setTimeout(() => {
+function withTimeout<T>(
+	promise: Promise<T>,
+	timeoutMs: number,
+): { promise: Promise<T>; cancel: () => void } {
+	let timer: number | undefined;
+	const wrapped = new Promise<T>((resolve, reject) => {
+		timer = window.setTimeout(() => {
+			timer = undefined;
 			reject(new OpenMeteoError("timeout", `请求超时（${Math.round(timeoutMs / 1000)} 秒）`));
 		}, timeoutMs);
 
 		promise.then(
 			(value) => {
-				window.clearTimeout(timer);
+				if (timer !== undefined) {
+					window.clearTimeout(timer);
+					timer = undefined;
+				}
 				resolve(value);
 			},
 			(error: unknown) => {
-				window.clearTimeout(timer);
+				if (timer !== undefined) {
+					window.clearTimeout(timer);
+					timer = undefined;
+				}
 				reject(error);
 			},
 		);
 	});
+	return {
+		promise: wrapped,
+		cancel: () => {
+			if (timer !== undefined) {
+				window.clearTimeout(timer);
+				timer = undefined;
+			}
+		},
+	};
 }
 
 function httpError(status: number, headers: unknown): OpenMeteoError {
@@ -336,8 +356,9 @@ function networkAttempt<T>(
 		throw new OpenMeteoError("network", "无法连接 Open-Meteo");
 	});
 	const settled = network.then(() => undefined, () => undefined);
-	const result = withTimeout(network, REQUEST_TIMEOUT_MS).then(responseJson).then(parse);
-	return { result, settled };
+	const timed = withTimeout(network, REQUEST_TIMEOUT_MS);
+	const result = timed.promise.then(responseJson).then(parse);
+	return { result, settled, cancelTimeout: timed.cancel };
 }
 
 /** 429 优先使用 Retry-After；400 与其他 4xx 永不重试；5xx/网络错误有限重试。 */

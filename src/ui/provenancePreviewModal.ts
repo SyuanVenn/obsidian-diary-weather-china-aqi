@@ -1,5 +1,6 @@
 import { Modal } from "obsidian";
 import type { App } from "obsidian";
+import type { TaskToken } from "../core/taskLifecycle";
 
 export interface ProvenancePreviewChoice {
 	key: string;
@@ -16,15 +17,20 @@ export interface ProvenancePreviewOptions {
 	confirmLabel: string;
 	onConfirm: (selected: string[]) => void | Promise<void>;
 	onCancel?: () => void;
+	onClose?: () => void;
+	token?: TaskToken;
 }
 
 /**
  * 只读预览 + 逐字段选择 + 确认。取消时不调用 onConfirm，因此不会产生任何写入。
- * 实际写入由调用方在确认回调中重新校验并提交。
+ * 实际写入由调用方在确认回调中重新校验并提交；绑定 TaskToken 后，任务取消或插件
+ * 卸载会关闭弹窗并阻断过期确认回调。
  */
 export class ProvenancePreviewModal extends Modal {
 	private readonly options: ProvenancePreviewOptions;
 	private readonly selected = new Set<string>();
+	private closed = false;
+	private unsubscribeCancel?: () => void;
 
 	constructor(app: App, options: ProvenancePreviewOptions) {
 		super(app);
@@ -37,6 +43,18 @@ export class ProvenancePreviewModal extends Modal {
 	}
 
 	onOpen(): void {
+		if (this.options.token?.isCancelled()) {
+			this.closed = true;
+			this.close();
+			return;
+		}
+		this.closed = false;
+		this.unsubscribeCancel?.();
+		this.unsubscribeCancel = this.options.token?.onCancel(() => {
+			this.closed = true;
+			this.close();
+		});
+
 		const { contentEl } = this;
 		if (!contentEl) {
 			return;
@@ -85,7 +103,9 @@ export class ProvenancePreviewModal extends Modal {
 		actions
 			.createEl("button", { text: "取消" })
 			.addEventListener("click", () => {
-				this.options.onCancel?.();
+				if (!this.closed && !this.options.token?.isCancelled()) {
+					this.options.onCancel?.();
+				}
 				this.close();
 			});
 		actions
@@ -94,9 +114,21 @@ export class ProvenancePreviewModal extends Modal {
 				cls: "mod-cta",
 			})
 			.addEventListener("click", () => {
+				if (this.closed || this.options.token?.isCancelled()) {
+					this.close();
+					return;
+				}
 				void Promise.resolve(
 					this.options.onConfirm(Array.from(this.selected)),
 				).finally(() => this.close());
 			});
+	}
+
+	onClose(): void {
+		this.closed = true;
+		this.unsubscribeCancel?.();
+		this.unsubscribeCancel = undefined;
+		this.options.onClose?.();
+		this.contentEl?.empty();
 	}
 }

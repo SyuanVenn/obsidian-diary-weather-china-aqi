@@ -288,3 +288,78 @@ test("Retry-After accepts both delta seconds and HTTP dates", () => {
 	assert.equal(parseRetryAfter("not a date", now), undefined);
 	assert.equal(parseRetryAfter(new Date(now - 5_000).toUTCString(), now), 0);
 });
+
+test("cancelled signal on cache hit rejects as cancelled instead of returning cached value", async () => {
+	const { queue } = setup({ cacheTtlMs: 60_000 });
+	let calls = 0;
+	const value = await queue.run("cached-key", () => {
+		calls++;
+		return ok("fresh");
+	});
+	assert.equal(value, "fresh");
+	assert.equal(calls, 1);
+
+	const controller = new AbortController();
+	controller.abort();
+	await assert.rejects(
+		queue.run("cached-key", () => {
+			calls++;
+			return ok("should-not-run");
+		}, { signal: controller.signal }),
+		(error: unknown) => error instanceof RequestQueueError && error.kind === "cancelled",
+	);
+	assert.equal(calls, 1);
+});
+
+test("stale physical settlement after resetState does not corrupt new epoch concurrency slots or cache", async () => {
+	const { queue } = setup({ maxConcurrency: 1, maxAttempts: 1, cacheTtlMs: 60_000 });
+	const staleGate = deferred<string>();
+	let calls = 0;
+
+	const stalePromise = queue.run("k1", () => {
+		calls++;
+		return {
+			result: staleGate.promise,
+			settled: staleGate.promise.then(() => undefined, () => undefined),
+		};
+	});
+	await tick();
+	assert.equal(calls, 1);
+
+	queue.resetState();
+	let staleRejected = false;
+	stalePromise.catch((error: unknown) => {
+		if (error instanceof RequestQueueError && error.kind === "cancelled") {
+			staleRejected = true;
+		}
+	});
+	await tick();
+	assert.equal(staleRejected, true);
+
+	const gate2 = deferred<string>();
+	const gate3 = deferred<string>();
+	const p2 = queue.run("k2", () => {
+		calls++;
+		return { result: gate2.promise, settled: gate2.promise.then(() => undefined, () => undefined) };
+	});
+	await tick();
+	assert.equal(calls, 2);
+
+	// Settle the stale request from the previous epoch; it must NOT free p2's slot or populate cache.
+	staleGate.resolve("stale-value");
+	await tick();
+
+	const p3 = queue.run("k3", () => {
+		calls++;
+		return { result: gate3.promise, settled: gate3.promise.then(() => undefined, () => undefined) };
+	});
+	await tick();
+	// With maxConcurrency=1 and p2 still pending, p3 MUST NOT have started yet!
+	assert.equal(calls, 2);
+
+	gate2.resolve("v2");
+	gate3.resolve("v3");
+	assert.equal(await p2, "v2");
+	assert.equal(await p3, "v3");
+	assert.equal(calls, 3);
+});

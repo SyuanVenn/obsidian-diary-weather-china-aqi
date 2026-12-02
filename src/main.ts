@@ -1,12 +1,13 @@
 import { Notice, Plugin, TFile, normalizePath } from "obsidian";
-import type { TAbstractFile } from "obsidian";
+import type { App, TAbstractFile } from "obsidian";
+import { clearRequestQueueCache } from "./api/requestQueue";
 import {
 	autoUpdateWeatherNote,
 	fillNote,
 	isFieldBlank,
 	toErrorMessage,
 } from "./core/noteProcessor";
-import type { FillStatus } from "./core/noteProcessor";
+import type { AutoUpdateResult, FillStatus } from "./core/noteProcessor";
 import {
 	cityIdentityKey,
 	cityLocationFromRecord,
@@ -26,6 +27,7 @@ import { DEFAULT_SETTINGS, DiaryWeatherSettingTab } from "./settings";
 import type { PluginSettings } from "./settings";
 import {
 	adoptLegacyFields,
+	migrateNoteProvenance,
 	previewLegacyAdoption,
 	previewProvenanceRemoval,
 	previewProvenanceRollback,
@@ -36,6 +38,7 @@ import type {
 	AdoptionPreview,
 	AdoptionResult,
 	AdoptionSelection,
+	NoteMigrationResult,
 	ProvenanceActionDeps,
 	ProvenanceActionResult,
 	RollbackPreview,
@@ -46,6 +49,13 @@ import {
 	planSettingsMigration,
 } from "./core/settingsMigration";
 import { canonicalProvenanceJson } from "./core/provenance";
+import {
+	TaskLifecycleManager,
+	TaskToken,
+	currentEpochNowMs,
+	isCancelledError,
+} from "./core/taskLifecycle";
+import type { TaskKind } from "./core/taskLifecycle";
 import type { CityLocation } from "./types";
 
 const BATCH_DELAY_MS = 500;
@@ -54,8 +64,17 @@ const AUTO_FILL_MAX_DELAY_MS = 5000;
 const METADATA_WAIT_TIMEOUT_MS = 3000;
 const METADATA_POLL_MS = 200;
 
-function sleep(ms: number): Promise<void> {
-	return new Promise((resolve) => window.setTimeout(resolve, ms));
+export interface BatchResult {
+	status: "completed" | "cancelled" | "aborted";
+	total: number;
+	success: number;
+	partial: number;
+	failed: number;
+	conflict: number;
+	skipped: number;
+	unchanged: number;
+	cancelled: number;
+	notStarted: number;
 }
 
 function isPathInFolder(path: string, folder: string): boolean {
@@ -392,10 +411,12 @@ function mergeCityMigrationInto(
 export default class DiaryWeatherPlugin extends Plugin {
 	settings!: PluginSettings;
 
-	/** 记录正在处理的文件对象，重命名不会释放文件锁。 */
-	private readonly processing = new Set<TFile>();
+	/** 统一任务生命周期与基于 TFile 对象身份的文件锁（旧世代 finally 绝不解锁新世代）。 */
+	private readonly lifecycle = new TaskLifecycleManager();
+	private readonly openModals = new Set<ProvenancePreviewModal>();
+	private readonly previewGenerations = new WeakMap<object, number>();
+	private createEventRef: ReturnType<App["vault"]["on"]> | null = null;
 	private settingsWrites: Promise<void> = Promise.resolve();
-	private readonly autoFillTimers = new Set<number>();
 	private batchRunning = false;
 	private settingsIssues: SettingsValidationIssue[] = [];
 	private settingsVersion = 1;
@@ -420,7 +441,13 @@ export default class DiaryWeatherPlugin extends Plugin {
 	private pendingRollbackCount = 0;
 
 	async onload(): Promise<void> {
+		this.cleanupLifecycle();
+		const loadGen = this.lifecycle.startGeneration();
+
 		await this.loadSettings();
+		if (!this.lifecycle.isGenerationCurrent(loadGen)) {
+			return;
+		}
 
 		this.addSettingTab(new DiaryWeatherSettingTab(this.app, this));
 
@@ -440,6 +467,12 @@ export default class DiaryWeatherPlugin extends Plugin {
 			id: "fill-diary-folder",
 			name: "批量补全日记文件夹缺失的天气与 AQI",
 			callback: () => void this.runBatch(),
+		});
+
+		this.addCommand({
+			id: "cancel-running-tasks",
+			name: "取消正在进行的天气与 AQI 任务",
+			checkCallback: (checking: boolean) => this.handleCancelCommand(checking),
 		});
 
 		// P4.2 最小可操作触发：只处理当前笔记、只评估一次、复用文件对象锁。
@@ -471,15 +504,14 @@ export default class DiaryWeatherPlugin extends Plugin {
 				this.handleProvenanceCommand(checking, "remove"),
 		});
 
-		this.registerEvent(
-			this.app.vault.on("create", (file) => this.handleFileCreated(file)),
+		const createRef = this.app.vault.on("create", (file) =>
+			this.handleFileCreated(file),
 		);
+		this.createEventRef = createRef;
+		this.registerEvent(createRef);
 
 		this.register(() => {
-			for (const timer of this.autoFillTimers) {
-				window.clearTimeout(timer);
-			}
-			this.autoFillTimers.clear();
+			this.cleanupLifecycle();
 		});
 
 		if (this.settingsIssues.length > 0) {
@@ -487,6 +519,64 @@ export default class DiaryWeatherPlugin extends Plugin {
 				"配置有误，天气/AQI 写入已禁用。请在插件设置中修复后重试。",
 			);
 		}
+	}
+
+	onunload(): void {
+		this.cleanupLifecycle();
+	}
+
+	/** 严格先使 generation 失效，再清理任务/定时器/等待器/监听器/弹窗/请求缓存；完全幂等。 */
+	private cleanupLifecycle(): void {
+		this.lifecycle.invalidateAndUnload();
+		for (const modal of Array.from(this.openModals)) {
+			modal.close();
+		}
+		this.openModals.clear();
+
+		const ref = this.createEventRef;
+		this.createEventRef = null;
+		if (ref) {
+			const vault = this.app.vault as unknown as {
+				offref?: (eventRef: unknown) => void;
+			};
+			vault.offref?.(ref);
+		}
+		this.batchRunning = false;
+		clearRequestQueueCache();
+	}
+
+	cancelActiveTasks(reason = "user-cancelled"): number {
+		const count = this.lifecycle.cancelAll(reason);
+		for (const modal of Array.from(this.openModals)) {
+			modal.close();
+		}
+		this.openModals.clear();
+		if (count > 0 && this.lifecycle.isLoaded() && reason === "user-cancelled") {
+			new Notice(`已取消 ${count} 个进行中的天气与 AQI 任务。`);
+		}
+		return count;
+	}
+
+	getActiveTaskCount(): number {
+		return this.lifecycle.activeTaskCount();
+	}
+
+	getGeneration(): number {
+		return this.lifecycle.generation;
+	}
+
+	createTaskToken(kind: TaskKind = "fill", label?: string): TaskToken {
+		return this.lifecycle.createTask(kind, label);
+	}
+
+	private handleCancelCommand(checking: boolean): boolean {
+		if (this.lifecycle.activeTaskCount() === 0) {
+			return false;
+		}
+		if (!checking) {
+			this.cancelActiveTasks("user-cancelled");
+		}
+		return true;
 	}
 
 	getSettingsIssues(): SettingsValidationIssue[] {
@@ -526,67 +616,85 @@ export default class DiaryWeatherPlugin extends Plugin {
 	async runArchiveUpdate(
 		file: TFile,
 		quiet = false,
-	): Promise<"updated" | "unchanged" | "skipped" | "failed" | "conflict" | "busy"> {
-		if (this.processing.has(file)) {
-			if (!quiet) {
+		parentToken?: TaskToken,
+	): Promise<AutoUpdateResult["status"]> {
+		const token = parentToken
+			? parentToken.createChild("archive-update", file.path)
+			: this.lifecycle.createTask("archive-update", file.path);
+		if (token.isCancelled()) {
+			token.dispose();
+			return "cancelled";
+		}
+		if (!this.lifecycle.tryAcquireFileLock(file, token)) {
+			token.dispose();
+			if (!quiet && this.lifecycle.isGenerationCurrent(token.generation)) {
 				new Notice("该笔记正在处理中，请稍候。");
 			}
 			return "busy";
 		}
-		if (this.settingsIssues.length > 0) {
-			if (!quiet) {
-				new Notice("配置有误，天气/AQI 写入已禁用。请先在设置页修复。");
-			}
-			return "failed";
-		}
-
-		this.processing.add(file);
 		try {
+			if (this.settingsIssues.length > 0) {
+				if (!quiet && this.lifecycle.isGenerationCurrent(token.generation)) {
+					new Notice("配置有误，天气/AQI 写入已禁用。请先在设置页修复。");
+				}
+				return "failed";
+			}
+
 			const result = await autoUpdateWeatherNote(
 				{
 					app: this.app,
 					settings: this.settings,
-					cacheLocation: (name, location, version) =>
-						this.cacheLocation(name, location, version),
+					cacheLocation: (name, location, version, cacheToken) =>
+						this.cacheLocation(name, location, version, cacheToken ?? token),
 					getSettingsVersion: () => this.getSettingsVersion(),
+					token,
 				},
 				file,
 			);
 
-			if (quiet) {
-				for (const notice of result.notices) {
-					console.warn(`[Diary Weather] ${file.path}: ${notice}`);
-				}
-			} else {
-				for (const notice of result.notices) {
-					new Notice(notice);
-				}
-				if (result.status === "updated") {
-					new Notice(
-						`已更新归档天气：${result.updated.join("、")}`,
-					);
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				if (quiet) {
+					for (const notice of result.notices) {
+						console.warn(`[Diary Weather] ${file.path}: ${notice}`);
+					}
+				} else {
+					for (const notice of result.notices) {
+						new Notice(notice);
+					}
+					if (result.status === "updated") {
+						new Notice(
+							`已更新归档天气：${result.updated.join("、")}`,
+						);
+					}
 				}
 			}
 			return result.status;
 		} catch (error) {
-			if (quiet) {
-				console.error(
-					`[Diary Weather] ${file.path}: ${toErrorMessage(error)}`,
-				);
-			} else {
-				new Notice(`天气归档更新失败：${toErrorMessage(error)}`);
+			if (isCancelledError(error) || token.isCancelled()) {
+				return "cancelled";
+			}
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				if (quiet) {
+					console.error(
+						`[Diary Weather] ${file.path}: ${toErrorMessage(error)}`,
+					);
+				} else {
+					new Notice(`天气归档更新失败：${toErrorMessage(error)}`);
+				}
 			}
 			return "failed";
 		} finally {
-			this.processing.delete(file);
+			this.lifecycle.releaseFileLock(file, token);
+			token.dispose();
 		}
 	}
 
-	private actionDeps(): ProvenanceActionDeps {
+	private actionDeps(token?: TaskToken): ProvenanceActionDeps {
 		return {
 			app: this.app,
 			settings: this.settings,
 			getSettingsVersion: () => this.getSettingsVersion(),
+			...(token ? { token } : {}),
 		};
 	}
 
@@ -610,98 +718,175 @@ export default class DiaryWeatherPlugin extends Plugin {
 		return true;
 	}
 
+	private trackModal(modal: ProvenancePreviewModal): void {
+		this.openModals.add(modal);
+	}
+
 	/** 采用预览；取消时零写入。 */
 	async runAdoptionPreview(
 		file: TFile,
-	): Promise<"previewed" | "busy" | "failed" | "skipped" | "refused"> {
-		if (this.processing.has(file)) {
-			new Notice("该笔记正在处理中，请稍候。");
+		parentToken?: TaskToken,
+	): Promise<"previewed" | "busy" | "failed" | "skipped" | "refused" | "cancelled"> {
+		const token = parentToken
+			? parentToken.createChild("adopt-preview", file.path)
+			: this.lifecycle.createTask("adopt-preview", file.path);
+		if (token.isCancelled()) {
+			token.dispose();
+			return "cancelled";
+		}
+		if (!this.lifecycle.tryAcquireFileLock(file, token)) {
+			token.dispose();
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				new Notice("该笔记正在处理中，请稍候。");
+			}
 			return "busy";
 		}
-		this.processing.add(file);
+		let previewReady: AdoptionPreview | null = null;
 		try {
-			const result = await previewLegacyAdoption(this.actionDeps(), file);
+			const result = await previewLegacyAdoption(this.actionDeps(token), file);
+			if (result.status === "cancelled" || token.isCancelled()) {
+				return "cancelled";
+			}
 			if (result.status !== "ready") {
-				new Notice(`无法采用旧字段：${result.reason}`);
+				if (this.lifecycle.isGenerationCurrent(token.generation)) {
+					new Notice(`无法采用旧字段：${result.reason}`);
+				}
 				return result.status;
 			}
-			const preview = result.preview;
-			const lines = [
-				`日期：${preview.date}；地点：${preview.alias}（来自城市缓存，不触发地理编码）`,
-				"匹配方式：对同一日期/地点重新抓取，只有新渲染值与当前字段完全相等时才可标记 adopted-match。",
-				"旧字段的原始作者与原始来源未知；采用记录只证明本次匹配，不证明历史来源。",
-				...preview.fields.map(
-					(field) =>
-						`${field.fieldKey}：当前「${field.currentValue}」 / 新抓取「${field.renderedValue}」${
-							field.eligible
-								? "（可匹配）"
-								: `（跳过：${field.reason ?? "不匹配"}）`
-						}`,
-				),
-			];
-			new ProvenancePreviewModal(this.app, {
-				title: "采用旧字段来源",
-				lines,
-				choices: preview.fields.map((field) => ({
-					key: field.field,
-					label: field.fieldKey,
-					checked: field.eligible,
-					disabled: !field.eligible,
-					description: field.eligible
-						? "新抓取渲染值与当前值完全相等"
-						: field.reason,
-				})),
-				confirmLabel: "确认采用",
-				onConfirm: (selected) => {
-					const selection: AdoptionSelection = {
-						weather: selected.includes("weather"),
-						aqi: selected.includes("aqi"),
-					};
-					return this.confirmAdoption(file, preview, selection).then(
-						() => undefined,
-					);
-				},
-			}).open();
-			return "previewed";
+			previewReady = result.preview;
 		} catch (error) {
-			new Notice(`采用预览失败：${toErrorMessage(error)}`);
+			if (isCancelledError(error) || token.isCancelled()) {
+				return "cancelled";
+			}
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				new Notice(`采用预览失败：${toErrorMessage(error)}`);
+			}
 			return "failed";
 		} finally {
-			this.processing.delete(file);
+			this.lifecycle.releaseFileLock(file, token);
+			token.dispose();
 		}
+
+		if (!this.lifecycle.isGenerationCurrent(token.generation)) {
+			return "cancelled";
+		}
+		const preview = previewReady;
+		const modalToken = this.lifecycle.createTask("adopt-confirm", file.path);
+		if (modalToken.isCancelled()) {
+			modalToken.dispose();
+			return "cancelled";
+		}
+		this.previewGenerations.set(preview, modalToken.generation);
+
+		const lines = [
+			`日期：${preview.date}；地点：${preview.alias}（来自城市缓存，不触发地理编码）`,
+			"匹配方式：对同一日期/地点重新抓取，只有新渲染值与当前字段完全相等时才可标记 adopted-match。",
+			"旧字段的原始作者与原始来源未知；采用记录只证明本次匹配，不证明历史来源。",
+			...preview.fields.map(
+				(field) =>
+					`${field.fieldKey}：当前「${field.currentValue}」 / 新抓取「${field.renderedValue}」${
+						field.eligible
+							? "（可匹配）"
+							: `（跳过：${field.reason ?? "不匹配"}）`
+					}`,
+			),
+		];
+		const modal = new ProvenancePreviewModal(this.app, {
+			title: "采用旧字段来源",
+			lines,
+			choices: preview.fields.map((field) => ({
+				key: field.field,
+				label: field.fieldKey,
+				checked: field.eligible,
+				disabled: !field.eligible,
+				description: field.eligible
+					? "新抓取渲染值与当前值完全相等"
+					: field.reason,
+			})),
+			confirmLabel: "确认采用",
+			token: modalToken,
+			onConfirm: (selected) => {
+				if (modalToken.isCancelled()) {
+					return;
+				}
+				const selection: AdoptionSelection = {
+					weather: selected.includes("weather"),
+					aqi: selected.includes("aqi"),
+				};
+				return this.confirmAdoption(file, preview, selection, modalToken).then(
+					() => undefined,
+				);
+			},
+			onCancel: () => {
+				modalToken.cancel("user-cancelled");
+			},
+			onClose: () => {
+				this.openModals.delete(modal);
+				modalToken.dispose();
+			},
+		});
+		this.trackModal(modal);
+		modal.open();
+		return "previewed";
 	}
 
 	async confirmAdoption(
 		file: TFile,
 		preview: AdoptionPreview,
 		selection: AdoptionSelection,
+		modalToken?: TaskToken,
 	): Promise<AdoptionResult> {
-		if (this.processing.has(file)) {
-			new Notice("该笔记正在处理中，请稍候。");
+		const previewGen = this.previewGenerations.get(preview);
+		if (previewGen !== undefined && !this.lifecycle.isGenerationCurrent(previewGen)) {
+			modalToken?.cancel("generation-invalidated");
+			return { status: "cancelled", written: [], notices: [] };
+		}
+		const token = modalToken ?? this.lifecycle.createTask("adopt-confirm", file.path);
+		if (token.isCancelled()) {
+			token.dispose();
+			return { status: "cancelled", written: [], notices: [] };
+		}
+		if (!this.lifecycle.tryAcquireFileLock(file, token)) {
+			if (!modalToken) {
+				token.dispose();
+			}
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				new Notice("该笔记正在处理中，请稍候。");
+			}
 			return { status: "failed", written: [], notices: ["笔记正忙"] };
 		}
-		this.processing.add(file);
 		try {
 			const result = await adoptLegacyFields(
-				this.actionDeps(),
+				this.actionDeps(token),
 				file,
 				preview,
 				selection,
 			);
-			for (const notice of result.notices) {
-				new Notice(notice);
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				for (const notice of result.notices) {
+					new Notice(notice);
+				}
 			}
 			return result;
+		} catch (error) {
+			if (isCancelledError(error) || token.isCancelled()) {
+				return { status: "cancelled", written: [], notices: [] };
+			}
+			throw error;
 		} finally {
-			this.processing.delete(file);
+			this.lifecycle.releaseFileLock(file, token);
+			token.dispose();
 		}
 	}
 
 	/** 回滚预览；普通强制刷新没有历史值，因此只对存在一层 previous 的记录可用。 */
 	async runRollbackPreview(
 		file: TFile,
-	): Promise<"previewed" | "busy" | "failed" | "skipped" | "refused"> {
-		if (this.processing.has(file)) {
+	): Promise<"previewed" | "busy" | "failed" | "skipped" | "refused" | "cancelled"> {
+		if (!this.lifecycle.isLoaded()) {
+			return "cancelled";
+		}
+		if (this.lifecycle.hasFileLock(file)) {
 			new Notice("该笔记正在处理中，请稍候。");
 			return "busy";
 		}
@@ -711,7 +896,14 @@ export default class DiaryWeatherPlugin extends Plugin {
 			return result.status;
 		}
 		const preview = result.preview;
-		new ProvenancePreviewModal(this.app, {
+		const modalToken = this.lifecycle.createTask("rollback-confirm", file.path);
+		if (modalToken.isCancelled()) {
+			modalToken.dispose();
+			return "cancelled";
+		}
+		this.previewGenerations.set(preview, modalToken.generation);
+
+		const modal = new ProvenancePreviewModal(this.app, {
 			title: "回滚来源记录",
 			lines: [
 				"仅当当前字段值仍精确等于新记录、来源命名空间未被改写且存在一层 previous 时才允许回滚。",
@@ -727,12 +919,31 @@ export default class DiaryWeatherPlugin extends Plugin {
 				checked: true,
 			})),
 			confirmLabel: "确认回滚",
-			onConfirm: (selected) =>
-				this.confirmRollback(file, preview, {
-					weather: selected.includes("weather"),
-					aqi: selected.includes("aqi"),
-				}).then(() => undefined),
-		}).open();
+			token: modalToken,
+			onConfirm: (selected) => {
+				if (modalToken.isCancelled()) {
+					return;
+				}
+				return this.confirmRollback(
+					file,
+					preview,
+					{
+						weather: selected.includes("weather"),
+						aqi: selected.includes("aqi"),
+					},
+					modalToken,
+				).then(() => undefined);
+			},
+			onCancel: () => {
+				modalToken.cancel("user-cancelled");
+			},
+			onClose: () => {
+				this.openModals.delete(modal);
+				modalToken.dispose();
+			},
+		});
+		this.trackModal(modal);
+		modal.open();
 		return "previewed";
 	}
 
@@ -740,33 +951,59 @@ export default class DiaryWeatherPlugin extends Plugin {
 		file: TFile,
 		preview: RollbackPreview,
 		selection: { weather?: boolean; aqi?: boolean },
+		modalToken?: TaskToken,
 	): Promise<ProvenanceActionResult> {
-		if (this.processing.has(file)) {
-			new Notice("该笔记正在处理中，请稍候。");
+		const previewGen = this.previewGenerations.get(preview);
+		if (previewGen !== undefined && !this.lifecycle.isGenerationCurrent(previewGen)) {
+			modalToken?.cancel("generation-invalidated");
+			return { status: "cancelled", written: [], notices: [] };
+		}
+		const token = modalToken ?? this.lifecycle.createTask("rollback-confirm", file.path);
+		if (token.isCancelled()) {
+			token.dispose();
+			return { status: "cancelled", written: [], notices: [] };
+		}
+		if (!this.lifecycle.tryAcquireFileLock(file, token)) {
+			if (!modalToken) {
+				token.dispose();
+			}
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				new Notice("该笔记正在处理中，请稍候。");
+			}
 			return { status: "failed", written: [], notices: ["笔记正忙"] };
 		}
-		this.processing.add(file);
 		try {
 			const result = await rollbackProvenanceFields(
-				this.actionDeps(),
+				this.actionDeps(token),
 				file,
 				preview,
 				selection,
 			);
-			for (const notice of result.notices) {
-				new Notice(notice);
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				for (const notice of result.notices) {
+					new Notice(notice);
+				}
 			}
 			return result;
+		} catch (error) {
+			if (isCancelledError(error) || token.isCancelled()) {
+				return { status: "cancelled", written: [], notices: [] };
+			}
+			throw error;
 		} finally {
-			this.processing.delete(file);
+			this.lifecycle.releaseFileLock(file, token);
+			token.dispose();
 		}
 	}
 
 	/** 移除来源记录预览：不改动天气/AQI 值，也不删除其它字段记录或未知键。 */
 	async runRemovalPreview(
 		file: TFile,
-	): Promise<"previewed" | "busy" | "failed" | "skipped" | "refused"> {
-		if (this.processing.has(file)) {
+	): Promise<"previewed" | "busy" | "failed" | "skipped" | "refused" | "cancelled"> {
+		if (!this.lifecycle.isLoaded()) {
+			return "cancelled";
+		}
+		if (this.lifecycle.hasFileLock(file)) {
 			new Notice("该笔记正在处理中，请稍候。");
 			return "busy";
 		}
@@ -775,7 +1012,14 @@ export default class DiaryWeatherPlugin extends Plugin {
 			new Notice(`无法移除来源记录：${result.reason}`);
 			return result.status;
 		}
-		new ProvenancePreviewModal(this.app, {
+		const modalToken = this.lifecycle.createTask("remove-confirm", file.path);
+		if (modalToken.isCancelled()) {
+			modalToken.dispose();
+			return "cancelled";
+		}
+		this.previewGenerations.set(result.preview, modalToken.generation);
+
+		const modal = new ProvenancePreviewModal(this.app, {
 			title: "移除来源记录",
 			lines: [
 				"只移除当前值仍与记录一致的字段来源；天气/AQI 值本身保持不变。",
@@ -790,12 +1034,31 @@ export default class DiaryWeatherPlugin extends Plugin {
 				checked: true,
 			})),
 			confirmLabel: "确认移除",
-			onConfirm: (selected) =>
-				this.confirmRemoval(file, result.preview, {
-					weather: selected.includes("weather"),
-					aqi: selected.includes("aqi"),
-				}).then(() => undefined),
-		}).open();
+			token: modalToken,
+			onConfirm: (selected) => {
+				if (modalToken.isCancelled()) {
+					return;
+				}
+				return this.confirmRemoval(
+					file,
+					result.preview,
+					{
+						weather: selected.includes("weather"),
+						aqi: selected.includes("aqi"),
+					},
+					modalToken,
+				).then(() => undefined);
+			},
+			onCancel: () => {
+				modalToken.cancel("user-cancelled");
+			},
+			onClose: () => {
+				this.openModals.delete(modal);
+				modalToken.dispose();
+			},
+		});
+		this.trackModal(modal);
+		modal.open();
 		return "previewed";
 	}
 
@@ -808,29 +1071,79 @@ export default class DiaryWeatherPlugin extends Plugin {
 			namespaceCanonical: string;
 		},
 		selection: { weather?: boolean; aqi?: boolean },
+		modalToken?: TaskToken,
 	): Promise<ProvenanceActionResult> {
-		if (this.processing.has(file)) {
-			new Notice("该笔记正在处理中，请稍候。");
+		const previewGen = this.previewGenerations.get(preview);
+		if (previewGen !== undefined && !this.lifecycle.isGenerationCurrent(previewGen)) {
+			modalToken?.cancel("generation-invalidated");
+			return { status: "cancelled", written: [], notices: [] };
+		}
+		const token = modalToken ?? this.lifecycle.createTask("remove-confirm", file.path);
+		if (token.isCancelled()) {
+			token.dispose();
+			return { status: "cancelled", written: [], notices: [] };
+		}
+		if (!this.lifecycle.tryAcquireFileLock(file, token)) {
+			if (!modalToken) {
+				token.dispose();
+			}
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				new Notice("该笔记正在处理中，请稍候。");
+			}
 			return { status: "failed", written: [], notices: ["笔记正忙"] };
 		}
-		this.processing.add(file);
 		try {
 			const result = await removeProvenanceFields(
-				this.actionDeps(),
+				this.actionDeps(token),
 				file,
 				preview,
 				selection,
 			);
-			for (const notice of result.notices) {
-				new Notice(notice);
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				for (const notice of result.notices) {
+					new Notice(notice);
+				}
 			}
 			return result;
+		} catch (error) {
+			if (isCancelledError(error) || token.isCancelled()) {
+				return { status: "cancelled", written: [], notices: [] };
+			}
+			throw error;
 		} finally {
-			this.processing.delete(file);
+			this.lifecycle.releaseFileLock(file, token);
+			token.dispose();
+		}
+	}
+
+	/** 显式单文件来源命名空间迁移（共用统一生命周期与文件锁）。 */
+	async runMigrateProvenance(
+		file: TFile,
+		parentToken?: TaskToken,
+	): Promise<NoteMigrationResult | { status: "busy" }> {
+		const token = parentToken
+			? parentToken.createChild("migrate", file.path)
+			: this.lifecycle.createTask("migrate", file.path);
+		if (token.isCancelled()) {
+			token.dispose();
+			return { status: "cancelled", reason: "任务已取消" };
+		}
+		if (!this.lifecycle.tryAcquireFileLock(file, token)) {
+			token.dispose();
+			return { status: "busy" };
+		}
+		try {
+			return await migrateNoteProvenance(this.actionDeps(token), file);
+		} finally {
+			this.lifecycle.releaseFileLock(file, token);
+			token.dispose();
 		}
 	}
 
 	private handleFileCreated(file: TAbstractFile): void {
+		if (!this.lifecycle.isLoaded()) {
+			return;
+		}
 		if (this.settingsIssues.length > 0) {
 			return;
 		}
@@ -851,43 +1164,70 @@ export default class DiaryWeatherPlugin extends Plugin {
 			Math.max(AUTO_FILL_MIN_DELAY_MS, this.settings.autoFillDelayMs),
 		);
 
-		const timer = window.setTimeout(() => {
-			this.autoFillTimers.delete(timer);
-			void this.autoFillCreatedFile(file);
-		}, delay);
-		this.autoFillTimers.add(timer);
+		const token = this.lifecycle.createTask("auto-fill", file.path);
+		if (token.isCancelled()) {
+			token.dispose();
+			return;
+		}
+		void this.autoFillCreatedFile(file, delay, token);
 	}
 
-	private async autoFillCreatedFile(file: TFile): Promise<void> {
-		// 延迟期间设置可能被改动，触发时再确认一次。
-		if (this.settingsIssues.length > 0 || !this.settings.autoFillOnCreate) {
-			return;
-		}
-		const folder = this.getDiaryFolderPath();
-		if (!folder || !isPathInFolder(file.path, folder)) {
-			return;
-		}
-		if (!(this.app.vault.getAbstractFileByPath(file.path) instanceof TFile)) {
-			return;
-		}
-		// 新文件的元数据可能还没进缓存，贸然填充会读不到笔记里的地点。
-		if (!(await this.waitForMetadataCache(file))) {
-			console.warn(
-				`[Diary Weather] ${file.path}: 元数据缓存未就绪，跳过自动填充`,
-			);
-			return;
-		}
+	private async autoFillCreatedFile(
+		file: TFile,
+		delay: number,
+		token: TaskToken,
+	): Promise<void> {
+		try {
+			await token.sleep(delay);
+			token.throwIfCancelled();
 
-		await this.runFill(file, false);
+			// 延迟期间设置可能被改动，触发时再确认一次。
+			if (this.settingsIssues.length > 0 || !this.settings.autoFillOnCreate) {
+				return;
+			}
+			const folder = this.getDiaryFolderPath();
+			if (!folder || !isPathInFolder(file.path, folder)) {
+				return;
+			}
+			if (!(this.app.vault.getAbstractFileByPath(file.path) instanceof TFile)) {
+				return;
+			}
+			// 新文件的元数据可能还没进缓存，贸然填充会读不到笔记里的地点。
+			if (!(await this.waitForMetadataCache(file, token))) {
+				if (!token.isCancelled() && this.lifecycle.isGenerationCurrent(token.generation)) {
+					console.warn(
+						`[Diary Weather] ${file.path}: 元数据缓存未就绪，跳过自动填充`,
+					);
+				}
+				return;
+			}
+			token.throwIfCancelled();
+
+			await this.runFill(file, false, true, token);
+		} catch (error) {
+			if (!isCancelledError(error) && !token.isCancelled()) {
+				console.error(
+					`[Diary Weather] ${file.path}: ${toErrorMessage(error)}`,
+				);
+			}
+		} finally {
+			token.dispose();
+		}
 	}
 
-	private async waitForMetadataCache(file: TFile): Promise<boolean> {
-		const deadline = Date.now() + METADATA_WAIT_TIMEOUT_MS;
-		while (Date.now() < deadline) {
+	private async waitForMetadataCache(
+		file: TFile,
+		token: TaskToken,
+	): Promise<boolean> {
+		const deadline = currentEpochNowMs() + METADATA_WAIT_TIMEOUT_MS;
+		while (!token.isCancelled() && currentEpochNowMs() < deadline) {
 			if (this.app.metadataCache.getFileCache(file)) {
 				return true;
 			}
-			await sleep(METADATA_POLL_MS);
+			await token.sleep(METADATA_POLL_MS);
+		}
+		if (token.isCancelled()) {
+			return false;
 		}
 		return this.app.metadataCache.getFileCache(file) !== null;
 	}
@@ -896,70 +1236,103 @@ export default class DiaryWeatherPlugin extends Plugin {
 		file: TFile,
 		force: boolean,
 		quiet = false,
+		parentToken?: TaskToken,
 	): Promise<FillStatus> {
-		if (this.processing.has(file)) {
-			if (!quiet) {
+		const token = parentToken
+			? parentToken.createChild(force ? "force-fill" : "fill", file.path)
+			: this.lifecycle.createTask(force ? "force-fill" : "fill", file.path);
+		if (token.isCancelled()) {
+			token.dispose();
+			return "cancelled";
+		}
+		if (!this.lifecycle.tryAcquireFileLock(file, token)) {
+			token.dispose();
+			if (!quiet && this.lifecycle.isGenerationCurrent(token.generation)) {
 				new Notice("该笔记正在处理中，请稍候。");
 			}
 			return "busy";
 		}
-		if (this.settingsIssues.length > 0) {
-			if (!quiet) {
-				new Notice("配置有误，天气/AQI 写入已禁用。请先在设置页修复。");
-			}
-			return "failed";
-		}
-
-		this.processing.add(file);
 		try {
+			if (this.settingsIssues.length > 0) {
+				if (!quiet && this.lifecycle.isGenerationCurrent(token.generation)) {
+					new Notice("配置有误，天气/AQI 写入已禁用。请先在设置页修复。");
+				}
+				return "failed";
+			}
+
 			const result = await fillNote(
 				{
 					app: this.app,
 					settings: this.settings,
-					cacheLocation: (name, location, version) => this.cacheLocation(name, location, version),
+					cacheLocation: (name, location, version, cacheToken) =>
+						this.cacheLocation(name, location, version, cacheToken ?? token),
 					getSettingsVersion: () => this.getSettingsVersion(),
+					token,
 				},
 				file,
 				force,
 			);
 
-			if (quiet) {
-				for (const notice of result.notices) {
-					console.warn(`[Diary Weather] ${file.path}: ${notice}`);
-				}
-			} else {
-				for (const notice of result.notices) {
-					new Notice(notice);
-				}
-				if (result.updated.length > 0) {
-					new Notice(`已写入：${result.updated.join("、")}`);
-				} else if (
-					result.status === "unchanged" &&
-					result.notices.length === 0
-				) {
-					new Notice("天气与 AQI 已有内容，无需更新。");
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				if (quiet) {
+					for (const notice of result.notices) {
+						console.warn(`[Diary Weather] ${file.path}: ${notice}`);
+					}
+				} else {
+					for (const notice of result.notices) {
+						new Notice(notice);
+					}
+					if (result.updated.length > 0) {
+						new Notice(`已写入：${result.updated.join("、")}`);
+					} else if (
+						result.status === "unchanged" &&
+						result.notices.length === 0
+					) {
+						new Notice("天气与 AQI 已有内容，无需更新。");
+					}
 				}
 			}
 
 			return result.status;
 		} catch (error) {
-			if (quiet) {
-				console.error(
-					`[Diary Weather] ${file.path}: ${toErrorMessage(error)}`,
-				);
-			} else {
-				new Notice(`天气/AQI 填充失败：${toErrorMessage(error)}`);
+			if (isCancelledError(error) || token.isCancelled()) {
+				return "cancelled";
+			}
+			if (this.lifecycle.isGenerationCurrent(token.generation)) {
+				if (quiet) {
+					console.error(
+						`[Diary Weather] ${file.path}: ${toErrorMessage(error)}`,
+					);
+				} else {
+					new Notice(`天气/AQI 填充失败：${toErrorMessage(error)}`);
+				}
 			}
 			return "failed";
 		} finally {
-			this.processing.delete(file);
+			this.lifecycle.releaseFileLock(file, token);
+			token.dispose();
 		}
 	}
 
-	private async runBatch(): Promise<void> {
+	async runBatch(parentToken?: TaskToken): Promise<BatchResult> {
+		const emptyResult = (status: BatchResult["status"]): BatchResult => ({
+			status,
+			total: 0,
+			success: 0,
+			partial: 0,
+			failed: 0,
+			conflict: 0,
+			skipped: 0,
+			unchanged: 0,
+			cancelled: 0,
+			notStarted: 0,
+		});
+		if (!this.lifecycle.isLoaded()) {
+			return emptyResult("cancelled");
+		}
 		if (this.settingsIssues.length > 0) {
 			new Notice("配置有误，批量补全已取消。请先在设置页修复。");
-			return;
+			return emptyResult("aborted");
 		}
 		const issues = validateSettings(this.settings);
 		if (issues.length > 0) {
@@ -969,23 +1342,35 @@ export default class DiaryWeatherPlugin extends Plugin {
 					.map((issue) => `${issue.field}：${issue.message}`)
 					.join("；")}`,
 			);
-			return;
+			return emptyResult("aborted");
 		}
 
 		const folder = this.getDiaryFolderPath();
 		if (!folder) {
 			new Notice("请先在插件设置中填写日记文件夹。");
-			return;
+			return emptyResult("aborted");
 		}
 		if (this.batchRunning) {
 			new Notice("批量补全正在进行中，请稍候。");
-			return;
+			return emptyResult("aborted");
 		}
 
 		const files = this.collectBatchFiles(folder);
 		if (files.length === 0) {
 			new Notice("日记文件夹里没有需要补全的笔记。");
-			return;
+			return emptyResult("completed");
+		}
+
+		const batchToken = parentToken
+			? parentToken.createChild("batch", folder)
+			: this.lifecycle.createTask("batch", folder);
+		if (batchToken.isCancelled()) {
+			batchToken.dispose();
+			return {
+				...emptyResult("cancelled"),
+				total: files.length,
+				notStarted: files.length,
+			};
 		}
 
 		this.batchRunning = true;
@@ -997,13 +1382,20 @@ export default class DiaryWeatherPlugin extends Plugin {
 		let skipped = 0;
 		let unchanged = 0;
 		let cancelled = 0;
+		let attempted = 0;
+		let wasCancelled = false;
 
 		try {
 			for (let i = 0; i < files.length; i++) {
+				if (batchToken.isCancelled()) {
+					wasCancelled = true;
+					break;
+				}
 				const file = files[i];
 				progress.setMessage(`正在补全：${i + 1}/${files.length}…`);
+				attempted++;
 
-				const status = await this.runFill(file, false, true);
+				const status = await this.runFill(file, false, true, batchToken);
 				if (status === "success") {
 					success++;
 				} else if (status === "partial") {
@@ -1022,19 +1414,59 @@ export default class DiaryWeatherPlugin extends Plugin {
 					skipped++;
 				}
 
+				if (batchToken.isCancelled()) {
+					wasCancelled = true;
+					break;
+				}
+
 				if (i < files.length - 1) {
-					await sleep(BATCH_DELAY_MS);
+					try {
+						await batchToken.sleep(BATCH_DELAY_MS);
+					} catch (error) {
+						if (isCancelledError(error) || batchToken.isCancelled()) {
+							wasCancelled = true;
+							break;
+						}
+						throw error;
+					}
 				}
 			}
 		} finally {
 			this.batchRunning = false;
 			progress.hide();
+			batchToken.dispose();
 		}
 
-		new Notice(
-			`批量补全完成：成功 ${success} 篇，部分 ${partial} 篇，失败 ${failed} 篇，冲突 ${conflict} 篇，跳过 ${skipped} 篇，取消 ${cancelled} 篇，无需更新 ${unchanged} 篇。`,
-			8000,
-		);
+		const notStarted = files.length - attempted;
+		const finalStatus: BatchResult["status"] =
+			wasCancelled || cancelled > 0 || notStarted > 0 ? "cancelled" : "completed";
+
+		if (this.lifecycle.isGenerationCurrent(batchToken.generation)) {
+			if (finalStatus === "cancelled") {
+				new Notice(
+					`批量补全已取消：成功 ${success} 篇，部分 ${partial} 篇，失败 ${failed} 篇，冲突 ${conflict} 篇，跳过 ${skipped} 篇，取消 ${cancelled} 篇，未开始 ${notStarted} 篇，无需更新 ${unchanged} 篇。`,
+					8000,
+				);
+			} else {
+				new Notice(
+					`批量补全完成：成功 ${success} 篇，部分 ${partial} 篇，失败 ${failed} 篇，冲突 ${conflict} 篇，跳过 ${skipped} 篇，取消 ${cancelled} 篇，无需更新 ${unchanged} 篇。`,
+					8000,
+				);
+			}
+		}
+
+		return {
+			status: finalStatus,
+			total: files.length,
+			success,
+			partial,
+			failed,
+			conflict,
+			skipped,
+			unchanged,
+			cancelled,
+			notStarted,
+		};
 	}
 
 	private collectBatchFiles(folder: string): TFile[] {
@@ -1790,7 +2222,11 @@ export default class DiaryWeatherPlugin extends Plugin {
 		name: string,
 		location: CityLocation,
 		version: number,
+		token?: TaskToken,
 	): Promise<CityLocation | null> {
+		if (token?.isCancelled() || !this.lifecycle.isLoaded()) {
+			return Promise.resolve(null);
+		}
 		// 自动缓存同样在同步入口冻结传入地点，避免排队期间被调用方改写。
 		const frozenLocation = cloneSettingValue(location);
 		const baseline = projectPendingIntents(
@@ -1803,9 +2239,11 @@ export default class DiaryWeatherPlugin extends Plugin {
 			epochAtCall = this.barrierEpochIssued;
 		}
 		const liveAtCall = copySettings(this.settings);
-		return this.enqueueSettingsWrite(async () => {
-			// 纯过期自动缓存：版本失效或已被后成功的屏障取代时可以静默跳过。
+		const queued = this.enqueueSettingsWrite(async () => {
+			// 纯过期自动缓存：任务取消、插件已卸载、版本失效或被后成功屏障取代时静默跳过。
 			if (
+				token?.isCancelled() ||
+				!this.lifecycle.isLoaded() ||
 				version !== this.settingsVersion ||
 				epochAtCall < this.committedBarrierEpoch
 			) {
@@ -1855,6 +2293,40 @@ export default class DiaryWeatherPlugin extends Plugin {
 			]);
 			this.pendingMigrationConflicts = [];
 			return version === this.settingsVersion ? frozenLocation : null;
+		});
+		if (!token) {
+			return queued;
+		}
+		if (token.isCancelled()) {
+			return Promise.resolve(null);
+		}
+		return new Promise<CityLocation | null>((resolve, reject) => {
+			let settled = false;
+			const unsubscribe = token.onCancel(() => {
+				if (settled) {
+					return;
+				}
+				settled = true;
+				resolve(null);
+			});
+			queued.then(
+				(value) => {
+					if (settled) {
+						return;
+					}
+					settled = true;
+					unsubscribe();
+					resolve(value);
+				},
+				(error: unknown) => {
+					if (settled) {
+						return;
+					}
+					settled = true;
+					unsubscribe();
+					reject(error);
+				},
+			);
 		});
 	}
 }

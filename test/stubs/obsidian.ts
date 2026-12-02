@@ -73,6 +73,8 @@ export class Plugin {
 	manifest: unknown;
 	/** 测试用：记录已注册命令，便于验证新入口实际接线。 */
 	commands: Array<Record<string, unknown>> = [];
+	private readonly _events: Array<{ off?: () => void }> = [];
+	private readonly _cleanups: Array<() => void> = [];
 
 	constructor(app?: unknown, manifest?: unknown) {
 		this.app = app;
@@ -83,8 +85,26 @@ export class Plugin {
 	addCommand(command: Record<string, unknown>): void {
 		this.commands.push(command);
 	}
-	registerEvent(): void {}
-	register(): void {}
+	registerEvent(eventRef: unknown): void {
+		if (eventRef && typeof eventRef === "object") {
+			this._events.push(eventRef as { off?: () => void });
+		}
+	}
+	register(cb: () => void): void {
+		this._cleanups.push(cb);
+	}
+
+	onunload(): void {}
+
+	unload(): void {
+		this.onunload();
+		for (const cb of this._cleanups.splice(0)) {
+			cb();
+		}
+		for (const ref of this._events.splice(0)) {
+			ref.off?.();
+		}
+	}
 
 	async loadData(): Promise<unknown> {
 		return null;
@@ -136,13 +156,24 @@ export class Setting {
 export class Modal {
 	app: unknown;
 	contentEl: HTMLElement | null = null;
+	private _opened = false;
 
 	constructor(app?: unknown) {
 		this.app = app;
 	}
 
-	open(): void {}
-	close(): void {}
+	open(): void {
+		this._opened = true;
+		this.onOpen();
+	}
+	onOpen(): void {}
+	onClose(): void {}
+	close(): void {
+		if (this._opened) {
+			this._opened = false;
+			this.onClose();
+		}
+	}
 }
 
 export class AbstractInputSuggest<T> {

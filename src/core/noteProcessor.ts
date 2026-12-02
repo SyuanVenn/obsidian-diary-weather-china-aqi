@@ -52,6 +52,11 @@ import {
 import type { HashText, ProvenanceRead } from "./provenance";
 import { sha256Hex } from "./provenanceHash";
 import {
+	TaskCancelledError,
+	isCancelledError,
+} from "./taskLifecycle";
+import type { TaskToken } from "./taskLifecycle";
+import {
 	assertValidSettings,
 	isForbiddenObjectKey,
 } from "./settingsValidation";
@@ -64,8 +69,11 @@ export interface FillDeps {
 		name: string,
 		location: CityLocation,
 		configVersion: number,
+		token?: TaskToken,
 	) => Promise<CityLocation | null>;
 	getSettingsVersion: () => number;
+	/** 可选的任务取消与世代令牌；未传时保持既有直接调用行为。 */
+	token?: TaskToken;
 	/** 摘要实现；默认 WebCrypto 优先、纯 TypeScript 后备。 */
 	hash?: HashText;
 	/** 接受响应时的 UTC ISO 时钟；默认使用 window.moment。 */
@@ -236,8 +244,11 @@ export async function fillNote(
 	file: TFile,
 	force: boolean,
 ): Promise<FillResult> {
-	const { app, settings } = deps;
+	const { app, settings, token } = deps;
 	assertValidSettings(settings);
+	if (token?.isCancelled()) {
+		return cancelledResult(settings, []);
+	}
 	const hash = deps.hash ?? sha256Hex;
 	const now = deps.now ?? (() => window.moment().toISOString());
 
@@ -317,7 +328,11 @@ export async function fillNote(
 		deps,
 		locationName,
 		snapshot.configVersion,
+		token,
 	);
+	if (resolution.kind === "cancelled" || token?.isCancelled()) {
+		return cancelledResult(settings, []);
+	}
 	if (
 		resolution.kind === "conflict" ||
 		deps.getSettingsVersion() !== snapshot.configVersion
@@ -343,8 +358,14 @@ export async function fillNote(
 	let aqiMissing: string | null = null;
 
 	if (weatherFetch) {
+		if (token?.isCancelled()) {
+			return cancelledResult(settings, []);
+		}
 		try {
-			const weather = await fetchWeather(location, dateISO);
+			const weather = await fetchWeather(location, dateISO, { signal: token });
+			if (token?.isCancelled()) {
+				return cancelledResult(settings, []);
+			}
 			weatherData = weather;
 			weatherFetchedAt = now();
 			weatherText = renderTemplate(
@@ -352,14 +373,24 @@ export async function fillNote(
 				weatherTemplateValues(weather),
 			);
 		} catch (error) {
+			if (token?.isCancelled() || isCancelledError(error)) {
+				return cancelledResult(settings, []);
+			}
 			weatherFailure = toErrorMessage(error);
 			notices.push(`天气获取失败：${weatherFailure}`);
 		}
 	}
 
+	if (token?.isCancelled()) {
+		return cancelledResult(settings, []);
+	}
+
 	if (aqiFetch) {
 		try {
-			const airQuality = await fetchAirQuality(location, dateISO);
+			const airQuality = await fetchAirQuality(location, dateISO, { signal: token });
+			if (token?.isCancelled()) {
+				return cancelledResult(settings, []);
+			}
 			const aqi = computeDailyAqi(airQuality, dateISO);
 			if (aqi.value === null) {
 				aqiMissing = aqi.notes.join("；") || "没有可用的污染物数据";
@@ -377,9 +408,16 @@ export async function fillNote(
 				}
 			}
 		} catch (error) {
+			if (token?.isCancelled() || isCancelledError(error)) {
+				return cancelledResult(settings, []);
+			}
 			aqiFailure = toErrorMessage(error);
 			notices.push(`AQI 获取失败：${aqiFailure}`);
 		}
+	}
+
+	if (token?.isCancelled()) {
+		return cancelledResult(settings, []);
 	}
 
 	// 所有 await（哈希）都在进入 processFrontMatter 之前完成；回调内不得 await。
@@ -396,6 +434,9 @@ export async function fillNote(
 				record: resolution.record,
 				hash,
 			});
+		if (token?.isCancelled()) {
+			return cancelledResult(settings, []);
+		}
 		const localToday = localTodayISO(location);
 		if (weatherText !== null && weatherData !== null) {
 			weatherProvenance = await buildFieldProvenance({
@@ -412,6 +453,9 @@ export async function fillNote(
 				template: settings.weatherTemplate,
 				hash,
 			});
+			if (token?.isCancelled()) {
+				return cancelledResult(settings, []);
+			}
 		}
 		if (aqiText !== null && aqiResult !== null) {
 			aqiProvenance = await buildFieldProvenance({
@@ -431,6 +475,9 @@ export async function fillNote(
 				template: settings.aqiTemplate,
 				hash,
 			});
+			if (token?.isCancelled()) {
+				return cancelledResult(settings, []);
+			}
 		}
 	}
 
@@ -507,6 +554,10 @@ export async function fillNote(
 		);
 	}
 
+	if (token?.isCancelled()) {
+		return cancelledResult(settings, []);
+	}
+
 	// 预检查文件身份与配置版本，避免明显过期时进入 processFrontMatter。
 	if (!matchesSnapshotFile(app, snapshot)) {
 		return conflictResult(settings, notices, "笔记已被删除或重命名，未写入");
@@ -529,10 +580,14 @@ export async function fillNote(
 
 	let writtenWeatherRecord: FieldProvenance | undefined;
 	let writtenAqiRecord: FieldProvenance | undefined;
+	let committed = false;
 
 	try {
 		await app.fileManager.processFrontMatter(file, (fm) => {
-			// 回调可能排队。在同一事务内检查身份与来源，冲突时中止写回。
+			// 回调可能排队。进入事务后先检查取消与世代，再做身份与来源校验。
+			if (token?.isCancelled()) {
+				throw new TaskCancelledError("任务已取消，未写入");
+			}
 			if (!matchesSnapshotFile(app, snapshot)) {
 				throw new NoteWriteConflict("笔记已被删除或重命名，未写入");
 			}
@@ -641,8 +696,12 @@ export async function fillNote(
 			if (updated.length === 0) {
 				throw new NoteWriteConflict();
 			}
+			committed = true;
 		});
 	} catch (error) {
+		if ((error instanceof TaskCancelledError || isCancelledError(error)) && !committed && updated.length === 0) {
+			return cancelledResult(settings, []);
+		}
 		if (error instanceof NoteWriteConflict) {
 			if (error.message) {
 				return conflictResult(settings, notices, error.message);
@@ -836,6 +895,24 @@ function skippedResult(
 	);
 }
 
+/** 任务在提交前被取消：不写任何字段与来源，状态为 cancelled。 */
+function cancelledResult(
+	settings: PluginSettings,
+	notices: string[],
+	reason = "任务已取消",
+): FillResult {
+	return {
+		status: "cancelled",
+		updated: [],
+		fields: buildFields(settings, {
+			location: createFieldResult(settings.locationKey, "skipped", reason),
+			weather: createFieldResult(settings.weatherKey, "skipped", reason),
+			aqi: createFieldResult(settings.aqiKey, "skipped", reason),
+		}),
+		notices,
+	};
+}
+
 function conflictResult(
 	settings: PluginSettings,
 	notices: string[],
@@ -898,6 +975,7 @@ function parseDateValue(value: unknown): string | null {
 type CityResolution =
 	| { kind: "found"; location: CityLocation; record: CityRecord }
 	| { kind: "conflict" }
+	| { kind: "cancelled" }
 	| { kind: "skipped"; reason: string };
 
 /**
@@ -909,7 +987,11 @@ async function resolveCityLocation(
 	deps: FillDeps,
 	name: string,
 	configVersion: number,
+	token?: TaskToken,
 ): Promise<CityResolution> {
+	if (token?.isCancelled()) {
+		return { kind: "cancelled" };
+	}
 	if (isForbiddenObjectKey(name)) {
 		throw new Error(`地点名「${name}」不可用作缓存键`);
 	}
@@ -923,14 +1005,20 @@ async function resolveCityLocation(
 		};
 	}
 
+	if (token?.isCancelled()) {
+		return { kind: "cancelled" };
+	}
 	if (deps.getSettingsVersion() !== configVersion) {
 		return { kind: "conflict" };
 	}
 
 	let candidates: GeoCandidate[];
 	try {
-		candidates = await geocodeCity(name);
+		candidates = await geocodeCity(name, { signal: token });
 	} catch (error) {
+		if (token?.isCancelled() || isCancelledError(error)) {
+			return { kind: "cancelled" };
+		}
 		if (deps.getSettingsVersion() !== configVersion) {
 			return { kind: "conflict" };
 		}
@@ -944,6 +1032,9 @@ async function resolveCityLocation(
 			};
 		}
 		throw error;
+	}
+	if (token?.isCancelled()) {
+		return { kind: "cancelled" };
 	}
 	if (deps.getSettingsVersion() !== configVersion) {
 		return { kind: "conflict" };
@@ -969,7 +1060,13 @@ async function resolveCityLocation(
 		...(first.admin1 !== undefined ? { admin1: first.admin1 } : {}),
 		...(first.country !== undefined ? { country: first.country } : {}),
 	};
-	const cachedLocation = await deps.cacheLocation(name, location, configVersion);
+	if (token?.isCancelled()) {
+		return { kind: "cancelled" };
+	}
+	const cachedLocation = await deps.cacheLocation(name, location, configVersion, token);
+	if (token?.isCancelled()) {
+		return { kind: "cancelled" };
+	}
 	if (!cachedLocation) {
 		return { kind: "conflict" };
 	}
@@ -1014,7 +1111,8 @@ export interface AutoUpdateResult {
 		| "skipped"
 		| "failed"
 		| "conflict"
-		| "busy";
+		| "busy"
+		| "cancelled";
 	/** 实际写入的字段值属性。 */
 	updated: string[];
 	/** 来源命名空间是否实际写入（成功更新或仅记录 pending）。 */
@@ -1054,8 +1152,11 @@ export async function autoUpdateWeatherNote(
 	deps: FillDeps,
 	file: TFile,
 ): Promise<AutoUpdateResult> {
-	const { app, settings } = deps;
+	const { app, settings, token } = deps;
 	assertValidSettings(settings);
+	if (token?.isCancelled()) {
+		return autoResult("cancelled");
+	}
 	const hash = deps.hash ?? sha256Hex;
 	const now = deps.now ?? (() => window.moment().toISOString());
 
@@ -1188,6 +1289,9 @@ export async function autoUpdateWeatherNote(
 		cached.record.timezone,
 		hash,
 	);
+	if (token?.isCancelled()) {
+		return autoResult("cancelled");
+	}
 	if (
 		identity !== record.location.identity ||
 		cached.record.timezone !== record.location.timezone
@@ -1202,7 +1306,13 @@ export async function autoUpdateWeatherNote(
 	try {
 		templateSha256 = await hash(settings.weatherTemplate);
 	} catch {
+		if (token?.isCancelled()) {
+			return autoResult("cancelled");
+		}
 		return autoResult("failed", "摘要计算失败，未执行天气归档更新");
+	}
+	if (token?.isCancelled()) {
+		return autoResult("cancelled");
 	}
 	if (templateSha256 !== record.templateSha256) {
 		return autoResult("skipped", "天气模板已改变，不自动更新");
@@ -1250,14 +1360,24 @@ export async function autoUpdateWeatherNote(
 		}
 	};
 
+	if (token?.isCancelled()) {
+		return autoResult("cancelled");
+	}
+
 	let weather: WeatherFetchResult;
 	try {
-		weather = await fetchWeather(cached.location, dateISO);
+		weather = await fetchWeather(cached.location, dateISO, { signal: token });
 	} catch (error) {
+		if (token?.isCancelled() || isCancelledError(error)) {
+			return autoResult("cancelled");
+		}
 		if (!snapshotIsCurrent()) {
 			return autoResult("conflict", "笔记或设置在请求期间已变化，未写入");
 		}
 		return writePending(error);
+	}
+	if (token?.isCancelled()) {
+		return autoResult("cancelled");
 	}
 	if (weather.route !== "archive") {
 		return autoResult("skipped", "实际请求不是归档端点，未写入");
@@ -1285,12 +1405,19 @@ export async function autoUpdateWeatherNote(
 		template: settings.weatherTemplate,
 		hash,
 	});
+	if (token?.isCancelled()) {
+		return autoResult("cancelled");
+	}
 	newRecord.previous = stripForPrevious(record);
 
 	const updated: string[] = [];
 	let metadataUpdated = false;
+	let committed = false;
 	try {
 		await app.fileManager.processFrontMatter(file, (fm) => {
+			if (token?.isCancelled()) {
+				throw new TaskCancelledError("任务已取消，未写入");
+			}
 			verifySnapshot(fm);
 			const current = getFieldState(fm, settings.weatherKey);
 			if (!matchesOwnedValue(ownedRecord, current.raw)) {
@@ -1308,8 +1435,12 @@ export async function autoUpdateWeatherNote(
 			);
 			updated.push(settings.weatherKey);
 			metadataUpdated = true;
+			committed = true;
 		});
 	} catch (error) {
+		if ((error instanceof TaskCancelledError || isCancelledError(error)) && !committed && updated.length === 0 && !metadataUpdated) {
+			return autoResult("cancelled");
+		}
 		if (error instanceof NoteWriteConflict) {
 			return autoResult(
 				"conflict",
@@ -1331,11 +1462,18 @@ export async function autoUpdateWeatherNote(
 	};
 
 	async function writePending(error: unknown): Promise<AutoUpdateResult> {
+		if (token?.isCancelled()) {
+			return autoResult("cancelled");
+		}
 		const reasonKind = pendingReasonKind(error);
 		const attemptAt = now();
 		let metadataUpdated = false;
+		let pendingCommitted = false;
 		try {
 			await app.fileManager.processFrontMatter(file, (fm) => {
+				if (token?.isCancelled()) {
+					throw new TaskCancelledError("任务已取消，未写入");
+				}
 				verifySnapshot(fm);
 				const current = getFieldState(fm, settings.weatherKey);
 				if (!matchesOwnedValue(ownedRecord, current.raw)) {
@@ -1358,8 +1496,12 @@ export async function autoUpdateWeatherNote(
 					}),
 				);
 				metadataUpdated = true;
+				pendingCommitted = true;
 			});
 		} catch (pendingError) {
+			if ((pendingError instanceof TaskCancelledError || isCancelledError(pendingError)) && !pendingCommitted && !metadataUpdated) {
+				return autoResult("cancelled");
+			}
 			if (pendingError instanceof NoteWriteConflict) {
 				return autoResult(
 					"conflict",

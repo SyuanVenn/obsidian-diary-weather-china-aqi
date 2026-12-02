@@ -21,6 +21,8 @@ export interface Attempt<T> {
 	result: Promise<T>;
 	/** 底层网络请求真正结束的时间点；超时后仍可能悬而未决。 */
 	settled?: Promise<void>;
+	/** 仅清理逻辑超时定时器；不得释放并发槽位或伪造物理请求中止。 */
+	cancelTimeout?: () => void;
 }
 
 export interface RetryDecision {
@@ -221,6 +223,7 @@ interface Waiter {
 
 interface Job {
 	key: string;
+	epoch: number;
 	createAttempt: () => Attempt<unknown>;
 	classify: (error: unknown) => RetryDecision;
 	annotateFailure?: (error: unknown, attempts: number) => void;
@@ -231,6 +234,7 @@ interface Job {
 	active: boolean;
 	halfOpenProbe: boolean;
 	cacheable: boolean;
+	cancelTimeout?: () => void;
 }
 
 interface CacheEntry {
@@ -242,6 +246,7 @@ type CircuitState = "closed" | "open" | "half-open";
 
 export class RequestQueue {
 	private options: ResolvedOptions;
+	private stateEpoch = 0;
 	private readonly cache = new Map<string, CacheEntry>();
 	private readonly inFlight = new Map<string, Job>();
 	private readonly waiting: Job[] = [];
@@ -270,13 +275,37 @@ export class RequestQueue {
 		this.options = resolveOptions(options, this.options);
 	}
 
+	/** 仅清空响应缓存（如插件卸载/重载时），保留进行中的物理槽位与限额状态。 */
+	clearCache(): void {
+		this.cache.clear();
+	}
+
 	/** 清空缓存、排队任务与熔断状态，但保留配置。 */
 	resetState(): void {
+		this.stateEpoch++;
 		if (this.pumpTimer !== undefined) {
 			this.options.scheduler.clearTimeout(this.pumpTimer);
 			this.pumpTimer = undefined;
 		}
 		this.pumpTimerAt = undefined;
+		const staleJobs = new Set<Job>([
+			...this.waiting,
+			...this.inFlight.values(),
+		]);
+		for (const job of staleJobs) {
+			job.done = true;
+			job.cancelTimeout?.();
+			job.cancelTimeout = undefined;
+			const waiters = job.waiters.splice(0);
+			for (const waiter of waiters) {
+				if (waiter.settled) {
+					continue;
+				}
+				waiter.settled = true;
+				this.removeAbortListener(waiter);
+				waiter.reject(new RequestQueueError("cancelled", CANCELLED_MESSAGE));
+			}
+		}
 		this.cache.clear();
 		this.waiting.length = 0;
 		this.inFlight.clear();
@@ -308,14 +337,14 @@ export class RequestQueue {
 		createAttempt: () => Attempt<T>,
 		options: RequestRunOptions = {},
 	): Promise<T> {
-		const cached = this.readCache(key);
-		if (cached.hit) {
-			return Promise.resolve(cached.value as T);
-		}
-
 		const signal = options.signal;
 		if (signal?.aborted) {
 			return Promise.reject(new RequestQueueError("cancelled", CANCELLED_MESSAGE));
+		}
+
+		const cached = this.readCache(key);
+		if (cached.hit) {
+			return Promise.resolve(cached.value as T);
 		}
 
 		if (this.circuit === "open") {
@@ -332,6 +361,7 @@ export class RequestQueue {
 		if (!job) {
 			job = {
 				key,
+				epoch: this.stateEpoch,
 				createAttempt: createAttempt as () => Attempt<unknown>,
 				classify: options.classify ?? (() => ({ retry: false })),
 				annotateFailure: options.annotateFailure,
@@ -387,6 +417,8 @@ export class RequestQueue {
 			return;
 		}
 		job.done = true;
+		job.cancelTimeout?.();
+		job.cancelTimeout = undefined;
 		if (this.inFlight.get(job.key) === job) {
 			this.inFlight.delete(job.key);
 		}
@@ -447,6 +479,10 @@ export class RequestQueue {
 					}
 					if (earliest !== undefined) {
 						this.schedulePumpAt(earliest);
+					} else if (this.pumpTimer !== undefined) {
+						this.options.scheduler.clearTimeout(this.pumpTimer);
+						this.pumpTimer = undefined;
+						this.pumpTimerAt = undefined;
 					}
 					return;
 				}
@@ -482,19 +518,31 @@ export class RequestQueue {
 			await this.handleFailure(job, error, Promise.resolve());
 			return;
 		}
+		job.cancelTimeout = attempt.cancelTimeout;
+		if (job.done) {
+			job.cancelTimeout?.();
+			job.cancelTimeout = undefined;
+		}
 		const settled = attempt.settled ?? attempt.result.then(() => undefined, () => undefined);
 		let value: unknown;
 		try {
 			value = await attempt.result;
 		} catch (error) {
+			job.cancelTimeout = undefined;
 			await this.handleFailure(job, error, settled);
 			return;
 		}
+		job.cancelTimeout = undefined;
 		await settled;
 		this.finishSuccess(job, value);
 	}
 
 	private async handleFailure(job: Job, error: unknown, settled: Promise<void>): Promise<void> {
+		if (job.epoch !== this.stateEpoch) {
+			await settled;
+			this.releaseSlot(job);
+			return;
+		}
 		const decision = this.classify(job, error);
 		const now = this.now();
 
@@ -518,7 +566,9 @@ export class RequestQueue {
 			this.finishFailure(job, error, decision);
 			await settled;
 			this.releaseSlot(job);
-			this.pump();
+			if (job.epoch === this.stateEpoch) {
+				this.pump();
+			}
 			return;
 		}
 
@@ -526,6 +576,9 @@ export class RequestQueue {
 		this.stats.retries++;
 		await settled;
 		this.releaseSlot(job);
+		if (job.epoch !== this.stateEpoch) {
+			return;
+		}
 		if (job.done || job.waiters.length === 0) {
 			if (this.inFlight.get(job.key) === job) {
 				this.inFlight.delete(job.key);
@@ -542,9 +595,11 @@ export class RequestQueue {
 	}
 
 	private finishSuccess(job: Job, value: unknown): void {
-		if (job.done) {
+		if (job.epoch !== this.stateEpoch || job.done) {
 			this.releaseSlot(job);
-			this.pump();
+			if (job.epoch === this.stateEpoch) {
+				this.pump();
+			}
 			return;
 		}
 		job.done = true;
@@ -636,6 +691,10 @@ export class RequestQueue {
 
 	private releaseSlot(job: Job): void {
 		job.active = false;
+		if (job.epoch !== this.stateEpoch) {
+			job.halfOpenProbe = false;
+			return;
+		}
 		this.active = Math.max(0, this.active - 1);
 		if (job.halfOpenProbe) {
 			job.halfOpenProbe = false;
@@ -740,6 +799,10 @@ export const defaultRequestQueue = new RequestQueue();
 
 export function configureRequestQueue(options: Partial<RequestQueueOptions>): void {
 	defaultRequestQueue.configure(options);
+}
+
+export function clearRequestQueueCache(): void {
+	defaultRequestQueue.clearCache();
 }
 
 export function resetRequestQueueState(): void {

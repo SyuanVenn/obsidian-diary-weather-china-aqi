@@ -41,11 +41,14 @@ import {
 } from "./provenance";
 import type { HashText, ProvenanceRead } from "./provenance";
 import { sha256Hex, sha256HexPure } from "./provenanceHash";
+import { TaskCancelledError, isCancelledError } from "./taskLifecycle";
+import type { TaskToken } from "./taskLifecycle";
 
 export interface ProvenanceActionDeps {
 	app: App;
 	settings: PluginSettings;
 	getSettingsVersion: () => number;
+	token?: TaskToken;
 	now?: () => string;
 	hash?: HashText;
 }
@@ -99,7 +102,7 @@ export interface AdoptionPreview {
 
 export type AdoptionPreviewResult =
 	| { status: "ready"; preview: AdoptionPreview }
-	| { status: "refused" | "skipped" | "failed"; reason: string };
+	| { status: "refused" | "skipped" | "failed" | "cancelled"; reason: string };
 
 export interface AdoptionSelection {
 	weather?: boolean;
@@ -282,7 +285,10 @@ export async function previewLegacyAdoption(
 	deps: ProvenanceActionDeps,
 	file: TFile,
 ): Promise<AdoptionPreviewResult> {
-	const { app, settings } = deps;
+	const { app, settings, token } = deps;
+	if (token?.isCancelled()) {
+		return { status: "cancelled", reason: "任务已取消" };
+	}
 	if (!settings.provenanceEnabled) {
 		return { status: "refused", reason: "未开启来源记录，无法采用旧字段" };
 	}
@@ -358,12 +364,21 @@ export async function previewLegacyAdoption(
 		record: cachedRecord,
 		hash,
 	});
+	if (token?.isCancelled()) {
+		return { status: "cancelled", reason: "任务已取消" };
+	}
 	const localToday = localTodayISO(cachedLocation);
 	const fields: AdoptionFieldSnapshot[] = [];
 
 	if (weatherCandidate) {
+		if (token?.isCancelled()) {
+			return { status: "cancelled", reason: "任务已取消" };
+		}
 		try {
-			const weather = await fetchWeather(cachedLocation, dateISO);
+			const weather = await fetchWeather(cachedLocation, dateISO, { signal: token });
+			if (token?.isCancelled()) {
+				return { status: "cancelled", reason: "任务已取消" };
+			}
 			const rendered = renderTemplate(
 				weatherTemplate,
 				weatherTemplateValues(weather),
@@ -384,6 +399,9 @@ export async function previewLegacyAdoption(
 					: {}),
 			});
 		} catch (error) {
+			if (token?.isCancelled() || isCancelledError(error)) {
+				return { status: "cancelled", reason: "任务已取消" };
+			}
 			return {
 				status: "failed",
 				reason: `天气匹配抓取失败：${toErrorMessage(error)}`,
@@ -391,9 +409,16 @@ export async function previewLegacyAdoption(
 		}
 	}
 
+	if (token?.isCancelled()) {
+		return { status: "cancelled", reason: "任务已取消" };
+	}
+
 	if (aqiCandidate) {
 		try {
-			const airQuality = await fetchAirQuality(cachedLocation, dateISO);
+			const airQuality = await fetchAirQuality(cachedLocation, dateISO, { signal: token });
+			if (token?.isCancelled()) {
+				return { status: "cancelled", reason: "任务已取消" };
+			}
 			const aqi = computeDailyAqi(airQuality, dateISO);
 			if (aqi.value === null) {
 				fields.push({
@@ -431,11 +456,18 @@ export async function previewLegacyAdoption(
 				});
 			}
 		} catch (error) {
+			if (token?.isCancelled() || isCancelledError(error)) {
+				return { status: "cancelled", reason: "任务已取消" };
+			}
 			return {
 				status: "failed",
 				reason: `AQI 匹配抓取失败：${toErrorMessage(error)}`,
 			};
 		}
+	}
+
+	if (token?.isCancelled()) {
+		return { status: "cancelled", reason: "任务已取消" };
 	}
 
 	if (!fields.some((field) => field.eligible)) {
@@ -565,7 +597,10 @@ export async function adoptLegacyFields(
 	preview: AdoptionPreview,
 	selection: AdoptionSelection,
 ): Promise<AdoptionResult> {
-	const { app, settings } = deps;
+	const { app, settings, token } = deps;
+	if (token?.isCancelled()) {
+		return { status: "cancelled", written: [], notices: [] };
+	}
 	const selected = preview.fields.filter(
 		(field) => field.eligible && selection[field.field] === true,
 	);
@@ -597,6 +632,9 @@ export async function adoptLegacyFields(
 
 	const updates: { weather?: FieldProvenance; aqi?: FieldProvenance } = {};
 	for (const field of selected) {
+		if (token?.isCancelled()) {
+			return { status: "cancelled", written: [], notices: [] };
+		}
 		const template =
 			field.field === "weather"
 				? preview.weatherTemplate
@@ -627,7 +665,14 @@ export async function adoptLegacyFields(
 			},
 			hash,
 		});
+		if (token?.isCancelled()) {
+			return { status: "cancelled", written: [], notices: [] };
+		}
 		updates[field.field] = record;
+	}
+
+	if (token?.isCancelled()) {
+		return { status: "cancelled", written: [], notices: [] };
 	}
 
 	// 所有 await 完成后才进入事务；回调内只做同步比较与写入。
@@ -646,8 +691,12 @@ export async function adoptLegacyFields(
 	}
 
 	const written: string[] = [];
+	let committed = false;
 	try {
 		await app.fileManager.processFrontMatter(file, (fm) => {
+			if (token?.isCancelled()) {
+				throw new TaskCancelledError("任务已取消，未写入");
+			}
 			verifyAdoptionSnapshot(deps, file, preview, fm, selection);
 			const read = readProvenance(fm, settings.provenanceKey);
 			const base = namespaceBase(read);
@@ -659,8 +708,12 @@ export async function adoptLegacyFields(
 			for (const field of selected) {
 				written.push(field.fieldKey);
 			}
+			committed = true;
 		});
 	} catch (error) {
+		if ((error instanceof TaskCancelledError || isCancelledError(error)) && !committed && written.length === 0) {
+			return { status: "cancelled", written: [], notices: [] };
+		}
 		if (error instanceof ProvenanceActionConflict) {
 			return {
 				status: "conflict",
@@ -1049,7 +1102,10 @@ export async function rollbackProvenanceFields(
 	preview: RollbackPreview,
 	selection: { weather?: boolean; aqi?: boolean },
 ): Promise<ProvenanceActionResult> {
-	const { app, settings } = deps;
+	const { app, settings, token } = deps;
+	if (token?.isCancelled()) {
+		return { status: "cancelled", written: [], notices: [] };
+	}
 	const selected = preview.fields.filter(
 		(field) => selection[field.field] === true,
 	);
@@ -1072,9 +1128,17 @@ export async function rollbackProvenanceFields(
 		};
 	}
 
+	if (token?.isCancelled()) {
+		return { status: "cancelled", written: [], notices: [] };
+	}
+
 	const written: string[] = [];
+	let committed = false;
 	try {
 		await app.fileManager.processFrontMatter(file, (fm) => {
+			if (token?.isCancelled()) {
+				throw new TaskCancelledError("任务已取消，未回滚");
+			}
 			verifyRollbackSnapshot(deps, file, preview, fm, selected);
 			const read = readProvenance(fm, settings.provenanceKey);
 			if (read.kind !== "plugin") {
@@ -1108,8 +1172,12 @@ export async function rollbackProvenanceFields(
 				written.push(field.fieldKey);
 			}
 			setFrontmatterEntry(fm, settings.provenanceKey, namespace);
+			committed = true;
 		});
 	} catch (error) {
+		if ((error instanceof TaskCancelledError || isCancelledError(error)) && !committed && written.length === 0) {
+			return { status: "cancelled", written: [], notices: [] };
+		}
 		if (error instanceof ProvenanceActionConflict) {
 			return { status: "conflict", written: [], notices: [error.message] };
 		}
@@ -1180,7 +1248,10 @@ export async function removeProvenanceFields(
 	preview: { filePath: string; basename: string; settingsVersion: number; namespaceCanonical: string },
 	selection: { weather?: boolean; aqi?: boolean },
 ): Promise<ProvenanceActionResult> {
-	const { app, settings } = deps;
+	const { app, settings, token } = deps;
+	if (token?.isCancelled()) {
+		return { status: "cancelled", written: [], notices: [] };
+	}
 	const before = splitFrontmatter(app, file);
 	try {
 		verifyNamespaceSnapshot(deps, file, preview, before);
@@ -1209,9 +1280,17 @@ export async function removeProvenanceFields(
 		return { status: "cancelled", written: [], notices: [] };
 	}
 
+	if (token?.isCancelled()) {
+		return { status: "cancelled", written: [], notices: [] };
+	}
+
 	const written: string[] = [];
+	let committed = false;
 	try {
 		await app.fileManager.processFrontMatter(file, (fm) => {
+			if (token?.isCancelled()) {
+				throw new TaskCancelledError("任务已取消，未移除");
+			}
 			verifyNamespaceSnapshot(deps, file, preview, fm);
 			const read = readProvenance(fm, settings.provenanceKey);
 			if (read.kind !== "plugin") {
@@ -1243,8 +1322,12 @@ export async function removeProvenanceFields(
 			}
 			// 不删除命名空间属性，保留其它字段记录与未知键；绝不触碰字段值。
 			setFrontmatterEntry(fm, settings.provenanceKey, namespace);
+			committed = true;
 		});
 	} catch (error) {
+		if ((error instanceof TaskCancelledError || isCancelledError(error)) && !committed && written.length === 0) {
+			return { status: "cancelled", written: [], notices: [] };
+		}
 		if (error instanceof ProvenanceActionConflict) {
 			return { status: "conflict", written: [], notices: [error.message] };
 		}
@@ -1264,7 +1347,7 @@ export async function removeProvenanceFields(
 export type NoteMigrationResult =
 	| { status: "absent" | "unchanged" }
 	| { status: "migrated" }
-	| { status: "refused" | "failed"; reason: string };
+	| { status: "refused" | "failed" | "cancelled"; reason: string };
 
 /**
  * 显式迁移单篇笔记的来源命名空间。
@@ -1276,6 +1359,9 @@ export async function migrateNoteProvenance(
 	deps: ProvenanceActionDeps,
 	file: TFile,
 ): Promise<NoteMigrationResult> {
+	if (deps.token?.isCancelled()) {
+		return { status: "cancelled", reason: "任务已取消" };
+	}
 	const frontmatter = splitFrontmatter(deps.app, file);
 	const read = readProvenance(
 		frontmatter,
@@ -1298,9 +1384,13 @@ export async function migrateNoteProvenance(
 		canonicalProvenanceJson(raw),
 		plan.value,
 	);
-	return result.ok
-		? { status: "migrated" }
-		: { status: "failed", reason: result.reason };
+	if (result.ok) {
+		return { status: "migrated" };
+	}
+	if (result.cancelled) {
+		return { status: "cancelled", reason: result.reason };
+	}
+	return { status: "failed", reason: result.reason };
 }
 
 /**
@@ -1312,12 +1402,19 @@ export async function writeMigrationTransaction(
 	file: TFile,
 	expectedCanonical: string,
 	next: ProvenanceNamespace,
-): Promise<{ ok: true } | { ok: false; reason: string }> {
+): Promise<{ ok: true } | { ok: false; reason: string; cancelled?: boolean }> {
+	if (deps.token?.isCancelled()) {
+		return { ok: false, reason: "任务已取消", cancelled: true };
+	}
 	const path = file.path;
 	const basename = file.basename;
 	const version = deps.getSettingsVersion();
+	let committed = false;
 	try {
 		await deps.app.fileManager.processFrontMatter(file, (fm) => {
+			if (deps.token?.isCancelled()) {
+				throw new TaskCancelledError("任务已取消，未写入");
+			}
 			if (
 				!matchesFile(deps.app, file, path, basename) ||
 				deps.getSettingsVersion() !== version ||
@@ -1338,8 +1435,12 @@ export async function writeMigrationTransaction(
 				deps.settings.provenanceKey,
 				check.value,
 			);
+			committed = true;
 		});
 	} catch (error) {
+		if ((error instanceof TaskCancelledError || isCancelledError(error)) && !committed) {
+			return { ok: false, reason: toErrorMessage(error), cancelled: true };
+		}
 		return { ok: false, reason: toErrorMessage(error) };
 	}
 	return { ok: true };
