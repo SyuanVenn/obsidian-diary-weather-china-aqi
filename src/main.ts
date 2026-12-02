@@ -659,12 +659,14 @@ export default class DiaryWeatherPlugin extends Plugin {
 
 	/** 设置页调用：先递增配置版本，再校验；无效时不覆盖已有 data.json。 */
 	async saveSettings(): Promise<boolean> {
+		// 版本在调用时同步递增：排队回滚的落盘可能很慢，而缓存命中的填充不经过
+		// 设置队列，只能靠版本号失效。等待屏障只推迟快照创建，不推迟失效。
+		this.settingsVersion++;
 		// 只在确实存在排队回滚时让步。普通保存必须保持同步递增版本并立即入队，
 		// 否则同一同步轮内先发出的保存会被随后登记的回滚抢先，旧快照反而最后落盘。
 		while (this.pendingSettingsRollback) {
 			await this.pendingSettingsRollback;
 		}
-		this.settingsVersion++;
 		this.settingsIssues = validateSettings(this.settings);
 		if (this.settingsIssues.length > 0) {
 			return false;
@@ -680,16 +682,20 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	async saveCityChoice(location: CityLocation, setAsDefault: boolean): Promise<boolean> {
-		// 与 saveSettings 相同：无待执行回滚时不得多让出一个 microtask。
-		while (this.pendingSettingsRollback) {
-			await this.pendingSettingsRollback;
-		}
+		// 结构损坏时必须保持原版本（与既有语义一致），因此先做纯同步的结构检查。
 		if (
 			!isPlainObject(this.settings.savedLocations) ||
 			!isPlainObject(this.settings.cityRecords) ||
 			!isPlainObject(this.settings.cityAliases)
 		) {
 			return false;
+		}
+		// 版本在调用时同步递增：与 saveSettings 相同，等待回滚屏障只推迟快照创建，
+		// 不得推迟在途填充对设置变化的感知。
+		this.settingsVersion++;
+		// 无待执行回滚时不得多让出一个 microtask。
+		while (this.pendingSettingsRollback) {
+			await this.pendingSettingsRollback;
 		}
 		const change = { name: location.name, location, setAsDefault };
 		const next = withCitySelection(this.settings, {
@@ -701,7 +707,6 @@ export default class DiaryWeatherPlugin extends Plugin {
 			return false;
 		}
 
-		this.settingsVersion++;
 		await this.enqueueSettingsSnapshot(async (snapshot) => {
 			await this.persistCity(snapshot, change);
 			this.settingsIssues = validateSettings(this.settings);
