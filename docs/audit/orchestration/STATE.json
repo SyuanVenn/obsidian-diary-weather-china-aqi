@@ -211,14 +211,17 @@
       "evidence": [
         "docs/audit/evidence/p4-2/contract.md",
         "docs/audit/evidence/p4-2/launch.txt",
-        "docs/audit/evidence/p4-2/worker-in-progress/upstream-notes.md"
+        "docs/audit/evidence/p4-2/worker-in-progress/upstream-notes.md",
+        "docs/audit/evidence/p4-2/provider-recovery.json"
       ],
       "blockers": [],
       "worker_session": "9c9823d4",
       "worktree": "/tmp/diary-p42-worker",
       "notes": [
-        "Initial implementation in progress; baseline 190 tests passed. Upstream identified Promise-flattening in new test helper (test harness only) and sent source-safety preview notes via the same Claude background session before candidate delivery; no extra worker or rework round started."
-      ]
+        "Initial implementation in progress; baseline 190 tests passed. Upstream identified Promise-flattening in new test helper (test harness only) and sent source-safety preview notes via the same Claude background session before candidate delivery; no extra worker or rework round started.",
+        "Claude stopped with 402 before delivery. User topped up; original session resumed successfully (new model response observed). Temporary fallback agent stopped with no tracked edits. Future 402 must switch to agy as user explicitly instructed."
+      ],
+      "worker_provider": "claude-code"
     },
     "P4.3": {
       "status": "PENDING",
@@ -530,5 +533,13 @@
     "stop_at": "READY_FOR_RELEASE",
     "no_auto_publish": true,
     "preserve_human_decision_gates": true
+  },
+  "agent_provider_policy": {
+    "primary": "claude-code",
+    "on_claude_http_402": "agy",
+    "authorized_by": "User: 如果以后再402就换用agy",
+    "scope": "Same task contract, worktree, safety and independent review gates; no credential/account or persistent configuration changes.",
+    "agy_executable": "/home/primeverose/.local/bin/agy",
+    "model_selection": "Inherit provider defaults; no override requested."
   }
 }
