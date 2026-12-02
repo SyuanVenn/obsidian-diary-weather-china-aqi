@@ -240,13 +240,13 @@
       "rework_round": 1
     },
     "P4.3": {
-      "status": "VERIFYING",
+      "status": "REWORK",
       "depends_on": [
         "P4.2"
       ],
-      "attempts": 2,
-      "base_sha": "ef02bb4918caf546e4ea978ad3fd127475f2e3f3",
-      "candidate_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
+      "attempts": 3,
+      "base_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
+      "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p4-3/contract.md",
@@ -259,23 +259,28 @@
         "docs/audit/evidence/p4-3/qa/agy-retry/verdict.json",
         "docs/audit/evidence/p4-3/attempt-2/contract.md",
         "docs/audit/evidence/p4-3/attempt-2/worker/result.json",
-        "docs/audit/evidence/p4-3/attempt-2/qa/contract.md"
+        "docs/audit/evidence/p4-3/attempt-2/qa/contract.md",
+        "docs/audit/evidence/p4-3/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/p4-3/attempt-3/contract.md"
       ],
       "blockers": [
-        "B1-B4 and NB1/NB2 worker-reported fixed; independent re-review pending",
-        "Original independent19-case suite18pass1fail (2b live recovery assertion); reviewer must independently adjudicate approvedcontract and preserve evidence."
+        "P4.3-QA2-B1: pendingRetryPatch concurrent saves clobber retry values and desynchronize live/disk; FINAL automatic rework2/2 dispatched"
       ],
-      "worker_session": "agy:316265",
-      "worktree": "/tmp/diary-p43-r1",
+      "worker_session": "agy:327007",
+      "worktree": "/tmp/diary-p43-r2",
       "qa_session": "agy:323007",
       "qa_worktree": "/tmp/diary-p43-qa2",
       "qa_provider": "agy",
       "qa_evidence_dir": "/tmp/diary-p43-qa2-agy-evidence",
       "previous_qa_session": "007da02a",
       "qa_conversation_id": "b8f2a6b3-a95f-4533-9f76-7af0e60b60e6",
-      "rework_round": 1,
+      "rework_round": 2,
       "worker_provider": "agy",
-      "worker_evidence_dir": "/tmp/diary-p43-r1-evidence"
+      "worker_evidence_dir": "/tmp/diary-p43-r2-evidence",
+      "last_reviewed_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
+      "notes": [
+        "Independent QA2 confirms former B1-B4 and NB2 resolved; original2b correction justified by approved4.7.4(e)/T2 and corrected19/19 passes. New9-case adversarial suite has2failures exposing remaining retry interaction; no candidate integrated."
+      ]
     },
     "G4": {
       "status": "PENDING",
@@ -610,12 +615,12 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P4.3-reviewer-agy-1796199074196",
+      "watch_id": "P4.3-worker-agy-1796199747752",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 323008
+      "agy_exit_watch_pid": 327008
     }
   },
   "human_gate": {

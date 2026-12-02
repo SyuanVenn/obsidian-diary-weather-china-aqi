@@ -1,0 +1,46 @@
+✔ 1. settingsSchemaVersion 0->1 is independent of cityCacheVersion, pure, idempotent, preserves deep/dangerous keys (4.501701ms)
+✔ 1b. deferred load migration failure keeps disk/lastCommitted/drafts intact and no premature conflict notices (11.853323ms)
+✔ 1c. future and invalid settingsSchemaVersion fail safe without downgrade (5.566116ms)
+✔ 2a. lastCommittedSettings distinct from live; no shared refs with nested objects or city selection (2.072876ms)
+✖ 2b. failure of 1st and 2nd queue entries + newer same-key draft + retry writes latest (1.783894ms)
+✔ 2c. D9 session-scoped city-cache rollback + reload + post-rollback saveCityChoice boundary (3.070898ms)
+✔ PROBE 2d [ADVERSARIAL]: saveSettings() during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (2.551624ms)
+✔ PROBE 2g [ADVERSARIAL]: saveCityChoice(GUANGZHOU, false) during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (3.393883ms)
+✔ PROBE 2e-1 [ADVERSARIAL]: rollbackCityCacheMigration() with unsaved draft + revert in live (2.409037ms)
+✔ PROBE 2e-2 [ADVERSARIAL]: invalid non-cache draft in live must not block city cache rollback (1.173169ms)
+✔ 3a. zero implicit adoption at load, normal fill, autoUpdateWeatherNote, and runBatch (4.697637ms)
+✔ 3b. adoption via real registered command & Modal UI: cancel zero writes, confirm writes adopted-match, repeat confirm conflicts (82.756476ms)
+✔ 3c. adoption blocks on modal-window changes (date/location/template/settings/file/field/namespace) and processFrontMatter throw (12.956562ms)
+✔ PROBE 3d [ADVERSARIAL]: settingsVersion/provenanceEnabled/template change DURING fetch/hash in previewLegacyAdoption (17.03631ms)
+✔ 4a. rollback & removal via real registered commands, Modal cancel/confirm, lock serialization (96.426516ms)
+✔ 4b. rollback & removal refuse whitespace edits and foreign/corrupt/newer namespaces (7.268156ms)
+✔ PROBE 4c [ADVERSARIAL]: rollback MUST reject date/location/identity changes before or after preview (6.369452ms)
+✔ 5a. provenance migration schema1 unchanged/unknown preserved; foreign/future/damaged fail closed; bare legacy untouched (4.118652ms)
+✔ 5b. NB1 coherence: malformed fails closed, adopted->archive & adopted->force emit clean observed, YAML & no-WebCrypto valid (19.517533ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 361.969732
+
+✖ failing tests:
+
+test at .build/p43-independent.cjs:19121:27
+✖ 2b. failure of 1st and 2nd queue entries + newer same-key draft + retry writes latest (1.783894ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '日期' !== 'D2'
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-qa2-agy-evidence/independent/.build/p43-independent.cjs:19138:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '日期',
+    expected: 'D2',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
