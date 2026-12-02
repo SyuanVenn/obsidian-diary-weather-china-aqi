@@ -157,7 +157,7 @@
       "blockers": []
     },
     "P4.1": {
-      "status": "VERIFYING",
+      "status": "REWORK",
       "depends_on": [
         "G3",
         "REPAIR-003",
@@ -173,10 +173,11 @@
         "docs/audit/evidence/p4-1/technical-review/contract.md",
         "docs/audit/evidence/p4-1/technical-review/verdict.json",
         "docs/audit/evidence/p4-1/technical-review/report.md",
-        "docs/audit/evidence/p4-1/attempt-2/contract.md"
+        "docs/audit/evidence/p4-1/attempt-2/contract.md",
+        "docs/audit/evidence/p4-1/attempt-2/qa/verdict.json"
       ],
       "blockers": [
-        "Independent technical design review FAIL: P4.1-B1 through B5; product approval also remains pending."
+        "P4.1-B2-R1: pending-barrier writes may lose user intent under draft generation/rebase rule; final automatic rework needed; product approval pending."
       ],
       "notes": [
         "REPAIR-003 PASS; reviewed design prepared; waiting for explicit user approval of D1-D8 product semantics, requested asynchronously this turn. No Phase 4 implementation dispatched."
@@ -457,14 +458,14 @@
       ]
     },
     "REPAIR-004": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "REPAIR-003",
         "RESUME-G02-G3"
       ],
       "attempts": 2,
       "base_sha": "0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4",
-      "candidate_sha": null,
+      "candidate_sha": "4025c842ad736e3014aeb3598cea9c2e0debe75c",
       "integrated_sha": null,
       "worker_session": "cf9a2fcb",
       "worktree": "/tmp/diary-repair004-w2",
@@ -480,8 +481,8 @@
       "notes": [
         "Independent existing rollback-race fix while product approval is pending. Does not implement provenance or change persistence defaults. Parallel only with read-only P4.1 design review; isolated branch."
       ],
-      "qa_session": "f0a1f79a",
-      "qa_worktree": "/tmp/diary-repair004-qa"
+      "qa_session": "df5cbc3d",
+      "qa_worktree": "/tmp/diary-repair004-qa2"
     }
   },
   "product_decisions": {
