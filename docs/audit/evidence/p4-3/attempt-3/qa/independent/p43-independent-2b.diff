@@ -1,0 +1,21 @@
+--- p43-independent.test.ts	2026-12-02 16:37:10.853263485 +0800
++++ p43-independent-corrected.test.ts	2026-12-02 16:37:10.853017003 +0800
+@@ -430,13 +430,16 @@
+ 	await assert.rejects(s2, /mock disk error on call 2/);
+ 	assert.equal(disk.writes.length, 0);
+ 	assert.equal(internals.lastCommittedSettings.dateKey, "日期");
+-	assert.equal(plugin.settings.dateKey, "D2");
+-	assert.equal(plugin.settings.weatherKey, "W2");
++	// Per approved 4.7.4(e)/T2: s1 failure kept D2 (newer edit), then s2 failed with no newer edit in s2 window so owned keys revert to pre-tx baseline while pendingRetryPatch preserves retry.
++	assert.equal(plugin.settings.dateKey, "日期");
++	assert.equal(plugin.settings.weatherKey, "天气");
+ 
+ 	assert.equal(await plugin.saveSettings(), true);
+ 	assert.equal(disk.writes.length, 1);
+ 	assert.equal(disk.writes[0].dateKey, "D2");
+ 	assert.equal(disk.writes[0].weatherKey, "W2");
++	assert.equal(plugin.settings.dateKey, "D2");
++	assert.equal(plugin.settings.weatherKey, "W2");
+ });
+ 
+ test("2c. D9 session-scoped city-cache rollback + reload + post-rollback saveCityChoice boundary", async () => {
