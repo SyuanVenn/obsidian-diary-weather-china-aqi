@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-12-02T16:40:34.484Z",
+  "integration_sha": "3b83783",
+  "integration_clean": true,
+  "task": "P5.3",
+  "status": "REWORK",
+  "rework_round": 1,
+  "worker_pid": 390479,
+  "worker_conversation_id": "04835259-605a-4285-918a-2100538f4a61",
+  "actual_tools_observed": true,
+  "receipt_present": false,
+  "reviewer_recovery": "COMPLETED_WITH_FORMAL_FAIL",
+  "blocking_findings": [
+    "P53-B1",
+    "P53-B2"
+  ],
+  "watch_id": "P5.3-worker-agy-1796229342996",
+  "monitor_pids_alive": [
+    311713,
+    311723,
+    390480
+  ],
+  "source_integrated": false
+}

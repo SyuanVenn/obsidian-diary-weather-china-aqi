@@ -400,7 +400,8 @@
         "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
         "docs/audit/evidence/p5-3/qa/verdict.json",
         "docs/audit/evidence/p5-3/qa/report.md",
-        "docs/audit/evidence/p5-3/attempt-2/contract.md"
+        "docs/audit/evidence/p5-3/attempt-2/contract.md",
+        "docs/audit/evidence/p5-3/attempt-2/reconciliation.json"
       ],
       "blockers": [
         "P53-B1 high: exact read snapshot + post-geocode await not revalidated before outbound requests",
@@ -424,7 +425,8 @@
       "preliminary_findings": [],
       "rework_round": 1,
       "phase_base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
-      "last_reviewed_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691"
+      "last_reviewed_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+      "worker_conversation_id": "04835259-605a-4285-918a-2100538f4a61"
     },
     "G5": {
       "status": "PENDING",
