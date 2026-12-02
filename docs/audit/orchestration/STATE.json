@@ -184,7 +184,8 @@
     "P4.2": {
       "status": "PENDING",
       "depends_on": [
-        "P4.1"
+        "P4.1",
+        "REPAIR-004"
       ],
       "attempts": 0,
       "base_sha": null,
@@ -448,6 +449,26 @@
       "blockers": [],
       "notes": [
         "Independent recheck PASS: 129 cited paths present; current 165 tests + 29 G3 checks in two timezones + 13 migration counterexamples pass; source/test/package unchanged since reviewed SHA. RESUME-NB-1/2/3/4 addressed by issue-register reconciliation, durable archive/map and state updates; original reviewer documents retained unchanged."
+      ]
+    },
+    "REPAIR-004": {
+      "status": "RUNNING",
+      "depends_on": [
+        "REPAIR-003",
+        "RESUME-G02-G3"
+      ],
+      "attempts": 1,
+      "base_sha": "9260790",
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "worker_session": "6efaafbf",
+      "worktree": "/tmp/diary-repair004-worker",
+      "evidence": [
+        "docs/audit/evidence/repair-004/contract.md"
+      ],
+      "blockers": [],
+      "notes": [
+        "Independent existing rollback-race fix while product approval is pending. Does not implement provenance or change persistence defaults. Parallel only with read-only P4.1 design review; isolated branch."
       ]
     }
   },
