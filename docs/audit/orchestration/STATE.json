@@ -157,7 +157,7 @@
       "blockers": []
     },
     "P4.1": {
-      "status": "VERIFYING",
+      "status": "BLOCKED",
       "depends_on": [
         "G3",
         "REPAIR-003",
@@ -165,8 +165,8 @@
       ],
       "attempts": 3,
       "base_sha": "1a3acdd40112f15b1aab69a03b1703a7a10b7493",
-      "candidate_sha": "8d3bf78d2990772f3e4dfa09e2f1312395041b74",
-      "integrated_sha": "3e8ecda57193743c189e98089340cd9eac7ef822",
+      "candidate_sha": "d4bcb1deb53631d163c03262686b4b226bbaecfe",
+      "integrated_sha": null,
       "evidence": [
         "docs/audit/designs/phase-4-provenance-draft.md",
         "docs/audit/evidence/p4-design-prep/decisions.json",
@@ -177,14 +177,17 @@
         "docs/audit/evidence/p4-1/attempt-2/qa/verdict.json",
         "docs/audit/evidence/p4-1/attempt-3/contract.md",
         "docs/audit/evidence/p4-1/attempt-3/qa/verdict.json",
-        "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement/contract.md"
+        "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement/contract.md",
+        "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement/supplement.json",
+        "docs/audit/designs/phase-4-decision-brief.md"
       ],
       "blockers": [
-        "Human product decision D1-D9 still AWAITING_USER; no implementation authorized by the technical verdict.",
-        "Single-line final Worker amend d4bcb1d vs reviewed 8d3bf78 is undergoing independent supplemental review; no product-code difference."
+        "HUMAN_DECISION: Phase 4 persistence/defaults D1-D9 await explicit approval; user authorization preserves human gates."
       ],
       "notes": [
-        "REPAIR-003 PASS; reviewed design prepared; waiting for explicit user approval of D1-D8 product semantics, requested asynchronously this turn. No Phase 4 implementation dispatched."
+        "Technical PASS at 8d3bf78; independent supplement PASS at final Worker amend d4bcb1d. Exact single-line ownedKeys diff reviewed; source/test/package trees equal, no implementation change. Original report attribution reversed the diff direction; supplement preserves and corrects that fact without rewriting reviewer evidence.",
+        "Product decision brief prepared; no provenance or auto-update implementation dispatched. Ordinary implementation/review/integration authority remains valid after product approval.",
+        "Design review source baseline predates REPAIR-004 integration; before P4.2/P4.3 use current integrated source and record that REPAIR-004 is now PASS. OBS-1 projection/empty-patch and OBS-2 ABA edges are implementation review inputs, not waived acceptance."
       ],
       "qa_session": "8cadac13",
       "qa_worktree": "/tmp/diary-p41-design-qa3",
@@ -498,12 +501,14 @@
   "product_decisions": {
     "phase4": {
       "status": "AWAITING_USER",
-      "proposal": "docs/audit/designs/phase-4-provenance-draft.md",
+      "proposal": "docs/audit/designs/phase-4-decision-brief.md",
+      "full_design": "docs/audit/designs/phase-4-provenance-draft.md",
+      "design_candidate_sha": "d4bcb1deb53631d163c03262686b4b226bbaecfe",
       "approval_required_by": [
         "docs/audit/orchestration/ORCHESTRATOR.md",
         "docs/audit/orchestration/QUEUE.md"
       ],
-      "note": "Original draft failed technical review; targeted revision in progress. Any pending answer must be reconciled with revised proposal, especially durable rollback semantics. No product approval inferred."
+      "note": "Technical review and safe predecessor repairs complete. Recommended D9 preserves existing session-scoped reload behavior; no durable rollback marker proposed for immediate implementation. New persistence/default choices still require user approval."
     }
   },
   "orchestrator_authorization": {

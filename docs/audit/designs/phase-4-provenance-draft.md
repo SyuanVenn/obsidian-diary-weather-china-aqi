@@ -510,7 +510,7 @@ type Ownership =
 - `kind`：`explicit-settings` | `explicit-city` | `auto-cache` | `barrier-rollback` | `barrier-migration`。
 - `payload`：`saveCityChoice`/`cacheLocation` 保存 `alias`/`location`/`setAsDefault`/`name` 等操作参数；不得靠“快照里有没有选择内容”推断选择是否存在。
 - `dirtyUserKeys`/`intentPatch`：调用时以 `lastCommittedSettings` 为基线计算；若同一键已有未执行的显式意图，则基线取该意图的值（投影），以便后续调用覆盖或改回已提交值也形成明确意图。保存冻结的值与删除标记；绝不读取 `liveSettings` 作为基线。这样用户 edit 已在 live 中不会使差异变空，也不会把旧草稿当新编辑。
-- `ownedKeys`：该事务允许写的精确键集。非缓存用户键只由 `explicit-settings` 拥有；`cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases`/回滚抑制标记只由对应的城市选择、回滚或迁移操作拥有。任何条目不得写 `ownedKeys` 之外的键。
+- `ownedKeys`：该事务允许写的精确键集。`explicit-settings` 拥有其用户补丁中的非缓存键；`explicit-city` 拥有其 payload 对应的别名/城市记录，以及仅当 `setAsDefault` 时的 `defaultCity`；`cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases`/回滚抑制标记只由对应的城市选择、回滚或迁移操作拥有。任何条目不得写 `ownedKeys` 之外的键。
 - `versionEligibility`：`saveCityChoice`/`cacheLocation` 都记录调用时版本。`auto-cache` 用它决定过期自动任务是否可跳过；`explicit-city` 只把它用于重放时的冲突诊断，**不**作为丢弃理由。显式 `saveSettings`/`saveCityChoice` 都不以版本或世代旧作为可丢弃条件。
 
 **(d) 执行、重放与分类。** 队列 FIFO 按 `seq` 执行；执行基底是当前 `lastCommittedSettings` 加此前已成功条目的效果，不是任何调用时快照。
