@@ -382,7 +382,7 @@
       ]
     },
     "P5.3": {
-      "status": "PENDING",
+      "status": "VERIFYING",
       "depends_on": [
         "P5.2"
       ],
@@ -405,20 +405,15 @@
       "worktree": "/tmp/diary-p53-worker",
       "worker_evidence_dir": "/tmp/diary-p53-evidence",
       "qa_provider": "agy",
-      "qa_session": "agy:378144",
+      "qa_session": "agy:389541",
       "qa_worktree": "/tmp/diary-p53-qa",
       "qa_evidence_dir": "/tmp/diary-p53-qa-evidence",
       "notes": [
         "Workerreports387tests2TZ/typecheck/buildPASS;1000syntheticnotesrealmocked-fill commits1000files/2000fields/2000HTTPcalls; rootchecked21pathsallowlisted/clean. MinorblankEOF test/main-batch.test.ts666 diffcheckexit2. Independentdryrun/snapshot/resource review pending; metricsnotacceptedwithoutindependentreproduction. P52-NB1 closureworkerclaimed, awaitingQA."
       ],
-      "resume_plan_id": "P5.3-AGY-429-1796219440547",
-      "resume_not_before": "2026-12-02T16:29:29.547Z",
-      "wait_reason": {
-        "code": "AGY_QUOTA",
-        "http_status": 429,
-        "source_message": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 2h37m19s.",
-        "resume_at": "2026-12-02T16:29:29.547Z"
-      },
+      "resume_plan_id": null,
+      "resume_not_before": null,
+      "wait_reason": null,
       "qa_conversation_id": "241e8df2-a0be-4b0d-8768-022b74100998",
       "preliminary_findings": [
         "IndependentQA-M3 partialsuitefailed(2requestsafterpreviewdrift;0commits), rootrecheckexit1; formalreview/fixtureadjudicationpending, NOTignored"
@@ -709,21 +704,23 @@
       "daemon_pid": 311713,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P5.3-AGY-429-1796219440547-wait",
+      "watch_id": "P5.3-reviewer-agy-1796229016234",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 378145
+      "agy_exit_watch_pid": 389542
     },
     "provider_reset": {
-      "status": "SCHEDULED",
+      "status": "TRIGGERED",
       "task_id": "P5.3",
       "plan_id": "P5.3-AGY-429-1796219440547",
       "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
       "resume_at": "2026-12-02T16:29:29.547Z",
       "pid": 380687,
-      "actual_wake_observed": false
+      "actual_wake_observed": true,
+      "woken_at": "2026-12-02T16:29:37.982Z",
+      "resume_pid": 389541
     }
   },
   "human_gate": {
