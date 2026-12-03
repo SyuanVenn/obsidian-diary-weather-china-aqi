@@ -6,6 +6,7 @@ import {
 	lstatSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	symlinkSync,
@@ -597,4 +598,271 @@ test("B4 regression: verifyWorkflowSecurity normalizes triggers, rejects bracket
 		"    permissions:\n      <<: *elevated\nx-bad: &elevated\n  contents: write",
 	);
 	assert.equal(verifyWorkflowSecurity(aliasPerms, "ci").ok, false);
+});
+
+test("F1 regression: verifyReleaseDir and verifyRepoRelease reject JSON null and non-plain-object metadata", () => {
+	const tmp = makeTempDir("diary-f1-json-");
+	try {
+		const stage = join(tmp, "stage");
+		mkdirSync(stage, { recursive: true });
+		const { baseProv } = createCompleteValidStage(stage);
+
+		const restageWithProv = (provObj) => {
+			const artifacts = {};
+			const sumLines = [];
+			for (const name of ["LICENSE", "main.js", "manifest.json", "styles.css"]) {
+				const buf = readFileSync(join(stage, name));
+				const hash = sha256Buffer(buf);
+				artifacts[name] = { sha256: hash, bytes: buf.length };
+				sumLines.push(`${hash}  ${name}`);
+			}
+			writeFileSync(join(stage, "SHA256SUMS.txt"), `${sumLines.join("\n")}\n`, "utf8");
+			writeFileSync(join(stage, "provenance.json"), JSON.stringify({ ...provObj, artifacts }, null, 2));
+		};
+
+		// provenance.json as null, array, boolean, number, string, or malformed JSON
+		for (const raw of ["null\n", "[]\n", "true\n", "123\n", '"ok"\n', "{bad"]) {
+			writeFileSync(join(stage, "provenance.json"), raw, "utf8");
+			assert.equal(verifyReleaseDir(stage).ok, false, `Expected provenance rejection for ${raw.trim()}`);
+		}
+		writeFileSync(join(stage, "provenance.json"), JSON.stringify(baseProv, null, 2));
+
+		// staged manifest.json as null, array, boolean, number, string (even with updated hashes)
+		for (const raw of ["null\n", "[]\n", "false\n", "42\n", '"manifest"\n']) {
+			writeFileSync(join(stage, "manifest.json"), raw, "utf8");
+			restageWithProv(baseProv);
+			assert.equal(verifyReleaseDir(stage).ok, false, `Expected staged manifest rejection for ${raw.trim()}`);
+		}
+
+		// verifyRepoRelease on repo manifest.json, package.json, package-lock.json, versions.json
+		const repo = join(tmp, "repo");
+		mkdirSync(repo, { recursive: true });
+		createMinimalValidRepo(repo);
+		assert.equal(verifyRepoRelease(repo).ok, true);
+
+		for (const targetFile of ["manifest.json", "package.json", "package-lock.json", "versions.json"]) {
+			for (const raw of ["null\n", "[]\n", "true\n", "0\n", '"str"\n', "{broken"]) {
+				writeFileSync(join(repo, targetFile), raw, "utf8");
+				const res = verifyRepoRelease(repo);
+				assert.equal(res.ok, false, `Expected repo ${targetFile} rejection for ${raw.trim()}`);
+			}
+			rmSync(join(repo, targetFile));
+			assert.equal(verifyRepoRelease(repo).ok, false, `Expected missing repo ${targetFile} rejection`);
+			cpSync(join(REPO_ROOT, targetFile), join(repo, targetFile));
+		}
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+});
+
+test("F2 regression: provenance commands allowlist, deduplication, and bidirectional skip consistency", () => {
+	const tmp = makeTempDir("diary-f2-cmd-");
+	try {
+		const stage = join(tmp, "stage");
+		mkdirSync(stage, { recursive: true });
+		const { baseProv } = createCompleteValidStage(stage);
+		const validProv = { ...baseProv, skips: { tests: false, workflows: false } };
+		writeFileSync(join(stage, "provenance.json"), JSON.stringify(validProv, null, 2));
+		assert.equal(verifyReleaseDir(stage).ok, true);
+
+		const badCases = [
+			["unknown forged command", false, {
+				...validProv,
+				commands: [...validProv.commands, { command: "forged-unknown-check", exitCode: 0, durationMs: 1, status: "PASS" }],
+			}],
+			["duplicate/conflicting npm ci + npm ci --offline", false, {
+				...validProv,
+				commands: [...validProv.commands, { command: "npm ci", exitCode: 0, durationMs: 1, status: "PASS" }],
+			}],
+			["combined verify alongside split verifyWorkflowsInRepo SKIPPED", true, {
+				...validProv,
+				verificationComplete: false,
+				skippedSteps: ["verifyWorkflowsInRepo"],
+				skips: { tests: false, workflows: true },
+				commands: [
+					{ command: "npm ci", exitCode: 0, durationMs: 1, status: "PASS" },
+					{ command: "npm run typecheck", exitCode: 0, durationMs: 1, status: "PASS" },
+					{ command: "npm test", exitCode: 0, durationMs: 1, status: "PASS" },
+					{ command: "npm run build", exitCode: 0, durationMs: 1, status: "PASS" },
+					{ command: "verifyRepoRelease + verifyWorkflowsInRepo", exitCode: 0, durationMs: 1, status: "PASS" },
+					{ command: "verifyWorkflowsInRepo", exitCode: null, durationMs: 0, status: "SKIPPED" },
+				],
+			}],
+			["combined verify alongside split verifyRepoRelease PASS", false, {
+				...validProv,
+				commands: [
+					...validProv.commands,
+					{ command: "verifyRepoRelease + verifyWorkflowsInRepo", exitCode: 0, durationMs: 1, status: "PASS" },
+				],
+			}],
+			["skippedSteps/skips.tests claim skipped while npm test claims PASS", true, {
+				...validProv,
+				verificationComplete: false,
+				skippedSteps: ["npm test"],
+				skips: { tests: true, workflows: false },
+			}],
+			["npm test SKIPPED while skips.tests is false", true, {
+				...validProv,
+				verificationComplete: false,
+				skippedSteps: ["npm test"],
+				skips: { tests: false, workflows: false },
+				commands: validProv.commands.map((c) => c.command === "npm test" ? { ...c, status: "SKIPPED", exitCode: null } : c),
+			}],
+			["npm test SKIPPED missing from skippedSteps", true, {
+				...validProv,
+				verificationComplete: false,
+				skippedSteps: [],
+				skips: { tests: true, workflows: false },
+				commands: validProv.commands.map((c) => c.command === "npm test" ? { ...c, status: "SKIPPED", exitCode: null } : c),
+			}],
+			["npm test SKIPPED with exitCode 0", true, {
+				...validProv,
+				verificationComplete: false,
+				skippedSteps: ["npm test"],
+				skips: { tests: true, workflows: false },
+				commands: validProv.commands.map((c) => c.command === "npm test" ? { ...c, status: "SKIPPED", exitCode: 0 } : c),
+			}],
+			["verificationComplete false when all commands PASS", true, {
+				...validProv,
+				verificationComplete: false,
+			}],
+			["non-skippable npm run build SKIPPED", true, {
+				...validProv,
+				verificationComplete: false,
+				skippedSteps: ["npm run build"],
+				commands: validProv.commands.map((c) => c.command === "npm run build" ? { ...c, status: "SKIPPED", exitCode: null } : c),
+			}],
+			["non-integer lockfileVersion in provenance", false, {
+				...validProv,
+				lockfile: { ...validProv.lockfile, lockfileVersion: 2.5 },
+			}],
+		];
+
+		for (const [label, allowInc, badProv] of badCases) {
+			writeFileSync(join(stage, "provenance.json"), JSON.stringify(badProv, null, 2));
+			assert.equal(
+				verifyReleaseDir(stage, { allowIncomplete: allowInc }).ok,
+				false,
+				`Expected rejection for ${label}`,
+			);
+		}
+
+		// Valid partial provenance with consistent SKIPPED/null/skippedSteps/skips fails strict and passes allowIncomplete
+		const validPartial = {
+			...validProv,
+			verificationComplete: false,
+			skippedSteps: ["npm test"],
+			skips: { tests: true, workflows: false },
+			commands: validProv.commands.map((c) => c.command === "npm test" ? { ...c, status: "SKIPPED", exitCode: null, durationMs: 0 } : c),
+		};
+		writeFileSync(join(stage, "provenance.json"), JSON.stringify(validPartial, null, 2));
+		assert.equal(verifyReleaseDir(stage).ok, false);
+		assert.equal(verifyReleaseDir(stage, { allowIncomplete: true }).ok, true);
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+});
+
+test("F3 regression: buildCleanRelease revalidates outDir before swap and preserves concurrent user files or symlinks", () => {
+	const tmp = makeTempDir("diary-f3-toctou-");
+	try {
+		const { repoDir, headSha } = createFullDisposableGitRepo(tmp);
+		const realNpmRes = spawnSync("which", ["npm"], { encoding: "utf8" });
+		assert.equal(realNpmRes.status, 0);
+		const realNpm = realNpmRes.stdout.trim();
+
+		// Case 1: user file written into initially-nonexistent outDir during npm ci
+		const outRaceNew = join(tmp, "race-new-out");
+		const raceFile = join(outRaceNew, "user-created-during-build.txt");
+		const fakeBin1 = join(tmp, "bin-new");
+		mkdirSync(fakeBin1, { recursive: true });
+		writeFileSync(
+			join(fakeBin1, "npm"),
+			`#!/bin/sh\nif [ "$1" = "ci" ]; then\n  mkdir -p "${outRaceNew}"\n  printf "keep-me\\n" > "${raceFile}"\nfi\nexec "${realNpm}" "$@"\n`,
+			{ mode: 0o755 },
+		);
+		const res1 = spawnSync(
+			"node",
+			[join(REPO_ROOT, "scripts/build-release.mjs"), "--repo-dir", repoDir, "--out-dir", outRaceNew, "--expected-sha", headSha, "--offline", "--skip-tests"],
+			{ cwd: repoDir, env: { ...process.env, PATH: `${fakeBin1}:${process.env.PATH}` }, encoding: "utf8" },
+		);
+		assert.notEqual(res1.status, 0, "Expected non-zero exit when user file is created in outDir during build");
+		assert.equal(existsSync(raceFile), true, "Concurrent user file in outDir must be preserved");
+		assert.equal(readFileSync(raceFile, "utf8"), "keep-me\n");
+
+		// Case 2: concurrent non-release file written into previously valid release outDir during npm ci
+		const outRacePrior = join(tmp, "race-prior-out");
+		mkdirSync(outRacePrior, { recursive: true });
+		createCompleteValidStage(outRacePrior);
+		const concurrentUserFile = join(outRacePrior, "concurrent-note.md");
+		const fakeBin2 = join(tmp, "bin-prior");
+		mkdirSync(fakeBin2, { recursive: true });
+		writeFileSync(
+			join(fakeBin2, "npm"),
+			`#!/bin/sh\nif [ "$1" = "ci" ]; then\n  printf "user-note\\n" > "${concurrentUserFile}"\nfi\nexec "${realNpm}" "$@"\n`,
+			{ mode: 0o755 },
+		);
+		const res2 = spawnSync(
+			"node",
+			[join(REPO_ROOT, "scripts/build-release.mjs"), "--repo-dir", repoDir, "--out-dir", outRacePrior, "--expected-sha", headSha, "--offline", "--skip-tests"],
+			{ cwd: repoDir, env: { ...process.env, PATH: `${fakeBin2}:${process.env.PATH}` }, encoding: "utf8" },
+		);
+		assert.notEqual(res2.status, 0, "Expected non-zero exit when prior outDir is modified during build");
+		assert.equal(readFileSync(concurrentUserFile, "utf8"), "user-note\n");
+		assert.equal(existsSync(join(outRacePrior, "provenance.json")), true);
+
+		// Case 3: outDir turned into a symlink during npm ci
+		const outRaceSym = join(tmp, "race-sym-out");
+		const symTarget = join(tmp, "sym-target");
+		mkdirSync(symTarget, { recursive: true });
+		writeFileSync(join(symTarget, "sentinel.txt"), "do-not-touch\n", "utf8");
+		const fakeBin3 = join(tmp, "bin-sym");
+		mkdirSync(fakeBin3, { recursive: true });
+		writeFileSync(
+			join(fakeBin3, "npm"),
+			`#!/bin/sh\nif [ "$1" = "ci" ]; then\n  ln -s "${symTarget}" "${outRaceSym}"\nfi\nexec "${realNpm}" "$@"\n`,
+			{ mode: 0o755 },
+		);
+		const res3 = spawnSync(
+			"node",
+			[join(REPO_ROOT, "scripts/build-release.mjs"), "--repo-dir", repoDir, "--out-dir", outRaceSym, "--expected-sha", headSha, "--offline", "--skip-tests"],
+			{ cwd: repoDir, env: { ...process.env, PATH: `${fakeBin3}:${process.env.PATH}` }, encoding: "utf8" },
+		);
+		assert.notEqual(res3.status, 0, "Expected non-zero exit when outDir becomes a symlink during build");
+		assert.equal(lstatSync(outRaceSym).isSymbolicLink(), true);
+		assert.equal(readFileSync(join(symTarget, "sentinel.txt"), "utf8"), "do-not-touch\n");
+
+		const leftovers = readdirSync(tmp).filter((n) => n.startsWith(".diary-release-"));
+		assert.deepEqual(leftovers, []);
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+});
+
+test("F4 regression: verifyWorkflowSecurity rejects all secrets context expressions across fields without prose false positives", () => {
+	const goodCi = readFileSync(join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8");
+
+	const badSecretsExprs = [
+		`${goodCi}\n      - run: echo "\${{ toJSON(secrets) }}"\n`,
+		`${goodCi}\n      - run: echo "\${{ secrets }}"\n`,
+		`${goodCi}\n      - run: echo "\${{ format('{0}', toJSON(secrets)) }}"\n`,
+		`${goodCi}\n      - run: echo "\${{ format('}} {0}', secrets.TOKEN) }}"\n`,
+		`${goodCi}\n      - name: Env secrets\n        env:\n          S: \${{ toJSON(secrets) }}\n        run: echo ok\n`,
+		`${goodCi}\n      - name: With secrets\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          token: \${{ secrets }}\n`,
+		`${goodCi}\n      - name: If expr secrets\n        if: \${{ toJSON(secrets) != '' }}\n        run: echo ok\n`,
+		`${goodCi}\n      - name: If bare secrets\n        if: toJSON(secrets) != ''\n        run: echo ok\n`,
+	];
+	for (const wf of badSecretsExprs) {
+		assert.equal(verifyWorkflowSecurity(wf, "ci").ok, false, `Expected secrets rejection for:\n${wf.slice(-120)}`);
+	}
+
+	// Ordinary English prose outside expressions and single-quoted string literal inside expression must NOT false-positive
+	const benignProse = `${goodCi}
+      - name: Verify no secrets leak in output
+        env:
+          PR_TITLE: \${{ github.event.pull_request.title }}
+          LITERAL: \${{ 'secrets' }}
+        run: echo "checked secrets policy safely"
+`;
+	assert.equal(verifyWorkflowSecurity(benignProse, "ci").ok, true);
 });

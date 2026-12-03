@@ -11,9 +11,19 @@ const SHA_40_RE = /^[0-9a-f]{40}$/;
 const PINNED_ACTION_RE = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)?@[0-9a-f]{40}$/;
 const RAW_HOST_PATH_RE = /(?:\/home\/|\/Users\/|\/tmp\/|[A-Za-z]:\\\\Users\\\\)/;
 const ALLOWED_CI_TRIGGERS = new Set(["push", "pull_request", "workflow_dispatch"]);
-const SECRETS_CONTEXT_RE = /\bsecrets\s*(?:\.|\[)/;
 const UNTRUSTED_RUN_EXPR_RE =
-	/\b(?:inputs\s*(?:\.|\[)|secrets\s*(?:\.|\[)|github\s*(?:\.\s*event(?:\s*(?:\.|\[)|\b)|\[\s*['"]event['"]\s*\]|\.\s*head_ref\b|\[\s*['"]head_ref['"]\s*\]|\.\s*ref_name\b|\[\s*['"]ref_name['"]\s*\]))/;
+	/\b(?:inputs\s*(?:\.|\[)|github\s*(?:\.\s*event(?:\s*(?:\.|\[)|\b)|\[\s*['"]event['"]\s*\]|\.\s*head_ref\b|\[\s*['"]head_ref['"]\s*\]|\.\s*ref_name\b|\[\s*['"]ref_name['"]\s*\]))/;
+const ALLOWED_SKIPPABLE_STEPS = new Set(["npm test", "verifyWorkflowsInRepo"]);
+const CANONICAL_PROVENANCE_COMMANDS = new Map([
+	["npm ci", { step: "install", skippable: false }],
+	["npm ci --offline", { step: "install", skippable: false }],
+	["npm run typecheck", { step: "typecheck", skippable: false }],
+	["npm test", { step: "tests", skippable: true }],
+	["npm run build", { step: "build", skippable: false }],
+	["verifyRepoRelease", { step: "verifyRepo", skippable: false }],
+	["verifyWorkflowsInRepo", { step: "verifyWorkflows", skippable: true }],
+	["verifyRepoRelease + verifyWorkflowsInRepo", { step: "verifyCombined", skippable: false }],
+]);
 
 export const REPO_SLUG = "SyuanVenn/obsidian-diary-weather-china-aqi";
 
@@ -37,17 +47,24 @@ function isPlainObject(value) {
 	return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-function readJson(filePath, errors, label) {
+function readJsonObject(filePath, errors, label) {
 	if (!existsSync(filePath)) {
 		errors.push(`Missing required file: ${label}`);
 		return null;
 	}
+	let parsed;
 	try {
-		return JSON.parse(readFileSync(filePath, "utf8"));
+		parsed = JSON.parse(readFileSync(filePath, "utf8"));
 	} catch (err) {
 		errors.push(`Invalid JSON in ${label}: ${err instanceof Error ? err.message : String(err)}`);
 		return null;
 	}
+	if (!isPlainObject(parsed)) {
+		const actualType = parsed === null ? "null" : Array.isArray(parsed) ? "array" : typeof parsed;
+		errors.push(`${label} must be a JSON object, found ${actualType}.`);
+		return null;
+	}
+	return parsed;
 }
 
 function validateLicenseContent(licenseText, errors, label, expectedHolder = null) {
@@ -195,10 +212,10 @@ export function verifyRepoRelease(rootDir, options = {}) {
 	const errors = [];
 	const skipBundle = options.skipBundle === true;
 
-	const manifest = readJson(join(root, "manifest.json"), errors, "manifest.json");
-	const pkg = readJson(join(root, "package.json"), errors, "package.json");
-	const pkgLock = readJson(join(root, "package-lock.json"), errors, "package-lock.json");
-	const versions = readJson(join(root, "versions.json"), errors, "versions.json");
+	const manifest = readJsonObject(join(root, "manifest.json"), errors, "manifest.json");
+	const pkg = readJsonObject(join(root, "package.json"), errors, "package.json");
+	const pkgLock = readJsonObject(join(root, "package-lock.json"), errors, "package-lock.json");
+	const versions = readJsonObject(join(root, "versions.json"), errors, "versions.json");
 
 	const licensePath = join(root, "LICENSE");
 	if (!existsSync(licensePath)) {
@@ -213,7 +230,7 @@ export function verifyRepoRelease(rootDir, options = {}) {
 	}
 
 	if (pkg) {
-		if (pkg.dependencies && Object.keys(pkg.dependencies).length > 0) {
+		if (pkg.dependencies !== undefined && (!isPlainObject(pkg.dependencies) || Object.keys(pkg.dependencies).length > 0)) {
 			errors.push("package.json must not declare runtime dependencies.");
 		}
 		if (pkg.license !== "MIT") {
@@ -239,11 +256,11 @@ export function verifyRepoRelease(rootDir, options = {}) {
 	}
 
 	if (pkgLock) {
-		if (typeof pkgLock.lockfileVersion !== "number" || pkgLock.lockfileVersion < 2) {
-			errors.push("package-lock.json must have lockfileVersion >= 2.");
+		if (!Number.isInteger(pkgLock.lockfileVersion) || pkgLock.lockfileVersion < 2) {
+			errors.push("package-lock.json must have an integer lockfileVersion >= 2.");
 		}
-		const rootEntry = pkgLock.packages?.[""];
-		if (!rootEntry) {
+		const rootEntry = isPlainObject(pkgLock.packages) ? pkgLock.packages[""] : null;
+		if (!isPlainObject(rootEntry)) {
 			errors.push("package-lock.json missing root packages[''] entry.");
 		} else if (manifest) {
 			if (rootEntry.version !== manifest.version) {
@@ -256,9 +273,10 @@ export function verifyRepoRelease(rootDir, options = {}) {
 	}
 
 	if (versions && manifest) {
-		if (versions[manifest.version] !== manifest.minAppVersion) {
+		const mappedMinApp = Object.hasOwn(versions, manifest.version) ? versions[manifest.version] : undefined;
+		if (mappedMinApp !== manifest.minAppVersion) {
 			errors.push(
-				`versions.json mapping for '${manifest.version}' is '${String(versions[manifest.version])}', expected '${manifest.minAppVersion}'.`,
+				`versions.json mapping for '${manifest.version}' is '${String(mappedMinApp)}', expected '${manifest.minAppVersion}'.`,
 			);
 		}
 	}
@@ -363,12 +381,68 @@ function extractTriggerNames(onConfig, errors, kind) {
 	return [];
 }
 
+function extractWorkflowExpressions(text) {
+	const expressions = [];
+	let i = 0;
+	while (i < text.length) {
+		const start = text.indexOf("${{", i);
+		if (start === -1) {
+			break;
+		}
+		let j = start + 3;
+		let inSingleQuote = false;
+		let closed = false;
+		while (j < text.length) {
+			const ch = text[j];
+			if (inSingleQuote) {
+				if (ch === "'" && text[j + 1] === "'") {
+					j += 2;
+					continue;
+				}
+				if (ch === "'") {
+					inSingleQuote = false;
+				}
+				j += 1;
+				continue;
+			}
+			if (ch === "'") {
+				inSingleQuote = true;
+				j += 1;
+				continue;
+			}
+			if (ch === "}" && text[j + 1] === "}") {
+				expressions.push(text.slice(start + 3, j));
+				i = j + 2;
+				closed = true;
+				break;
+			}
+			j += 1;
+		}
+		if (!closed) {
+			expressions.push(text.slice(start + 3));
+			break;
+		}
+	}
+	return expressions;
+}
+
+function exprReferencesSecrets(expr) {
+	const withoutSingleQuoted = expr.replace(/'(?:[^']|'')*'/g, "''");
+	for (const match of withoutSingleQuoted.matchAll(/\bsecrets\b/g)) {
+		const before = withoutSingleQuoted.slice(0, match.index);
+		if (!/\.\s*$/.test(before)) {
+			return true;
+		}
+	}
+	return false;
+}
+
 function inspectYamlScalarsAndMergeKeys(node, errors, kind, seen = new Set()) {
 	if (node === null || node === undefined) {
 		return;
 	}
 	if (typeof node === "string") {
-		if (SECRETS_CONTEXT_RE.test(node)) {
+		if (extractWorkflowExpressions(node).some(exprReferencesSecrets)) {
 			errors.push(`${kind} must not reference repository secrets.`);
 		}
 		if (/\b(?:gh\s+release|git\s+tag|git\s+push|npm\s+publish)\b/.test(node)) {
@@ -392,6 +466,9 @@ function inspectYamlScalarsAndMergeKeys(node, errors, kind, seen = new Set()) {
 	for (const [key, val] of Object.entries(node)) {
 		if (key === "<<") {
 			errors.push(`${kind} must not use YAML merge keys ('<<').`);
+		}
+		if (extractWorkflowExpressions(key).some(exprReferencesSecrets)) {
+			errors.push(`${kind} must not reference repository secrets.`);
 		}
 		inspectYamlScalarsAndMergeKeys(val, errors, kind, seen);
 	}
@@ -460,6 +537,9 @@ export function verifyWorkflowSecurity(yamlText, kind) {
 			if (job["continue-on-error"] === true) {
 				errors.push(`Job '${jobName}' in ${kind} must not set continue-on-error: true.`);
 			}
+			if (typeof job.if === "string" && !job.if.includes("${{") && exprReferencesSecrets(job.if)) {
+				errors.push(`${kind} job '${jobName}' if condition must not reference repository secrets.`);
+			}
 			const perms = job.permissions;
 			if (!isPlainObject(perms)) {
 				errors.push(`Job '${jobName}' in ${kind} must declare explicit permissions.`);
@@ -489,6 +569,9 @@ export function verifyWorkflowSecurity(yamlText, kind) {
 				if (isPlainObject(step) && step["continue-on-error"] === true) {
 					errors.push(`Step in ${kind}/${jobName} must not set continue-on-error: true.`);
 				}
+				if (isPlainObject(step) && typeof step.if === "string" && !step.if.includes("${{") && exprReferencesSecrets(step.if)) {
+					errors.push(`Step in ${kind}/${jobName} if condition must not reference repository secrets.`);
+				}
 				if (step && typeof step.uses === "string") {
 					if (!PINNED_ACTION_RE.test(step.uses)) {
 						errors.push(`Action '${step.uses}' in ${kind}/${jobName} must be pinned to a full 40-hex commit SHA.`);
@@ -501,9 +584,8 @@ export function verifyWorkflowSecurity(yamlText, kind) {
 					}
 				}
 				if (step && typeof step.run === "string") {
-					for (const exprMatch of step.run.matchAll(/\$\{\{([\s\S]*?)\}\}/g)) {
-						const expr = exprMatch[1];
-						if (UNTRUSTED_RUN_EXPR_RE.test(expr)) {
+					for (const expr of extractWorkflowExpressions(step.run)) {
+						if (UNTRUSTED_RUN_EXPR_RE.test(expr) || exprReferencesSecrets(expr)) {
 							errors.push(
 								`Unsafe direct expression interpolation in ${kind}/${jobName} run step; pass untrusted inputs/context via env.`,
 							);
@@ -617,8 +699,8 @@ function validateProvenanceSchemaAndCommands(prov, dir, options, errors) {
 		if (prov.lockfile.path !== "package-lock.json") {
 			errors.push("provenance.json lockfile.path must be 'package-lock.json'.");
 		}
-		if (typeof prov.lockfile.lockfileVersion !== "number" || prov.lockfile.lockfileVersion < 2) {
-			errors.push("provenance.json lockfile.lockfileVersion must be >= 2.");
+		if (!Number.isInteger(prov.lockfile.lockfileVersion) || prov.lockfile.lockfileVersion < 2) {
+			errors.push("provenance.json lockfile.lockfileVersion must be an integer >= 2.");
 		}
 		if (typeof prov.lockfile.sha256 !== "string" || !SHA256_HEX_RE.test(prov.lockfile.sha256)) {
 			errors.push("provenance.json lockfile.sha256 must be a valid 64-hex SHA-256.");
@@ -643,28 +725,82 @@ function validateProvenanceSchemaAndCommands(prov, dir, options, errors) {
 	if (prov.verificationComplete !== undefined && typeof prov.verificationComplete !== "boolean") {
 		errors.push("provenance.json verificationComplete must be a boolean when present.");
 	}
-	if (
-		prov.skippedSteps !== undefined &&
-		(!Array.isArray(prov.skippedSteps) || prov.skippedSteps.some((s) => typeof s !== "string" || s.trim().length === 0))
-	) {
-		errors.push("provenance.json skippedSteps must be an array of non-empty strings when present.");
+	const skippedStepsSet = new Set();
+	if (prov.skippedSteps !== undefined) {
+		if (!Array.isArray(prov.skippedSteps)) {
+			errors.push("provenance.json skippedSteps must be an array when present.");
+		} else {
+			for (const s of prov.skippedSteps) {
+				if (typeof s !== "string" || !ALLOWED_SKIPPABLE_STEPS.has(s)) {
+					errors.push(`provenance.json skippedSteps contains invalid or non-skippable step '${String(s)}'.`);
+				} else if (skippedStepsSet.has(s)) {
+					errors.push(`provenance.json skippedSteps contains duplicate step '${s}'.`);
+				} else {
+					skippedStepsSet.add(s);
+				}
+			}
+		}
+	}
+	if (prov.skips !== undefined) {
+		if (!isPlainObject(prov.skips)) {
+			errors.push("provenance.json skips must be an object when present.");
+		} else {
+			for (const k of Object.keys(prov.skips)) {
+				if (k !== "tests" && k !== "workflows") {
+					errors.push(`provenance.json skips contains unexpected key '${k}'.`);
+				}
+			}
+			if (typeof prov.skips.tests !== "boolean" || typeof prov.skips.workflows !== "boolean") {
+				errors.push("provenance.json skips.tests and skips.workflows must be booleans.");
+			}
+		}
+	}
+	if (prov.skippedTests !== undefined && typeof prov.skippedTests !== "boolean") {
+		errors.push("provenance.json skippedTests must be a boolean when present.");
+	}
+	if (prov.skippedWorkflows !== undefined && typeof prov.skippedWorkflows !== "boolean") {
+		errors.push("provenance.json skippedWorkflows must be a boolean when present.");
 	}
 
 	if (!Array.isArray(prov.commands) || prov.commands.length === 0) {
 		errors.push("provenance.json commands must be a non-empty array.");
 	} else {
-		const cmdMap = new Map();
-		let hasSkippedCommand = false;
+		const stepMap = new Map();
+		const actualSkippedCommands = new Set();
+		let seenCombinedVerify = false;
+
 		for (const entry of prov.commands) {
 			if (!isPlainObject(entry) || typeof entry.command !== "string" || entry.command.trim().length === 0) {
 				errors.push("provenance.json contains malformed command entry.");
 				continue;
 			}
-			if (cmdMap.has(entry.command)) {
-				errors.push(`provenance.json contains duplicate command entry '${entry.command}'.`);
+			const spec = CANONICAL_PROVENANCE_COMMANDS.get(entry.command);
+			if (!spec) {
+				errors.push(`provenance.json contains unrecognized command '${entry.command}'.`);
 				continue;
 			}
-			cmdMap.set(entry.command, entry);
+			if (spec.step === "verifyCombined") {
+				if (seenCombinedVerify || stepMap.has("verifyRepo") || stepMap.has("verifyWorkflows")) {
+					errors.push(`provenance.json contains conflicting or duplicate verification command '${entry.command}'.`);
+					continue;
+				}
+				seenCombinedVerify = true;
+				stepMap.set("verifyRepo", entry);
+				stepMap.set("verifyWorkflows", entry);
+			} else if (spec.step === "verifyRepo" || spec.step === "verifyWorkflows") {
+				if (seenCombinedVerify || stepMap.has(spec.step)) {
+					errors.push(`provenance.json contains conflicting or duplicate verification command '${entry.command}'.`);
+					continue;
+				}
+				stepMap.set(spec.step, entry);
+			} else {
+				if (stepMap.has(spec.step)) {
+					errors.push(`provenance.json contains duplicate or conflicting '${spec.step}' command '${entry.command}'.`);
+					continue;
+				}
+				stepMap.set(spec.step, entry);
+			}
+
 			if (!["PASS", "FAIL", "SKIPPED"].includes(entry.status)) {
 				errors.push(`provenance.json command '${entry.command}' has invalid status '${String(entry.status)}'.`);
 			}
@@ -675,78 +811,101 @@ function validateProvenanceSchemaAndCommands(prov, dir, options, errors) {
 				errors.push(`provenance.json command '${entry.command}' marked PASS must have exitCode 0.`);
 			}
 			if (entry.status === "SKIPPED") {
-				hasSkippedCommand = true;
+				if (!spec.skippable) {
+					errors.push(`provenance.json command '${entry.command}' cannot be skipped.`);
+				}
 				if (entry.exitCode !== null) {
 					errors.push(`provenance.json skipped command '${entry.command}' must have exitCode null.`);
 				}
+				actualSkippedCommands.add(entry.command);
 			}
 			if (entry.status === "FAIL" || (entry.exitCode !== 0 && entry.exitCode !== null)) {
 				errors.push(`provenance.json records non-passing command '${entry.command}' (status=${String(entry.status)}, exitCode=${String(entry.exitCode)}).`);
 			}
 		}
 
-		const skippedStepsList = Array.isArray(prov.skippedSteps) ? prov.skippedSteps : [];
-		const hasSkipFlags =
-			prov.verificationComplete === false ||
-			skippedStepsList.length > 0 ||
-			prov.skippedTests === true ||
-			prov.skippedWorkflows === true ||
-			prov.skips?.tests === true ||
-			prov.skips?.workflows === true;
-
-		if (prov.verificationComplete === true && (hasSkippedCommand || skippedStepsList.length > 0 || prov.skips?.tests === true || prov.skips?.workflows === true)) {
-			errors.push("provenance.json verificationComplete cannot be true when skipped steps or skip flags are present.");
-		}
-		if (!allowIncomplete && (hasSkippedCommand || hasSkipFlags)) {
-			errors.push("provenance.json indicates incomplete or skipped verification (rejected by release verification).");
-		}
-
-		const ciEntry = cmdMap.get("npm ci") ?? cmdMap.get("npm ci --offline");
-		const tcEntry = cmdMap.get("npm run typecheck");
-		const testEntry = cmdMap.get("npm test");
-		const buildEntry = cmdMap.get("npm run build");
-		const combinedVerify = cmdMap.get("verifyRepoRelease + verifyWorkflowsInRepo");
-		const repoVerify = cmdMap.get("verifyRepoRelease");
-		const wfVerify = cmdMap.get("verifyWorkflowsInRepo");
-
 		for (const [label, item] of [
-			["npm ci", ciEntry],
-			["npm run typecheck", tcEntry],
-			["npm run build", buildEntry],
+			["npm ci", stepMap.get("install")],
+			["npm run typecheck", stepMap.get("typecheck")],
+			["npm run build", stepMap.get("build")],
+			["verifyRepoRelease", stepMap.get("verifyRepo")],
 		]) {
 			if (!item || item.status !== "PASS" || item.exitCode !== 0) {
 				errors.push(`provenance.json missing passing required command '${label}'.`);
 			}
 		}
 
+		const testEntry = stepMap.get("tests");
+		const wfEntry = stepMap.get("verifyWorkflows");
+		if (!testEntry) {
+			errors.push("provenance.json missing 'npm test' command record.");
+		}
+		if (!wfEntry) {
+			errors.push("provenance.json missing 'verifyWorkflowsInRepo' command record.");
+		}
+
+		const actualTestsSkipped = testEntry?.status === "SKIPPED";
+		const actualWorkflowsSkipped = wfEntry?.status === "SKIPPED";
+		const anyActualSkipped = actualSkippedCommands.size > 0;
+
+		if (anyActualSkipped && !Array.isArray(prov.skippedSteps)) {
+			errors.push("provenance.json must include skippedSteps when commands are skipped.");
+		}
+		if (Array.isArray(prov.skippedSteps)) {
+			for (const s of skippedStepsSet) {
+				if (!actualSkippedCommands.has(s)) {
+					errors.push(`provenance.json skippedSteps lists '${s}' but command status is not SKIPPED.`);
+				}
+			}
+			for (const s of actualSkippedCommands) {
+				if (!skippedStepsSet.has(s)) {
+					errors.push(`provenance.json command '${s}' is SKIPPED but missing from skippedSteps.`);
+				}
+			}
+		}
+		if (isPlainObject(prov.skips)) {
+			if (prov.skips.tests !== actualTestsSkipped) {
+				errors.push(`provenance.json skips.tests (${String(prov.skips.tests)}) contradicts npm test status (${String(testEntry?.status)}).`);
+			}
+			if (prov.skips.workflows !== actualWorkflowsSkipped) {
+				errors.push(`provenance.json skips.workflows (${String(prov.skips.workflows)}) contradicts verifyWorkflowsInRepo status (${String(wfEntry?.status)}).`);
+			}
+		}
+		if (prov.skippedTests !== undefined && prov.skippedTests !== actualTestsSkipped) {
+			errors.push("provenance.json skippedTests contradicts npm test command status.");
+		}
+		if (prov.skippedWorkflows !== undefined && prov.skippedWorkflows !== actualWorkflowsSkipped) {
+			errors.push("provenance.json skippedWorkflows contradicts verifyWorkflowsInRepo command status.");
+		}
+
+		if (anyActualSkipped && prov.verificationComplete !== false) {
+			errors.push("provenance.json must set verificationComplete: false when any command is SKIPPED.");
+		}
+		if (!anyActualSkipped && prov.verificationComplete === false) {
+			errors.push("provenance.json verificationComplete cannot be false when no commands are SKIPPED.");
+		}
+		if (prov.verificationComplete === true && (anyActualSkipped || skippedStepsSet.size > 0 || prov.skips?.tests === true || prov.skips?.workflows === true)) {
+			errors.push("provenance.json verificationComplete cannot be true when skipped steps or skip flags are present.");
+		}
+
+		const hasAnySkipMarker =
+			anyActualSkipped ||
+			prov.verificationComplete === false ||
+			skippedStepsSet.size > 0 ||
+			prov.skippedTests === true ||
+			prov.skippedWorkflows === true ||
+			prov.skips?.tests === true ||
+			prov.skips?.workflows === true;
+
 		if (!allowIncomplete) {
+			if (hasAnySkipMarker) {
+				errors.push("provenance.json indicates incomplete or skipped verification (rejected by release verification).");
+			}
 			if (!testEntry || testEntry.status !== "PASS" || testEntry.exitCode !== 0) {
 				errors.push("provenance.json missing passing required command 'npm test'.");
 			}
-			const splitOk =
-				repoVerify?.status === "PASS" &&
-				repoVerify?.exitCode === 0 &&
-				wfVerify?.status === "PASS" &&
-				wfVerify?.exitCode === 0;
-			const combinedOk = combinedVerify?.status === "PASS" && combinedVerify?.exitCode === 0;
-			if (!splitOk && !combinedOk) {
-				errors.push("provenance.json missing passing verification command records (verifyRepoRelease and verifyWorkflowsInRepo).");
-			}
-		} else {
-			if (!testEntry) {
-				errors.push("provenance.json missing 'npm test' command record.");
-			} else if (testEntry.status === "SKIPPED" && (!skippedStepsList.includes("npm test") || prov.verificationComplete !== false)) {
-				errors.push("provenance.json skipped 'npm test' must set verificationComplete: false and list 'npm test' in skippedSteps.");
-			}
-			if (repoVerify?.status !== "PASS" || repoVerify?.exitCode !== 0) {
-				if (combinedVerify?.status !== "PASS" || combinedVerify?.exitCode !== 0) {
-					errors.push("provenance.json missing passing 'verifyRepoRelease' record.");
-				}
-			}
-			if (!wfVerify && !combinedVerify) {
-				errors.push("provenance.json missing 'verifyWorkflowsInRepo' command record.");
-			} else if (wfVerify?.status === "SKIPPED" && (!skippedStepsList.includes("verifyWorkflowsInRepo") || prov.verificationComplete !== false)) {
-				errors.push("provenance.json skipped 'verifyWorkflowsInRepo' must set verificationComplete: false and list 'verifyWorkflowsInRepo' in skippedSteps.");
+			if (!wfEntry || wfEntry.status !== "PASS" || wfEntry.exitCode !== 0) {
+				errors.push("provenance.json missing passing verification command 'verifyWorkflowsInRepo'.");
 			}
 		}
 	}
@@ -876,14 +1035,14 @@ export function verifyReleaseDir(releaseDir, options = {}) {
 		}
 	}
 
-	const prov = readJson(join(dir, "provenance.json"), errors, "provenance.json");
-	if (prov !== null) {
+	const prov = readJsonObject(join(dir, "provenance.json"), errors, "provenance.json");
+	if (prov) {
 		validateProvenanceSchemaAndCommands(prov, dir, options, errors);
 	}
 
 	const stagedManifestPath = join(dir, "manifest.json");
 	if (existsSync(stagedManifestPath) && !lstatSync(stagedManifestPath).isSymbolicLink()) {
-		const stagedManifest = readJson(stagedManifestPath, errors, "staged manifest.json");
+		const stagedManifest = readJsonObject(stagedManifestPath, errors, "staged manifest.json");
 		if (stagedManifest) {
 			validateManifestFields(stagedManifest, errors, "staged manifest.json", { requireDescription: true });
 			if (isPlainObject(prov?.pluginMetadata)) {

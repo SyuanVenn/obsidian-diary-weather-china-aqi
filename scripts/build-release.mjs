@@ -9,6 +9,7 @@ import {
 	readFileSync,
 	realpathSync,
 	renameSync,
+	rmdirSync,
 	rmSync,
 	statSync,
 	writeFileSync,
@@ -147,13 +148,33 @@ function validateRepoDir(rawRepoDir) {
 	return canonicalRepo;
 }
 
-function validateOutDirBeforeBuild(rawOutDir, canonicalRepoDir) {
+function resolveOutDirOption(rawOutDir, canonicalRepoDir) {
 	if (rawOutDir !== undefined && rawOutDir !== null) {
 		if (typeof rawOutDir !== "string" || rawOutDir.trim().length === 0) {
 			throw new Error("Invalid outDir: path must be a non-empty string.");
 		}
 	}
-	const outDir = rawOutDir === undefined || rawOutDir === null ? join(canonicalRepoDir, "release") : resolve(rawOutDir);
+	return rawOutDir === undefined || rawOutDir === null ? join(canonicalRepoDir, "release") : resolve(rawOutDir);
+}
+
+function snapshotValidatedOutDir(outDir, existingStat) {
+	if (!existingStat) {
+		return { existed: false, isEmpty: true, fileHashes: new Map() };
+	}
+	const entries = readdirSync(outDir);
+	const fileHashes = new Map();
+	for (const name of entries) {
+		const fullPath = join(outDir, name);
+		const st = lstatOrNull(fullPath);
+		if (!st || st.isSymbolicLink() || !st.isFile()) {
+			throw new Error(`Refusing outDir with non-regular entry '${name}': ${outDir}`);
+		}
+		fileHashes.set(name, sha256File(fullPath));
+	}
+	return { existed: true, isEmpty: entries.length === 0, fileHashes };
+}
+
+function validateOutDirPath(outDir, canonicalRepoDir) {
 	assertNoSymlinkInPath(outDir);
 
 	if (outDir === parse(outDir).root) {
@@ -163,6 +184,11 @@ function validateOutDirBeforeBuild(rawOutDir, canonicalRepoDir) {
 	const homeDir = resolve(os.homedir());
 	if (isSameOrAncestor(outDir, homeDir)) {
 		throw new Error(`Refusing unsafe outDir targeting or containing home directory: ${outDir}`);
+	}
+
+	const repoStat = lstatOrNull(canonicalRepoDir);
+	if (!repoStat || repoStat.isSymbolicLink() || !repoStat.isDirectory() || realpathSync(canonicalRepoDir) !== canonicalRepoDir) {
+		throw new Error(`Canonical repoDir changed or is no longer valid: ${canonicalRepoDir}`);
 	}
 
 	if (isSameOrAncestor(outDir, canonicalRepoDir)) {
@@ -222,12 +248,48 @@ function validateOutDirBeforeBuild(rawOutDir, canonicalRepoDir) {
 		}
 	}
 
-	return outDir;
+	return snapshotValidatedOutDir(outDir, existingStat);
 }
 
-function stageAndVerifyReleaseDir(outDir, tmpBuildDir, provenanceInput, allowIncomplete) {
+function assertBackupUnchangedAndValidRelease(backupDir, priorSnapshot) {
+	assertNoSymlinkInPath(backupDir);
+	const backupStat = lstatOrNull(backupDir);
+	if (!backupStat || backupStat.isSymbolicLink() || !backupStat.isDirectory()) {
+		throw new Error(`Backup directory failed validation before cleanup; preserved at ${backupDir}`);
+	}
+	const entries = readdirSync(backupDir);
+	if (priorSnapshot.isEmpty) {
+		if (entries.length !== 0) {
+			throw new Error(`Backup directory unexpectedly non-empty before cleanup; preserved at ${backupDir}`);
+		}
+		return;
+	}
+	const backupCheck = verifyReleaseDir(backupDir, { allowIncomplete: true });
+	if (!backupCheck.ok) {
+		throw new Error(
+			`Backup directory failed release revalidation before cleanup (${backupCheck.errors[0]}); preserved at ${backupDir}`,
+		);
+	}
+	if (entries.length !== priorSnapshot.fileHashes.size) {
+		throw new Error(`Backup directory file set changed before cleanup; preserved at ${backupDir}`);
+	}
+	for (const name of entries) {
+		const expectedHash = priorSnapshot.fileHashes.get(name);
+		const fullPath = join(backupDir, name);
+		const st = lstatOrNull(fullPath);
+		if (!expectedHash || !st || st.isSymbolicLink() || !st.isFile() || sha256File(fullPath) !== expectedHash) {
+			throw new Error(`Backup directory content changed for '${name}' before cleanup; preserved at ${backupDir}`);
+		}
+	}
+}
+
+function stageAndVerifyReleaseDir(outDir, canonicalRepoDir, tmpBuildDir, provenanceInput, allowIncomplete) {
+	validateOutDirPath(outDir, canonicalRepoDir);
 	const parentDir = dirname(outDir);
 	mkdirSync(parentDir, { recursive: true });
+	if (realpathSync(parentDir) !== parentDir) {
+		throw new Error(`Refusing outDir parent resolving through symlink: ${parentDir}`);
+	}
 	const siblingStageDir = mkdtempSync(join(parentDir, ".diary-release-stage-"));
 	try {
 		const artifacts = {};
@@ -256,28 +318,38 @@ function stageAndVerifyReleaseDir(outDir, tmpBuildDir, provenanceInput, allowInc
 			throw new Error(`Staged release directory verification failed:\n${stagedCheck.errors.join("\n")}`);
 		}
 
-		const existingStat = lstatOrNull(outDir);
-		if (!existingStat) {
+		// Re-validate outDir immediately before backup/swap so concurrent files or symlinks are never deleted.
+		const priorSnapshot = validateOutDirPath(outDir, canonicalRepoDir);
+		if (!priorSnapshot.existed) {
 			renameSync(siblingStageDir, outDir);
 		} else {
-			if (existingStat.isSymbolicLink() || !existingStat.isDirectory()) {
-				throw new Error(`Refusing replacement of non-directory outDir: ${outDir}`);
+			const backupContainer = mkdtempSync(join(parentDir, ".diary-release-backup-"));
+			const backupDir = join(backupContainer, "previous");
+			try {
+				renameSync(outDir, backupDir);
+			} catch (backupErr) {
+				try {
+					rmdirSync(backupContainer);
+				} catch {
+					// Keep non-empty backupContainer if anything exists
+				}
+				throw backupErr;
 			}
-			const backupDir = join(parentDir, `.diary-release-backup-${process.pid}-${Date.now()}`);
-			renameSync(outDir, backupDir);
 			try {
 				renameSync(siblingStageDir, outDir);
 			} catch (swapErr) {
 				try {
 					if (!lstatOrNull(outDir) && lstatOrNull(backupDir)) {
 						renameSync(backupDir, outDir);
+						rmdirSync(backupContainer);
 					}
 				} catch {
 					// Best-effort rollback before rethrowing original swap error
 				}
 				throw swapErr;
 			}
-			rmSync(backupDir, { recursive: true, force: true });
+			assertBackupUnchangedAndValidRelease(backupDir, priorSnapshot);
+			rmSync(backupContainer, { recursive: true, force: true });
 		}
 
 		return provenance;
@@ -316,7 +388,8 @@ function extractArchiveToDir(repoDir, commitRef, targetDir) {
  */
 export function buildCleanRelease(options = {}) {
 	const repoDir = validateRepoDir(options.repoDir);
-	const outDir = validateOutDirBeforeBuild(options.outDir, repoDir);
+	const outDir = resolveOutDirOption(options.outDir, repoDir);
+	validateOutDirPath(outDir, repoDir);
 	const expectedSha = options.expectedSha ? String(options.expectedSha).trim() : "";
 	const offline = options.offline === true;
 	const skipTests = options.skipTests === true;
@@ -501,7 +574,7 @@ export function buildCleanRelease(options = {}) {
 					: null,
 		};
 
-		const provenance = stageAndVerifyReleaseDir(outDir, tmpBuildDir, provenanceInput, !verificationComplete);
+		const provenance = stageAndVerifyReleaseDir(outDir, repoDir, tmpBuildDir, provenanceInput, !verificationComplete);
 
 		return {
 			ok: true,
