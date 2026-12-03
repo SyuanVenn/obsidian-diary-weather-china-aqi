@@ -6,7 +6,7 @@
     "2": "REPORTED_COMPLETE",
     "3": "REPORTED_COMPLETE"
   },
-  "release_status": "NOT_READY",
+  "release_status": "READY_FOR_RELEASE",
   "tasks": {
     "G02": {
       "status": "PASS",
@@ -680,14 +680,14 @@
       "remote_ci_run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744"
     },
     "G7": {
-      "status": "VERIFYING",
+      "status": "PASS",
       "depends_on": [
         "G6"
       ],
       "attempts": 1,
       "base_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
       "candidate_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
-      "integrated_sha": null,
+      "integrated_sha": "4848192aa1406a70e63f3299a30a2f1ae44e50d7",
       "evidence": [
         "docs/audit/evidence/g7/contract.md",
         "docs/audit/evidence/g7/launch.txt",
@@ -703,7 +703,10 @@
         "docs/audit/evidence/g7/manual/user-return.json",
         "docs/audit/evidence/g7/manual/desktop-confirmation.json",
         "docs/audit/evidence/g7/final-closure/contract.md",
-        "docs/audit/evidence/g7/final-closure/launch.txt"
+        "docs/audit/evidence/g7/final-closure/launch.txt",
+        "docs/audit/evidence/g7/final-closure/reviewer/verdict.json",
+        "docs/audit/evidence/g7/final-closure/reviewer/report.md",
+        "docs/audit/reports/ready-for-release.md"
       ],
       "blockers": [],
       "qa_session": "e4796640",
@@ -718,11 +721,12 @@
         "Independent local technical PASS:393TS+15toolingNode22twoTZ/Node26,268independentchecks(102AQI+149drills+17adversarial)allPASS. OriginalsigneddevicegateBLOCKEDdesktop/iOS/Android. No runtimefixneeded; staleCIstatus/unsignedmanualkit documentation being reviewed as separate ordinary doc scope. No liveAPI/realVault/signeddeviceclaims.",
         "Documentation follow-up PASS and safely integrated; all authorized local work finished. Signed Desktop/iOS/Android device gate remains mandatory and missing. Ready for concrete human device handoff only; no real user Vault required or authorized.",
         "Direct user device report received verbatim: linux android ios M0-M7均核验通过，各项功能无异常。 iOS/Android M0-M7 accepted as user attestation; no screenshot/version/hash facts fabricated. Linux D0-D9 scope clarification requested; no duplicate testing requested.",
-        "User explicitly confirmed Linux Desktop D0-D9 complete in reply to scope question. Three-platform attestations now complete; fresh independent closure pending. Versions/screenshots/hash measurements not supplied, no such details claimed."
+        "User explicitly confirmed Linux Desktop D0-D9 complete in reply to scope question. Three-platform attestations now complete; fresh independent closure pending. Versions/screenshots/hash measurements not supplied, no such details claimed.",
+        "Fresh final independent3561e5c9 PASS recommends READY_FOR_RELEASE; all original Phase7/A01-A17 satisfied. Maintainer device attestations accepted with missing versions/screenshots/measuredhash limits explicitly retained. Product source unchanged. Stop all orchestration; no publication authorized."
       ],
-      "overall_verdict": "BLOCKED",
+      "overall_verdict": "PASS",
       "manual_validation": {
-        "status": "USER_ATTESTATIONS_COMPLETE_PENDING_INDEPENDENT_CLOSURE",
+        "status": "PASS_USER_REPORTED_AND_INDEPENDENTLY_ACCEPTED",
         "artifact_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
         "platforms": {
           "desktop": "PASS_USER_REPORTED_LINUX_D0_D9",
@@ -737,13 +741,15 @@
         "desktop_confirmation": "docs/audit/evidence/g7/manual/desktop-confirmation.json"
       },
       "final_closure": {
-        "status": "VERIFYING",
+        "status": "PASS",
         "reviewed_sha": "4848192aa1406a70e63f3299a30a2f1ae44e50d7",
         "qa_session": "3561e5c9",
         "qa_conversation_id": "3561e5c9-690b-420c-a622-ce619cd9a88d",
         "qa_worktree": "/tmp/diary-g7-final-qa",
         "evidence_dir": "/tmp/diary-g7-final-evidence",
-        "provider": "claude-code"
+        "provider": "claude-code",
+        "overall_verdict": "PASS",
+        "product_source_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b"
       }
     },
     "REPAIR-001": {
@@ -1016,7 +1022,7 @@
     }
   },
   "automation_supervisor": {
-    "status": "RUNNING",
+    "status": "STOPPED_READY_FOR_RELEASE",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -1024,7 +1030,7 @@
     "target_thread": "01a234b4-cb09-7460-abaa-0b4e059389d8",
     "purpose": "Monitor actual Codex five-hour usage limit, resume same thread after exhausted window resets; do not duplicate workers",
     "authorization": "User: 我去睡觉了 交给你了 弄个小agy监控一下五小时限制 重置了就继续工作。",
-    "daemon_pid": 716982,
+    "daemon_pid": 759090,
     "inhibitor_pid": 759071,
     "interval_seconds": 45,
     "reset_buffer_seconds": 60,
@@ -1035,7 +1041,7 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "RUNNING",
+      "status": "STOPPED_READY_FOR_RELEASE",
       "daemon_pid": 759072,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
@@ -1047,8 +1053,8 @@
       "agy_exit_watch_pid": null,
       "provider": "claude-code",
       "native_status_watch": true,
-      "daemon_running": true,
-      "stop_reason": null
+      "daemon_running": false,
+      "stop_reason": "READY_FOR_RELEASE"
     },
     "provider_reset": {
       "status": "CANCELLED_PRIMARY_RESTORED",
@@ -1061,8 +1067,8 @@
       "cancelled_at": "2026-12-03T05:16:46.475Z",
       "scheduler_stopped": true
     },
-    "daemon_running": true,
-    "stop_reason": null
+    "daemon_running": false,
+    "stop_reason": "READY_FOR_RELEASE"
   },
   "human_gate": {
     "active": false,
@@ -1102,5 +1108,15 @@
       "resolved_by": "User approved bounded new branch push in response to draft PR/CI proposal: 可以，推送到新建分支。",
       "resolved_on": "2026-12-03T06:44:25.309Z"
     }
-  ]
+  ],
+  "orchestrator_completion": {
+    "status": "READY_FOR_RELEASE",
+    "completed_at": "2026-12-03T08:23:55.910Z",
+    "source_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "final_reviewed_sha": "4848192aa1406a70e63f3299a30a2f1ae44e50d7",
+    "report": "docs/audit/reports/ready-for-release.md",
+    "published": false,
+    "pushed_after_ci_candidate": false,
+    "main_merged": false
+  }
 }

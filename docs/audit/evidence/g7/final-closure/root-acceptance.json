@@ -1,0 +1,25 @@
+{
+  "accepted_at": "2026-12-03T08:24:28.206Z",
+  "release_status": "READY_FOR_RELEASE",
+  "final_independent_verdict": "PASS",
+  "final_reviewed_sha": "4848192aa1406a70e63f3299a30a2f1ae44e50d7",
+  "product_source_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "all_original_gates": {
+    "G02": "PASS",
+    "G3": "PASS",
+    "G4": "PASS",
+    "G5": "PASS",
+    "G6": "PASS",
+    "G7": "PASS",
+    "G7-DOCS": "PASS"
+  },
+  "platform_evidence": "Direct maintainer attestations, not agent execution; unprovided details retained as null",
+  "protected_runtime_changes_since_product_source": [],
+  "json_valid": true,
+  "checked_local_links": 57,
+  "missing_local_links": [],
+  "archived_ci_artifact_sha256": "2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8",
+  "remote_mutations_this_closure": [],
+  "publication_executed": false,
+  "actual_tests_reused": "Prior independent393TS+15tooling and268probes/remoteCI unchanged product code; no redundant reruns for signoff/status docs"
+}

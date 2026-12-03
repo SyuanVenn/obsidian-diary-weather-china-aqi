@@ -240,7 +240,7 @@ Python 维护策略：插件本体与测试均不使用 Python，早期 `weather
 ## 许可与发布门禁
 
 - **插件代码许可证与作者**：本插件源码依据 [MIT 许可证](LICENSE)（`Copyright (c) 2026 SyuanVenn`）发布，公开作者署名为 `SyuanVenn`（见 `manifest.json` 与 `package.json`）。
-- **发布门禁状态**：代码许可证与作者署名（D-P6-1 / D-P6-2）、P6.1 与 G6 均已通过独立验收并在完成集成并核验同一产品代码树；G6 的实际远端 GitHub Actions CI（run 47052895744，审查提交 `5d459ef`）成功运行，Node 22 下默认与 `America/Los_Angeles` 两种时区均通过 393 项 TypeScript 测试与 15 项发布工具测试，依赖审计为 0 漏洞，六文件构建产物与 API 摘要一致（`release-build.yml` / `actions/attest` 未执行，未声称 Sigstore 证明）。当前仍**不可正式发布**——尚待 G7 实机门禁（独立本地技术终审已通过，268 项独立检查通过；桌面/iOS/Android 实机签字仍缺失）（见 [docs/release-checklist.md](docs/release-checklist.md)、[docs/ci.md](docs/ci.md) 与 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
+- **发布门禁状态**：**READY_FOR_RELEASE**：G02–G7 已通过独立闭环，Linux 桌面 D0–D9 及 iOS/Android M0–M7 已由维护者实测回传通过；设备版本、截图与设备侧哈希未提供。代码保持已审查候选 `5d459ef`，流水线已停止，尚未正式发布；发布需另行明确授权。详情见[最终交付报告](docs/audit/reports/ready-for-release.md)。
 - **上游数据许可**：天气、空气质量与地名数据依赖 Open-Meteo（CC BY 4.0，免费端点限非商业用途）、Copernicus CAMS/C3S 与 GeoNames，详见 [docs/attribution.md](docs/attribution.md)。
 - **发布检查清单**：见 [docs/release-checklist.md](docs/release-checklist.md)。
 

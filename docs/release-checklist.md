@@ -1,9 +1,12 @@
 # 发布检查清单（Obsidian 社区提交与产物可追溯）
 
+> 当前状态：**READY_FOR_RELEASE**。G7 本地技术终审及 Linux D0–D9、iOS/Android M0–M7 维护者实测回传均已通过最终独立闭环。设备版本/截图/设备侧哈希未提供，不补造。流水线已停止，尚未正式发布；后续发布需单独授权。详情见 [最终交付报告](audit/reports/ready-for-release.md)。
+
+
 本清单依据 Obsidian 官方发布与提交规范编写，并如实区分 **P6.1 已通过项目**、**P6.2 独立审查与集成已完成**、**`G6` 实际远端 CI 已通过** 以及 **Phase 7（独立终审与实机签字）待完成项**。
 
 > [!IMPORTANT]
-> 当前状态：**不可发布**。P6.1 与 P6.2 已通过独立 QA 验收并集成（[verdict.json](audit/evidence/p6-1/metadata/qa/verdict.json)、[checks.json](audit/evidence/p6-1/integration/checks.json)）；`.github/workflows/ci.yml` 已在实际远端 CI（[run 47052895744](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744)，审查提交 `5d459ef`）成功运行，Node 22 下两种时区通过 393 项 TypeScript + 15 项工具测试、在线 `npm audit` 为 `0` 漏洞、六文件产物 `main.js` SHA-256 与审查基线一致，故 `G6` 远端 CI 门禁已闭环。`release-build.yml` 与 `actions/attest` 仍**未执行（`NOT_EXECUTED`）**，未生成也未声称 Sigstore 证明；G7 独立本地技术终审已通过（268 项独立检查通过），整体仍 BLOCKED：桌面/iOS/Android 实机签字缺失；本次只允许新建合成 Vault，不访问真实用户 Vault；Sync 与实时 API 验证未执行且未声称通过。
+> 历史阶段记录（最终状态见上方）：当时尚未完成实机验收。P6.1 与 P6.2 已通过独立 QA 验收并集成（[verdict.json](audit/evidence/p6-1/metadata/qa/verdict.json)、[checks.json](audit/evidence/p6-1/integration/checks.json)）；`.github/workflows/ci.yml` 已在实际远端 CI（[run 47052895744](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744)，审查提交 `5d459ef`）成功运行，Node 22 下两种时区通过 393 项 TypeScript + 15 项工具测试、在线 `npm audit` 为 `0` 漏洞、六文件产物 `main.js` SHA-256 与审查基线一致，故 `G6` 远端 CI 门禁已闭环。`release-build.yml` 与 `actions/attest` 仍**未执行（`NOT_EXECUTED`）**，未生成也未声称 Sigstore 证明；G7 独立本地技术终审已通过（268 项独立检查通过），整体仍 BLOCKED：桌面/iOS/Android 实机签字缺失；本次只允许新建合成 Vault，不访问真实用户 Vault；Sync 与实时 API 验证未执行且未声称通过。
 
 ## 1. 官方一级规范来源（2026-12-02 / 2026-12-03 UTC 检索核实）
 
@@ -58,12 +61,12 @@ Obsidian 从对应版本的 GitHub Release 下载二进制附件，并在提交�
 
 ### 4.3 Phase 7 / G7 门禁（停止于 `READY_FOR_RELEASE`）
 
-- [x] **Phase 7 本地技术终审通过**：A01–A16 技术项通过，A17 的构建追溯项通过；合成 Vault 升级/取消/回滚/降级与独立反例共 268 项检查通过，无新发现 P1。G7 整体仍因三平台实机签字缺失而 BLOCKED。
-- [ ] **实机平台与端到端签字**（未完成前不得宣称对应平台已通过实机验证；**真实 Vault、Obsidian Sync 与实时 Open-Meteo API 联网验证当前均未执行**）：
-  - [ ] **Obsidian Desktop**（Windows / macOS / Linux 至少覆盖目标平台）实机加载、联网调用、缓存与 Frontmatter 读写验证签字（**桌面端测试对桌面发布始终强制，绝不可通过设置 `isDesktopOnly: true` 跳过或替代**）；
-  - [ ] **Obsidian iOS** 实机验证签字（除非维护者明确选择放弃移动端支持并将 `isDesktopOnly` 改为 `true`）；
-  - [ ] **Obsidian Android** 实机验证签字（除非维护者明确选择放弃移动端支持并将 `isDesktopOnly` 改为 `true`）。
-- [ ] **达到 `READY_FOR_RELEASE`**：G7 独立终审与对应平台签字均通过后，工程交付流水线停止于 `READY_FOR_RELEASE`。
+- [x] **Phase 7 本地技术终审通过**：A01–A17 由最终独立闭环判定通过；合成 Vault 升级/取消/回滚/降级与独立反例共 268 项检查通过，无新发现 P1；三平台实测由维护者回传确认，整体 G7 PASS，READY_FOR_RELEASE。
+- [x] **实机平台与端到端签字**（Linux 桌面与 iOS/Android 清单由维护者直接回传通过；未提供版本/截图/设备侧哈希。不将私有真实 Vault 或 Sync 发明成新的必测门禁；Agent 未执行额外联网测试）：
+  - [x] **Obsidian Desktop**（Windows / macOS / Linux 至少覆盖目标平台）实机加载、联网调用、缓存与 Frontmatter 读写验证签字（**桌面端测试对桌面发布始终强制，绝不可通过设置 `isDesktopOnly: true` 跳过或替代**）；
+  - [x] **Obsidian iOS** 实机验证签字（除非维护者明确选择放弃移动端支持并将 `isDesktopOnly` 改为 `true`）；
+  - [x] **Obsidian Android** 实机验证签字（除非维护者明确选择放弃移动端支持并将 `isDesktopOnly` 改为 `true`）。
+- [x] **达到 `READY_FOR_RELEASE`**：G7 独立终审与对应平台签字均通过后，工程交付流水线停止于 `READY_FOR_RELEASE`。
 
 ### 4.4 Post-READY 最终发布执行（非 `READY_FOR_RELEASE` 前置阻塞）
 

@@ -153,13 +153,19 @@
       }
     }
   },
-  "overall_status": "PASS_USER_REPORTED_PENDING_INDEPENDENT_CLOSURE",
-  "overall_reason": "Maintainer reports Android/iOS M0-M7 PASS and explicitly confirms Linux D0-D9 complete. Independent gate closure pending; no agent test execution or unprovided details fabricated.",
-  "release_status": "NOT_READY_PENDING_INDEPENDENT_CLOSURE",
-  "updated_at": "2026-12-03T08:18:58.606Z",
+  "overall_status": "PASS",
+  "overall_reason": "Direct maintainer Linux D0-D9 and iOS/Android M0-M7 attestations accepted by fresh independent final closure; no device details fabricated.",
+  "release_status": "READY_FOR_RELEASE",
+  "updated_at": "2026-12-03T08:23:55.910Z",
   "report_source": "audit/evidence/g7/manual/user-return.json",
   "report_sources": [
     "audit/evidence/g7/manual/user-return.json",
     "audit/evidence/g7/manual/desktop-confirmation.json"
-  ]
+  ],
+  "independent_closure": {
+    "verdict": "PASS",
+    "reviewed_sha": "4848192aa1406a70e63f3299a30a2f1ae44e50d7",
+    "product_source_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "receipt": "audit/evidence/g7/final-closure/reviewer/verdict.json"
+  }
 }
