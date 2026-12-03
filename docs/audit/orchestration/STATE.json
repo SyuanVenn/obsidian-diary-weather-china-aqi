@@ -640,7 +640,7 @@
       "stage": "COMPLETED"
     },
     "G6": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "P6.2"
       ],
@@ -654,7 +654,9 @@
         "docs/audit/evidence/g6/verdict.json",
         "docs/audit/evidence/g6/report.md",
         "docs/audit/evidence/g6/remote/ls-remote.txt",
-        "docs/audit/reports/g6-remote-ci-gate.md"
+        "docs/audit/reports/g6-remote-ci-gate.md",
+        "docs/audit/evidence/g6/remote-authorized/pr.json",
+        "docs/audit/evidence/g6/remote-authorized/runs.json"
       ],
       "blockers": [
         "G6-RCI-1: actual remote GitHub Actions CI has not run for reviewed SHA5d459ef; no authorized push or workflow dispatch"
@@ -671,7 +673,7 @@
       ],
       "technical_status": "PASS",
       "overall_verdict": "BLOCKED",
-      "remote_ci_status": "PUSHED_PENDING_PR_CI"
+      "remote_ci_status": "IN_PROGRESS"
     },
     "G7": {
       "status": "PENDING",
@@ -971,7 +973,7 @@
     "resolved_on": "2026-12-03T06:44:25.309Z"
   },
   "remote_ci_authorization": {
-    "status": "PUSH_COMPLETED",
+    "status": "PR_CI_RUNNING",
     "user_reply": "可以，推送到新建分支。",
     "source_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
     "branch": "audit/g6-ci-candidate",
@@ -980,6 +982,9 @@
     "evidence": "docs/audit/evidence/g6/remote-authorization.md",
     "pushed_at": "2026-12-03T06:45:34.669Z",
     "verified_remote_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
-    "remote_main_unchanged": true
+    "remote_main_unchanged": true,
+    "pr_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/pull/1",
+    "api_authenticated": true,
+    "run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744"
   }
 }
