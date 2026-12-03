@@ -7,7 +7,9 @@ if(!taskId||!path.isAbsolute(evidenceDir)||!path.isAbsolute(worktree)||!path.isA
 const dir='/tmp/diary-agy-supervisor',integration='/tmp/diary-g02.Was4HG/integration',rootPath=integration+'/docs/audit/orchestration/STATE.json';
 const source=evidenceDir+'/agy-output.jsonl';
 const result=fs.readFileSync(source,'utf8').trim().split('\n').flatMap(l=>{try{const x=JSON.parse(l);return x.event==='result'?[x.result]:[]}catch{return[]}}).at(-1);
-const error=result?.error,tail=error?.split(/Resets in /i)[1]?.replace(/\.\s*$/,'');
+const error=result?.error;
+const resetMatch=error?.match(/Resets in\s+((?:\d+\s*[dhms]\s*)+)(?:\.\s*(?:\(response may be truncated\))?)?\s*$/i);
+const tail=resetMatch?.[1]?.trim();
 if(!error?.includes('quota')||!tail||!/^\s*(?:\d+\s*[dhms]\s*)+$/i.test(tail)||!result.conversation_id)throw Error('Missing authoritative quota reset/session');
 const units={d:86400,h:3600,m:60,s:1};let seconds=0;for(const m of tail.matchAll(/(\d+)\s*([dhms])/gi))seconds+=Number(m[1])*units[m[2].toLowerCase()];
 const observed=fs.statSync(source).mtimeMs,reset=observed+seconds*1000,id=taskId+'-AGY-429-'+Math.floor(observed),slug=taskId.replace(/[^a-z0-9]/gi,'-').toLowerCase();

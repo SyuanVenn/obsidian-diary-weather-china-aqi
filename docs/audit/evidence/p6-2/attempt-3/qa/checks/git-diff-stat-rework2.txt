@@ -1,0 +1,5 @@
+ docs/release-provenance.md    |  11 +-
+ scripts/build-release.mjs     |  99 +++++++++++--
+ scripts/verify-release.mjs    | 329 +++++++++++++++++++++++++++++++-----------
+ test/release-tooling.test.mjs | 268 ++++++++++++++++++++++++++++++++++
+ 4 files changed, 605 insertions(+), 102 deletions(-)

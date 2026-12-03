@@ -541,7 +541,7 @@
       "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
-      "status": "VERIFYING",
+      "status": "PENDING",
       "depends_on": [
         "P6.1"
       ],
@@ -566,7 +566,11 @@
         "docs/audit/evidence/p6-2/attempt-3/contract.md",
         "docs/audit/evidence/p6-2/attempt-3/worker/result.json",
         "docs/audit/evidence/p6-2/attempt-3/worker/report.md",
-        "docs/audit/evidence/p6-2/attempt-3/qa/contract.md"
+        "docs/audit/evidence/p6-2/attempt-3/qa/contract.md",
+        "docs/audit/evidence/p6-2/attempt-3/qa/provider-quota-recovery.json",
+        "docs/audit/evidence/p6-2/attempt-3/qa/provider-recovery-notes.md",
+        "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/provider-failure.json",
+        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json"
       ],
       "blockers": [
         "P62-QA2-F1 high: literal null/non-object JSON bypasses metadata/schema validation",
@@ -586,7 +590,8 @@
         "IndependentQA1FAIL confirmed4localtoolingdefects, inclP1criticalunsafedeletion ondisposablefixtures only. Actualworkflows/pins/audit0/393+5baseline/buildhashPASS but not sufficient. Rework1/2 scopedtoscripts/toolingtests/necessarydocsworkflowsecurity. FailedcandidateNOTintegrated, Node22/remoteCIunexecutedgap separatefromdefects.",
         "Rework1candidate81104df clean/nineallowedpaths/diffcheck0. Author22semanticprobesPASS,393TS+9tooling2TZ/Node22actualtemporaryofficialbinary verification+quotedglobcompatfix; buildhashsame/audit0. FreshQA499549 reviewsall4blockers/newcounterexamples; criticalP1 remainsOPENuntilindependentclosure; failedcandidateNOTintegrated.",
         "IndependentQA2FAIL: original22semanticprobes+Node22runtimeclosed,4newboundarydefectsremain. FINALrework2/2 narrowlyscripts/toolingtests/necessarylimitsdoc. No thirdround/renaming; failedcandidatesNOTintegrated. OriginalP1dangerouspathcasesclosedbutdata-protectionresidualF3stillblocksacceptance.",
-        "FINALrework2candidatef3fb5d0 clean/fourallowlistedpaths/diffcheck0, protectedruntime/lock/metadata/workflowsunchanged. Author22orig+9newprobes/393TS+13toolingNode22&26/fullcleanSHAhash/audit0PASS; freshQA563728requiredforallblockers. Max2reworksexhausted, realFAIL=>BLOCKED notthirdround; sourceunintegrated."
+        "FINALrework2candidatef3fb5d0 clean/fourallowlistedpaths/diffcheck0, protectedruntime/lock/metadata/workflowsunchanged. Author22orig+9newprobes/393TS+13toolingNode22&26/fullcleanSHAhash/audit0PASS; freshQA563728requiredforallblockers. Max2reworksexhausted, realFAIL=>BLOCKED notthirdround; sourceunintegrated.",
+        "FinalAGYreviewexitedprovider429145h21m27s, no formalverdict; operationalFAILEDreceiptpreserved/renamed. PrimaryClaudeCode availability recheck ac333bdf actual402InsufficientBalance, fallbackAGY preserved peruserpolicy. SameAGYconversation recovery scheduledDec9Taipei14:29, attempts3/rework2 unchanged, no codeBLOCKED/PASS implied. PartialnewQA3semanticcases2pendingadjudication (license-is-dir EISDIR, mixedifsecrets); noauthoritativeFAIL/PASSuntilindependentreviewcomplete. No candidate integrated."
       ],
       "qa_provider": "agy",
       "qa_session": "agy:563728",
@@ -594,7 +599,15 @@
       "qa_evidence_dir": "/tmp/diary-p62-qa3-evidence",
       "qa_conversation_id": "aed199ad-f662-4a01-983f-bc510376ec7a",
       "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
-      "last_reviewed_sha": "81104dfa61706a0fd6bf639307d189547165fc1d"
+      "last_reviewed_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
+      "resume_plan_id": "P6.2-AGY-429-1796274392329",
+      "resume_not_before": "2026-12-09T06:29:29.329Z",
+      "wait_reason": {
+        "code": "AGY_QUOTA",
+        "http_status": 429,
+        "source_message": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 145h21m27s. (response may be truncated)",
+        "resume_at": "2026-12-09T06:29:29.329Z"
+      }
     },
     "G6": {
       "status": "PENDING",
@@ -834,7 +847,14 @@
     "agy_executable": "/home/primeverose/.local/bin/agy",
     "model_selection": "Inherit provider defaults; no override requested.",
     "current_provider": "agy",
-    "last_primary_failure": "Claude independent reviewer007da02a HTTP402; AGY authenticated fallback active"
+    "last_primary_failure": "Claude independent reviewer007da02a HTTP402; AGY authenticated fallback active",
+    "last_primary_recheck": {
+      "session_id": "ac333bdf",
+      "http_status": 402,
+      "error": "Insufficient Balance",
+      "observed_on": "2026-12-03T05:09:58.527Z",
+      "fallback": "agy"
+    }
   },
   "automation_supervisor": {
     "status": "RUNNING",
@@ -860,7 +880,7 @@
       "daemon_pid": 447813,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P6.2-reviewer-agy-1796274044777",
+      "watch_id": "P6.2-AGY-429-1796274392329-wait",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
@@ -868,15 +888,13 @@
       "agy_exit_watch_pid": 563729
     },
     "provider_reset": {
-      "status": "COMPLETED",
-      "task_id": "P6.1",
-      "plan_id": "P6.1-AGY-429-1796234341968",
+      "status": "SCHEDULED",
+      "task_id": "P6.2",
+      "plan_id": "P6.2-AGY-429-1796274392329",
       "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
-      "resume_at": "2026-12-02T21:29:28.968Z",
-      "pid": 419081,
-      "actual_wake_observed": true,
-      "woken_at": "2026-12-02T21:29:51.755Z",
-      "resume_pid": 433867
+      "resume_at": "2026-12-09T06:29:29.329Z",
+      "pid": 584959,
+      "actual_wake_observed": false
     }
   },
   "human_gate": {
