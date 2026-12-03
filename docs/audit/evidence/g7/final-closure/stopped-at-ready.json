@@ -1,0 +1,28 @@
+{
+  "verified_at": "2026-12-03T08:25:19.008Z",
+  "acceptance_commit": "95c2af73a2d7fe8c081bc9c03ca74ac1a672e2f3",
+  "release_status": "READY_FOR_RELEASE",
+  "supervisors": [
+    {
+      "file": "state.json",
+      "pid": 759090,
+      "alive": false,
+      "running": false,
+      "stop_reason": "release_status_READY_FOR_RELEASE"
+    },
+    {
+      "file": "returns-state.json",
+      "pid": 759072,
+      "alive": false,
+      "running": false,
+      "stop_reason": "release_status_READY_FOR_RELEASE"
+    }
+  ],
+  "remote_readonly_verification": {
+    "main": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
+    "candidate_branch": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "unchanged": true
+  },
+  "active_workers": [],
+  "publication_executed": false
+}
