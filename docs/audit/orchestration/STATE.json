@@ -541,17 +541,20 @@
       "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
-      "status": "RUNNING",
+      "status": "VERIFYING",
       "depends_on": [
         "P6.1"
       ],
       "attempts": 1,
       "base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
-      "candidate_sha": null,
+      "candidate_sha": "0ca03d442090f601199f121b03b396b3017b4583",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p6-2/contract.md",
-        "docs/audit/evidence/p6-2/launch.json"
+        "docs/audit/evidence/p6-2/launch.json",
+        "docs/audit/evidence/p6-2/worker/result.json",
+        "docs/audit/evidence/p6-2/worker/report.md",
+        "docs/audit/evidence/p6-2/qa/contract.md"
       ],
       "blockers": [],
       "rework_round": 0,
@@ -561,8 +564,14 @@
       "worktree": "/tmp/diary-p62-worker",
       "worker_evidence_dir": "/tmp/diary-p62-evidence",
       "notes": [
-        "P6.1FULLPASS prerequisite met. ScopeCI/nonpublishingreleasebuild/workflowsecurity/actualonlineaudit/cleanartifactprovenance; no push/tag/publish/workflowdispatch. ActualremoteCI notclaimedlocal, preserveG6gate; finishreviewableworkbeforeanypermissionquestion."
-      ]
+        "P6.1FULLPASS prerequisite met. ScopeCI/nonpublishingreleasebuild/workflowsecurity/actualonlineaudit/cleanartifactprovenance; no push/tag/publish/workflowdispatch. ActualremoteCI notclaimedlocal, preserveG6gate; finishreviewableworkbeforeanypermissionquestion.",
+        "Worker0ca03d4 clean/11allowedpaths/diffcheck0; reportsonlineaudit0vulnerabilities,393TS+5toolingtests2TZ, cleanarchiveartifacts/hashsame. FreshQA463489 checksdestructiveoutDirsafety/provenancetamper/workflowpermissions/officialpins/Node22vsworkerNode26. RemoteCI/attestationnotexecuted; never equivalentlocalPASS. Sourceunintegrated."
+      ],
+      "qa_provider": "agy",
+      "qa_session": "agy:463489",
+      "qa_worktree": "/tmp/diary-p62-qa",
+      "qa_evidence_dir": "/tmp/diary-p62-qa-evidence",
+      "qa_conversation_id": null
     },
     "G6": {
       "status": "PENDING",
@@ -828,12 +837,12 @@
       "daemon_pid": 447813,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P6.2-worker-agy-1796269484703",
+      "watch_id": "P6.2-reviewer-agy-1796270349788",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 454500
+      "agy_exit_watch_pid": 463490
     },
     "provider_reset": {
       "status": "COMPLETED",

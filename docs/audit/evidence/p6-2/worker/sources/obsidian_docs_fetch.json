@@ -1,0 +1,19 @@
+{
+  "retrieved_at": "2026-12-03T03:47:56Z",
+  "pages": {
+    "https://docs.obsidian.md/plugins/releasing/release-your-plugin-with-github-actions": {
+      "status": 200,
+      "final_url": "https://docs.obsidian.md/plugins/releasing/release-your-plugin-with-github-actions",
+      "file": "obsidian_release_gha.html",
+      "bytes": 2826,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://docs.obsidian.md/plugins/releasing/submit-plugin": {
+      "status": 200,
+      "final_url": "https://docs.obsidian.md/plugins/releasing/submit-plugin",
+      "file": "obsidian_submit_plugin.html",
+      "bytes": 2746,
+      "content_type": "text/html; charset=utf-8"
+    }
+  }
+}

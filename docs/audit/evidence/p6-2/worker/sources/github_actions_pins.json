@@ -1,0 +1,75 @@
+{
+  "retrieved_at": "2026-12-03T03:47:56Z",
+  "actions": {
+    "actions/checkout": {
+      "latest_release_http_status": 200,
+      "latest_release_url": "https://github.com/actions/checkout/releases/tag/v7.0.1",
+      "latest_tag": "v7.0.1",
+      "commit_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "tag_object_sha": null,
+      "major_tag": "v7",
+      "major_tag_resolution": {
+        "ref_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "commit_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+      },
+      "action_yml_url": "https://raw.githubusercontent.com/actions/checkout/3d3c42e5aac5ba805825da76410c181273ba90b1/action.yml",
+      "action_yml_status": 200
+    },
+    "actions/setup-node": {
+      "latest_release_http_status": 200,
+      "latest_release_url": "https://github.com/actions/setup-node/releases/tag/v7.2.0",
+      "latest_tag": "v7.2.0",
+      "commit_sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "tag_object_sha": null,
+      "major_tag": "v7",
+      "major_tag_resolution": {
+        "ref_sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+        "commit_sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
+      },
+      "action_yml_url": "https://raw.githubusercontent.com/actions/setup-node/8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/action.yml",
+      "action_yml_status": 200
+    },
+    "actions/upload-artifact": {
+      "latest_release_http_status": 200,
+      "latest_release_url": "https://github.com/actions/upload-artifact/releases/tag/v7.0.2",
+      "latest_tag": "v7.0.2",
+      "commit_sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "tag_object_sha": null,
+      "major_tag": "v7",
+      "major_tag_resolution": {
+        "ref_sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "commit_sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+      },
+      "action_yml_url": "https://raw.githubusercontent.com/actions/upload-artifact/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml",
+      "action_yml_status": 200
+    },
+    "actions/attest": {
+      "latest_release_http_status": 200,
+      "latest_release_url": "https://github.com/actions/attest/releases/tag/v4.2.2",
+      "latest_tag": "v4.2.2",
+      "commit_sha": "1e69f48acb82d1966a394da916b4c1698aa569d6",
+      "tag_object_sha": null,
+      "major_tag": "v4",
+      "major_tag_resolution": {
+        "ref_sha": "1e69f48acb82d1966a394da916b4c1698aa569d6",
+        "commit_sha": "1e69f48acb82d1966a394da916b4c1698aa569d6"
+      },
+      "action_yml_url": "https://raw.githubusercontent.com/actions/attest/1e69f48acb82d1966a394da916b4c1698aa569d6/action.yml",
+      "action_yml_status": 200
+    },
+    "actions/attest-build-provenance": {
+      "latest_release_http_status": 200,
+      "latest_release_url": "https://github.com/actions/attest-build-provenance/releases/tag/v4.2.2",
+      "latest_tag": "v4.2.2",
+      "commit_sha": "4d101475d8b20a2381f78447822ac1eab6504dd8",
+      "tag_object_sha": null,
+      "major_tag": "v4",
+      "major_tag_resolution": {
+        "ref_sha": "8beda2b7ed98355c0e97c0a63bec38ae472e66c4",
+        "commit_sha": "4d101475d8b20a2381f78447822ac1eab6504dd8"
+      },
+      "action_yml_url": "https://raw.githubusercontent.com/actions/attest-build-provenance/4d101475d8b20a2381f78447822ac1eab6504dd8/action.yml",
+      "action_yml_status": 200
+    }
+  }
+}

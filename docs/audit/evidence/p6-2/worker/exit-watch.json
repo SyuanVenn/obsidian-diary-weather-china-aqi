@@ -1,0 +1,5 @@
+{
+  "pid": 454500,
+  "watchedPid": 454499,
+  "meaning": "Operational failure receipt if process exits without delivery; never reviewer PASS"
+}
