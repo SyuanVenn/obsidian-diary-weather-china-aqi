@@ -1,0 +1,98 @@
+{
+  "schema": "g7-platform-signoff/v1",
+  "generated_at": "2026-12-03T07:08:04Z",
+  "task_id": "G7",
+  "attempt": 1,
+  "generated_by": "independent G7 review (unsigned template; no signature is claimed)",
+  "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "reviewed_tree_sha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+  "artifact": {
+    "source": "GitHub Actions run 47052895744 (ci.yml, success)",
+    "run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744",
+    "artifact_name": "plugin-ci-artifacts",
+    "artifact_zip_sha256": "2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8",
+    "files": {
+      "main.js": { "bytes": 367137, "sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6" },
+      "manifest.json": { "bytes": 314, "sha256": "32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df" },
+      "styles.css": { "bytes": 2507, "sha256": "7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1" },
+      "LICENSE": { "bytes": 1066, "sha256": "20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788" }
+    },
+    "manifest_version": "0.1.0",
+    "manifest_min_app_version": "1.5.0",
+    "is_desktop_only": false,
+    "local_build_attestation": "unsigned JSON metadata only; no Sigstore attestation executed or claimed"
+  },
+  "authorization": {
+    "live_open_meteo_requests": "NOT_GRANTED",
+    "real_user_vault_use": "FORBIDDEN",
+    "release_tag_or_publish": "NOT_AUTHORIZED",
+    "note": "Any scenario marked [NET] in manual-validation-kit.md requires the maintainer's explicit authorization before execution. Do not use an existing user Vault."
+  },
+  "signature_rules": [
+    "Only a person who personally ran the scenarios on a device they control may sign the corresponding platform.",
+    "The implementer's own claim is not a substitute for independent real-device execution.",
+    "Unperformed or unauthorized steps must remain NOT_EXECUTED; do not infer mobile compatibility from desktop results.",
+    "Do not change isDesktopOnly unless the maintainer formally decides to drop a platform; this template makes no platform decision."
+  ],
+  "platforms": {
+    "desktop": {
+      "required": true,
+      "status": "UNSIGNED_BLOCKED",
+      "minimum_scope": "At least one target desktop OS fully executed; record every tested OS.",
+      "environment": { "os": null, "os_version": null, "device": null, "obsidian_version": null, "install_method": null },
+      "scenarios": {
+        "D0_install_load": "NOT_EXECUTED",
+        "D1_commands": "NOT_EXECUTED",
+        "D2_basic_fill_net": "NOT_EXECUTED",
+        "D3_custom_template_net": "NOT_EXECUTED",
+        "D4_failure_isolation_net": "NOT_EXECUTED",
+        "D5_existing_and_force_net": "NOT_EXECUTED",
+        "D6_write_conflict_net": "NOT_EXECUTED",
+        "D7_batch_preview_cancel_net": "NOT_EXECUTED",
+        "D8_unload_reload_net": "NOT_EXECUTED",
+        "D9_provenance_user_protection": "NOT_EXECUTED"
+      },
+      "signatory": { "name": null, "role": null, "signed_at": null, "statement": null },
+      "evidence": { "artifact_hashes": null, "screenshots": null, "logs": null, "notes": null }
+    },
+    "ios": {
+      "required": true,
+      "status": "UNSIGNED_BLOCKED",
+      "minimum_scope": "iPhone or iPad, Obsidian from App Store; execute M0-M7.",
+      "environment": { "os_version": null, "device": null, "obsidian_version": null, "install_method": null },
+      "scenarios": {
+        "M0_install_load": "NOT_EXECUTED",
+        "M1_basic_fill_net": "NOT_EXECUTED",
+        "M2_custom_template_net": "NOT_EXECUTED",
+        "M3_city_selection_net": "NOT_EXECUTED",
+        "M4_offline_failure_net": "NOT_EXECUTED",
+        "M5_batch_cancel_net": "NOT_EXECUTED",
+        "M6_background_unload_net": "NOT_EXECUTED",
+        "M7_compatibility_statement": "NOT_EXECUTED"
+      },
+      "signatory": { "name": null, "role": null, "signed_at": null, "statement": null },
+      "evidence": { "artifact_hashes": null, "screenshots": null, "logs": null, "notes": null }
+    },
+    "android": {
+      "required": true,
+      "status": "UNSIGNED_BLOCKED",
+      "minimum_scope": "Android phone or tablet, Obsidian from Play Store; execute M0-M7.",
+      "environment": { "os_version": null, "device": null, "obsidian_version": null, "install_method": null },
+      "scenarios": {
+        "M0_install_load": "NOT_EXECUTED",
+        "M1_basic_fill_net": "NOT_EXECUTED",
+        "M2_custom_template_net": "NOT_EXECUTED",
+        "M3_city_selection_net": "NOT_EXECUTED",
+        "M4_offline_failure_net": "NOT_EXECUTED",
+        "M5_batch_cancel_net": "NOT_EXECUTED",
+        "M6_background_unload_net": "NOT_EXECUTED",
+        "M7_compatibility_statement": "NOT_EXECUTED"
+      },
+      "signatory": { "name": null, "role": null, "signed_at": null, "statement": null },
+      "evidence": { "artifact_hashes": null, "screenshots": null, "logs": null, "notes": null }
+    }
+  },
+  "overall_status": "BLOCKED",
+  "overall_reason": "No desktop, iOS or Android real-device signature exists. Local automated/offline evidence cannot satisfy the original Phase 7 platform gate or authorize a mobile/desktop compatibility claim.",
+  "release_status": "NOT_READY"
+}

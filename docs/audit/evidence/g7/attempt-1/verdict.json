@@ -1,0 +1,195 @@
+{
+  "task_id": "G7",
+  "attempt": 1,
+  "role": "independent final QA + reviewer (not an implementer, not root)",
+  "generated_at": "2026-12-03T07:08:04Z",
+  "repository": "/tmp/diary-g7-qa",
+  "worktree": "detached exact reviewed candidate; no branch; no tracked changes",
+  "base_sha": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
+  "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "reviewed_tree_sha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+  "integration_reference": {
+    "path": "/tmp/diary-g02.Was4HG/integration",
+    "head_at_review": "ee3b4f7b221bef7aef928f9959c1699bb29b10de",
+    "product_paths_changed_since_reviewed_sha_excluding_docs_audit": 0,
+    "note": "Later integration changes are docs/audit evidence only; STATE.json there was read as current status."
+  },
+  "environment": {
+    "os": "Arch Linux x86_64 (kernel 7.3.6-zen1-1-zen)",
+    "official_ci_node": "v22.23.5",
+    "official_ci_npm": "10.9.9",
+    "extra_node": "v26.13.1",
+    "node_modules": "fresh npm ci in isolated QA worktree only",
+    "desktop_tool_availability_read_only": {
+      "obsidian_binary": "/bin/obsidian present; was NOT launched (device/UI execution prohibited and unsigned)",
+      "chromium": "/bin/chromium present (not used)",
+      "firefox": "/bin/firefox present (not used)"
+    }
+  },
+  "independent_probe_totals": {
+    "aqi_checks": 102,
+    "synthetic_vault_drill_checks": 149,
+    "adversarial_checks": 17,
+    "total": 268,
+    "failures": 0
+  },
+  "technical_verdict": "PASS",
+  "technical_verdict_scope": "All Phase 7 local automated/offline work completed on the exact reviewed SHA: fresh npm ci/typecheck/tests in two time zones/build/verify/release build with official Node 22, independent AQI and adversarial probes, and synthetic-Vault upgrade/cancel/downgrade/rollback drills through the reviewed source and the repository's representative Obsidian mock. This PASS is explicitly limited to local/synthetic evidence.",
+  "overall_verdict": "BLOCKED",
+  "overall_verdict_reason": "The original Phase 7 gate mandates real Obsidian desktop and iOS/Android tests signed by people holding devices. No platform signature exists (platform-signoff.json is an unsigned template); no device was launched and no mobile/desktop compatibility is claimed. Local automated PASS cannot waive that gate. Release remains NOT_READY and no release/READY_FOR_RELEASE call is made here.",
+  "release_status": "NOT_READY",
+  "checks": [
+    { "command": "git rev-parse HEAD / git status --porcelain", "exit_code": 0, "result": "PASS", "evidence": "HEAD=5d459ef31a10af62d3ec6f19d3823dc2911dc17b; tree=abee9256c8a22b6e9ebc09820b1bba5cac38125d; tracked/untracked clean (only ignored .test-dist/, main.js, node_modules/, release/)" },
+    { "command": "npm ci (Node v22.23.5/npm 10.9.9, isolated QA worktree)", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/logs/npm-ci.log (found 0 vulnerabilities)" },
+    { "command": "npm run typecheck", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/logs/typecheck.txt" },
+    { "command": "npm test (default timezone, Node 22)", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/logs/test-default.txt (393 TypeScript + 15 tooling; 0 fail)" },
+    { "command": "TZ=America/Los_Angeles npm test (Node 22)", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/logs/test-la.txt (393 TypeScript + 15 tooling; 0 fail)" },
+    { "command": "npm run build", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/logs/build.txt" },
+    { "command": "npm run verify:release", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/logs/verify-release.txt (main.js sha256=16cf06b4…; requires=[\"obsidian\"])" },
+    { "command": "node scripts/build-release.mjs --out-dir release", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/logs/build-release.txt (clean release from 5d459ef; main.js sha256=16cf06b4…)" },
+    { "command": "npm test (system Node v26.13.1, default timezone)", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/logs/test-node26.txt (393 TypeScript + 15 tooling; 0 fail)" },
+    { "command": "NODE_PATH=… node build.cjs probe-aqi.ts && node dist-aqi.cjs", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/probes/out-aqi.json (102/102)" },
+    { "command": "NODE_PATH=… node build.cjs probe-drills.ts && node dist-drills.cjs", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/probes/out-drills.json (149/149); snapshots in /tmp/diary-g7-evidence/snapshots/" },
+    { "command": "NODE_PATH=… node build.cjs probe-adversarial.ts && node dist-adversarial.cjs", "exit_code": 0, "result": "PASS", "evidence": "/tmp/diary-g7-evidence/probes/out-adversarial.json (17/17)" },
+    { "command": "Independent verification of archived G6 artifact zip + SHA256SUMS", "exit_code": 0, "result": "PASS", "evidence": "zip sha256=2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8; six files; all SHA256SUMS entries match; main.js=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6" },
+    { "command": "Independent read-only verification of archived remote run evidence", "exit_code": 0, "result": "PASS", "evidence": "run 47052895744: head_sha=5d459ef, event=pull_request, conclusion=success, ci.yml; 13 substantive steps success; merge commit 4b31607 tree=abee9256 == reviewed tree; test counts 393+15 both TZ; audit 0" },
+    { "command": "fresh local npm audit against live registry", "exit_code": null, "result": "NOT_RUN", "evidence": "No live registry call made under the no-live-request constraint; remote G6 CI audit was independently verified as 0 vulnerabilities in archived logs" },
+    { "command": "real Obsidian desktop scenarios (manual-validation-kit D0-D9)", "exit_code": null, "result": "NOT_RUN", "evidence": "platform-signoff.json desktop status=UNSIGNED_BLOCKED; no device launched" },
+    { "command": "real Obsidian iOS scenarios (M0-M7)", "exit_code": null, "result": "NOT_RUN", "evidence": "platform-signoff.json ios status=UNSIGNED_BLOCKED" },
+    { "command": "real Obsidian Android scenarios (M0-M7)", "exit_code": null, "result": "NOT_RUN", "evidence": "platform-signoff.json android status=UNSIGNED_BLOCKED" },
+    { "command": "live Open-Meteo minimal smoke (public city)", "exit_code": null, "result": "NOT_RUN", "evidence": "authorization NOT_GRANTED; plan and permission need documented in manual-validation-kit.md §5" },
+    { "command": "release tag / GitHub Release / community submission", "exit_code": null, "result": "NOT_RUN", "evidence": "not authorized; pipeline stops before READY_FOR_RELEASE" }
+  ],
+  "acceptance": {
+    "P7-01-reviewer-role-clean-checkout-diff-review": {
+      "status": "PASS",
+      "evidence": "Independent detached reviewer worktree; no tracked edits; full non-audit product diff reviewed from 0721ae9 through 5d459ef (78 non-audit files, +32717/-590); prior independent G3/G4/G5/G6 evidence reused explicitly for unchanged large matrices."
+    },
+    "P7-02-a01-a17-verdicts": {
+      "status": "PASS",
+      "evidence": "A01-A17 matrix below; every item has a status and concrete evidence/reason."
+    },
+    "P7-03-standard-fixtures-write-safety-timeout-cancel-old-config-python-network": {
+      "status": "PASS",
+      "evidence": "Independent AQI boundary suite (102), write-safety/atomicity/identity/config/snapshot/force/user-edit drills (149), timeout/bounded-snapshot/type-preservation probes (17); Python entrypoint absent from the product tree; source scan shows only four fixed HTTPS Open-Meteo endpoints and no fetch/XHR/WebSocket/telemetry."
+    },
+    "P7-04-synthetic-vault-upgrade-cancel-downgrade": {
+      "status": "PASS",
+      "evidence": "S1-S14 drills exercise actual fillNote/autoUpdateWeatherNote/provenanceActions/main plugin through SyntheticVault: old config migration (unknown keys/backup/idempotence/failure), old notes untouched, explicit adoption only, ownership, mid-flight user edits, cancel before/during/after commit, unload, archive update, conditional rollback with suppression, city-cache rollback, custom keys/templates, geocoding ambiguity, downgrade refusal. Retained before/after snapshot JSON files.",
+      "limitation": "The mock reproduces Obsidian API semantics but is not evidence of real Obsidian byte-level YAML serialization, UI, Sync or device behaviour."
+    },
+    "P7-05-desktop-ios-android-signed-tests": {
+      "status": "BLOCKED",
+      "evidence": "No signed real-device test for Desktop, iOS or Android; platform-signoff.json is unsigned; manual-validation-kit.md prepared to minimize human effort.",
+      "owning_task": "G7 platform sign-off (device holders)"
+    },
+    "P7-06-no-p1-no-unauthorized-migration-no-unhandled-high-risk": {
+      "status": "PASS",
+      "evidence": "No blocking product finding reproduced. Migration rewrites data.json only; no note scanning/bulk rewrite. Remote CI audit 0. Known high-risk items from P4.3/P5.3/P6.2 are recorded as resolved in prior gates; no new P1 found locally.",
+      "limitation": "This is a technical assessment on reviewed source, not a guarantee against undiscovered vulnerabilities."
+    },
+    "P7-07-version-license-release-authorization": {
+      "status": "PASS",
+      "evidence": "Maintainer-approved MIT / Copyright (c) 2026 SyuanVenn / public author SyuanVenn; version 0.1.0 and minAppVersion 1.5.0 preserved; verify:release passes. Public release was not performed or authorized (D-P6-5 remains post-READY)."
+    },
+    "P7-08-final-sha-logs-evidence-risks-rollback": {
+      "status": "PASS",
+      "evidence": "Reviewed SHA/tree, command logs, probe outputs, drill snapshots, residual risks, and rollback-runbook.md are delivered in /tmp/diary-g7-evidence."
+    }
+  },
+  "a01_a17": {
+    "A01": { "status": "PASS", "reason": "Date-dependent HJ 633-2026/2012 selection and breakpoints verified independently, including 2026-02-28/03-01 boundary.", "evidence": ["probes/out-aqi.json", "docs/audit/reports/g02.md"] },
+    "A02": { "status": "PASS", "reason": "20-hour daily validity, O3 17 windows/6-hour/14-window and >160 exception, GB/T 8170 half-even rounding, ceil IAQI, missing/partial/NA 100/101 rules independently verified.", "evidence": ["probes/out-aqi.json", "docs/audit/evidence/repair-002/review.md"] },
+    "A03": { "status": "PASS", "reason": "Duplicate/out-of-order/cross-day/invalid-timestamp/length-mismatch/negative/NaN/Infinity/zero and CO unit conversion independently verified.", "evidence": ["probes/out-aqi.json"] },
+    "A04": { "status": "PASS", "reason": "Duplicate/forbidden keys, invalid coordinates/path/timezone/types are rejected at load and fill is refused without writing or rewriting data.json.", "evidence": ["probes/out-drills.json#S3", "src/core/settingsValidation.ts"] },
+    "A05": { "status": "PASS", "reason": "Snapshot and in-transaction revalidation verified for date/location/target/config/file identity; force cannot overwrite mid-flight user edits; deleted/renamed files conflict.", "evidence": ["probes/out-drills.json#S5,S6", "docs/audit/evidence/repair-001/review.md"] },
+    "A06": { "status": "PASS", "reason": "Per-field provenance written with writer/schema/value hash/date/location identity/source/coverage/state; no plaintext coordinates.", "evidence": ["probes/out-drills.json#S4,S9", "docs/audit/evidence/g4/verdict.json"] },
+    "A07": { "status": "PASS", "reason": "Forecast→provisional→historical-model lifecycle and explicit archive update verified; one-layer previous retained; auto update default off.", "evidence": ["probes/out-drills.json#S8", "docs/audit/evidence/g4/verdict.json"] },
+    "A08": { "status": "PASS", "reason": "absent/null/blank vs text/number/boolean/complex distinguished; 0/false/complex preserved even under force; no String coercion.", "evidence": ["probes/out-adversarial.json#A3", "probes/out-drills.json#S4"] },
+    "A09": { "status": "PASS", "reason": "Fixed endpoints, response validation, 400/no-retry, 429 Retry-After, bounded retry/circuit, logical cancellation and per-slot timeout hold verified in source and prior independent G3; fresh hung-request timeout probe confirms no false write.", "evidence": ["probes/out-adversarial.json#A1", "docs/audit/evidence/g3/verdict.json", "src/api/requestQueue.ts"] },
+    "A10": { "status": "PASS", "reason": "Cancellation before/during commit and unload during flight verified; completed writes retained and reported; listeners/timers cleared.", "evidence": ["probes/out-drills.json#S7", "docs/audit/evidence/g5/verdict.json"] },
+    "A11": { "status": "PASS", "reason": "Provider identity key and alias mapping; zero/two-candidate geocoding skipped with zero weather/AQI requests and zero cache writes; single candidate cached with provider ID.", "evidence": ["probes/out-drills.json#S13", "docs/audit/evidence/repair-003/qa/verdict.json"] },
+    "A12": { "status": "PASS", "reason": "Auto-fill readiness is bounded observation with unresolved-template/type/timeout skips; batch dry-run zero network/write and revalidation. Reused G5 independent PASS for the unchanged batch/readiness matrix.", "evidence": ["docs/audit/evidence/g5/verdict.json", "src/core/autoFillReadiness.ts", "src/core/batchRunner.ts"] },
+    "A13": { "status": "PASS", "reason": "success/partial/unchanged/failed/conflict/skipped/cancelled and per-field outcomes verified; busy/lock behaviour covered by existing tests and prior gates.", "evidence": ["probes/out-drills.json#S5,S6,S7", "docs/audit/reports/g02.md"] },
+    "A14": { "status": "PASS", "reason": "Privacy docs match source: four fixed HTTPS endpoints, query parameters, connection metadata, batch risk, cache location/clearing; source has no note-body reads, fetch/XHR/WebSocket or telemetry.", "evidence": ["docs/privacy.md", "docs/audit/evidence/g6/remote-continuation/verdict.json", "source scan"] },
+    "A15": { "status": "PASS", "reason": "MIT LICENSE, manifest/package author and version/minAppVersion consistent; attribution/terms documented; no product Python entrypoint.", "evidence": ["LICENSE", "manifest.json", "logs/verify-release.txt", "docs/attribution.md"] },
+    "A16": { "status": "PASS", "reason": "CI workflow actually ran green remotely: run 47052895744 on reviewed head, 393+15 tests in two timezones, npm audit 0, artifact upload success.", "evidence": ["docs/audit/evidence/g6/remote-continuation/run/run-api.json", "docs/audit/evidence/g6/remote-continuation/logs/test-counts.txt", "docs/audit/evidence/g6/root-remote-acceptance.json"] },
+    "A17": { "status": "BLOCKED", "reason": "Clean reproducible build, artifact SHA256, lockfile and release checklist PASS locally and remotely; however real desktop/iOS/Android device validation is absent, so the original mobile/desktop claim cannot be accepted as PASS.", "evidence": ["logs/build-release.txt", "docs/audit/evidence/g6/remote-continuation/artifacts/zip/", "platform-signoff.json"] }
+  },
+  "findings": [
+    {
+      "id": "G7-DOC-1",
+      "severity": "minor",
+      "blocking": false,
+      "category": "documentation-staleness",
+      "new_vs_repeat": "new (documents predate the G6 remote continuation; product code unchanged)",
+      "owning_task": "docs integration (root arrangement; proposal only, not applied)",
+      "summary": "README.md, docs/release-checklist.md, docs/maintainer-decisions.md and docs/audit/issue-register.md still state that G6 remote CI is pending/NOT_EXECUTED even though run 47052895744 succeeded on the reviewed tree.",
+      "evidence": ["documentation-update.diff", "docs/audit/evidence/g6/root-remote-acceptance.json"]
+    },
+    {
+      "id": "G7-DOC-2",
+      "severity": "minor",
+      "blocking": false,
+      "category": "documentation-attestation-wording",
+      "new_vs_repeat": "new (over-strict wording written before the G6 remote continuation)",
+      "owning_task": "docs integration (root arrangement; proposal only, not applied)",
+      "summary": "release-checklist/maintainer-decisions wording can be read as making release-build.yml/actions/attest a G6 hard gate. The original hard gate is actual CI + traceability; Sigstore attestation remains NOT_EXECUTED and unclaimed. The proposed patch makes this distinction explicit.",
+      "evidence": ["documentation-update.diff"]
+    },
+    {
+      "id": "G7-LIM-1",
+      "severity": "low",
+      "blocking": false,
+      "category": "operability-limitation",
+      "new_vs_repeat": "repeat/known",
+      "owning_task": "G7 rollback documentation",
+      "summary": "City-cache migration backup exists in data.json but there is no UI command for rollbackCityCacheMigration; the runbook documents manual restoration and the session-scoped suppression limitation.",
+      "evidence": ["rollback-runbook.md", "src/main.ts"]
+    }
+  ],
+  "blocking_gates": [
+    { "id": "G7-PLAT-1", "platform": "desktop", "status": "BLOCKED", "reason": "No signed real-device desktop execution (D0-D9).", "owning_task": "device holder + maintainer", "new_vs_repeat": "expected original gate" },
+    { "id": "G7-PLAT-2", "platform": "ios", "status": "BLOCKED", "reason": "No signed real-device iOS execution (M0-M7).", "owning_task": "device holder + maintainer", "new_vs_repeat": "expected original gate" },
+    { "id": "G7-PLAT-3", "platform": "android", "status": "BLOCKED", "reason": "No signed real-device Android execution (M0-M7).", "owning_task": "device holder + maintainer", "new_vs_repeat": "expected original gate" }
+  ],
+  "residual_risks": [
+    "SyntheticVault/stub evidence cannot prove real Obsidian YAML serialization order/quoting, UI behaviour, Sync conflict handling or device performance.",
+    "processFrontMatter may reformat YAML; only non-target keys and body preservation are asserted.",
+    "requestUrl cannot be aborted; timed-out requests can occupy queue slots until the transport settles.",
+    "A small rename/replacement window remains between pre-check and the processFrontMatter callback; mitigated by TFile identity and in-transaction checks, not kernel-atomic.",
+    "City-cache rollback has no UI; migration suppression lasts only for the session.",
+    "Historical AQI standard selection (date-based) and unrounded old-standard concentration strategy remain documented plugin policy awaiting explicit maintainer confirmation.",
+    "No live Open-Meteo smoke or real Vault/Sync test was executed; those are not claimed."
+  ],
+  "decisions_required": [
+    "Provide real desktop, iOS and Android sign-offs using manual-validation-kit.md and platform-signoff.json (blocking).",
+    "Grant or decline explicit authorization for the minimal public-city live network steps marked [NET].",
+    "Confirm the documented historical AQI policy if it is to be treated as final product policy.",
+    "Post-READY release authorization (D-P6-5) remains separate and is not requested here."
+  ],
+  "deliverables": {
+    "report": "/tmp/diary-g7-evidence/report.md",
+    "verdict": "/tmp/diary-g7-evidence/verdict.json",
+    "a01_a17_matrix": "this file and report.md",
+    "probes": [
+      "/tmp/diary-g7-evidence/probes/probe-aqi.ts",
+      "/tmp/diary-g7-evidence/probes/probe-drills.ts",
+      "/tmp/diary-g7-evidence/probes/probe-adversarial.ts",
+      "/tmp/diary-g7-evidence/probes/build.cjs"
+    ],
+    "probe_results": [
+      "/tmp/diary-g7-evidence/probes/out-aqi.json",
+      "/tmp/diary-g7-evidence/probes/out-drills.json",
+      "/tmp/diary-g7-evidence/probes/out-adversarial.json"
+    ],
+    "command_logs": "/tmp/diary-g7-evidence/logs/",
+    "synthetic_vault_snapshots": "/tmp/diary-g7-evidence/snapshots/",
+    "rollback_runbook": "/tmp/diary-g7-evidence/rollback-runbook.md",
+    "manual_validation_kit": "/tmp/diary-g7-evidence/manual-validation-kit.md",
+    "platform_signoff": "/tmp/diary-g7-evidence/platform-signoff.json",
+    "documentation_update_proposal": "/tmp/diary-g7-evidence/documentation-update.diff"
+  },
+  "state_actions": "none (reviewer does not update STATE.json, rework, dispatch, commit, push, tag or publish)",
+  "next_action_for_root": "Verify this receipt and evidence, record G7 technical PASS with overall BLOCKED, keep release NOT_READY, arrange independent review/application of documentation-update.diff in integration, and hand manual-validation-kit.md + platform-signoff.json to device holders."
+}

@@ -1,0 +1,4 @@
+
+> diary-weather-china-aqi@0.1.0 typecheck
+> tsc -noEmit -skipLibCheck
+

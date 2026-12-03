@@ -1,0 +1,158 @@
+{
+  "totals": {
+    "checks": 17,
+    "failures": 0
+  },
+  "failures": [],
+  "checks": [
+    {
+      "scenario": "A1-timeout",
+      "name": "hung weather times out but AQI still writes",
+      "ok": true,
+      "actual": "partial",
+      "expected": "partial"
+    },
+    {
+      "scenario": "A1-timeout",
+      "name": "weather not written on timeout",
+      "ok": true
+    },
+    {
+      "scenario": "A1-timeout",
+      "name": "AQI written independently",
+      "ok": true,
+      "actual": "string",
+      "expected": "string"
+    },
+    {
+      "scenario": "A1-timeout",
+      "name": "no NaN/0 weather placeholder",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "scenario": "A2-bounded",
+      "name": "deep namespace -> conflict (no crash)",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "A2-bounded",
+      "name": "deep namespace untouched",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "A2-bounded",
+      "name": "deep namespace no request",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "A2-bounded",
+      "name": "cyclic namespace -> conflict",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "A2-bounded",
+      "name": "bounded helper rejects depth 100",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "scenario": "A3-value-types",
+      "name": "complex/false values -> unchanged",
+      "ok": true,
+      "actual": "unchanged",
+      "expected": "unchanged"
+    },
+    {
+      "scenario": "A3-value-types",
+      "name": "complex object preserved",
+      "ok": true,
+      "actual": {
+        "nested": [
+          1,
+          2,
+          {
+            "a": true
+          }
+        ]
+      },
+      "expected": {
+        "nested": [
+          1,
+          2,
+          {
+            "a": true
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "A3-value-types",
+      "name": "false preserved",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "scenario": "A3-value-types",
+      "name": "0 preserved",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "A3-value-types",
+      "name": "no network when nothing fetchable",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "A3-value-types",
+      "name": "force does not coerce complex values",
+      "ok": true,
+      "actual": {
+        "nested": [
+          1,
+          2,
+          {
+            "a": true
+          }
+        ]
+      },
+      "expected": {
+        "nested": [
+          1,
+          2,
+          {
+            "a": true
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "A3-value-types",
+      "name": "force does not overwrite false",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "scenario": "A3-value-types",
+      "name": "force status unchanged",
+      "ok": true,
+      "actual": "unchanged",
+      "expected": "unchanged"
+    }
+  ]
+}

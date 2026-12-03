@@ -1,0 +1,57 @@
+{
+  "checked_at": "2026-12-03T07:12:53.440Z",
+  "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "technical_verdict": "PASS",
+  "overall_verdict": "BLOCKED",
+  "independent_counts": [
+    {
+      "suite": "aqi",
+      "total": 102,
+      "failures": 0
+    },
+    {
+      "suite": "drills",
+      "total": 149,
+      "failures": 0
+    },
+    {
+      "suite": "adversarial",
+      "total": 17,
+      "failures": 0
+    }
+  ],
+  "checks_log": "attempt-1/logs/exits.txt",
+  "main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+  "tracked_qa_clean": true,
+  "blocking_platforms": [
+    {
+      "id": "G7-PLAT-1",
+      "platform": "desktop",
+      "status": "BLOCKED",
+      "reason": "No signed real-device desktop execution (D0-D9).",
+      "owning_task": "device holder + maintainer",
+      "new_vs_repeat": "expected original gate"
+    },
+    {
+      "id": "G7-PLAT-2",
+      "platform": "ios",
+      "status": "BLOCKED",
+      "reason": "No signed real-device iOS execution (M0-M7).",
+      "owning_task": "device holder + maintainer",
+      "new_vs_repeat": "expected original gate"
+    },
+    {
+      "id": "G7-PLAT-3",
+      "platform": "android",
+      "status": "BLOCKED",
+      "reason": "No signed real-device Android execution (M0-M7).",
+      "owning_task": "device holder + maintainer",
+      "new_vs_repeat": "expected original gate"
+    }
+  ],
+  "notes": [
+    "No new product blocker; no device signatures; no real Vault/live API",
+    "Independent source/probes/results and full logs archived; representative mock is not real Obsidian proof",
+    "Documentation follow-up independent review underway, no human gate activation until authorized local work finishes"
+  ]
+}

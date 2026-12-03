@@ -1,0 +1,635 @@
+{
+  "failures": 0,
+  "results": [
+    {
+      "name": "standard 2015-12-31 unsupported",
+      "ok": true,
+      "actual": "unsupported",
+      "expected": "unsupported"
+    },
+    {
+      "name": "standard 2016-01-01 old",
+      "ok": true,
+      "actual": "HJ 633-2012",
+      "expected": "HJ 633-2012"
+    },
+    {
+      "name": "standard 2026-02-28 old",
+      "ok": true,
+      "actual": "HJ 633-2012",
+      "expected": "HJ 633-2012"
+    },
+    {
+      "name": "standard 2026-03-01 new",
+      "ok": true,
+      "actual": "HJ 633-2026",
+      "expected": "HJ 633-2026"
+    },
+    {
+      "name": "2026 PM2.5 35 -> 50",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "2026 PM2.5 60 -> 100",
+      "ok": true,
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "name": "2026 PM2.5 75 -> 114",
+      "ok": true,
+      "actual": 114,
+      "expected": 114
+    },
+    {
+      "name": "2026 PM2.5 115 -> 150",
+      "ok": true,
+      "actual": 150,
+      "expected": 150
+    },
+    {
+      "name": "2026 PM2.5 501 -> cap 500",
+      "ok": true,
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "name": "2026 PM10 120 -> 100",
+      "ok": true,
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "name": "2026 SO2 475 -> 150",
+      "ok": true,
+      "actual": 150,
+      "expected": 150
+    },
+    {
+      "name": "2026 NO2 80 -> 100",
+      "ok": true,
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "name": "2026 CO 2 -> 50",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "2026 O3 160 -> 100",
+      "ok": true,
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "name": "2026 O3 800 -> 300 cap",
+      "ok": true,
+      "actual": 300,
+      "expected": 300
+    },
+    {
+      "name": "2026 O3 1000 -> still cap 300",
+      "ok": true,
+      "actual": 300,
+      "expected": 300
+    },
+    {
+      "name": "calcIaqi PM2.5 75",
+      "ok": true,
+      "actual": 114,
+      "expected": 114
+    },
+    {
+      "name": "calcIaqi CO 2",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "calcIaqi O3 265",
+      "ok": true,
+      "actual": 200,
+      "expected": 200
+    },
+    {
+      "name": "roundHalfEven 34.5",
+      "ok": true,
+      "actual": 34,
+      "expected": 34
+    },
+    {
+      "name": "roundHalfEven 35.5",
+      "ok": true,
+      "actual": 36,
+      "expected": 36
+    },
+    {
+      "name": "roundHalfEven CO 2.25",
+      "ok": true,
+      "actual": 2.2,
+      "expected": 2.2
+    },
+    {
+      "name": "roundHalfEven CO 2.35",
+      "ok": true,
+      "actual": 2.4,
+      "expected": 2.4
+    },
+    {
+      "name": "all zero: value 0",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "all zero: category 优",
+      "ok": true,
+      "actual": "优",
+      "expected": "优"
+    },
+    {
+      "name": "all zero: six indicators",
+      "ok": true,
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "name": "all zero: no O3-1h in 2026",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "PM2.5 35: AQI 50",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "PM2.5 35: PM2.5 IAQI 50",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "PM2.5 35: no primary at 50",
+      "ok": true,
+      "actual": [],
+      "expected": []
+    },
+    {
+      "name": "PM2.5 60: AQI 100",
+      "ok": true,
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "name": "PM2.5 60: category 良",
+      "ok": true,
+      "actual": "良",
+      "expected": "良"
+    },
+    {
+      "name": "PM2.5 60: primary PM2.5",
+      "ok": true,
+      "actual": [
+        "PM2.5"
+      ],
+      "expected": [
+        "PM2.5"
+      ]
+    },
+    {
+      "name": "2026 PM2.5 75: IAQI 114",
+      "ok": true,
+      "actual": 114,
+      "expected": 114
+    },
+    {
+      "name": "2026 PM2.5 75: concentration rounded 75",
+      "ok": true,
+      "actual": 75,
+      "expected": 75
+    },
+    {
+      "name": "2012 PM2.5 75: IAQI 100",
+      "ok": true,
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "name": "2012 includes O3-1h",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "CO 2 mg/m3: IAQI 50",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "CO 2 mg/m3: AQI 50",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "CO 2000 ug/m3 -> 2 mg/m3 IAQI 50",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "CO 2000 ug/m3 concentration 2",
+      "ok": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "CO unknown unit missing",
+      "ok": true,
+      "actual": "missing",
+      "expected": "missing"
+    },
+    {
+      "name": "CO unknown unit recorded",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "O3 all 100: IAQI 50",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "O3 all 100: 17 windows",
+      "ok": true,
+      "actual": 17,
+      "expected": 17
+    },
+    {
+      "name": "O3 all 100: no exception note",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "O3 all 160: IAQI 100",
+      "ok": true,
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "name": "O3 all 160: 17 windows",
+      "ok": true,
+      "actual": 17,
+      "expected": 17
+    },
+    {
+      "name": "O3 all 160: no exception note",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "O3 all 215: IAQI 150",
+      "ok": true,
+      "actual": 150,
+      "expected": 150
+    },
+    {
+      "name": "O3 all 215: 17 windows",
+      "ok": true,
+      "actual": 17,
+      "expected": 17
+    },
+    {
+      "name": "O3 all 215: no exception note",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "O3 all 265: IAQI 200",
+      "ok": true,
+      "actual": 200,
+      "expected": 200
+    },
+    {
+      "name": "O3 all 265: 17 windows",
+      "ok": true,
+      "actual": 17,
+      "expected": 17
+    },
+    {
+      "name": "O3 all 265: no exception note",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "O3 all 800: IAQI 300",
+      "ok": true,
+      "actual": 300,
+      "expected": 300
+    },
+    {
+      "name": "O3 all 800: 17 windows",
+      "ok": true,
+      "actual": 17,
+      "expected": 17
+    },
+    {
+      "name": "O3 all 800: no exception note",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "19h PM2.5 missing",
+      "ok": true,
+      "actual": "missing",
+      "expected": "missing"
+    },
+    {
+      "name": "19h PM2.5 value NA",
+      "ok": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "19h PM2.5 missing listed",
+      "ok": true,
+      "actual": [
+        "PM2.5"
+      ],
+      "expected": [
+        "PM2.5"
+      ]
+    },
+    {
+      "name": "20h PM2.5 valid",
+      "ok": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "missing + max 100 -> AQI NA",
+      "ok": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "missing + max 100 note",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "missing + max 101 -> AQI 101 partial",
+      "ok": true,
+      "actual": 101,
+      "expected": 101
+    },
+    {
+      "name": "missing + max 101 missing list",
+      "ok": true,
+      "actual": [
+        "PM2.5"
+      ],
+      "expected": [
+        "PM2.5"
+      ]
+    },
+    {
+      "name": "negative PM2.5 missing",
+      "ok": true,
+      "actual": "missing",
+      "expected": "missing"
+    },
+    {
+      "name": "negative counted",
+      "ok": true,
+      "actual": 24,
+      "expected": 24
+    },
+    {
+      "name": "NaN excluded",
+      "ok": true,
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "name": "NaN counted invalid",
+      "ok": true,
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "name": "Infinity excluded",
+      "ok": true,
+      "actual": "missing",
+      "expected": "missing"
+    },
+    {
+      "name": "0 is valid",
+      "ok": true,
+      "actual": 24,
+      "expected": 24
+    },
+    {
+      "name": "0 IAQI 0",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "duplicate hour counted",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "duplicate uses first index: mean 36",
+      "ok": true,
+      "actual": 36,
+      "expected": 36
+    },
+    {
+      "name": "out-of-order detected",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "out-of-order still valid",
+      "ok": true,
+      "actual": 24,
+      "expected": 24
+    },
+    {
+      "name": "cross-day counted",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "cross-day ignored",
+      "ok": true,
+      "actual": 35,
+      "expected": 35
+    },
+    {
+      "name": "invalid timestamp counted",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "invalid timestamp hour missing",
+      "ok": true,
+      "actual": 23,
+      "expected": 23
+    },
+    {
+      "name": "invalid timestamp: 23 valid still valid",
+      "ok": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "length mismatch detected",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "O3 13 windows missing",
+      "ok": true,
+      "actual": "missing",
+      "expected": "missing"
+    },
+    {
+      "name": "O3 13 windows count",
+      "ok": true,
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "name": "O3 14 windows valid",
+      "ok": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "O3 14 windows count",
+      "ok": true,
+      "actual": 14,
+      "expected": 14
+    },
+    {
+      "name": "O3 exception accepted IAQI 137",
+      "ok": true,
+      "actual": 137,
+      "expected": 137
+    },
+    {
+      "name": "O3 exception note",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "O3 1 window <=160 missing",
+      "ok": true,
+      "actual": "missing",
+      "expected": "missing"
+    },
+    {
+      "name": "2012 O3-1h 160 -> 50",
+      "ok": true,
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "name": "2012 O3-1h 1000 -> 400",
+      "ok": true,
+      "actual": 400,
+      "expected": 400
+    },
+    {
+      "name": "2012 O3-1h 1200 -> 500",
+      "ok": true,
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "name": "2012 8h >800 missing",
+      "ok": true,
+      "actual": "missing",
+      "expected": "missing"
+    },
+    {
+      "name": "2012 8h >800 note",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "tie primary PM2.5+PM10",
+      "ok": true,
+      "actual": [
+        "PM2.5",
+        "PM10"
+      ],
+      "expected": [
+        "PM2.5",
+        "PM10"
+      ]
+    },
+    {
+      "name": "tie value 100",
+      "ok": true,
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "name": "mean 34.5 rounds to 34",
+      "ok": true,
+      "actual": 34,
+      "expected": 34
+    },
+    {
+      "name": "mean 34.5 IAQI 49",
+      "ok": true,
+      "actual": 49,
+      "expected": 49
+    },
+    {
+      "name": "unsupported value null",
+      "ok": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "unsupported standard",
+      "ok": true,
+      "actual": "unsupported",
+      "expected": "unsupported"
+    },
+    {
+      "name": "unsupported missing 6",
+      "ok": true,
+      "actual": 6,
+      "expected": 6
+    }
+  ]
+}

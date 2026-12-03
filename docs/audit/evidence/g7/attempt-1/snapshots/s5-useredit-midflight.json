@@ -1,0 +1,87 @@
+{
+  "before": {
+    "日期": "2026-03-02",
+    "地点": "上海",
+    "天气": "旧天气"
+  },
+  "afterUserEditAndResponse": {
+    "日期": "2026-03-02",
+    "地点": "上海",
+    "天气": "用户请求期间手改",
+    "AQI": "50（优）",
+    "diary_weather_meta": {
+      "schemaVersion": 1,
+      "writer": "diary-weather-china-aqi",
+      "writerVersion": "0.1.0",
+      "aqi": {
+        "fieldKey": "AQI",
+        "value": "50（优）",
+        "valueSha256": "a8b27b946af052b9112368f7820ea21a7bd6434e95cb7202918a6b9be08f1e28",
+        "date": "2026-03-02",
+        "location": {
+          "alias": "上海",
+          "resolvedFrom": "note",
+          "name": "上海",
+          "provider": "legacy-cache",
+          "providerId": 0,
+          "timezone": "Asia/Shanghai",
+          "identity": "a8c894f45d78903effd520cbc0a224b1dc1c8ef5284cb5232ed4451ec2daf847"
+        },
+        "source": {
+          "provider": "open-meteo",
+          "endpoint": "air-quality",
+          "dataset": "cams",
+          "model": null,
+          "sampleType": "instantaneous-model",
+          "measurement": "model"
+        },
+        "standard": "HJ 633-2026",
+        "fetchedAt": "2026-03-02T04:00:00.000Z",
+        "state": "provisional",
+        "stateBasis": "plugin-policy",
+        "coverage": {
+          "kind": "aqi-daily",
+          "expectedHours": 24,
+          "o3ValidWindows": 17,
+          "o3ExpectedWindows": 17,
+          "missing": [],
+          "perPollutant": {
+            "PM2.5": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "PM10": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "SO2": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "NO2": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "CO": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "O3": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            }
+          }
+        },
+        "templateSha256": "9da855bc2650f9e91da1a5d6380a3024bb7270b35ba6d1272e8cb287fc60d551",
+        "provenanceOrigin": "observed"
+      }
+    }
+  },
+  "status": "partial"
+}

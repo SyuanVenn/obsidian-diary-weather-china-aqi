@@ -1,0 +1,1178 @@
+{
+  "totals": {
+    "checks": 149,
+    "failures": 0
+  },
+  "failures": [],
+  "checks": [
+    {
+      "scenario": "S1-migration",
+      "name": "migration wrote data.json once",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "settingsSchemaVersion -> 1",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "cityCacheVersion -> 1",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "unknown top object preserved",
+      "ok": true,
+      "actual": {
+        "keep": [
+          1,
+          2
+        ]
+      },
+      "expected": {
+        "keep": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "unknown scalar preserved",
+      "ok": true,
+      "actual": "保留我",
+      "expected": "保留我"
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "backup keeps original version 0",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "backup keeps savedLocations",
+      "ok": true,
+      "actual": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.22222,
+          "lon": 121.45806,
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "expected": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.22222,
+          "lon": 121.45806,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "alias points at record",
+      "ok": true,
+      "actual": [
+        "上海"
+      ],
+      "expected": [
+        "上海"
+      ]
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "record provider legacy-cache",
+      "ok": true,
+      "actual": "legacy-cache",
+      "expected": "legacy-cache"
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "note frontmatter untouched",
+      "ok": true,
+      "actual": {
+        "日期": "2026-03-02",
+        "地点": "上海",
+        "心情": "平静"
+      },
+      "expected": {
+        "日期": "2026-03-02",
+        "地点": "上海",
+        "心情": "平静"
+      }
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "note content untouched",
+      "ok": true,
+      "actual": "正文保持不变\n第二行\n",
+      "expected": "正文保持不变\n第二行\n"
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "settings live migrated",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "second load does not rewrite",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S1-migration",
+      "name": "second load keeps unknown keys",
+      "ok": true,
+      "actual": {
+        "keep": [
+          1,
+          2
+        ]
+      },
+      "expected": {
+        "keep": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scenario": "S2-migration-failure",
+      "name": "save attempted once",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "scenario": "S2-migration-failure",
+      "name": "live schema remains 0",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S2-migration-failure",
+      "name": "live cache remains 0",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S2-migration-failure",
+      "name": "migration failure surfaced",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S2-migration-failure",
+      "name": "fill refused while migration failed",
+      "ok": true,
+      "actual": "failed",
+      "expected": "failed"
+    },
+    {
+      "scenario": "S2-migration-failure",
+      "name": "no field written",
+      "ok": true,
+      "actual": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      },
+      "expected": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      }
+    },
+    {
+      "scenario": "S2-migration-failure",
+      "name": "no network request",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S3-invalid-config",
+      "name": "invalid config is not rewritten",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S3-invalid-config",
+      "name": "duplicate key reported",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S3-invalid-config",
+      "name": "fill refused",
+      "ok": true,
+      "actual": "failed",
+      "expected": "failed"
+    },
+    {
+      "scenario": "S3-invalid-config",
+      "name": "note untouched",
+      "ok": true,
+      "actual": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      },
+      "expected": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      }
+    },
+    {
+      "scenario": "S3-invalid-config",
+      "name": "no request",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "status success",
+      "ok": true,
+      "actual": "success",
+      "expected": "success"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "weather custom template",
+      "ok": true,
+      "actual": "晴/1~10摄氏度",
+      "expected": "晴/1~10摄氏度"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "aqi custom template",
+      "ok": true,
+      "actual": "AQI=50|优|无",
+      "expected": "AQI=50|优|无"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "content untouched",
+      "ok": true,
+      "actual": "正文",
+      "expected": "正文"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "namespace is plugin",
+      "ok": true,
+      "actual": "plugin",
+      "expected": "plugin"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "writer",
+      "ok": true,
+      "actual": "diary-weather-china-aqi",
+      "expected": "diary-weather-china-aqi"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "schemaVersion",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "weather record valid",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "aqi record valid",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "weather value snapshot",
+      "ok": true,
+      "actual": "晴/1~10摄氏度",
+      "expected": "晴/1~10摄氏度"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "aqi value snapshot",
+      "ok": true,
+      "actual": "AQI=50|优|无",
+      "expected": "AQI=50|优|无"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "weather ownership plugin",
+      "ok": true,
+      "actual": "plugin",
+      "expected": "plugin"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "aqi ownership plugin",
+      "ok": true,
+      "actual": "plugin",
+      "expected": "plugin"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "no plaintext coords in namespace JSON",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "no O3-1h leakage in 2026 coverage",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "only open-meteo hosts",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "weather fixed path",
+      "ok": true,
+      "actual": "/v1/forecast",
+      "expected": "/v1/forecast"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "weather sends date",
+      "ok": true,
+      "actual": "2026-03-02",
+      "expected": "2026-03-02"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "weather sends timezone only as IANA",
+      "ok": true,
+      "actual": "Asia/Shanghai",
+      "expected": "Asia/Shanghai"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "weather does not send note text",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "aqi fixed path",
+      "ok": true,
+      "actual": "/v1/air-quality",
+      "expected": "/v1/air-quality"
+    },
+    {
+      "scenario": "S4-fill-provenance",
+      "name": "aqi hourly list",
+      "ok": true,
+      "actual": "pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,carbon_monoxide,ozone",
+      "expected": "pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,carbon_monoxide,ozone"
+    },
+    {
+      "scenario": "S5-useredit",
+      "name": "force does not overwrite mid-flight user edit",
+      "ok": true,
+      "actual": "用户请求期间手改",
+      "expected": "用户请求期间手改"
+    },
+    {
+      "scenario": "S5-useredit",
+      "name": "partial result reported",
+      "ok": true,
+      "actual": "partial",
+      "expected": "partial"
+    },
+    {
+      "scenario": "S5-useredit",
+      "name": "AQI still written independently",
+      "ok": true,
+      "actual": "string",
+      "expected": "string"
+    },
+    {
+      "scenario": "S5-useredit",
+      "name": "no weather provenance for user value",
+      "ok": true
+    },
+    {
+      "scenario": "S5-useredit",
+      "name": "aqi provenance written",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "deleted file -> conflict",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "renamed file -> conflict",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "renamed file not written",
+      "ok": true,
+      "actual": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      },
+      "expected": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      }
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "date change -> conflict",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "date change preserves user value",
+      "ok": true,
+      "actual": "2026-03-03",
+      "expected": "2026-03-03"
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "weather not written",
+      "ok": true
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "location change -> conflict",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "location change preserved",
+      "ok": true,
+      "actual": "北京",
+      "expected": "北京"
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "config change -> conflict",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "config change no write",
+      "ok": true
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "namespace sync change -> conflict",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "S6-identity",
+      "name": "namespace sync change preserved",
+      "ok": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "cancel before -> cancelled",
+      "ok": true,
+      "actual": "cancelled",
+      "expected": "cancelled"
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "cancel before -> no request",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "cancel before -> no write",
+      "ok": true,
+      "actual": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      },
+      "expected": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      }
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "cancel during reports active task",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "cancel during -> cancelled",
+      "ok": true,
+      "actual": "cancelled",
+      "expected": "cancelled"
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "cancel during -> no write",
+      "ok": true
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "fill completes",
+      "ok": true,
+      "actual": "success",
+      "expected": "success"
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "cancel after commit finds no active task",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "completed write retained",
+      "ok": true,
+      "actual": "晴（1~10℃）",
+      "expected": "晴（1~10℃）"
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "unload during -> cancelled",
+      "ok": true,
+      "actual": "cancelled",
+      "expected": "cancelled"
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "unload during -> no write",
+      "ok": true
+    },
+    {
+      "scenario": "S7-cancel",
+      "name": "unload detaches listeners",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "initial fill",
+      "ok": true,
+      "actual": "success",
+      "expected": "success"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "initial state provisional",
+      "ok": true,
+      "actual": "provisional",
+      "expected": "provisional"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "initial endpoint forecast",
+      "ok": true,
+      "actual": "forecast",
+      "expected": "forecast"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "archive update applied",
+      "ok": true,
+      "actual": "updated",
+      "expected": "updated"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "weather value changed",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "state historical-model",
+      "ok": true,
+      "actual": "historical-model",
+      "expected": "historical-model"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "endpoint archive",
+      "ok": true,
+      "actual": "archive",
+      "expected": "archive"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "previous keeps old value",
+      "ok": true,
+      "actual": "晴（1~10℃）",
+      "expected": "晴（1~10℃）"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "previous endpoint forecast",
+      "ok": true,
+      "actual": "forecast",
+      "expected": "forecast"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "previous has no nested previous",
+      "ok": true
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "rollback preview ready",
+      "ok": true,
+      "actual": "ready",
+      "expected": "ready"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "rollback applied",
+      "ok": true,
+      "actual": "applied",
+      "expected": "applied"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "previous value restored",
+      "ok": true,
+      "actual": "晴（1~10℃）",
+      "expected": "晴（1~10℃）"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "rollback suppression recorded",
+      "ok": true,
+      "actual": "string",
+      "expected": "string"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "no previous after rollback",
+      "ok": true
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "auto update suppressed after rollback",
+      "ok": true,
+      "actual": "skipped",
+      "expected": "skipped"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "suppression reason",
+      "ok": true,
+      "actual": "回滚后已抑制自动更新",
+      "expected": "回滚后已抑制自动更新"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "rollback preview after user edit is not ready",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "auto update skips user-edited value",
+      "ok": true,
+      "actual": "skipped",
+      "expected": "skipped"
+    },
+    {
+      "scenario": "S8-archive-rollback",
+      "name": "user value preserved",
+      "ok": true,
+      "actual": "用户手改",
+      "expected": "用户手改"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "newer namespace -> conflict",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "newer namespace untouched",
+      "ok": true,
+      "actual": {
+        "schemaVersion": 2,
+        "writer": "diary-weather-china-aqi",
+        "future": "keep"
+      },
+      "expected": {
+        "schemaVersion": 2,
+        "writer": "diary-weather-china-aqi",
+        "future": "keep"
+      }
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "newer namespace no weather write",
+      "ok": true
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "no request on provenance refusal",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "foreign writer -> conflict",
+      "ok": true,
+      "actual": "conflict",
+      "expected": "conflict"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "foreign namespace untouched",
+      "ok": true,
+      "actual": "someone-else",
+      "expected": "someone-else"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "force refresh success",
+      "ok": true,
+      "actual": "success",
+      "expected": "success"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "unknown namespace key preserved",
+      "ok": true,
+      "actual": {
+        "keep": true
+      },
+      "expected": {
+        "keep": true
+      }
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "unknown field subkey preserved",
+      "ok": true,
+      "actual": "keep-sub",
+      "expected": "keep-sub"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "weather value refreshed",
+      "ok": true,
+      "actual": "小雨（-2~5℃）",
+      "expected": "小雨（-2~5℃）"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "adoption preview ready",
+      "ok": true,
+      "actual": "ready",
+      "expected": "ready"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "adoption applied",
+      "ok": true,
+      "actual": "adopted",
+      "expected": "adopted"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "adoption changes no field values",
+      "ok": true,
+      "actual": [
+        "晴（1~10℃）",
+        "50（优）"
+      ],
+      "expected": [
+        "晴（1~10℃）",
+        "50（优）"
+      ]
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "adoption origin",
+      "ok": true,
+      "actual": "adopted-match",
+      "expected": "adopted-match"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "adoption match value",
+      "ok": true,
+      "actual": "晴（1~10℃）",
+      "expected": "晴（1~10℃）"
+    },
+    {
+      "scenario": "S9-guards",
+      "name": "adoption trusted ownership",
+      "ok": true,
+      "actual": "plugin",
+      "expected": "plugin"
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "migration wrote once",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "note untouched before rollback",
+      "ok": true,
+      "actual": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      },
+      "expected": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      }
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "rollback returns true",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "rolled back version 0",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "rolled back aliases empty",
+      "ok": true,
+      "actual": {},
+      "expected": {}
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "rolled back records empty",
+      "ok": true,
+      "actual": {},
+      "expected": {}
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "rolled back backup null",
+      "ok": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "rolled back savedLocations kept",
+      "ok": true,
+      "actual": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.22222,
+          "lon": 121.45806,
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "expected": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.22222,
+          "lon": 121.45806,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "note untouched after rollback",
+      "ok": true,
+      "actual": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      },
+      "expected": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      }
+    },
+    {
+      "scenario": "S10-city-rollback",
+      "name": "second rollback is a no-op",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "scenario": "S11-custom-keys",
+      "name": "custom-key fill success",
+      "ok": true,
+      "actual": "success",
+      "expected": "success"
+    },
+    {
+      "scenario": "S11-custom-keys",
+      "name": "custom weather key",
+      "ok": true,
+      "actual": "string",
+      "expected": "string"
+    },
+    {
+      "scenario": "S11-custom-keys",
+      "name": "custom aqi key",
+      "ok": true,
+      "actual": "string",
+      "expected": "string"
+    },
+    {
+      "scenario": "S11-custom-keys",
+      "name": "custom provenance key",
+      "ok": true,
+      "actual": "plugin",
+      "expected": "plugin"
+    },
+    {
+      "scenario": "S11-custom-keys",
+      "name": "does not write default keys",
+      "ok": true,
+      "actual": [
+        null,
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "scenario": "S12-downgrade",
+      "name": "future settings not saved",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S12-downgrade",
+      "name": "future settings issue",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "scenario": "S12-downgrade",
+      "name": "future settings fill refused",
+      "ok": true,
+      "actual": "failed",
+      "expected": "failed"
+    },
+    {
+      "scenario": "S12-downgrade",
+      "name": "future settings note untouched",
+      "ok": true,
+      "actual": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      },
+      "expected": {
+        "日期": "2026-03-02",
+        "地点": "上海"
+      }
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "zero candidates -> skipped",
+      "ok": true,
+      "actual": "skipped",
+      "expected": "skipped"
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "only geocoding requested",
+      "ok": true,
+      "actual": [
+        1,
+        0,
+        0
+      ],
+      "expected": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "geocoding sends name",
+      "ok": true,
+      "actual": "未知城",
+      "expected": "未知城"
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "no cache write on ambiguity",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "note untouched",
+      "ok": true,
+      "actual": {
+        "日期": "2026-03-02",
+        "地点": "未知城"
+      },
+      "expected": {
+        "日期": "2026-03-02",
+        "地点": "未知城"
+      }
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "two candidates -> skipped",
+      "ok": true,
+      "actual": "skipped",
+      "expected": "skipped"
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "no weather after ambiguity",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "no auto cache on ambiguity",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "one candidate write success",
+      "ok": true,
+      "actual": "success",
+      "expected": "success"
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "cache write recorded",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "cached provider id",
+      "ok": true,
+      "actual": 1796236,
+      "expected": 1796236
+    },
+    {
+      "scenario": "S13-geocode",
+      "name": "cached provider",
+      "ok": true,
+      "actual": "open-meteo-geocoding",
+      "expected": "open-meteo-geocoding"
+    },
+    {
+      "scenario": "S14-template",
+      "name": "placeholder spacing",
+      "ok": true,
+      "actual": "晴",
+      "expected": "晴"
+    },
+    {
+      "scenario": "S14-template",
+      "name": "unknown placeholder kept",
+      "ok": true,
+      "actual": "{{unknown}}",
+      "expected": "{{unknown}}"
+    },
+    {
+      "scenario": "S14-template",
+      "name": "chinese literal",
+      "ok": true,
+      "actual": "天气：多云",
+      "expected": "天气：多云"
+    },
+    {
+      "scenario": "S14-template",
+      "name": "number values",
+      "ok": true,
+      "actual": "-2~5",
+      "expected": "-2~5"
+    },
+    {
+      "scenario": "S14-template",
+      "name": "braces in value not re-expanded",
+      "ok": true,
+      "actual": "{{y}}",
+      "expected": "{{y}}"
+    }
+  ]
+}

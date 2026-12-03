@@ -1,0 +1,70 @@
+{
+  "note": {
+    "frontmatter": {
+      "日期": "2026-03-02",
+      "地点": "上海",
+      "心情": "平静"
+    },
+    "content": "正文保持不变\n第二行\n"
+  },
+  "saved": {
+    "diaryFolder": "",
+    "dateFormat": "YYYY-MM-DD",
+    "defaultCity": "",
+    "savedLocations": {
+      "上海": {
+        "name": "上海",
+        "lat": 31.22222,
+        "lon": 121.45806,
+        "timezone": "Asia/Shanghai"
+      }
+    },
+    "cityRecords": {
+      "legacy-cache|0|||31.222220|121.458060": {
+        "provider": "legacy-cache",
+        "providerId": 0,
+        "name": "上海",
+        "lat": 31.22222,
+        "lon": 121.45806,
+        "timezone": "Asia/Shanghai"
+      }
+    },
+    "cityAliases": {
+      "上海": "legacy-cache|0|||31.222220|121.458060"
+    },
+    "cityCacheVersion": 1,
+    "cityCacheBackup": {
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.22222,
+          "lon": 121.45806,
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "cityRecords": {},
+      "cityAliases": {},
+      "cityCacheVersion": 0
+    },
+    "dateKey": "日期",
+    "locationKey": "地点",
+    "weatherKey": "天气",
+    "aqiKey": "AQI",
+    "weatherTemplate": "{{condition}}（{{tmin}}~{{tmax}}℃）",
+    "aqiTemplate": "{{aqi}}（{{category}}）",
+    "autoFillOnCreate": false,
+    "autoFillDelayMs": 1500,
+    "provenanceEnabled": false,
+    "provenanceKey": "diary_weather_meta",
+    "autoUpdateWeatherArchive": false,
+    "autoUpdateAqiArchive": false,
+    "settingsSchemaVersion": 1,
+    "customTop": {
+      "keep": [
+        1,
+        2
+      ]
+    },
+    "customStr": "保留我"
+  }
+}

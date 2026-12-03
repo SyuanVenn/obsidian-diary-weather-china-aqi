@@ -1,0 +1,121 @@
+{
+  "frontmatter": {
+    "日期": "2026-03-02",
+    "地点": "上海",
+    "天气": "晴/1~10摄氏度",
+    "AQI": "AQI=50|优|无",
+    "diary_weather_meta": {
+      "schemaVersion": 1,
+      "writer": "diary-weather-china-aqi",
+      "writerVersion": "0.1.0",
+      "weather": {
+        "fieldKey": "天气",
+        "value": "晴/1~10摄氏度",
+        "valueSha256": "cd2d67d7fabb12ed27dc4d0d130a0ce2811cebf4be80d493e9d48f2dfc575206",
+        "date": "2026-03-02",
+        "location": {
+          "alias": "上海",
+          "resolvedFrom": "note",
+          "name": "上海",
+          "provider": "legacy-cache",
+          "providerId": 0,
+          "timezone": "Asia/Shanghai",
+          "identity": "a8c894f45d78903effd520cbc0a224b1dc1c8ef5284cb5232ed4451ec2daf847"
+        },
+        "source": {
+          "provider": "open-meteo",
+          "endpoint": "forecast",
+          "dataset": "weather",
+          "model": null,
+          "sampleType": "daily-model",
+          "measurement": "model"
+        },
+        "standard": null,
+        "fetchedAt": "2026-03-02T04:00:00.000Z",
+        "state": "provisional",
+        "stateBasis": "endpoint+plugin-policy",
+        "coverage": {
+          "kind": "weather-daily",
+          "expectedDays": 1,
+          "validDays": 1,
+          "fields": [
+            "weather_code",
+            "temperature_2m_max",
+            "temperature_2m_min"
+          ]
+        },
+        "templateSha256": "b1b94ef361fc3d0baf3d492dadbfa4b2ad1bc60d45225afb1d2447782bf3f9e3",
+        "provenanceOrigin": "observed"
+      },
+      "aqi": {
+        "fieldKey": "AQI",
+        "value": "AQI=50|优|无",
+        "valueSha256": "9bb70c54a193ca0b6dbc8ef054a59cc7d4e0f9bf45d8308dc7b969f67f7906ad",
+        "date": "2026-03-02",
+        "location": {
+          "alias": "上海",
+          "resolvedFrom": "note",
+          "name": "上海",
+          "provider": "legacy-cache",
+          "providerId": 0,
+          "timezone": "Asia/Shanghai",
+          "identity": "a8c894f45d78903effd520cbc0a224b1dc1c8ef5284cb5232ed4451ec2daf847"
+        },
+        "source": {
+          "provider": "open-meteo",
+          "endpoint": "air-quality",
+          "dataset": "cams",
+          "model": null,
+          "sampleType": "instantaneous-model",
+          "measurement": "model"
+        },
+        "standard": "HJ 633-2026",
+        "fetchedAt": "2026-03-02T04:00:00.000Z",
+        "state": "provisional",
+        "stateBasis": "plugin-policy",
+        "coverage": {
+          "kind": "aqi-daily",
+          "expectedHours": 24,
+          "o3ValidWindows": 17,
+          "o3ExpectedWindows": 17,
+          "missing": [],
+          "perPollutant": {
+            "PM2.5": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "PM10": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "SO2": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "NO2": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "CO": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            },
+            "O3": {
+              "validHours": 24,
+              "expectedHours": 24,
+              "status": "valid"
+            }
+          }
+        },
+        "templateSha256": "67d0c49676286a9b7dd7f857780de4aefb9f8be4eca445cd66f238c36f66b908",
+        "provenanceOrigin": "observed"
+      }
+    }
+  },
+  "content": "正文"
+}

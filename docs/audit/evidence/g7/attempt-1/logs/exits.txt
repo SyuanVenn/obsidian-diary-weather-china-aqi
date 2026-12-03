@@ -1,0 +1,7 @@
+typecheck exit=0
+test-default exit=0
+test-la exit=0
+build exit=0
+verify-release exit=0
+build-release exit=0
+node26-test exit=0
