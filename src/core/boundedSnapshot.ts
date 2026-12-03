@@ -244,22 +244,22 @@ function runBoundedSnapshot(
 				assign?.(Boolean(value));
 				continue;
 			}
-			if (valueType === "string") {
-				if (charCount + (value as string).length + 2 > maxChars) {
+			if (typeof value === "string") {
+				if (charCount + value.length + 2 > maxChars) {
 					return fail("size-limit", "快照序列化输出超出最大字符预算");
 				}
 				const encoded = JSON.stringify(value);
 				if (encoded === undefined || !append(encoded)) {
 					return fail("size-limit", "快照序列化输出超出最大字符预算");
 				}
-				assign?.(value as string);
+				assign?.(value);
 				continue;
 			}
-			if (valueType === "number") {
-				if (!Number.isFinite(value as number)) {
+			if (typeof value === "number") {
+				if (!Number.isFinite(value)) {
 					return fail("unsupported-value", "快照包含非有限数值（NaN/Infinity）");
 				}
-				const normalized = Object.is(value, -0) ? 0 : (value as number);
+				const normalized = Object.is(value, -0) ? 0 : value;
 				if (!append(JSON.stringify(normalized))) {
 					return fail("size-limit", "快照序列化输出超出最大字符预算");
 				}
@@ -286,8 +286,8 @@ function runBoundedSnapshot(
 				continue;
 			}
 
-			if (valueType === "object") {
-				const obj = value as object;
+			if (typeof value === "object") {
+				const obj = value;
 				if (ancestors.has(obj)) {
 					return fail("cycle", "快照包含循环引用");
 				}

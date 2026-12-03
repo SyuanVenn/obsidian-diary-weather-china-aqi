@@ -895,7 +895,7 @@ export function stripForPrevious(
 		}
 		setEntry(copy, key, value);
 	}
-	return copy as unknown as Omit<FieldProvenance, "previous" | "pending">;
+	return copy as Omit<FieldProvenance, "previous" | "pending">;
 }
 
 /**
@@ -928,7 +928,7 @@ export function planRollback(
 		record: {
 			...previous,
 			rollbackSuppressedAt: suppressedAt,
-		} as FieldProvenance,
+		},
 	};
 }
 

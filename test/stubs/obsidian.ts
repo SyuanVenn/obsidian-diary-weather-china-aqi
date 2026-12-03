@@ -125,10 +125,12 @@ export class PluginSettingTab {
 
 export class Setting {
 	static headings: string[] = [];
+	static names: string[] = [];
 	private name = "";
 
 	setName(name: string): this {
 		this.name = name;
+		Setting.names.push(name);
 		return this;
 	}
 

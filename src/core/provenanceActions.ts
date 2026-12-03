@@ -903,7 +903,7 @@ function rollbackPlans(
 		["weather", settings.weatherKey],
 		["aqi", settings.aqiKey],
 	] as Array<[ProvenanceField, string]>) {
-		const record = namespace[field] as FieldProvenance | undefined;
+		const record = namespace[field];
 		if (record === undefined) {
 			continue;
 		}

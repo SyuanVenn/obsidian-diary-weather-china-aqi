@@ -309,12 +309,12 @@ function cloneSettingValue<T>(
 	if (value instanceof Date) {
 		return new Date(value.getTime()) as unknown as T;
 	}
-	if (seen.has(value as object)) {
-		return seen.get(value as object) as T;
+	if (seen.has(value)) {
+		return seen.get(value) as T;
 	}
 	if (Array.isArray(value)) {
 		const copy: unknown[] = [];
-		seen.set(value as object, copy);
+		seen.set(value, copy);
 		for (const entry of value) {
 			copy.push(cloneSettingValue(entry, seen));
 		}
@@ -322,7 +322,7 @@ function cloneSettingValue<T>(
 	}
 	if (isPlainObject(value)) {
 		const copy: Record<string, unknown> = {};
-		seen.set(value as object, copy);
+		seen.set(value, copy);
 		for (const [key, entry] of Object.entries(value)) {
 			defineEntry(copy, key, cloneSettingValue(entry, seen));
 		}

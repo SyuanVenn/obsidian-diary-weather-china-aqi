@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
-import type { TFile } from "obsidian";
+import type { Setting as ObsidianSetting, SettingGroup, TFile } from "obsidian";
 import { FakeClock, installWindow } from "./harness/clock";
 import { deferred } from "./harness/deferred";
 import { TestRequests, airQualityResponse, startDateOf, weatherResponse } from "./harness/fixtures";
@@ -26,13 +26,90 @@ test("settings page renders all sections as Obsidian Setting headings", async ()
 	Setting.headings = [];
 	tab.display();
 	assert.deepEqual(Setting.headings, [
-		"Diary Weather with China AQI",
+		"日记与城市",
 		"Frontmatter 属性名",
 		"输出模板",
 		"来源记录（Provenance）",
 		"自动填充",
 		"已缓存的城市",
 	]);
+});
+
+test("declarative settings expose searchable controls while retaining the old display path", async () => {
+	const vault = new SyntheticVault();
+	const app = vault.createApp();
+	const plugin = new DiaryWeatherPlugin(app, {} as never);
+	await plugin.onload();
+	const tab = new DiaryWeatherSettingTab(app, plugin);
+	const definitions = tab.getSettingDefinitions();
+	const headings: string[] = [];
+	const names: string[] = [];
+	const layout: string[] = [];
+	for (const definition of definitions) {
+		if ("type" in definition && definition.type === "group") {
+			headings.push(definition.heading ?? "");
+			layout.push(definition.heading ?? "");
+			for (const item of definition.items ?? []) {
+				names.push(item.name);
+				if (item.name !== "暂无缓存") {
+					layout.push(item.name);
+				}
+			}
+		}
+	}
+	assert.deepEqual(headings, [
+		"日记与城市",
+		"Frontmatter 属性名",
+		"输出模板",
+		"来源记录（Provenance）",
+		"自动填充",
+		"已缓存的城市",
+	]);
+	for (const name of [
+		"日记文件夹",
+		"默认城市",
+		"文件名日期格式",
+		"天气模板",
+		"AQI 模板",
+		"记录字段来源",
+		"天气归档自动更新",
+		"新建日记时自动填充",
+		"暂无缓存",
+	]) {
+		assert.ok(names.includes(name), name);
+	}
+	(tab as unknown as { containerEl: SyntheticElement }).containerEl = new SyntheticElement();
+	Setting.names = [];
+	tab.display();
+	assert.deepEqual(Setting.names, layout);
+});
+
+test("declarative text control still saves through plugin settings", async () => {
+	const vault = new SyntheticVault();
+	const app = vault.createApp();
+	const plugin = new DiaryWeatherPlugin(app, {} as never);
+	await plugin.onload();
+	const tab = new DiaryWeatherSettingTab(app, plugin);
+	const group = tab.getSettingDefinitions().find(
+		(definition) => "type" in definition && definition.type === "group" && definition.heading === "输出模板",
+	);
+	assert.ok(group && "items" in group);
+	const item = group.items?.find((entry) => "name" in entry && entry.name === "天气模板");
+	assert.ok(item && "render" in item && item.render);
+	let change: ((value: string) => Promise<void>) | undefined;
+	const text = {
+		setPlaceholder() { return this; },
+		setValue() { return this; },
+		onChange(callback: (value: string) => Promise<void>) {
+			change = callback;
+			return this;
+		},
+	};
+	const setting = { addText(callback: (component: typeof text) => void) { callback(text); return this; } };
+	item.render(setting as unknown as ObsidianSetting, {} as SettingGroup);
+	assert.ok(change);
+	await change("{{condition}} · {{tmax}}℃");
+	assert.equal(plugin.settings.weatherTemplate, "{{condition}} · {{tmax}}℃");
 });
 
 async function createPlugin(

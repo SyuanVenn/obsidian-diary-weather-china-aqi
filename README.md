@@ -34,7 +34,7 @@ Building from source additionally requires **Node.js 22** and npm; the plugin it
 
 The plugin is not yet listed in Obsidian's Community Plugins directory, so install it manually:
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [0.2.2 release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.2).
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [0.2.3 release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.3).
 2. In your vault, create `.obsidian/plugins/diary-weather-china-aqi/` and place the three files directly in that folder.
 3. Restart Obsidian, open **Settings → Community plugins**, turn off Restricted mode if necessary, and enable **Diary Weather with China AQI**.
 
@@ -192,7 +192,7 @@ Commit source, tests, lockfiles, and necessary documentation. Keep build outputs
 
 插件还没有上架 Obsidian 社区插件目录，目前需要手动安装。
 
-1. 从 [0.2.2 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.2) 下载 `main.js`、`manifest.json` 和 `styles.css`。
+1. 从 [0.2.3 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.3) 下载 `main.js`、`manifest.json` 和 `styles.css`。
 2. 在 Vault 中创建 `.obsidian/plugins/diary-weather-china-aqi/`，把三个文件直接放进去。
 3. 重启 Obsidian，进入 **设置 → 第三方插件**，关闭受限模式并启用 **Diary Weather with China AQI**。
 
