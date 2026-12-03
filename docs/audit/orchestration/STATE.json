@@ -468,7 +468,7 @@
       ]
     },
     "P6.1": {
-      "status": "BLOCKED",
+      "status": "RUNNING",
       "depends_on": [
         "G5"
       ],
@@ -497,10 +497,7 @@
         "docs/audit/evidence/p6-1/integration/reviewed-tree-comparison.json",
         "docs/audit/reports/p6-1-human-gate.md"
       ],
-      "blockers": [
-        "HD-1: maintainer-selected SPDX license plus copyright year and holder required; root LICENSE missing",
-        "HD-2: exact public author string required for manifest.json/package.json; currently empty"
-      ],
+      "blockers": [],
       "rework_round": 1,
       "worker_provider": "agy",
       "worker_session": "agy:433867",
@@ -527,7 +524,8 @@
       "resume_not_before": null,
       "wait_reason": null,
       "technical_status": "PASS",
-      "documentation_integrated_sha": "f2e46f745266708e8d44cadd682cb9033b7d86b8"
+      "documentation_integrated_sha": "f2e46f745266708e8d44cadd682cb9033b7d86b8",
+      "metadata_status": "APPROVED_PENDING_APPLICATION_AND_INDEPENDENT_REVIEW"
     },
     "P6.2": {
       "status": "PENDING",
@@ -748,6 +746,21 @@
       "approved_on": "2026-12-02",
       "user_reply": "批准。",
       "evidence": "docs/audit/evidence/p4-1/product-approval.md"
+    },
+    "phase6": {
+      "status": "APPROVED",
+      "license": "MIT",
+      "copyright_year": "2026",
+      "copyright_holder": "SyuanVenn",
+      "public_author": "SyuanVenn",
+      "authorUrl": null,
+      "fundingUrl": null,
+      "version": "0.1.0",
+      "minAppVersion": "1.5.0",
+      "version_policy": "Preserve existing values, no version bump authorized",
+      "user_reply": "可以这么写",
+      "approved_example": "许可证：MIT；版权：2026 SyuanVenn；公开作者：SyuanVenn",
+      "evidence": "docs/audit/evidence/p6-1/metadata/approval.md"
     }
   },
   "orchestrator_authorization": {
@@ -767,7 +780,7 @@
     "last_primary_failure": "Claude independent reviewer007da02a HTTP402; AGY authenticated fallback active"
   },
   "automation_supervisor": {
-    "status": "WAITING_HUMAN",
+    "status": "STARTING",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -810,13 +823,15 @@
     }
   },
   "human_gate": {
-    "active": true,
+    "active": false,
     "id": "P61-LICENSE-AUTHOR",
     "reason": "Original Phase6/A15 requires maintainer-selected root LICENSE and non-empty public author; independentQA2 technicalPASS but overallBLOCKED.",
     "required_action": "Provide SPDX license, copyright year(s), copyright holder name, and exact public author string. Optional authorUrl/fundingUrl may be omitted.",
     "scope": "P6.1 full acceptance and dependent P6.2/G6/G7; reviewed documentation deliverable safely integrated, no taskPASS claimed.",
     "evidence": "docs/audit/reports/p6-1-human-gate.md",
     "requested_at": "2026-12-02T21:44:31.446Z",
-    "resume_instructions": "Apply only approved LICENSE/author metadata on isolated worktree, preserve existing0.1.0/min1.5.0 unless user changes, sync factual descriptions, independentlyreview/check then P6.1PASS unlocksP6.2; restart supervision if exited."
+    "resume_instructions": "Apply only approved LICENSE/author metadata on isolated worktree, preserve existing0.1.0/min1.5.0 unless user changes, sync factual descriptions, independentlyreview/check then P6.1PASS unlocksP6.2; restart supervision if exited.",
+    "resolved_by": "User explicitly accepted the concrete MIT / 2026 SyuanVenn / SyuanVenn example: 可以这么写",
+    "resolved_on": "2026-12-03T03:29:25.502Z"
   }
 }
