@@ -592,7 +592,7 @@
       "qa_session": "agy:563728",
       "qa_worktree": "/tmp/diary-p62-qa3",
       "qa_evidence_dir": "/tmp/diary-p62-qa3-evidence",
-      "qa_conversation_id": null,
+      "qa_conversation_id": "aed199ad-f662-4a01-983f-bc510376ec7a",
       "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
       "last_reviewed_sha": "81104dfa61706a0fd6bf639307d189547165fc1d"
     },
