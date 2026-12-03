@@ -44,4 +44,4 @@
 
 ## 5. 本地验证与远端 `G6` 门禁区分
 
-本地执行 `npm ci`、`npm run typecheck`、`npm test`、`npm run build`、`npm run verify:release` 与 `npm run build:release` 仅验证脚本、工作流 YAML 安全性与本地干净构建可复现性，**不能替代或等价于 GitHub Actions 远端实际运行**。在代码未推送并在 GitHub Actions 实际通过前，`G6` 远端 CI 门禁仍保持未通过/待执行状态。
+本地执行 `npm ci`、`npm run typecheck`、`npm test`、`npm run build`、`npm run verify:release` 与 `npm run build:release` 仅验证脚本、工作流 YAML 安全性与本地干净构建可复现性，**不能替代或等价于 GitHub Actions 远端实际运行**。当前审查提交 `5d459ef31a10af62d3ec6f19d3823dc2911dc17b`（树 `abee9256c8a22b6e9ebc09820b1bba5cac38125d`）的实际 `ci.yml` 运行 [47052895744](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744) 已成功：PR 合并检出树与审查树一致，Node 22 下两种时区 393 + 15 项测试通过、依赖审计 0 漏洞、六文件产物摘要一致。`release-build.yml` 与 `actions/attest` 未执行（`NOT_EXECUTED`），未生成或声称 Sigstore 证明。

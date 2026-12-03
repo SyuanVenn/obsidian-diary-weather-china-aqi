@@ -25,10 +25,10 @@
 | A11 | Phase 3 | 城市以名称为键、自动取第一条，无 provider ID/地区/别名 | PASS (G3; NB-1 follow-up) |
 | A12 | Phase 5 | 固定延迟 + 缓存存在检查不能证明模板完成；批量无 dry run | PASS (G5) |
 | A13 | Phase 2/5 | 结果状态过粗，无 partial/conflict/cancelled/per-field | PASS (G02) |
-| A14 | Phase 6 | 隐私文档未覆盖连接元数据、批量风险、缓存清除 | PASS (P6.1 technical QA2 + integration; G6 recheck pending) |
-| A15 | Phase 6 | manifest 作者为空、无 LICENSE、无上游署名/条款说明 | PASS (P6.1 metadata QA + verified integration; G6 recheck pending) |
-| A16 | Phase 6 | 无 CI、无依赖扫描流程 | IMPLEMENTED (P6.2 PASS; actual remote CI pending G6) |
-| A17 | Phase 6 | 无干净构建/产物哈希/发布清单；移动端未实机验证 | PARTIAL (P6.2 clean build/provenance PASS; G6/G7 pending) |
+| A14 | Phase 6 | 隐私文档未覆盖连接元数据、批量风险、缓存清除 | PASS (P6.1 technical QA2 + integration; G6 real-CI recheck PASS) |
+| A15 | Phase 6 | manifest 作者为空、无 LICENSE、无上游署名/条款说明 | PASS (P6.1 metadata QA + verified integration; G6 real-CI recheck PASS) |
+| A16 | Phase 6 | 无 CI、无依赖扫描流程 | PASS (P6.2 exception QA; G6 actual remote CI run 47052895744) |
+| A17 | Phase 6 | 无干净构建/产物哈希/发布清单；移动端未实机验证 | BLOCKED (clean build/artifact provenance PASS at 5d459ef; desktop/iOS/Android real-device sign-off pending) |
 
 ---
 
@@ -291,6 +291,6 @@ P6.2 QA2FAILat81104df: original22semanticprobesPASS andNode22actualruntimeverifi
 
 P6.2 FINALClaudeQA3formalFAIL atf3fb5d0. PrioroutDir/provenance/metadata/Node22blockers CLOSED; original31semanticprobes and393TS+13toolingNode22/26+cleanbuild/audit0PASS. **P62-QA3-B1highOPEN** uppercase/mixed-caseSECRETS/GITHUB/INPUTS bypassesvalidator despitecase-insensitiveGitHubcontextsemantics; rootreproducedplaceholderonly. [Finalverdict](evidence/p6-2/attempt-3/qa-claude-provider-recheck/verdict.json). Automaticrework2/2EXHAUSTED=>**P6.2BLOCKED**, candidatesNOTintegrated. ConcreteoptionalONEextra-roundproposal requiresuserapproval; no renaming/budgetreset. NonregularassetEISDIRfailclosedminor recorded, no unsafePASS. G6/G7pending.
 
-P6.2 finaluserauthorizedexceptionQA **PASS** b538cfd; P62-QA3-B1 andalloriginalB1..B4/QA2F1..F4 **RESOLVED**. [QA](evidence/p6-2/exception-1/qa/verdict.json):92newcasechecks/31priorprobes/393TS+15toolingNode22/26,onlineaudit0. Integratedc762da9 withidenticalproducttree/exactSHAcleanarchivebuildverified,fullintegrationchecks/hashpass. Failedearliercandidates neveraccepted. A16CIcodeimplemented, G6actualremoteCI/SigstoreNOTEXECUTED; A17localprovenancecomplete butG7devicegatesremain. EISDIRfailclosedminor/regexscope/unsignedJSONlimitationsdocumented, notwaivedhighrisk. Originalautomatic2+explicitmanual1historypreserved.
+P6.2 finaluserauthorizedexceptionQA **PASS** b538cfd; P62-QA3-B1 andalloriginalB1..B4/QA2F1..F4 **RESOLVED**. [QA](evidence/p6-2/exception-1/qa/verdict.json):92newcasechecks/31priorprobes/393TS+15toolingNode22/26,onlineaudit0. Integratedc762da9 withidenticalproducttree/exactSHAcleanarchivebuildverified,fullintegrationchecks/hashpass. Failedearliercandidates neveraccepted. A16CIcodeimplemented andG6actualremoteCI PASS (run47052895744); SigstoreNOTEXECUTED; A17localprovenancecomplete butG7devicegatesremain. EISDIRfailclosedminor/regexscope/unsignedJSONlimitationsdocumented, notwaivedhighrisk. Originalautomatic2+explicitmanual1historypreserved.
 
-G6independentgate technicalPASS but **overallBLOCKED G6-RCI-1**: actualremoteCI notexecuted. Onlyremote main0721ae9/no workflows, reviewed5d459efnotuploaded; nolocaldefects. AlloriginalPhase6localchecks pass (393TS+15toolingNode22/26/audit0/cleanartifacts). [Gate verdict](evidence/g6/verdict.json). G7PENDING, releaseNOT_READY. Explicituserauthorizationneededforconcretenonmaincandidatepush+draftPR/CI; no merge/tag/publish. AlertPASS was technical-onlysummarybug, roothonoredoverallBLOCKED; supervisorprioritycorrected/tested11/11.
+G6 finalindependentgate **PASS** at5d459ef after actualremoteCI run47052895744 (head5d459ef; PRmergecheckout4b31607 treeabee9256 equals reviewedtree; allsteps success; 393TS+15toolingin2TZ; audit0; sixfileartifact APIsha256`2f8814e7…7ad8` matches and `main.js` `16cf06b4…` matches baseline). `release-build.yml`/`actions/attest` remainNOT_EXECUTED and unclaimed. Prior G6-RCI-1 wasclosed by explicituser-authorized newnon-mainbranch+draftPR/CI; remote main0721ae9unchanged; no merge/tag/release/publish. G7device gatesremainPENDING; releaseNOT_READY. [Gate verdict](evidence/g6/verdict.json), [remote continuation](evidence/g6/remote-continuation/verdict.json), [root acceptance](evidence/g6/root-remote-acceptance.json).

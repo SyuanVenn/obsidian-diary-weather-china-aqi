@@ -240,6 +240,8 @@ Python 维护策略：插件本体与测试均不使用 Python，早期 `weather
 ## 许可与发布门禁
 
 - **插件代码许可证与作者**：本插件源码依据 [MIT 许可证](LICENSE)（`Copyright (c) 2026 SyuanVenn`）发布，公开作者署名为 `SyuanVenn`（见 `manifest.json` 与 `package.json`）。
-- **发布门禁状态**：代码许可证与作者署名（D-P6-1 / D-P6-2）及 P6.1 已通过独立 QA 验收并集成；P6.2 的本地 CI 工作流、干净构建与校验脚本已准备待审查，但当前仍**不可正式发布**——尚待远端 GitHub Actions CI 实际通过（G6）以及 Phase 7 独立终审与桌面/移动端实机签字（见 [docs/release-checklist.md](docs/release-checklist.md)、[docs/ci.md](docs/ci.md) 与 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
+- **发布门禁状态**：代码许可证与作者署名（D-P6-1 / D-P6-2）、P6.1 与 G6 均已通过独立验收并在完成集成并核验同一产品代码树；G6 的实际远端 GitHub Actions CI（run 47052895744，审查提交 `5d459ef`）成功运行，Node 22 下默认与 `America/Los_Angeles` 两种时区均通过 393 项 TypeScript 测试与 15 项发布工具测试，依赖审计为 0 漏洞，六文件构建产物与 API 摘要一致（`release-build.yml` / `actions/attest` 未执行，未声称 Sigstore 证明）。当前仍**不可正式发布**——尚待 G7 实机门禁（独立本地技术终审已通过，268 项独立检查通过；桌面/iOS/Android 实机签字仍缺失）（见 [docs/release-checklist.md](docs/release-checklist.md)、[docs/ci.md](docs/ci.md) 与 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
 - **上游数据许可**：天气、空气质量与地名数据依赖 Open-Meteo（CC BY 4.0，免费端点限非商业用途）、Copernicus CAMS/C3S 与 GeoNames，详见 [docs/attribution.md](docs/attribution.md)。
 - **发布检查清单**：见 [docs/release-checklist.md](docs/release-checklist.md)。
+
+实机验收步骤与未签字记录见 [实机验收手册](docs/manual-validation-kit.md)、[签字模板](docs/platform-signoff.json)；仅使用新建合成 Vault。恢复能力与限制见 [回滚手册](docs/rollback-runbook.md)。

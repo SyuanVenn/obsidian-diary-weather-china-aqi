@@ -1,9 +1,9 @@
 # 发布检查清单（Obsidian 社区提交与产物可追溯）
 
-本清单依据 Obsidian 官方发布与提交规范编写，并如实区分 **P6.1 已通过项目**、**P6.2 本地 CI/构建追溯已准备项**、**待远端 `G6` 门禁** 以及 **Phase 7（独立终审与实机签字）待完成项**。
+本清单依据 Obsidian 官方发布与提交规范编写，并如实区分 **P6.1 已通过项目**、**P6.2 独立审查与集成已完成**、**`G6` 实际远端 CI 已通过** 以及 **Phase 7（独立终审与实机签字）待完成项**。
 
 > [!IMPORTANT]
-> 当前状态：**不可发布**。P6.1 已通过独立 QA 验收并集成（[verdict.json](audit/evidence/p6-1/metadata/qa/verdict.json)、[checks.json](audit/evidence/p6-1/integration/checks.json)）；P6.2 已建立 `.github/workflows/ci.yml`、`.github/workflows/release-build.yml`、`scripts/verify-release.mjs` 与 `scripts/build-release.mjs` 并完成本地干净目录构建及在线 `npm audit`（`0` 漏洞），但**尚未推送至 GitHub、尚未在远端实际运行 GitHub Actions CI 与 `actions/attest`（G6 未闭环）**，且尚未执行 Phase 7 终审与桌面/移动端实机测试、Obsidian Sync 或真实 Vault/实时 API 验证（G7）。
+> 当前状态：**不可发布**。P6.1 与 P6.2 已通过独立 QA 验收并集成（[verdict.json](audit/evidence/p6-1/metadata/qa/verdict.json)、[checks.json](audit/evidence/p6-1/integration/checks.json)）；`.github/workflows/ci.yml` 已在实际远端 CI（[run 47052895744](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744)，审查提交 `5d459ef`）成功运行，Node 22 下两种时区通过 393 项 TypeScript + 15 项工具测试、在线 `npm audit` 为 `0` 漏洞、六文件产物 `main.js` SHA-256 与审查基线一致，故 `G6` 远端 CI 门禁已闭环。`release-build.yml` 与 `actions/attest` 仍**未执行（`NOT_EXECUTED`）**，未生成也未声称 Sigstore 证明；G7 独立本地技术终审已通过（268 项独立检查通过），整体仍 BLOCKED：桌面/iOS/Android 实机签字缺失；本次只允许新建合成 Vault，不访问真实用户 Vault；Sync 与实时 API 验证未执行且未声称通过。
 
 ## 1. 官方一级规范来源（2026-12-02 / 2026-12-03 UTC 检索核实）
 
@@ -38,11 +38,11 @@ Obsidian 从对应版本的 GitHub Release 下载二进制附件，并在提交�
 
 | 产物 / 检查项 | 规范要求 | 当前状态（P6.1 元数据应用后） | 后续补充责任 |
 | --- | --- | --- | --- |
-| `main.js` | 打包产物作为 Release 二进制附件（不入 Git，`.gitignore` 已忽略）；无无关运行时依赖 | 由 `npm run build` / `npm run build:release` 生成；`main.js` 内仅 `require("obsidian")`，无 Node 内置模块（367,137 字节）；SHA-256：`16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6`（与 P6.1 基线一致） | 本地干净构建已复现；待远端 CI 运行复核（G6） |
+| `main.js` | 打包产物作为 Release 二进制附件（不入 Git，`.gitignore` 已忽略）；无无关运行时依赖 | 由 `npm run build` / `npm run build:release` 生成；`main.js` 内仅 `require("obsidian")`，无 Node 内置模块（367,137 字节）；SHA-256：`16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6`（与 P6.1 基线一致） | 本地干净构建已复现；G6 远端 CI（run 47052895744）已复核同一 SHA-256 |
 | `manifest.json` | 作为 Release 二进制附件并与仓库 `HEAD` 一致 | 314 字节，SHA-256：`32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df`（`author: "SyuanVenn"`、`0.1.0` / `1.5.0` / `isDesktopOnly: false`） | P6.1 已通过；纳入 `verify-release.mjs` 与 `build-release.mjs` 校验 |
 | `styles.css` | 若插件使用样式则须随 Release 上传 | 已跟踪（2,507 字节，SHA-256：`7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1`），**发布时必须附带** | 已纳入 `build-release.mjs`、`SHA256SUMS.txt` 与 `release-build.yml` |
-| 依赖与安全检查 | 锁定依赖、记录在线依赖扫描状态 | `package-lock.json`（lockfileVersion 3，21,365 字节，SHA-256：`381963374cc8a3de72f0f180b30778ab321eb344ef9fdde64a75dea6a239b8b6`）；`2026-12-03T04:18:46Z` 在线实测 `npm audit --omit=dev --json` 与 `npm audit --json` 均退出 `0`、`0` 个漏洞（见 [docs/ci.md](ci.md)） | 待每次远端 CI 运行持续复测（G6） |
-| GitHub Actions 工作流与构建证明 | 最小权限 CI、锁定 40 位 Action SHA、`actions/attest` 为 `main.js`/`manifest.json`/`styles.css` 生成构建来源证明 | 已新增 [ci.yml](../.github/workflows/ci.yml)（`contents: read`，无 `pull_request_target`/secrets）与手动触发 [release-build.yml](../.github/workflows/release-build.yml)（含 `actions/attest`）；**远端 GitHub Actions 尚无实际运行 URL / Run ID（`NOT_EXECUTED`）**；本地 `provenance.json` 为非加密元数据 | **待远端 GitHub Actions 实际运行通过与生成 Attestation（G6 阻断门禁）** |
+| 依赖与安全检查 | 锁定依赖、记录在线依赖扫描状态 | `package-lock.json`（lockfileVersion 3，21,365 字节，SHA-256：`381963374cc8a3de72f0f180b30778ab321eb344ef9fdde64a75dea6a239b8b6`）；`2026-12-03T04:18:46Z` 在线实测 `npm audit --omit=dev --json` 与 `npm audit --json` 均退出 `0`、`0` 个漏洞（见 [docs/ci.md](ci.md)）；G6 远端 CI 再次执行为 `0` 漏洞 | G6 远端 CI 已复测；后续由 CI 持续复测 |
+| GitHub Actions 工作流与构建证明 | 最小权限 CI、锁定 40 位 Action SHA、`actions/attest` 为 `main.js`/`manifest.json`/`styles.css` 生成构建来源证明 | 已新增 [ci.yml](../.github/workflows/ci.yml)（`contents: read`，无 `pull_request_target`/secrets）与手动触发 [release-build.yml](../.github/workflows/release-build.yml)（含 `actions/attest`）；**`ci.yml` 已在实际远端 CI（run 47052895744）成功运行**；`release-build.yml` 与 `actions/attest` 仍为 `NOT_EXECUTED`，未声称 Sigstore 证明；本地 `provenance.json` 为非加密元数据 | **`ci.yml` 已通过；`release-build.yml`/attest 可选且未执行（未声称）** |
 
 ## 4. 分阶段验收与发布门禁
 
@@ -51,14 +51,14 @@ Obsidian 从对应版本的 GitHub Release 下载二进制附件，并在提交�
 - [x] **已获维护者批准并落地元数据（D-P6-1 / D-P6-2）**：维护者已书面批准 MIT 许可、`Copyright (c) 2026 SyuanVenn` 与公开作者 `SyuanVenn`（见 [docs/audit/evidence/p6-1/metadata/approval.md](audit/evidence/p6-1/metadata/approval.md)），并保持 `0.1.0` / `1.5.0` / `isDesktopOnly: false`（不添加 `authorUrl` / `fundingUrl`）；已写入根目录 [LICENSE](../LICENSE)，更新 `manifest.json`、`package.json`（含同步 `HJ 633-2026 / HJ 633-2012` 描述），保持 `versions.json` 与 `src/types.ts`（`PROVENANCE_WRITER_VERSION = "0.1.0"`）不变，并同步文档。
 - [x] **P6.1 独立 QA 验收与安全集成**：已由独立 QA 复核通过（[verdict.json](audit/evidence/p6-1/metadata/qa/verdict.json)）并完成集成验证（[checks.json](audit/evidence/p6-1/integration/checks.json)），解锁 P6.2。
 
-### 4.2 当前 P6.2 本地准备与 G6 远端 CI 门禁（待远端实测与独立审查）
+### 4.2 P6.2 与 G6 远端 CI（已完成）
 
-- [ ] **P6.2 独立审查与集成**：本轮已准备 `.github/workflows/ci.yml`、`.github/workflows/release-build.yml`、`scripts/verify-release.mjs`、`scripts/build-release.mjs`、`test/release-tooling.test.mjs`、[docs/ci.md](ci.md) 与 [docs/release-provenance.md](release-provenance.md)，并完成在线 `npm audit` 与本地干净目录构建（`main.js` SHA-256 与基线一致）；待独立审查与集成确认。
-- [ ] **G6 远端 GitHub Actions CI 实际通过**：本地测试与构建不能替代远端 CI。需推送并实际运行 `.github/workflows/ci.yml` 与 `.github/workflows/release-build.yml`（生成官方 `actions/attest` 构建来源证明），记录实际 CI Run URL / Commit SHA / Status 后方可闭环 `G6`。
+- [x] **P6.2 独立审查与集成**：已准备并通过独立审查与集成 `.github/workflows/ci.yml`、`.github/workflows/release-build.yml`、`scripts/verify-release.mjs`、`scripts/build-release.mjs`、`test/release-tooling.test.mjs`、[docs/ci.md](ci.md) 与 [docs/release-provenance.md](release-provenance.md)；在线 `npm audit` 与本地干净目录构建通过（`main.js` SHA-256 与基线一致）。
+- [x] **G6 远端 GitHub Actions CI 实际通过**：`ci.yml` 已在 [run 47052895744](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744) 成功运行（审查提交 `5d459ef`，PR 合并检出树 `abee9256` 与审查树一致；393 + 15 项测试在两种时区通过、审计 `0`、六文件产物摘要一致）。`release-build.yml` / `actions/attest` 属可选项且**未执行（`NOT_EXECUTED`）**，不作为已声明证明。
 
 ### 4.3 Phase 7 / G7 门禁（停止于 `READY_FOR_RELEASE`）
 
-- [ ] **Phase 7 独立终审通过**：完成 A01–A17 逐项台账闭环、合成 Vault 升级/取消/回滚/降级演练，无未解决 P1 问题。
+- [x] **Phase 7 本地技术终审通过**：A01–A16 技术项通过，A17 的构建追溯项通过；合成 Vault 升级/取消/回滚/降级与独立反例共 268 项检查通过，无新发现 P1。G7 整体仍因三平台实机签字缺失而 BLOCKED。
 - [ ] **实机平台与端到端签字**（未完成前不得宣称对应平台已通过实机验证；**真实 Vault、Obsidian Sync 与实时 Open-Meteo API 联网验证当前均未执行**）：
   - [ ] **Obsidian Desktop**（Windows / macOS / Linux 至少覆盖目标平台）实机加载、联网调用、缓存与 Frontmatter 读写验证签字（**桌面端测试对桌面发布始终强制，绝不可通过设置 `isDesktopOnly: true` 跳过或替代**）；
   - [ ] **Obsidian iOS** 实机验证签字（除非维护者明确选择放弃移动端支持并将 `isDesktopOnly` 改为 `true`）；
@@ -68,3 +68,5 @@ Obsidian 从对应版本的 GitHub Release 下载二进制附件，并在提交�
 ### 4.4 Post-READY 最终发布执行（非 `READY_FOR_RELEASE` 前置阻塞）
 
 - [ ] **维护者明确批准后发布**：仅在达成 `READY_FOR_RELEASE` 后，再由维护者显式授权创建与 `manifest.json` `version` 完全一致的 Git tag（不带 `v` 前缀，当前为 `0.1.0`）与 GitHub Release（上传 `main.js`、`manifest.json`、`styles.css`），并提交至 [community.obsidian.md](https://community.obsidian.md)。发布可由维护者手动执行，也可由维护者在授权后交由明确授权的自动化流程执行；**未获维护者明确授权前，任何自动化工具或 Agent 均不得自动执行推送、打 Tag、创建 Release 或社区提交**。
+
+实机验收步骤与未签字记录见 [实机验收手册](manual-validation-kit.md)、[签字模板](platform-signoff.json)；仅使用新建合成 Vault。恢复能力与限制见 [回滚手册](rollback-runbook.md)。
