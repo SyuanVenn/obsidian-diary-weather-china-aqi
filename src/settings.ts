@@ -1,7 +1,8 @@
 import { PluginSettingTab, Setting } from "obsidian";
 import type { App } from "obsidian";
 import type DiaryWeatherPlugin from "./main";
-import type { CityLocation } from "./types";
+import type { CityCacheSnapshot, CityLocation, CityRecord } from "./types";
+import { removeCityAlias } from "./core/cityCache";
 import { CitySearchModal } from "./ui/citySearchModal";
 import { FolderSuggest } from "./ui/folderSuggest";
 
@@ -10,7 +11,16 @@ export interface PluginSettings {
 	diaryFolder: string;
 	dateFormat: string;
 	defaultCity: string;
+	/** 旧版别名缓存镜像；保留以兼容旧数据与设置页读取。 */
 	savedLocations: Record<string, CityLocation>;
+	/** 规范化城市记录，键为 provider + providerId + 地区/国家 + 坐标。 */
+	cityRecords: Record<string, CityRecord>;
+	/** 别名（用户输入城市名）到城市记录键的独立映射。 */
+	cityAliases: Record<string, string>;
+	/** 0 表示旧格式待迁移，1 表示已规范化。 */
+	cityCacheVersion: number;
+	/** 一次性迁移前的快照；迁移成功或无需迁移时为 null。 */
+	cityCacheBackup: CityCacheSnapshot | null;
 	dateKey: string;
 	locationKey: string;
 	weatherKey: string;
@@ -19,13 +29,30 @@ export interface PluginSettings {
 	aqiTemplate: string;
 	autoFillOnCreate: boolean;
 	autoFillDelayMs: number;
+	/** 是否在写入字段时维护来源命名空间；默认关闭，升级不改变现有笔记。 */
+	provenanceEnabled: boolean;
+	/** 来源命名空间属性名；须与四个字段名互异。 */
+	provenanceKey: string;
+	/** 天气达到归档资格后是否自动更新；默认关闭。 */
+	autoUpdateWeatherArchive: boolean;
+	/** AQI 自动归档更新；默认关闭，P4.2 不启用（归档可用性未验证）。 */
+	autoUpdateAqiArchive: boolean;
+	/** data.json 设置 schema 版本，与 cityCacheVersion 独立；0 表示待迁移。 */
+	settingsSchemaVersion: number;
 }
+
+/** 当前设置 schema 版本。迁移只改配置，不扫描或重写笔记。 */
+export const CURRENT_SETTINGS_SCHEMA = 1;
 
 export const DEFAULT_SETTINGS: PluginSettings = {
 	diaryFolder: "",
 	dateFormat: "YYYY-MM-DD",
 	defaultCity: "",
 	savedLocations: {},
+	cityRecords: {},
+	cityAliases: {},
+	cityCacheVersion: 0,
+	cityCacheBackup: null,
 	dateKey: "日期",
 	locationKey: "地点",
 	weatherKey: "天气",
@@ -34,6 +61,11 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	aqiTemplate: "{{aqi}}（{{category}}）",
 	autoFillOnCreate: false,
 	autoFillDelayMs: 1500,
+	provenanceEnabled: false,
+	provenanceKey: "diary_weather_meta",
+	autoUpdateWeatherArchive: false,
+	autoUpdateAqiArchive: false,
+	settingsSchemaVersion: 0,
 };
 
 type TextSettingKey =
@@ -43,7 +75,8 @@ type TextSettingKey =
 	| "weatherKey"
 	| "aqiKey"
 	| "weatherTemplate"
-	| "aqiTemplate";
+	| "aqiTemplate"
+	| "provenanceKey";
 
 export class DiaryWeatherSettingTab extends PluginSettingTab {
 	private readonly plugin: DiaryWeatherPlugin;
@@ -59,13 +92,29 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 
 		containerEl.createEl("h2", { text: "Diary Weather & China AQI" });
 
+		const issues = this.plugin.getSettingsIssues();
+		if (issues.length > 0) {
+			const warning = containerEl.createDiv({
+				cls: "diary-weather-settings-error",
+			});
+			warning.createEl("strong", {
+				text: "配置有误，天气/AQI 写入已禁用：",
+			});
+			const list = warning.createEl("ul");
+			for (const issue of issues) {
+				list.createEl("li", {
+					text: `${issue.field}：${issue.message}`,
+				});
+			}
+		}
+
 		new Setting(containerEl)
 			.setName("日记文件夹")
 			.setDesc("批量补全与新建日记自动填充的目标文件夹，留空则仅允许手动命令。")
 			.addText((text) => {
 				text
 					.setPlaceholder("例如：20_Areas/日记")
-					.setValue(this.plugin.settings.diaryFolder)
+					.setValue(asDisplayText(this.plugin.settings.diaryFolder))
 					.onChange(async (value) => {
 						this.plugin.settings.diaryFolder = value;
 						await this.plugin.saveSettings();
@@ -84,7 +133,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			.addText((text) => {
 				text
 					.setPlaceholder("例如：上海")
-					.setValue(this.plugin.settings.defaultCity)
+					.setValue(asDisplayText(this.plugin.settings.defaultCity))
 					.onChange(async (value) => {
 						this.plugin.settings.defaultCity = value;
 						await this.plugin.saveSettings();
@@ -128,6 +177,64 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			"{{aqi}}（{{category}}）",
 		);
 
+		containerEl.createEl("h3", { text: "来源记录（Provenance）" });
+
+		new Setting(containerEl)
+			.setName("记录字段来源")
+			.setDesc(
+				"默认关闭。开启后，新写入或显式刷新的天气/AQI 会在指定属性中保存来源、日期、地点身份摘要与状态；关闭不会删除已有来源信息。",
+			)
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.provenanceEnabled === true)
+					.onChange(async (value) => {
+						this.plugin.settings.provenanceEnabled = value;
+						if (!value) {
+							this.plugin.settings.autoUpdateWeatherArchive = false;
+							this.plugin.settings.autoUpdateAqiArchive = false;
+						}
+						await this.plugin.saveSettings();
+						this.display();
+					});
+			});
+
+		this.addText(
+			"来源属性名",
+			"默认为 diary_weather_meta，可与字段属性名分开配置。",
+			"provenanceKey",
+			"diary_weather_meta",
+		);
+
+		new Setting(containerEl)
+			.setName("天气归档自动更新")
+			.setDesc(
+				"默认关闭。开启后，仅更新确属插件、当前值/日期/地点/模板仍匹配的天气记录；需要先开启「记录字段来源」。",
+			)
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.autoUpdateWeatherArchive === true)
+					.onChange(async (value) => {
+						this.plugin.settings.autoUpdateWeatherArchive = value;
+						if (value) {
+							this.plugin.settings.provenanceEnabled = true;
+						}
+						await this.plugin.saveSettings();
+						this.display();
+					});
+			});
+
+		// 当前版本不提供 AQI 自动归档更新：归档可用时间未经验证，P4.3
+		// 定义并验证策略前不暴露可开启的开关，避免“能打开但无效”的入口。
+		new Setting(containerEl)
+			.setName("AQI 归档自动更新（当前版本不可用）")
+			.setDesc(
+				"已禁用：AQI 归档数据可用时间未经验证，不会按天气的 5 天延迟类推；待 P4.3 验证策略后再提供。",
+			)
+			.setDisabled(true)
+			.addToggle((toggle) => {
+				toggle.setValue(false).setDisabled(true);
+			});
+
 		containerEl.createEl("h3", { text: "自动填充" });
 
 		new Setting(containerEl)
@@ -135,7 +242,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			.setDesc("仅对日记文件夹内的 .md 文件生效；需要先填写日记文件夹。")
 			.addToggle((toggle) => {
 				toggle
-					.setValue(this.plugin.settings.autoFillOnCreate)
+					.setValue(this.plugin.settings.autoFillOnCreate === true)
 					.onChange(async (value) => {
 						this.plugin.settings.autoFillOnCreate = value;
 						await this.plugin.saveSettings();
@@ -143,12 +250,19 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("自动填充延迟")
-			.setDesc("等待日记模板写入完成后再执行，单位毫秒。")
+			.setName("自动填充延迟（静默窗口）")
+			.setDesc(
+				"在元数据缓存更新且日期/地点稳定后等待的静默观测窗口（500–5000 毫秒，受限于总超时上限）。这是有界观测而非保证任意第三方模板已完成；未就绪或超时将跳过，可手动补全。",
+			)
 			.addSlider((slider) => {
 				slider
 					.setLimits(500, 5000, 100)
-					.setValue(this.plugin.settings.autoFillDelayMs)
+					.setValue(
+						typeof this.plugin.settings.autoFillDelayMs === "number" &&
+							Number.isFinite(this.plugin.settings.autoFillDelayMs)
+							? this.plugin.settings.autoFillDelayMs
+							: DEFAULT_SETTINGS.autoFillDelayMs,
+					)
 					.setDynamicTooltip()
 					.onChange(async (value) => {
 						this.plugin.settings.autoFillDelayMs = value;
@@ -162,7 +276,20 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 	private renderCachedLocations(containerEl: HTMLElement): void {
 		containerEl.createEl("h3", { text: "已缓存的城市" });
 
-		const entries = Object.entries(this.plugin.settings.savedLocations).sort(
+		const savedLocations = this.plugin.settings.savedLocations;
+		if (
+			typeof savedLocations !== "object" ||
+			savedLocations === null ||
+			Array.isArray(savedLocations)
+		) {
+			containerEl.createEl("p", {
+				cls: "diary-weather-locations-empty",
+				text: "城市缓存格式无效，已在配置错误中列出。",
+			});
+			return;
+		}
+
+		const entries = Object.entries(savedLocations).sort(
 			([a], [b]) => a.localeCompare(b, "zh"),
 		);
 
@@ -185,7 +312,10 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 						.setIcon("trash-2")
 						.setTooltip("删除缓存")
 						.onClick(async () => {
-							delete this.plugin.settings.savedLocations[key];
+							const next = removeCityAlias(this.plugin.settings, key);
+							this.plugin.settings.savedLocations = next.savedLocations;
+							this.plugin.settings.cityRecords = next.cityRecords;
+							this.plugin.settings.cityAliases = next.cityAliases;
 							if (isDefault) {
 								this.plugin.settings.defaultCity = "";
 							}
@@ -196,10 +326,24 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 		}
 	}
 
-	private describeLocation(location: CityLocation): string {
-		const lat = Number.isFinite(location.lat) ? location.lat.toFixed(4) : "?";
-		const lon = Number.isFinite(location.lon) ? location.lon.toFixed(4) : "?";
-		return `${lat}, ${lon} · ${location.timezone || "未知时区"}`;
+	private describeLocation(location: unknown): string {
+		if (typeof location !== "object" || location === null) {
+			return "无效的城市缓存";
+		}
+		const record = location as Partial<CityLocation>;
+		const lat =
+			typeof record.lat === "number" && Number.isFinite(record.lat)
+				? record.lat.toFixed(4)
+				: "?";
+		const lon =
+			typeof record.lon === "number" && Number.isFinite(record.lon)
+				? record.lon.toFixed(4)
+				: "?";
+		const timezone =
+			typeof record.timezone === "string" && record.timezone
+				? record.timezone
+				: "未知时区";
+		return `${lat}, ${lon} · ${timezone}`;
 	}
 
 	private addText(
@@ -213,11 +357,15 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			.setDesc(desc)
 			.addText((text) => {
 				text.setPlaceholder(placeholder)
-					.setValue(this.plugin.settings[key])
+					.setValue(asDisplayText(this.plugin.settings[key]))
 					.onChange(async (value) => {
 						this.plugin.settings[key] = value;
 						await this.plugin.saveSettings();
 					});
 			});
 	}
+}
+
+function asDisplayText(value: unknown): string {
+	return typeof value === "string" ? value : String(value ?? "");
 }

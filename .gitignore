@@ -4,6 +4,7 @@ node_modules/
 # 构建产物
 main.js
 main.js.map
+release/
 
 # 测试打包产物
 .test-dist/
@@ -38,3 +39,7 @@ Thumbs.db
 desktop.ini
 *.swp
 *~
+
+# 本地审计、调度与实机回传记录（不属于源码交付）
+/docs/audit/
+/docs/platform-signoff.json

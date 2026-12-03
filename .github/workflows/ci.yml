@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Build, Test, Verify & Audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run tests (default timezone)
+        run: npm test
+
+      - name: Run tests (America/Los_Angeles timezone)
+        env:
+          TZ: America/Los_Angeles
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Verify release metadata, bundle purity, and workflows
+        run: npm run verify:release
+
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev
+
+      - name: Dependency audit (all dependencies)
+        run: npm audit
+
+      - name: Clean archive build and stage CI artifacts
+        run: node scripts/build-release.mjs --out-dir release
+
+      - name: Upload CI build artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugin-ci-artifacts
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            release/main.js
+            release/manifest.json
+            release/styles.css
+            release/LICENSE
+            release/provenance.json
+            release/SHA256SUMS.txt

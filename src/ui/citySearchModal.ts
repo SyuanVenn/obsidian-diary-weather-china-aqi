@@ -3,6 +3,7 @@ import type { App } from "obsidian";
 import { geocodeCity } from "../api/openMeteo";
 import { toErrorMessage } from "../core/noteProcessor";
 import type DiaryWeatherPlugin from "../main";
+import { CITY_PROVIDER } from "../types";
 import type { CityLocation, GeoCandidate } from "../types";
 
 export interface CitySearchModalOptions {
@@ -143,7 +144,11 @@ export class CitySearchModal extends Modal {
 			return;
 		}
 
-		this.statusEl.setText(`找到 ${this.results.length} 个候选，点击选择。`);
+		this.statusEl.setText(
+			this.results.length > 1
+				? `找到 ${this.results.length} 个候选，请核对地区后手动选择。`
+				: "找到 1 个候选，点击选择。",
+		);
 
 		for (const candidate of this.results) {
 			const label = [candidate.name, candidate.admin1, candidate.country]
@@ -164,20 +169,24 @@ export class CitySearchModal extends Modal {
 
 	private async choose(candidate: GeoCandidate): Promise<void> {
 		const key = candidate.name;
+		// 城市身份来自提供方 ID + 地区/国家 + 坐标；别名只作为独立索引。
 		const location: CityLocation = {
 			name: key,
 			lat: candidate.lat,
 			lon: candidate.lon,
 			timezone: candidate.timezone,
+			provider: CITY_PROVIDER,
+			providerId: candidate.id,
+			...(candidate.admin1 !== undefined ? { admin1: candidate.admin1 } : {}),
+			...(candidate.country !== undefined ? { country: candidate.country } : {}),
 		};
 
-		this.plugin.settings.savedLocations[key] = location;
-		if (this.setAsDefault) {
-			this.plugin.settings.defaultCity = key;
-		}
-
 		try {
-			await this.plugin.saveSettings();
+			const saved = await this.plugin.saveCityChoice(location, this.setAsDefault);
+			if (!saved) {
+				new Notice("保存城市失败：城市数据或配置无效，或设置已更新。");
+				return;
+			}
 		} catch (error) {
 			new Notice(`保存城市失败：${toErrorMessage(error)}`);
 			return;

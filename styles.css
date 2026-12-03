@@ -37,3 +37,84 @@
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 }
+
+.diary-weather-settings-error {
+	margin: 12px 0;
+	padding: 8px 12px;
+	color: var(--text-error);
+	background: var(--background-primary);
+	border: 1px solid var(--text-error);
+	border-radius: var(--radius-s);
+}
+
+.diary-weather-settings-error ul {
+	margin: 6px 0 0;
+	padding-left: 20px;
+}
+
+.diary-weather-batch-meta,
+.diary-weather-batch-summary,
+.diary-weather-batch-estimate {
+	margin-top: 8px;
+	font-size: var(--font-ui-small);
+}
+
+.diary-weather-batch-disclaimer,
+.diary-weather-batch-side-effects,
+.diary-weather-batch-exclusions,
+.diary-weather-batch-progress-note {
+	margin-top: 4px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.diary-weather-batch-controls,
+.diary-weather-batch-filters,
+.diary-weather-batch-select-actions,
+.diary-weather-batch-pagination,
+.diary-weather-batch-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.diary-weather-batch-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 10px;
+	max-height: 360px;
+	overflow-y: auto;
+}
+
+.diary-weather-batch-row {
+	padding: 8px 10px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	background: var(--background-primary);
+}
+
+.diary-weather-batch-row-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 500;
+}
+
+.diary-weather-batch-row-details,
+.diary-weather-batch-row-reason {
+	margin-top: 3px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.diary-weather-batch-progress-status,
+.diary-weather-batch-progress-count,
+.diary-weather-batch-progress-current,
+.diary-weather-batch-progress-breakdown,
+.diary-weather-batch-progress-committed {
+	margin-top: 8px;
+	font-size: var(--font-ui-small);
+}

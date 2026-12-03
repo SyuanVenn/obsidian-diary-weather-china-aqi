@@ -195,6 +195,13 @@ const LEGACY_BREAKPOINTS = NEW_BREAKPOINTS.map((entry) => {
 	return entry;
 });
 
+LEGACY_BREAKPOINTS.push({
+	key: "ozone",
+	label: "O3-1h",
+	bp: [0, 160, 200, 300, 400, 800, 1000, 1200],
+	levels: [0, 50, 100, 150, 200, 300, 400, 500],
+});
+
 function assertBreakpoints(
 	dateISO: string,
 	expectedStandard: string,
@@ -276,6 +283,41 @@ test("all interior breakpoints have correct below/above values", () => {
 	assertBoundaryAround("2026-02-28", "HJ 633-2012", LEGACY_BREAKPOINTS);
 });
 
+test("positive lower-edge and upper-edge concentrations use the expected IAQI", () => {
+	for (const [dateISO, table] of [
+		["2026-03-01", NEW_BREAKPOINTS],
+		["2026-02-28", LEGACY_BREAKPOINTS],
+	] as const) {
+		for (const { key, label, bp, levels } of table) {
+			const step = key === "carbon_monoxide" ? 0.1 : 1;
+			const upper = bp[bp.length - 1];
+			const level = levels[levels.length - 1];
+			const firstPositive = resultFor(dateISO, { [key]: fill(step) });
+			const beforeUpper = resultFor(dateISO, { [key]: fill(upper - step) });
+			const aboveUpper = resultFor(dateISO, { [key]: fill(upper + step) });
+
+			assert.equal(
+				firstPositive.perPollutant[label].iaqi,
+				Math.ceil((step * levels[1]) / bp[1]),
+				`first positive ${label} concentration on ${dateISO}`,
+			);
+			assert.equal(
+				beforeUpper.perPollutant[label].iaqi,
+				expectedIaqi(upper - step, bp, levels),
+				`last interval of ${label} on ${dateISO}`,
+			);
+			// Legacy 8h ozone uses the 1h index above 800. Otherwise the
+			// plugin preserves its capped result outside the table range.
+			const expectedAbove = dateISO === "2026-02-28" && label === "O3" ? null : level;
+			assert.equal(
+				aboveUpper.perPollutant[label].iaqi,
+				expectedAbove,
+				`above the upper breakpoint of ${label} on ${dateISO}`,
+			);
+		}
+	}
+});
+
 test("2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints", () => {
 	const result = resultFor("2026-02-28", {
 		pm2_5: fill(60),
@@ -321,6 +363,14 @@ test("new daily concentrations use GB/T 8170 round-half-even", () => {
 	// Mean 61.5 → 62 (even) → IAQI 102.
 	assert.equal(halfUp.perPollutant["PM2.5"].concentration, 62);
 	assert.equal(halfUp.perPollutant["PM2.5"].iaqi, 102);
+});
+
+test("concentrations on either side of a decimal tie keep their rounding direction", () => {
+	const below = resultFor("2026-03-01", { pm2_5: fill(61.4999999995) });
+	const above = resultFor("2026-03-01", { pm2_5: fill(60.5000000005) });
+	assert.equal(below.perPollutant["PM2.5"].concentration, 61);
+	assert.equal(above.perPollutant["PM2.5"].concentration, 61);
+	assert.equal(above.value, 101);
 });
 
 test("new CO is rounded to one decimal before interpolation", () => {
@@ -455,6 +505,21 @@ test("timezone-suffixed timestamps are rejected rather than guessed", () => {
 	assert.equal(result.perPollutant["PM2.5"].iaqi, 100);
 });
 
+test("fractional seconds only count as on the hour when they are all zero", () => {
+	const times = hourTimes("2026-03-01");
+	const series = { pm2_5: firstValid(20, 60) };
+	times[0] = "2026-03-01T00:00:00.000";
+	const exact = resultFor("2026-03-01", series, {}, times);
+	assert.equal(exact.quality["invalidTimestamps"], 0);
+	assert.equal(exact.perPollutant["PM2.5"].validHours, 20);
+
+	times[0] = "2026-03-01T00:00:00.5";
+	const offGrid = resultFor("2026-03-01", series, {}, times);
+	assert.equal(offGrid.quality["invalidTimestamps"], 1);
+	assert.equal(offGrid.perPollutant["PM2.5"].validHours, 19);
+	assert.equal(offGrid.perPollutant["PM2.5"].status, "missing");
+});
+
 test("duplicate, cross-day, out-of-order, and length-mismatch data are detected", () => {
 	const duplicate = resultFor(
 		"2026-03-01",
@@ -513,6 +578,57 @@ test("CO units are converted or rejected without guessing", () => {
 			issue.includes("CO"),
 		),
 	);
+});
+
+test("supported mass-per-volume aliases retain their scale", () => {
+	for (const [unit, concentration] of [
+		["mg/m³", 2],
+		["MG / M^3", 2],
+		["mg/m3", 2],
+		["µg/m³", 2000],
+		["μg/m3", 2000],
+		["ug/m^3", 2000],
+	] as const) {
+		const result = resultFor(
+			"2026-03-01",
+			{ carbon_monoxide: fill(concentration), pm2_5: fill(60) },
+			{ carbon_monoxide: unit, pm2_5: "μg / m^3" },
+		);
+		assert.equal(result.perPollutant.CO.concentration, 2, unit);
+		assert.equal(result.perPollutant.CO.iaqi, 50, unit);
+		assert.equal(result.perPollutant["PM2.5"].iaqi, 100, unit);
+		assert.deepEqual(result.quality["unitIssues"], [], unit);
+	}
+});
+
+test("malformed or dimensionally incorrect pollutant units are rejected", () => {
+	for (const unit of ["mg/m²", "xmg/miles", "µg/m³-extra", "µg/m²"]) {
+		const result = resultFor(
+			"2026-03-01",
+			{ carbon_monoxide: fill(10), pm2_5: fill(60) },
+			{ carbon_monoxide: unit, pm2_5: unit },
+		);
+		assert.equal(result.perPollutant.CO.status, "missing", unit);
+		assert.equal(result.perPollutant["PM2.5"].status, "missing", unit);
+		assert.equal(result.value, null, unit);
+		assert.equal((result.quality["unitIssues"] as string[]).length, 2, unit);
+	}
+});
+
+test("missing CO units exclude CO while other missing units preserve provider defaults", () => {
+	const dateISO = "2026-03-01";
+	const result = computeDailyAqi(
+		{
+			times: hourTimes(dateISO),
+			series: { carbon_monoxide: fill(10), pm2_5: fill(60) },
+			units: {},
+		},
+		dateISO,
+	);
+	assert.equal(result.perPollutant.CO.status, "missing");
+	assert.equal(result.perPollutant["PM2.5"].iaqi, 100);
+	assert.equal(result.value, null);
+	assert.match(result.quality.unitIssues.join(), /CO 缺少单位/);
 });
 
 test("new O3 above 800 is capped at IAQI 300", () => {
