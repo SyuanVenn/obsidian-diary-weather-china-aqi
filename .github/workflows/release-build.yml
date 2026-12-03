@@ -1,0 +1,70 @@
+name: Release Artifact Preparation
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: "Optional 40-char commit SHA to enforce exact candidate verification"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-release-artifacts:
+    name: Clean Build & Attest Release Artifacts (No Publish)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+          package-manager-cache: false
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev
+
+      - name: Dependency audit (all dependencies)
+        run: npm audit
+
+      - name: Build clean release artifacts from git archive
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: node scripts/build-release.mjs --out-dir release
+
+      - name: Generate build provenance attestation
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            release/main.js
+            release/manifest.json
+            release/styles.css
+
+      - name: Upload prepared release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: obsidian-release-candidate-artifacts
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            release/main.js
+            release/manifest.json
+            release/styles.css
+            release/LICENSE
+            release/provenance.json
+            release/SHA256SUMS.txt

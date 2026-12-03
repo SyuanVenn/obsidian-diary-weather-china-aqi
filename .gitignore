@@ -4,6 +4,7 @@ node_modules/
 # 构建产物
 main.js
 main.js.map
+release/
 
 # 测试打包产物
 .test-dist/

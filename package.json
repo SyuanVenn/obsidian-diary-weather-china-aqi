@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "typecheck": "tsc -noEmit -skipLibCheck",
-    "test": "node scripts/build-tests.mjs && node --test .test-dist",
-    "build": "npm run typecheck && node esbuild.config.mjs production"
+    "test": "node scripts/build-tests.mjs && node --test .test-dist && node --test test/release-tooling.test.mjs",
+    "build": "npm run typecheck && node esbuild.config.mjs production",
+    "verify:release": "node scripts/verify-release.mjs",
+    "build:release": "node scripts/build-release.mjs"
   },
   "keywords": [
     "obsidian",
