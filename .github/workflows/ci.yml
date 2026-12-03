@@ -27,7 +27,6 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          package-manager-cache: false
 
       - name: Install dependencies cleanly
         run: npm ci

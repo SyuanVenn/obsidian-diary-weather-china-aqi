@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import YAML from "yaml";
@@ -7,7 +7,15 @@ import YAML from "yaml";
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const PLUGIN_ID_RE = /^[a-z0-9-]+$/;
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
+const SHA_40_RE = /^[0-9a-f]{40}$/;
 const PINNED_ACTION_RE = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)?@[0-9a-f]{40}$/;
+const RAW_HOST_PATH_RE = /(?:\/home\/|\/Users\/|\/tmp\/|[A-Za-z]:\\\\Users\\\\)/;
+const ALLOWED_CI_TRIGGERS = new Set(["push", "pull_request", "workflow_dispatch"]);
+const SECRETS_CONTEXT_RE = /\bsecrets\s*(?:\.|\[)/;
+const UNTRUSTED_RUN_EXPR_RE =
+	/\b(?:inputs\s*(?:\.|\[)|secrets\s*(?:\.|\[)|github\s*(?:\.\s*event(?:\s*(?:\.|\[)|\b)|\[\s*['"]event['"]\s*\]|\.\s*head_ref\b|\[\s*['"]head_ref['"]\s*\]|\.\s*ref_name\b|\[\s*['"]ref_name['"]\s*\]))/;
+
+export const REPO_SLUG = "SyuanVenn/obsidian-diary-weather-china-aqi";
 
 export const EXPECTED_RELEASE_ASSETS = [
 	"main.js",
@@ -25,6 +33,10 @@ export const ALLOWED_STAGED_FILES = new Set([
 	"SHA256SUMS.txt",
 ]);
 
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
 function readJson(filePath, errors, label) {
 	if (!existsSync(filePath)) {
 		errors.push(`Missing required file: ${label}`);
@@ -35,6 +47,72 @@ function readJson(filePath, errors, label) {
 	} catch (err) {
 		errors.push(`Invalid JSON in ${label}: ${err instanceof Error ? err.message : String(err)}`);
 		return null;
+	}
+}
+
+function validateLicenseContent(licenseText, errors, label, expectedHolder = null) {
+	if (typeof licenseText !== "string" || licenseText.trim().length === 0) {
+		errors.push(`${label} is empty.`);
+		return;
+	}
+	if (!licenseText.includes("MIT License")) {
+		errors.push(`${label} must contain 'MIT License' header.`);
+	}
+	if (!licenseText.includes("Permission is hereby granted, free of charge")) {
+		errors.push(`${label} is missing standard MIT permission clause.`);
+	}
+	if (!licenseText.includes('THE SOFTWARE IS PROVIDED "AS IS"')) {
+		errors.push(`${label} is missing canonical MIT warranty disclaimer.`);
+	}
+	const copyrightMatch = licenseText.match(/Copyright \(c\)\s+(\d{4})\s+([^\r\n]+)/);
+	if (!copyrightMatch) {
+		errors.push(`${label} must contain a valid 'Copyright (c) <year> <holder>' notice.`);
+		return;
+	}
+	const holder = copyrightMatch[2].trim();
+	if (expectedHolder && holder !== expectedHolder) {
+		errors.push(`${label} copyright holder '${holder}' does not match expected author '${expectedHolder}'.`);
+	}
+}
+
+function validateManifestFields(manifest, errors, label, { requireDescription = true } = {}) {
+	if (!isPlainObject(manifest)) {
+		errors.push(`${label} must be a JSON object.`);
+		return;
+	}
+	if (typeof manifest.id !== "string" || !PLUGIN_ID_RE.test(manifest.id)) {
+		errors.push(`${label} id must be lowercase alphanumeric and hyphens only.`);
+	} else if (manifest.id.endsWith("plugin") || manifest.id.includes("obsidian")) {
+		errors.push(`${label} id must not contain 'obsidian' or end with 'plugin'.`);
+	}
+	if (typeof manifest.name !== "string" || manifest.name.trim().length === 0) {
+		errors.push(`${label} name must be a non-empty string.`);
+	} else if (/obsidian|plugin/i.test(manifest.name)) {
+		errors.push(`${label} name must not contain 'Obsidian' or 'Plugin'.`);
+	}
+	if (typeof manifest.version !== "string" || !SEMVER_RE.test(manifest.version)) {
+		errors.push(`${label} version must follow x.y.z SemVer without a 'v' prefix.`);
+	}
+	if (typeof manifest.minAppVersion !== "string" || !SEMVER_RE.test(manifest.minAppVersion)) {
+		errors.push(`${label} minAppVersion must follow x.y.z SemVer.`);
+	}
+	if (typeof manifest.author !== "string" || manifest.author.trim().length === 0) {
+		errors.push(`${label} author must be a non-empty string.`);
+	}
+	if (typeof manifest.isDesktopOnly !== "boolean") {
+		errors.push(`${label} isDesktopOnly must be a boolean.`);
+	}
+	if (requireDescription) {
+		if (typeof manifest.description !== "string" || manifest.description.trim().length === 0) {
+			errors.push(`${label} description must be a non-empty string.`);
+		} else {
+			if (manifest.description.length > 250) {
+				errors.push(`${label} description exceeds 250 characters.`);
+			}
+			if (!manifest.description.endsWith(".")) {
+				errors.push(`${label} description must end with a period '.'.`);
+			}
+		}
 	}
 }
 
@@ -50,6 +128,8 @@ export function sha256File(filePath) {
  * Validate production bundle content for Obsidian runtime purity:
  * only require("obsidian"), no Node builtins, no dynamic imports,
  * no inline sourcemaps, and no leaked workspace paths.
+ * Note: regex scanning checks static patterns and cannot prove absence of
+ * arbitrary obfuscated or dynamically computed expressions.
  */
 export function verifyBundleContent(content) {
 	const errors = [];
@@ -95,7 +175,7 @@ export function verifyBundleContent(content) {
 	if (/^\/\/ (?:node_modules|test|scripts|docs)\//m.test(content)) {
 		errors.push("Production main.js contains unexpected non-src bundled section headers.");
 	}
-	if (/(?:\/home\/|\/Users\/|\/tmp\/|[A-Za-z]:\\\\Users\\\\)/.test(content)) {
+	if (RAW_HOST_PATH_RE.test(content)) {
 		errors.push("Production main.js contains raw local filesystem path strings.");
 	}
 
@@ -115,64 +195,21 @@ export function verifyRepoRelease(rootDir, options = {}) {
 	const errors = [];
 	const skipBundle = options.skipBundle === true;
 
-	const licensePath = join(root, "LICENSE");
-	if (!existsSync(licensePath)) {
-		errors.push("Missing required root LICENSE file.");
-	} else {
-		const licenseText = readFileSync(licensePath, "utf8");
-		if (licenseText.trim().length === 0) {
-			errors.push("Root LICENSE file is empty.");
-		} else {
-			if (!licenseText.includes("MIT License")) {
-				errors.push("Root LICENSE must contain 'MIT License' header.");
-			}
-			if (!licenseText.includes("Permission is hereby granted, free of charge")) {
-				errors.push("Root LICENSE is missing standard MIT permission clause.");
-			}
-			if (!/Copyright \(c\)\s+\d{4}\s+\S+/.test(licenseText)) {
-				errors.push("Root LICENSE must contain a valid 'Copyright (c) <year> <holder>' notice.");
-			}
-		}
-	}
-
 	const manifest = readJson(join(root, "manifest.json"), errors, "manifest.json");
 	const pkg = readJson(join(root, "package.json"), errors, "package.json");
 	const pkgLock = readJson(join(root, "package-lock.json"), errors, "package-lock.json");
 	const versions = readJson(join(root, "versions.json"), errors, "versions.json");
 
+	const licensePath = join(root, "LICENSE");
+	if (!existsSync(licensePath)) {
+		errors.push("Missing required root LICENSE file.");
+	} else {
+		const expectedHolder = typeof manifest?.author === "string" ? manifest.author : null;
+		validateLicenseContent(readFileSync(licensePath, "utf8"), errors, "Root LICENSE", expectedHolder);
+	}
+
 	if (manifest) {
-		if (typeof manifest.id !== "string" || !PLUGIN_ID_RE.test(manifest.id)) {
-			errors.push("manifest.json id must be lowercase alphanumeric and hyphens only.");
-		} else if (manifest.id.endsWith("plugin") || manifest.id.includes("obsidian")) {
-			errors.push("manifest.json id must not contain 'obsidian' or end with 'plugin'.");
-		}
-		if (typeof manifest.name !== "string" || manifest.name.trim().length === 0) {
-			errors.push("manifest.json name must be a non-empty string.");
-		} else if (/obsidian|plugin/i.test(manifest.name)) {
-			errors.push("manifest.json name must not contain 'Obsidian' or 'Plugin'.");
-		}
-		if (typeof manifest.version !== "string" || !SEMVER_RE.test(manifest.version)) {
-			errors.push("manifest.json version must follow x.y.z SemVer without a 'v' prefix.");
-		}
-		if (typeof manifest.minAppVersion !== "string" || !SEMVER_RE.test(manifest.minAppVersion)) {
-			errors.push("manifest.json minAppVersion must follow x.y.z SemVer.");
-		}
-		if (typeof manifest.author !== "string" || manifest.author.trim().length === 0) {
-			errors.push("manifest.json author must be a non-empty string.");
-		}
-		if (typeof manifest.isDesktopOnly !== "boolean") {
-			errors.push("manifest.json isDesktopOnly must be a boolean.");
-		}
-		if (typeof manifest.description !== "string" || manifest.description.trim().length === 0) {
-			errors.push("manifest.json description must be a non-empty string.");
-		} else {
-			if (manifest.description.length > 250) {
-				errors.push("manifest.json description exceeds 250 characters.");
-			}
-			if (!manifest.description.endsWith(".")) {
-				errors.push("manifest.json description must end with a period '.'.");
-			}
-		}
+		validateManifestFields(manifest, errors, "manifest.json", { requireDescription: true });
 	}
 
 	if (pkg) {
@@ -246,7 +283,7 @@ export function verifyRepoRelease(rootDir, options = {}) {
 	}
 
 	const stylesPath = join(root, "styles.css");
-	if (!existsSync(stylesPath) || statSync(stylesPath).size === 0) {
+	if (!existsSync(stylesPath) || readFileSync(stylesPath, "utf8").trim().length === 0) {
 		errors.push("Missing or empty required styles.css asset.");
 	}
 
@@ -290,6 +327,76 @@ export function verifyRepoRelease(rootDir, options = {}) {
 	};
 }
 
+function extractTriggerNames(onConfig, errors, kind) {
+	if (typeof onConfig === "string") {
+		const trimmed = onConfig.trim();
+		if (trimmed.length === 0) {
+			errors.push(`Workflow ${kind} has empty 'on' trigger string.`);
+			return [];
+		}
+		return [trimmed];
+	}
+	if (Array.isArray(onConfig)) {
+		if (onConfig.length === 0) {
+			errors.push(`Workflow ${kind} has empty 'on' trigger list.`);
+			return [];
+		}
+		const names = [];
+		for (const item of onConfig) {
+			if (typeof item !== "string" || item.trim().length === 0) {
+				errors.push(`Workflow ${kind} 'on' array entries must be non-empty strings.`);
+			} else {
+				names.push(item.trim());
+			}
+		}
+		return names;
+	}
+	if (isPlainObject(onConfig)) {
+		const keys = Object.keys(onConfig);
+		if (keys.length === 0) {
+			errors.push(`Workflow ${kind} has empty 'on' trigger mapping.`);
+			return [];
+		}
+		return keys;
+	}
+	errors.push(`Workflow ${kind} is missing or has invalid 'on' triggers.`);
+	return [];
+}
+
+function inspectYamlScalarsAndMergeKeys(node, errors, kind, seen = new Set()) {
+	if (node === null || node === undefined) {
+		return;
+	}
+	if (typeof node === "string") {
+		if (SECRETS_CONTEXT_RE.test(node)) {
+			errors.push(`${kind} must not reference repository secrets.`);
+		}
+		if (/\b(?:gh\s+release|git\s+tag|git\s+push|npm\s+publish)\b/.test(node)) {
+			errors.push(`${kind} must not execute release, tag, push, or publish commands.`);
+		}
+		return;
+	}
+	if (typeof node !== "object") {
+		return;
+	}
+	if (seen.has(node)) {
+		return;
+	}
+	seen.add(node);
+	if (Array.isArray(node)) {
+		for (const item of node) {
+			inspectYamlScalarsAndMergeKeys(item, errors, kind, seen);
+		}
+		return;
+	}
+	for (const [key, val] of Object.entries(node)) {
+		if (key === "<<") {
+			errors.push(`${kind} must not use YAML merge keys ('<<').`);
+		}
+		inspectYamlScalarsAndMergeKeys(val, errors, kind, seen);
+	}
+}
+
 /**
  * Parse and security-audit a workflow YAML string for ci.yml or release-build.yml.
  */
@@ -297,7 +404,7 @@ export function verifyWorkflowSecurity(yamlText, kind) {
 	const errors = [];
 	let doc;
 	try {
-		doc = YAML.parse(yamlText, { strict: true });
+		doc = YAML.parse(yamlText, { strict: true, merge: false });
 	} catch (err) {
 		return {
 			ok: false,
@@ -305,74 +412,72 @@ export function verifyWorkflowSecurity(yamlText, kind) {
 		};
 	}
 
-	if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+	if (!isPlainObject(doc)) {
 		return { ok: false, errors: [`Workflow ${kind} did not parse to a YAML mapping.`] };
 	}
 
-	const onConfig = doc.on;
-	if (!onConfig || typeof onConfig !== "object") {
-		errors.push(`Workflow ${kind} is missing 'on' triggers.`);
-	}
+	const triggers = extractTriggerNames(doc.on, errors, kind);
 
 	if (kind === "ci") {
-		if (onConfig && Object.prototype.hasOwnProperty.call(onConfig, "pull_request_target")) {
+		if (triggers.includes("pull_request_target")) {
 			errors.push("ci.yml must not use pull_request_target.");
 		}
-		if (!doc.permissions || typeof doc.permissions !== "object" || doc.permissions.contents !== "read" || Object.keys(doc.permissions).length !== 1) {
+		for (const trigger of triggers) {
+			if (!ALLOWED_CI_TRIGGERS.has(trigger)) {
+				errors.push(`ci.yml trigger '${trigger}' is outside the allowed CI contract [push, pull_request, workflow_dispatch].`);
+			}
+		}
+		if (!isPlainObject(doc.permissions) || doc.permissions.contents !== "read" || Object.keys(doc.permissions).length !== 1) {
 			errors.push("ci.yml top-level permissions must be strictly { contents: read }.");
 		}
 	} else if (kind === "release-build") {
-		const triggerKeys = onConfig ? Object.keys(onConfig) : [];
-		if (triggerKeys.length !== 1 || triggerKeys[0] !== "workflow_dispatch") {
-			errors.push(`release-build.yml must only trigger on workflow_dispatch, found [${triggerKeys.join(", ")}].`);
+		if (triggers.length !== 1 || triggers[0] !== "workflow_dispatch") {
+			errors.push(`release-build.yml must only trigger on workflow_dispatch, found [${triggers.join(", ")}].`);
 		}
-		if (!doc.permissions || typeof doc.permissions !== "object" || doc.permissions.contents !== "read" || Object.keys(doc.permissions).length !== 1) {
+		if (!isPlainObject(doc.permissions) || doc.permissions.contents !== "read" || Object.keys(doc.permissions).length !== 1) {
 			errors.push("release-build.yml top-level permissions must be strictly { contents: read }.");
 		}
 	} else {
 		errors.push(`Unknown workflow kind: ${kind}`);
 	}
 
-	if (/\bsecrets\./.test(yamlText)) {
-		errors.push(`${kind} must not reference custom repository secrets.`);
-	}
-	if (/\b(?:gh\s+release|git\s+tag|git\s+push|npm\s+publish)\b/.test(yamlText)) {
-		errors.push(`${kind} must not execute release, tag, push, or publish commands.`);
-	}
+	inspectYamlScalarsAndMergeKeys(doc, errors, kind);
+
 	if (/continue-on-error\s*:\s*true/i.test(yamlText)) {
 		errors.push(`${kind} must not hide failures with continue-on-error: true.`);
 	}
 
 	const jobs = doc.jobs;
-	if (!jobs || typeof jobs !== "object" || Object.keys(jobs).length === 0) {
+	if (!isPlainObject(jobs) || Object.keys(jobs).length === 0) {
 		errors.push(`${kind} must define at least one job.`);
 	} else {
 		let foundAttest = false;
 		for (const [jobName, job] of Object.entries(jobs)) {
-			if (!job || typeof job !== "object") {
+			if (!isPlainObject(job)) {
 				errors.push(`Job '${jobName}' in ${kind} must be a mapping.`);
 				continue;
 			}
+			if (job["continue-on-error"] === true) {
+				errors.push(`Job '${jobName}' in ${kind} must not set continue-on-error: true.`);
+			}
 			const perms = job.permissions;
-			if (!perms || typeof perms !== "object") {
+			if (!isPlainObject(perms)) {
 				errors.push(`Job '${jobName}' in ${kind} must declare explicit permissions.`);
-			} else {
-				if (kind === "ci") {
-					if (perms.contents !== "read" || Object.keys(perms).length !== 1) {
-						errors.push(`CI job '${jobName}' permissions must be strictly { contents: read }.`);
+			} else if (kind === "ci") {
+				if (perms.contents !== "read" || Object.keys(perms).length !== 1) {
+					errors.push(`CI job '${jobName}' permissions must be strictly { contents: read }.`);
+				}
+			} else if (kind === "release-build") {
+				for (const [permKey, permVal] of Object.entries(perms)) {
+					if (permKey === "contents" && permVal !== "read") {
+						errors.push(`release-build job '${jobName}' must not request contents: ${String(permVal)}.`);
 					}
-				} else if (kind === "release-build") {
-					for (const [permKey, permVal] of Object.entries(perms)) {
-						if (permKey === "contents" && permVal !== "read") {
-							errors.push(`release-build job '${jobName}' must not request contents: ${String(permVal)}.`);
-						}
-						if (!["contents", "id-token", "attestations"].includes(permKey)) {
-							errors.push(`release-build job '${jobName}' declares unexpected permission '${permKey}'.`);
-						}
+					if (!["contents", "id-token", "attestations"].includes(permKey)) {
+						errors.push(`release-build job '${jobName}' declares unexpected permission '${permKey}'.`);
 					}
-					if (perms.contents !== "read") {
-						errors.push(`release-build job '${jobName}' must specify contents: read.`);
-					}
+				}
+				if (perms.contents !== "read") {
+					errors.push(`release-build job '${jobName}' must specify contents: read.`);
 				}
 			}
 
@@ -381,6 +486,9 @@ export function verifyWorkflowSecurity(yamlText, kind) {
 				errors.push(`Job '${jobName}' in ${kind} has no steps.`);
 			}
 			for (const step of steps) {
+				if (isPlainObject(step) && step["continue-on-error"] === true) {
+					errors.push(`Step in ${kind}/${jobName} must not set continue-on-error: true.`);
+				}
 				if (step && typeof step.uses === "string") {
 					if (!PINNED_ACTION_RE.test(step.uses)) {
 						errors.push(`Action '${step.uses}' in ${kind}/${jobName} must be pinned to a full 40-hex commit SHA.`);
@@ -393,8 +501,13 @@ export function verifyWorkflowSecurity(yamlText, kind) {
 					}
 				}
 				if (step && typeof step.run === "string") {
-					if (/\$\{\{\s*inputs\./.test(step.run)) {
-						errors.push(`Unsafe direct expression interpolation of inputs in ${kind}/${jobName} run step; pass via env.`);
+					for (const exprMatch of step.run.matchAll(/\$\{\{([\s\S]*?)\}\}/g)) {
+						const expr = exprMatch[1];
+						if (UNTRUSTED_RUN_EXPR_RE.test(expr)) {
+							errors.push(
+								`Unsafe direct expression interpolation in ${kind}/${jobName} run step; pass untrusted inputs/context via env.`,
+							);
+						}
 					}
 				}
 			}
@@ -434,90 +547,234 @@ export function verifyWorkflowsInRepo(rootDir) {
 	return { ok: errors.length === 0, errors };
 }
 
-/**
- * Verify a staged release directory contains ONLY the allowed release files
- * and that SHA256SUMS.txt & provenance.json match the actual files on disk.
- */
-export function verifyReleaseDir(releaseDir) {
-	const dir = resolve(releaseDir);
-	const errors = [];
-	if (!existsSync(dir)) {
-		return { ok: false, errors: [`Release directory does not exist: ${releaseDir}`] };
+function validateProvenanceSchemaAndCommands(prov, dir, options, errors) {
+	const allowIncomplete = options.allowIncomplete === true;
+	if (!isPlainObject(prov)) {
+		errors.push("provenance.json must be a JSON object.");
+		return;
+	}
+	if (prov.schemaVersion !== 1) {
+		errors.push(`provenance.json schemaVersion must be 1, found ${String(prov.schemaVersion)}.`);
+	}
+	if (prov.attestationType !== "local-build-metadata-only") {
+		errors.push(
+			`provenance.json attestationType must be 'local-build-metadata-only', found '${String(prov.attestationType)}'.`,
+		);
+	}
+	if (prov.cryptographicAttestation !== false) {
+		errors.push("Local provenance.json must explicitly set cryptographicAttestation: false.");
+	}
+	if (typeof prov.generatedAt !== "string" || prov.generatedAt.trim().length === 0 || Number.isNaN(Date.parse(prov.generatedAt))) {
+		errors.push("provenance.json generatedAt must be a valid ISO-8601 timestamp.");
+	}
+	if (prov.repository !== REPO_SLUG) {
+		errors.push(`provenance.json repository must be '${REPO_SLUG}', found '${String(prov.repository)}'.`);
 	}
 
-	const entries = readdirSync(dir, { withFileTypes: true });
-	for (const entry of entries) {
-		if (!entry.isFile()) {
-			errors.push(`Unexpected non-file entry in release directory: ${entry.name}`);
-			continue;
-		}
-		if (!ALLOWED_STAGED_FILES.has(entry.name)) {
-			errors.push(`Disallowed extra file in release directory: ${entry.name}`);
-		}
-	}
-
-	for (const required of [...EXPECTED_RELEASE_ASSETS, "provenance.json", "SHA256SUMS.txt"]) {
-		if (!existsSync(join(dir, required))) {
-			errors.push(`Missing staged release file: ${required}`);
-		}
-	}
-
-	const sumsPath = join(dir, "SHA256SUMS.txt");
-	if (existsSync(sumsPath)) {
-		const lines = readFileSync(sumsPath, "utf8")
-			.split("\n")
-			.map((l) => l.trimEnd())
-			.filter(Boolean);
-		const seen = new Set();
-		for (const line of lines) {
-			const m = line.match(/^([0-9a-f]{64})  ([^\s/\\]+)$/);
-			if (!m) {
-				errors.push(`Malformed SHA256SUMS.txt line: ${line}`);
-				continue;
-			}
-			const [, expectedHash, fileName] = m;
-			if (!EXPECTED_RELEASE_ASSETS.includes(fileName)) {
-				errors.push(`Unexpected entry '${fileName}' in SHA256SUMS.txt.`);
-				continue;
-			}
-			seen.add(fileName);
-			const filePath = join(dir, fileName);
-			if (existsSync(filePath)) {
-				const actualHash = sha256File(filePath);
-				if (actualHash !== expectedHash) {
-					errors.push(`SHA-256 mismatch for ${fileName}: expected ${expectedHash}, got ${actualHash}`);
-				}
-			}
-		}
-		for (const asset of EXPECTED_RELEASE_ASSETS) {
-			if (!seen.has(asset)) {
-				errors.push(`SHA256SUMS.txt missing checksum for ${asset}.`);
-			}
-		}
-	}
-
-	const prov = readJson(join(dir, "provenance.json"), errors, "provenance.json");
-	if (prov) {
-		if (prov.cryptographicAttestation !== false) {
-			errors.push("Local provenance.json must explicitly set cryptographicAttestation: false.");
-		}
-		if (!prov.source || typeof prov.source.commitSha !== "string" || !/^[0-9a-f]{40}$/.test(prov.source.commitSha)) {
+	if (!isPlainObject(prov.source)) {
+		errors.push("provenance.json missing source object.");
+	} else {
+		if (typeof prov.source.commitSha !== "string" || !SHA_40_RE.test(prov.source.commitSha)) {
 			errors.push("provenance.json source.commitSha must be a 40-hex SHA.");
 		}
-		if (prov.source?.workingTreeClean !== true) {
+		if (typeof prov.source.treeSha !== "string" || !SHA_40_RE.test(prov.source.treeSha)) {
+			errors.push("provenance.json source.treeSha must be a 40-hex SHA.");
+		}
+		if (prov.source.workingTreeClean !== true) {
 			errors.push("provenance.json source.workingTreeClean must be true.");
 		}
-		if (!prov.lockfile || !SHA256_HEX_RE.test(String(prov.lockfile.sha256 ?? ""))) {
+		if (typeof prov.source.expectedShaVerified !== "boolean") {
+			errors.push("provenance.json source.expectedShaVerified must be a boolean.");
+		}
+		if (options.expectedCommitSha && prov.source.commitSha !== options.expectedCommitSha) {
+			errors.push(`provenance.json source.commitSha mismatch: expected ${options.expectedCommitSha}, got ${prov.source.commitSha}.`);
+		}
+		if (options.expectedTreeSha && prov.source.treeSha !== options.expectedTreeSha) {
+			errors.push(`provenance.json source.treeSha mismatch: expected ${options.expectedTreeSha}, got ${prov.source.treeSha}.`);
+		}
+	}
+
+	if (!isPlainObject(prov.environment)) {
+		errors.push("provenance.json missing environment object.");
+	} else {
+		if (typeof prov.environment.nodeVersion !== "string" || !/^v\d+\.\d+\.\d+/.test(prov.environment.nodeVersion)) {
+			errors.push("provenance.json environment.nodeVersion must be a valid Node version string.");
+		}
+		if (typeof prov.environment.npmVersion !== "string" || !/^\d+\.\d+\.\d+/.test(prov.environment.npmVersion)) {
+			errors.push("provenance.json environment.npmVersion must be a valid npm version string.");
+		}
+		if (typeof prov.environment.platform !== "string" || prov.environment.platform.trim().length === 0) {
+			errors.push("provenance.json environment.platform must be a non-empty string.");
+		}
+		if (typeof prov.environment.arch !== "string" || prov.environment.arch.trim().length === 0) {
+			errors.push("provenance.json environment.arch must be a non-empty string.");
+		}
+	}
+
+	if (!isPlainObject(prov.lockfile)) {
+		errors.push("provenance.json missing lockfile object.");
+	} else {
+		if (prov.lockfile.path !== "package-lock.json") {
+			errors.push("provenance.json lockfile.path must be 'package-lock.json'.");
+		}
+		if (typeof prov.lockfile.lockfileVersion !== "number" || prov.lockfile.lockfileVersion < 2) {
+			errors.push("provenance.json lockfile.lockfileVersion must be >= 2.");
+		}
+		if (typeof prov.lockfile.sha256 !== "string" || !SHA256_HEX_RE.test(prov.lockfile.sha256)) {
 			errors.push("provenance.json lockfile.sha256 must be a valid 64-hex SHA-256.");
 		}
+	}
+
+	if (!isPlainObject(prov.pluginMetadata)) {
+		errors.push("provenance.json missing pluginMetadata object.");
+	} else {
+		validateManifestFields(prov.pluginMetadata, errors, "provenance.json pluginMetadata", { requireDescription: false });
+		if (prov.pluginMetadata.license !== "MIT") {
+			errors.push(`provenance.json pluginMetadata.license must be 'MIT', found '${String(prov.pluginMetadata.license)}'.`);
+		}
+		if (prov.pluginMetadata.provenanceWriter !== prov.pluginMetadata.id) {
+			errors.push("provenance.json pluginMetadata.provenanceWriter must match pluginMetadata.id.");
+		}
+		if (prov.pluginMetadata.provenanceWriterVersion !== prov.pluginMetadata.version) {
+			errors.push("provenance.json pluginMetadata.provenanceWriterVersion must match pluginMetadata.version.");
+		}
+	}
+
+	if (prov.verificationComplete !== undefined && typeof prov.verificationComplete !== "boolean") {
+		errors.push("provenance.json verificationComplete must be a boolean when present.");
+	}
+	if (
+		prov.skippedSteps !== undefined &&
+		(!Array.isArray(prov.skippedSteps) || prov.skippedSteps.some((s) => typeof s !== "string" || s.trim().length === 0))
+	) {
+		errors.push("provenance.json skippedSteps must be an array of non-empty strings when present.");
+	}
+
+	if (!Array.isArray(prov.commands) || prov.commands.length === 0) {
+		errors.push("provenance.json commands must be a non-empty array.");
+	} else {
+		const cmdMap = new Map();
+		let hasSkippedCommand = false;
+		for (const entry of prov.commands) {
+			if (!isPlainObject(entry) || typeof entry.command !== "string" || entry.command.trim().length === 0) {
+				errors.push("provenance.json contains malformed command entry.");
+				continue;
+			}
+			if (cmdMap.has(entry.command)) {
+				errors.push(`provenance.json contains duplicate command entry '${entry.command}'.`);
+				continue;
+			}
+			cmdMap.set(entry.command, entry);
+			if (!["PASS", "FAIL", "SKIPPED"].includes(entry.status)) {
+				errors.push(`provenance.json command '${entry.command}' has invalid status '${String(entry.status)}'.`);
+			}
+			if (typeof entry.durationMs !== "number" || !Number.isFinite(entry.durationMs) || entry.durationMs < 0) {
+				errors.push(`provenance.json command '${entry.command}' has invalid durationMs.`);
+			}
+			if (entry.status === "PASS" && entry.exitCode !== 0) {
+				errors.push(`provenance.json command '${entry.command}' marked PASS must have exitCode 0.`);
+			}
+			if (entry.status === "SKIPPED") {
+				hasSkippedCommand = true;
+				if (entry.exitCode !== null) {
+					errors.push(`provenance.json skipped command '${entry.command}' must have exitCode null.`);
+				}
+			}
+			if (entry.status === "FAIL" || (entry.exitCode !== 0 && entry.exitCode !== null)) {
+				errors.push(`provenance.json records non-passing command '${entry.command}' (status=${String(entry.status)}, exitCode=${String(entry.exitCode)}).`);
+			}
+		}
+
+		const skippedStepsList = Array.isArray(prov.skippedSteps) ? prov.skippedSteps : [];
+		const hasSkipFlags =
+			prov.verificationComplete === false ||
+			skippedStepsList.length > 0 ||
+			prov.skippedTests === true ||
+			prov.skippedWorkflows === true ||
+			prov.skips?.tests === true ||
+			prov.skips?.workflows === true;
+
+		if (prov.verificationComplete === true && (hasSkippedCommand || skippedStepsList.length > 0 || prov.skips?.tests === true || prov.skips?.workflows === true)) {
+			errors.push("provenance.json verificationComplete cannot be true when skipped steps or skip flags are present.");
+		}
+		if (!allowIncomplete && (hasSkippedCommand || hasSkipFlags)) {
+			errors.push("provenance.json indicates incomplete or skipped verification (rejected by release verification).");
+		}
+
+		const ciEntry = cmdMap.get("npm ci") ?? cmdMap.get("npm ci --offline");
+		const tcEntry = cmdMap.get("npm run typecheck");
+		const testEntry = cmdMap.get("npm test");
+		const buildEntry = cmdMap.get("npm run build");
+		const combinedVerify = cmdMap.get("verifyRepoRelease + verifyWorkflowsInRepo");
+		const repoVerify = cmdMap.get("verifyRepoRelease");
+		const wfVerify = cmdMap.get("verifyWorkflowsInRepo");
+
+		for (const [label, item] of [
+			["npm ci", ciEntry],
+			["npm run typecheck", tcEntry],
+			["npm run build", buildEntry],
+		]) {
+			if (!item || item.status !== "PASS" || item.exitCode !== 0) {
+				errors.push(`provenance.json missing passing required command '${label}'.`);
+			}
+		}
+
+		if (!allowIncomplete) {
+			if (!testEntry || testEntry.status !== "PASS" || testEntry.exitCode !== 0) {
+				errors.push("provenance.json missing passing required command 'npm test'.");
+			}
+			const splitOk =
+				repoVerify?.status === "PASS" &&
+				repoVerify?.exitCode === 0 &&
+				wfVerify?.status === "PASS" &&
+				wfVerify?.exitCode === 0;
+			const combinedOk = combinedVerify?.status === "PASS" && combinedVerify?.exitCode === 0;
+			if (!splitOk && !combinedOk) {
+				errors.push("provenance.json missing passing verification command records (verifyRepoRelease and verifyWorkflowsInRepo).");
+			}
+		} else {
+			if (!testEntry) {
+				errors.push("provenance.json missing 'npm test' command record.");
+			} else if (testEntry.status === "SKIPPED" && (!skippedStepsList.includes("npm test") || prov.verificationComplete !== false)) {
+				errors.push("provenance.json skipped 'npm test' must set verificationComplete: false and list 'npm test' in skippedSteps.");
+			}
+			if (repoVerify?.status !== "PASS" || repoVerify?.exitCode !== 0) {
+				if (combinedVerify?.status !== "PASS" || combinedVerify?.exitCode !== 0) {
+					errors.push("provenance.json missing passing 'verifyRepoRelease' record.");
+				}
+			}
+			if (!wfVerify && !combinedVerify) {
+				errors.push("provenance.json missing 'verifyWorkflowsInRepo' command record.");
+			} else if (wfVerify?.status === "SKIPPED" && (!skippedStepsList.includes("verifyWorkflowsInRepo") || prov.verificationComplete !== false)) {
+				errors.push("provenance.json skipped 'verifyWorkflowsInRepo' must set verificationComplete: false and list 'verifyWorkflowsInRepo' in skippedSteps.");
+			}
+		}
+	}
+
+	if (!isPlainObject(prov.artifacts)) {
+		errors.push("provenance.json missing artifacts object.");
+	} else {
+		const artKeys = Object.keys(prov.artifacts).sort();
+		const expectedSorted = [...EXPECTED_RELEASE_ASSETS].sort();
+		if (artKeys.length !== expectedSorted.length || artKeys.some((k, i) => k !== expectedSorted[i])) {
+			errors.push(
+				`provenance.json artifacts keys [${artKeys.join(", ")}] must match exact expected release assets [${expectedSorted.join(", ")}].`,
+			);
+		}
 		for (const asset of EXPECTED_RELEASE_ASSETS) {
-			const meta = prov.artifacts?.[asset];
+			const meta = prov.artifacts[asset];
 			const filePath = join(dir, asset);
-			if (!meta) {
+			if (!isPlainObject(meta)) {
 				errors.push(`provenance.json missing artifact metadata for ${asset}.`);
 				continue;
 			}
-			if (existsSync(filePath)) {
+			if (typeof meta.sha256 !== "string" || !SHA256_HEX_RE.test(meta.sha256)) {
+				errors.push(`provenance.json artifacts.${asset}.sha256 must be a 64-hex SHA-256.`);
+			}
+			if (!Number.isInteger(meta.bytes) || meta.bytes <= 0) {
+				errors.push(`provenance.json artifacts.${asset}.bytes must be a positive integer.`);
+			}
+			if (existsSync(filePath) && !lstatSync(filePath).isSymbolicLink()) {
 				const actualHash = sha256File(filePath);
 				const actualBytes = statSync(filePath).size;
 				if (meta.sha256 !== actualHash) {
@@ -528,14 +785,134 @@ export function verifyReleaseDir(releaseDir) {
 				}
 			}
 		}
-		const serializedProv = JSON.stringify(prov);
-		if (/(?:\/home\/|\/Users\/|\/tmp\/|[A-Za-z]:\\\\Users\\\\)/.test(serializedProv)) {
-			errors.push("provenance.json must not contain raw host filesystem paths.");
+	}
+
+	if (prov.ci !== null && !isPlainObject(prov.ci)) {
+		errors.push("provenance.json ci field must be null or an object.");
+	}
+
+	const serializedProv = JSON.stringify(prov);
+	if (RAW_HOST_PATH_RE.test(serializedProv)) {
+		errors.push("provenance.json must not contain raw host filesystem paths.");
+	}
+}
+
+/**
+ * Verify a staged release directory contains ONLY the allowed regular files,
+ * valid SHA256SUMS.txt without duplicates, valid complete provenance.json schema,
+ * and valid staged assets matching provenance metadata.
+ * Note: local provenance.json is unsigned metadata and cannot prove authenticity against
+ * an attacker who rewrites an entire unsigned directory.
+ */
+export function verifyReleaseDir(releaseDir, options = {}) {
+	const dir = resolve(releaseDir);
+	const errors = [];
+	if (!existsSync(dir)) {
+		return { ok: false, errors: [`Release directory does not exist: ${releaseDir}`] };
+	}
+	const dirStat = lstatSync(dir);
+	if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) {
+		return { ok: false, errors: [`Release directory must be a real directory (not a symlink or file): ${releaseDir}`] };
+	}
+
+	const entries = readdirSync(dir, { withFileTypes: true });
+	for (const entry of entries) {
+		const entryPath = join(dir, entry.name);
+		const entryStat = lstatSync(entryPath);
+		if (!entry.isFile() || entryStat.isSymbolicLink() || !entryStat.isFile()) {
+			errors.push(`Unexpected non-file entry in release directory: ${entry.name}`);
+			continue;
+		}
+		if (!ALLOWED_STAGED_FILES.has(entry.name)) {
+			errors.push(`Disallowed extra file in release directory: ${entry.name}`);
+		}
+	}
+
+	for (const required of [...EXPECTED_RELEASE_ASSETS, "provenance.json", "SHA256SUMS.txt"]) {
+		const reqPath = join(dir, required);
+		if (!existsSync(reqPath) || lstatSync(reqPath).isSymbolicLink() || !lstatSync(reqPath).isFile()) {
+			errors.push(`Missing or non-regular staged release file: ${required}`);
+		}
+	}
+
+	const sumsPath = join(dir, "SHA256SUMS.txt");
+	if (existsSync(sumsPath) && !lstatSync(sumsPath).isSymbolicLink()) {
+		const rawSums = readFileSync(sumsPath, "utf8");
+		const trimmedTrailing = rawSums.replace(/\r?\n$/, "");
+		if (trimmedTrailing.length === 0) {
+			errors.push("SHA256SUMS.txt is empty.");
+		} else {
+			const lines = trimmedTrailing.split(/\r?\n/);
+			const seen = new Set();
+			for (const line of lines) {
+				const m = line.match(/^([0-9a-f]{64})  ([^\s/\\]+)$/);
+				if (!m) {
+					errors.push(`Malformed SHA256SUMS.txt line: ${line}`);
+					continue;
+				}
+				const [, expectedHash, fileName] = m;
+				if (!EXPECTED_RELEASE_ASSETS.includes(fileName)) {
+					errors.push(`Unexpected entry '${fileName}' in SHA256SUMS.txt.`);
+					continue;
+				}
+				if (seen.has(fileName)) {
+					errors.push(`Duplicate entry '${fileName}' in SHA256SUMS.txt.`);
+					continue;
+				}
+				seen.add(fileName);
+				const filePath = join(dir, fileName);
+				if (existsSync(filePath) && !lstatSync(filePath).isSymbolicLink()) {
+					const actualHash = sha256File(filePath);
+					if (actualHash !== expectedHash) {
+						errors.push(`SHA-256 mismatch for ${fileName}: expected ${expectedHash}, got ${actualHash}`);
+					}
+				}
+			}
+			for (const asset of EXPECTED_RELEASE_ASSETS) {
+				if (!seen.has(asset)) {
+					errors.push(`SHA256SUMS.txt missing checksum for ${asset}.`);
+				}
+			}
+		}
+	}
+
+	const prov = readJson(join(dir, "provenance.json"), errors, "provenance.json");
+	if (prov !== null) {
+		validateProvenanceSchemaAndCommands(prov, dir, options, errors);
+	}
+
+	const stagedManifestPath = join(dir, "manifest.json");
+	if (existsSync(stagedManifestPath) && !lstatSync(stagedManifestPath).isSymbolicLink()) {
+		const stagedManifest = readJson(stagedManifestPath, errors, "staged manifest.json");
+		if (stagedManifest) {
+			validateManifestFields(stagedManifest, errors, "staged manifest.json", { requireDescription: true });
+			if (isPlainObject(prov?.pluginMetadata)) {
+				for (const field of ["id", "name", "version", "minAppVersion", "author", "isDesktopOnly"]) {
+					if (stagedManifest[field] !== prov.pluginMetadata[field]) {
+						errors.push(
+							`staged manifest.json ${field} ('${String(stagedManifest[field])}') does not match provenance.json pluginMetadata.${field} ('${String(prov.pluginMetadata[field])}').`,
+						);
+					}
+				}
+			}
+		}
+	}
+
+	const stagedLicensePath = join(dir, "LICENSE");
+	if (existsSync(stagedLicensePath) && !lstatSync(stagedLicensePath).isSymbolicLink()) {
+		const expectedHolder = typeof prov?.pluginMetadata?.author === "string" ? prov.pluginMetadata.author : null;
+		validateLicenseContent(readFileSync(stagedLicensePath, "utf8"), errors, "staged LICENSE", expectedHolder);
+	}
+
+	const stagedStylesPath = join(dir, "styles.css");
+	if (existsSync(stagedStylesPath) && !lstatSync(stagedStylesPath).isSymbolicLink()) {
+		if (readFileSync(stagedStylesPath, "utf8").trim().length === 0) {
+			errors.push("staged styles.css must not be empty.");
 		}
 	}
 
 	const mainJsPath = join(dir, "main.js");
-	if (existsSync(mainJsPath)) {
+	if (existsSync(mainJsPath) && !lstatSync(mainJsPath).isSymbolicLink()) {
 		const bundleCheck = verifyBundleContent(readFileSync(mainJsPath, "utf8"));
 		if (!bundleCheck.ok) {
 			errors.push(...bundleCheck.errors);
@@ -545,47 +922,61 @@ export function verifyReleaseDir(releaseDir) {
 	return { ok: errors.length === 0, errors };
 }
 
+function readCliOptionValue(argv, index, flag) {
+	if (index + 1 >= argv.length) {
+		throw new Error(`Missing value for ${flag}`);
+	}
+	const val = argv[index + 1];
+	if (typeof val !== "string" || val.trim().length === 0 || val.startsWith("-")) {
+		throw new Error(`Invalid or flag-like value for ${flag}: ${String(val)}`);
+	}
+	return val;
+}
+
 function parseCliArgs(argv) {
-	const args = { root: process.cwd(), releaseDir: null, skipWorkflows: false, json: false };
+	const args = { root: process.cwd(), releaseDir: null, json: false };
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i];
-		if (a === "--root" && i + 1 < argv.length) {
-			args.root = argv[++i];
-		} else if (a === "--release-dir" && i + 1 < argv.length) {
-			args.releaseDir = argv[++i];
-		} else if (a === "--skip-workflows") {
-			args.skipWorkflows = true;
+		if (a === "--root") {
+			args.root = readCliOptionValue(argv, i++, a);
+		} else if (a === "--release-dir") {
+			args.releaseDir = readCliOptionValue(argv, i++, a);
 		} else if (a === "--json") {
 			args.json = true;
 		} else {
-			throw new Error(`Unknown or incomplete argument: ${a}`);
+			throw new Error(`Unknown or disallowed argument: ${a}`);
 		}
 	}
 	return args;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-	const opts = parseCliArgs(process.argv.slice(2));
-	const repoRes = verifyRepoRelease(opts.root);
-	const workflowRes = opts.skipWorkflows ? { ok: true, errors: [] } : verifyWorkflowsInRepo(opts.root);
-	const releaseDirRes = opts.releaseDir ? verifyReleaseDir(opts.releaseDir) : { ok: true, errors: [] };
-	const allErrors = [...repoRes.errors, ...workflowRes.errors, ...releaseDirRes.errors];
-	const summary = {
-		ok: allErrors.length === 0,
-		metadata: repoRes.metadata,
-		bundle: repoRes.bundle,
-		errors: allErrors,
-	};
-	if (opts.json) {
-		console.log(JSON.stringify(summary, null, 2));
-	} else if (summary.ok) {
-		console.log(
-			`PASS: verified ${summary.metadata?.id}@${summary.metadata?.version}, main.js sha256=${summary.bundle?.sha256} (${summary.bundle?.bytes} bytes), requires=${JSON.stringify(summary.bundle?.requires ?? [])}`,
-		);
-	} else {
-		for (const err of allErrors) {
-			console.error(`FAIL: ${err}`);
+	try {
+		const opts = parseCliArgs(process.argv.slice(2));
+		const repoRes = verifyRepoRelease(opts.root);
+		const workflowRes = verifyWorkflowsInRepo(opts.root);
+		const releaseDirRes = opts.releaseDir ? verifyReleaseDir(opts.releaseDir) : { ok: true, errors: [] };
+		const allErrors = [...repoRes.errors, ...workflowRes.errors, ...releaseDirRes.errors];
+		const summary = {
+			ok: allErrors.length === 0,
+			metadata: repoRes.metadata,
+			bundle: repoRes.bundle,
+			errors: allErrors,
+		};
+		if (opts.json) {
+			console.log(JSON.stringify(summary, null, 2));
+		} else if (summary.ok) {
+			console.log(
+				`PASS: verified ${summary.metadata?.id}@${summary.metadata?.version}, main.js sha256=${summary.bundle?.sha256} (${summary.bundle?.bytes} bytes), requires=${JSON.stringify(summary.bundle?.requires ?? [])}`,
+			);
+		} else {
+			for (const err of allErrors) {
+				console.error(`FAIL: ${err}`);
+			}
 		}
+		process.exit(summary.ok ? 0 : 1);
+	} catch (err) {
+		console.error(`FAIL: ${err instanceof Error ? err.message : String(err)}`);
+		process.exit(1);
 	}
-	process.exit(summary.ok ? 0 : 1);
 }

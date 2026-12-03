@@ -1,25 +1,30 @@
 import { spawnSync } from "node:child_process";
 import {
 	copyFileSync,
+	existsSync,
+	lstatSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
+	realpathSync,
+	renameSync,
 	rmSync,
 	statSync,
 	writeFileSync,
 } from "node:fs";
 import os from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, isAbsolute, join, parse, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
 	EXPECTED_RELEASE_ASSETS,
+	REPO_SLUG,
 	sha256File,
 	verifyReleaseDir,
 	verifyRepoRelease,
 	verifyWorkflowsInRepo,
 } from "./verify-release.mjs";
 
-const REPO_SLUG = "SyuanVenn/obsidian-diary-weather-china-aqi";
 const SHA_40_RE = /^[0-9a-f]{40}$/;
 
 function runChecked(command, args, cwd, label) {
@@ -64,6 +69,225 @@ function runGit(args, cwd) {
 	return (res.stdout || "").trim();
 }
 
+function runGitNullSeparated(args, cwd) {
+	const res = spawnSync("git", args, {
+		cwd,
+		encoding: "utf8",
+		maxBuffer: 16 * 1024 * 1024,
+		stdio: ["ignore", "pipe", "pipe"],
+	});
+	if (res.error || res.status !== 0) {
+		const msg = res.error ? res.error.message : (res.stderr || "").trim();
+		throw new Error(`git ${args.join(" ")} failed: ${msg}`);
+	}
+	return (res.stdout || "").split("\0").filter(Boolean);
+}
+
+function isSameOrAncestor(candidateAncestor, targetPath) {
+	const rel = relative(candidateAncestor, targetPath);
+	return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+}
+
+function lstatOrNull(targetPath) {
+	try {
+		return lstatSync(targetPath);
+	} catch (err) {
+		if (err && typeof err === "object" && err.code === "ENOENT") {
+			return null;
+		}
+		throw err;
+	}
+}
+
+function assertNoSymlinkInPath(targetPath) {
+	const rootPath = parse(targetPath).root;
+	let cursor = targetPath;
+	while (true) {
+		const st = lstatOrNull(cursor);
+		if (st) {
+			if (st.isSymbolicLink()) {
+				throw new Error(`Refusing outDir with symlink component: ${cursor}`);
+			}
+			if (cursor !== targetPath && !st.isDirectory()) {
+				throw new Error(`Refusing outDir because ancestor is not a directory: ${cursor}`);
+			}
+		}
+		if (cursor === rootPath) {
+			break;
+		}
+		const parent = dirname(cursor);
+		if (parent === cursor) {
+			break;
+		}
+		cursor = parent;
+	}
+}
+
+function validateRepoDir(rawRepoDir) {
+	if (rawRepoDir !== undefined && (typeof rawRepoDir !== "string" || rawRepoDir.trim().length === 0)) {
+		throw new Error("Invalid repoDir: path must be a non-empty string.");
+	}
+	const resolvedRepo = resolve(rawRepoDir ?? process.cwd());
+	const repoStat = lstatOrNull(resolvedRepo);
+	if (!repoStat) {
+		throw new Error(`repoDir does not exist: ${resolvedRepo}`);
+	}
+	if (repoStat.isSymbolicLink() || !repoStat.isDirectory()) {
+		throw new Error(`repoDir must be a real directory (not a symlink or file): ${resolvedRepo}`);
+	}
+	const canonicalRepo = realpathSync(resolvedRepo);
+	if (canonicalRepo !== resolvedRepo) {
+		throw new Error(`repoDir must be canonical without symlink ancestors: ${resolvedRepo}`);
+	}
+	const topLevelRaw = runGit(["rev-parse", "--show-toplevel"], canonicalRepo);
+	const canonicalTopLevel = realpathSync(resolve(topLevelRaw));
+	if (canonicalTopLevel !== canonicalRepo) {
+		throw new Error(`repoDir (${resolvedRepo}) must be the canonical git repository top-level (${canonicalTopLevel}).`);
+	}
+	return canonicalRepo;
+}
+
+function validateOutDirBeforeBuild(rawOutDir, canonicalRepoDir) {
+	if (rawOutDir !== undefined && rawOutDir !== null) {
+		if (typeof rawOutDir !== "string" || rawOutDir.trim().length === 0) {
+			throw new Error("Invalid outDir: path must be a non-empty string.");
+		}
+	}
+	const outDir = rawOutDir === undefined || rawOutDir === null ? join(canonicalRepoDir, "release") : resolve(rawOutDir);
+	assertNoSymlinkInPath(outDir);
+
+	if (outDir === parse(outDir).root) {
+		throw new Error(`Refusing unsafe outDir at filesystem root: ${outDir}`);
+	}
+
+	const homeDir = resolve(os.homedir());
+	if (isSameOrAncestor(outDir, homeDir)) {
+		throw new Error(`Refusing unsafe outDir targeting or containing home directory: ${outDir}`);
+	}
+
+	if (isSameOrAncestor(outDir, canonicalRepoDir)) {
+		throw new Error(`Refusing unsafe outDir targeting repoDir or its ancestor: ${outDir}`);
+	}
+
+	const dotGitPath = join(canonicalRepoDir, ".git");
+	if (isSameOrAncestor(dotGitPath, outDir)) {
+		throw new Error(`Refusing unsafe outDir inside .git directory: ${outDir}`);
+	}
+
+	const rawGitDir = runGit(["rev-parse", "--git-dir"], canonicalRepoDir);
+	const resolvedGitDir = resolve(canonicalRepoDir, rawGitDir);
+	if (isSameOrAncestor(resolvedGitDir, outDir) || isSameOrAncestor(outDir, resolvedGitDir)) {
+		throw new Error(`Refusing unsafe outDir overlapping git metadata directory: ${outDir}`);
+	}
+
+	if (isSameOrAncestor(canonicalRepoDir, outDir)) {
+		for (const protectedSub of [".obsidian", "node_modules"]) {
+			if (isSameOrAncestor(join(canonicalRepoDir, protectedSub), outDir)) {
+				throw new Error(`Refusing unsafe outDir inside ${protectedSub}: ${outDir}`);
+			}
+		}
+		const trackedFiles = runGitNullSeparated(["ls-files", "-z"], canonicalRepoDir);
+		const trackedDirs = new Set();
+		for (const relFile of trackedFiles) {
+			const absFile = join(canonicalRepoDir, relFile);
+			if (isSameOrAncestor(outDir, absFile) || isSameOrAncestor(absFile, outDir)) {
+				throw new Error(`Refusing unsafe outDir overlapping tracked repository file '${relFile}': ${outDir}`);
+			}
+			let dirCursor = dirname(relFile);
+			while (dirCursor && dirCursor !== ".") {
+				trackedDirs.add(join(canonicalRepoDir, dirCursor));
+				dirCursor = dirname(dirCursor);
+			}
+		}
+		for (const trackedDir of trackedDirs) {
+			if (isSameOrAncestor(trackedDir, outDir)) {
+				throw new Error(`Refusing unsafe outDir inside tracked repository directory: ${outDir}`);
+			}
+		}
+	}
+
+	const existingStat = lstatOrNull(outDir);
+	if (existingStat) {
+		if (existingStat.isSymbolicLink() || !existingStat.isDirectory()) {
+			throw new Error(`Refusing non-directory outDir target: ${outDir}`);
+		}
+		const entries = readdirSync(outDir);
+		if (entries.length > 0) {
+			const priorCheck = verifyReleaseDir(outDir, { allowIncomplete: true });
+			if (!priorCheck.ok) {
+				throw new Error(
+					`Refusing non-empty outDir containing non-release or unvalidated files (${outDir}): ${priorCheck.errors[0]}`,
+				);
+			}
+		}
+	}
+
+	return outDir;
+}
+
+function stageAndVerifyReleaseDir(outDir, tmpBuildDir, provenanceInput, allowIncomplete) {
+	const parentDir = dirname(outDir);
+	mkdirSync(parentDir, { recursive: true });
+	const siblingStageDir = mkdtempSync(join(parentDir, ".diary-release-stage-"));
+	try {
+		const artifacts = {};
+		const sortedAssets = [...EXPECTED_RELEASE_ASSETS].sort();
+		const sumLines = [];
+		for (const asset of sortedAssets) {
+			const srcPath = join(tmpBuildDir, asset);
+			const dstPath = join(siblingStageDir, asset);
+			copyFileSync(srcPath, dstPath);
+			const hash = sha256File(dstPath);
+			const bytes = statSync(dstPath).size;
+			artifacts[asset] = { sha256: hash, bytes };
+			sumLines.push(`${hash}  ${asset}`);
+		}
+
+		writeFileSync(join(siblingStageDir, "SHA256SUMS.txt"), `${sumLines.join("\n")}\n`, "utf8");
+		const provenance = { ...provenanceInput, artifacts };
+		writeFileSync(join(siblingStageDir, "provenance.json"), `${JSON.stringify(provenance, null, 2)}\n`, "utf8");
+
+		const stagedCheck = verifyReleaseDir(siblingStageDir, {
+			allowIncomplete,
+			expectedCommitSha: provenance.source.commitSha,
+			expectedTreeSha: provenance.source.treeSha,
+		});
+		if (!stagedCheck.ok) {
+			throw new Error(`Staged release directory verification failed:\n${stagedCheck.errors.join("\n")}`);
+		}
+
+		const existingStat = lstatOrNull(outDir);
+		if (!existingStat) {
+			renameSync(siblingStageDir, outDir);
+		} else {
+			if (existingStat.isSymbolicLink() || !existingStat.isDirectory()) {
+				throw new Error(`Refusing replacement of non-directory outDir: ${outDir}`);
+			}
+			const backupDir = join(parentDir, `.diary-release-backup-${process.pid}-${Date.now()}`);
+			renameSync(outDir, backupDir);
+			try {
+				renameSync(siblingStageDir, outDir);
+			} catch (swapErr) {
+				try {
+					if (!lstatOrNull(outDir) && lstatOrNull(backupDir)) {
+						renameSync(backupDir, outDir);
+					}
+				} catch {
+					// Best-effort rollback before rethrowing original swap error
+				}
+				throw swapErr;
+			}
+			rmSync(backupDir, { recursive: true, force: true });
+		}
+
+		return provenance;
+	} finally {
+		if (lstatOrNull(siblingStageDir)) {
+			rmSync(siblingStageDir, { recursive: true, force: true });
+		}
+	}
+}
+
 function extractArchiveToDir(repoDir, commitRef, targetDir) {
 	const archive = spawnSync("git", ["archive", "--format=tar", commitRef], {
 		cwd: repoDir,
@@ -88,11 +312,11 @@ function extractArchiveToDir(repoDir, commitRef, targetDir) {
 
 /**
  * Build release artifacts from a clean git archive of HEAD in an isolated temp directory,
- * verify metadata/bundle/workflows, and emit staged assets + SHA256SUMS.txt + provenance.json.
+ * verify metadata/bundle/workflows, and atomically stage assets + SHA256SUMS.txt + provenance.json.
  */
 export function buildCleanRelease(options = {}) {
-	const repoDir = resolve(options.repoDir ?? process.cwd());
-	const outDir = resolve(options.outDir ?? join(repoDir, "release"));
+	const repoDir = validateRepoDir(options.repoDir);
+	const outDir = validateOutDirBeforeBuild(options.outDir, repoDir);
 	const expectedSha = options.expectedSha ? String(options.expectedSha).trim() : "";
 	const offline = options.offline === true;
 	const skipTests = options.skipTests === true;
@@ -134,6 +358,7 @@ export function buildCleanRelease(options = {}) {
 		const lockfileSha256 = sha256File(join(tmpBuildDir, "package-lock.json"));
 
 		const commands = [];
+		const skippedSteps = [];
 		const npmCiArgs = offline ? ["ci", "--offline"] : ["ci"];
 		const npmCiLabel = offline ? "npm ci --offline" : "npm ci";
 		const ciRes = runChecked("npm", npmCiArgs, tmpBuildDir, npmCiLabel);
@@ -152,7 +377,15 @@ export function buildCleanRelease(options = {}) {
 			status: tcRes.status,
 		});
 
-		if (!skipTests) {
+		if (skipTests) {
+			skippedSteps.push("npm test");
+			commands.push({
+				command: "npm test",
+				exitCode: null,
+				durationMs: 0,
+				status: "SKIPPED",
+			});
+		} else {
 			const testRes = runChecked("npm", ["test"], tmpBuildDir, "npm test");
 			commands.push({
 				command: testRes.command,
@@ -170,37 +403,41 @@ export function buildCleanRelease(options = {}) {
 			status: buildRes.status,
 		});
 
-		const verifyStarted = Date.now();
+		const repoVerifyStarted = Date.now();
 		const repoCheck = verifyRepoRelease(tmpBuildDir);
-		const wfCheck = skipWorkflows ? { ok: true, errors: [] } : verifyWorkflowsInRepo(tmpBuildDir);
-		const verifyErrors = [...repoCheck.errors, ...wfCheck.errors];
-		if (verifyErrors.length > 0) {
-			throw new Error(`Release verification failed:\n${verifyErrors.join("\n")}`);
+		const repoVerifyDuration = Date.now() - repoVerifyStarted;
+		if (!repoCheck.ok) {
+			throw new Error(`Release verification failed:\n${repoCheck.errors.join("\n")}`);
 		}
 		commands.push({
-			command: "verifyRepoRelease + verifyWorkflowsInRepo",
+			command: "verifyRepoRelease",
 			exitCode: 0,
-			durationMs: Date.now() - verifyStarted,
+			durationMs: repoVerifyDuration,
 			status: "PASS",
 		});
 
-		rmSync(outDir, { recursive: true, force: true });
-		mkdirSync(outDir, { recursive: true });
-
-		const artifacts = {};
-		const sortedAssets = [...EXPECTED_RELEASE_ASSETS].sort();
-		const sumLines = [];
-		for (const asset of sortedAssets) {
-			const srcPath = join(tmpBuildDir, asset);
-			const dstPath = join(outDir, asset);
-			copyFileSync(srcPath, dstPath);
-			const hash = sha256File(dstPath);
-			const bytes = statSync(dstPath).size;
-			artifacts[asset] = { sha256: hash, bytes };
-			sumLines.push(`${hash}  ${asset}`);
+		if (skipWorkflows) {
+			skippedSteps.push("verifyWorkflowsInRepo");
+			commands.push({
+				command: "verifyWorkflowsInRepo",
+				exitCode: null,
+				durationMs: 0,
+				status: "SKIPPED",
+			});
+		} else {
+			const wfStarted = Date.now();
+			const wfCheck = verifyWorkflowsInRepo(tmpBuildDir);
+			const wfDuration = Date.now() - wfStarted;
+			if (!wfCheck.ok) {
+				throw new Error(`Workflow verification failed:\n${wfCheck.errors.join("\n")}`);
+			}
+			commands.push({
+				command: "verifyWorkflowsInRepo",
+				exitCode: 0,
+				durationMs: wfDuration,
+				status: "PASS",
+			});
 		}
-
-		writeFileSync(join(outDir, "SHA256SUMS.txt"), `${sumLines.join("\n")}\n`, "utf8");
 
 		const manifest = JSON.parse(readFileSync(join(tmpBuildDir, "manifest.json"), "utf8"));
 		const pkg = JSON.parse(readFileSync(join(tmpBuildDir, "package.json"), "utf8"));
@@ -208,8 +445,9 @@ export function buildCleanRelease(options = {}) {
 		const typesSrc = readFileSync(join(tmpBuildDir, "src", "types.ts"), "utf8");
 		const writerMatch = typesSrc.match(/export\s+const\s+PROVENANCE_WRITER\s*=\s*"([^"]+)"/);
 		const writerVerMatch = typesSrc.match(/export\s+const\s+PROVENANCE_WRITER_VERSION\s*=\s*"([^"]+)"/);
+		const verificationComplete = skippedSteps.length === 0;
 
-		const provenance = {
+		const provenanceInput = {
 			schemaVersion: 1,
 			attestationType: "local-build-metadata-only",
 			cryptographicAttestation: false,
@@ -244,8 +482,13 @@ export function buildCleanRelease(options = {}) {
 				provenanceWriter: writerMatch?.[1] ?? null,
 				provenanceWriterVersion: writerVerMatch?.[1] ?? null,
 			},
+			verificationComplete,
+			skippedSteps,
+			skips: {
+				tests: skipTests,
+				workflows: skipWorkflows,
+			},
 			commands,
-			artifacts,
 			ci:
 				process.env.GITHUB_ACTIONS === "true"
 					? {
@@ -258,12 +501,7 @@ export function buildCleanRelease(options = {}) {
 					: null,
 		};
 
-		writeFileSync(join(outDir, "provenance.json"), `${JSON.stringify(provenance, null, 2)}\n`, "utf8");
-
-		const stagedCheck = verifyReleaseDir(outDir);
-		if (!stagedCheck.ok) {
-			throw new Error(`Staged release directory verification failed:\n${stagedCheck.errors.join("\n")}`);
-		}
+		const provenance = stageAndVerifyReleaseDir(outDir, tmpBuildDir, provenanceInput, !verificationComplete);
 
 		return {
 			ok: true,
@@ -273,6 +511,17 @@ export function buildCleanRelease(options = {}) {
 	} finally {
 		rmSync(tmpBuildDir, { recursive: true, force: true });
 	}
+}
+
+function readCliOptionValue(argv, index, flag) {
+	if (index + 1 >= argv.length) {
+		throw new Error(`Missing value for ${flag}`);
+	}
+	const val = argv[index + 1];
+	if (typeof val !== "string" || val.trim().length === 0 || val.startsWith("-")) {
+		throw new Error(`Invalid or flag-like value for ${flag}: ${String(val)}`);
+	}
+	return val;
 }
 
 function parseCliArgs(argv) {
@@ -286,12 +535,12 @@ function parseCliArgs(argv) {
 	};
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i];
-		if (a === "--repo-dir" && i + 1 < argv.length) {
-			args.repoDir = argv[++i];
-		} else if (a === "--out-dir" && i + 1 < argv.length) {
-			args.outDir = argv[++i];
-		} else if (a === "--expected-sha" && i + 1 < argv.length) {
-			args.expectedSha = argv[++i];
+		if (a === "--repo-dir") {
+			args.repoDir = readCliOptionValue(argv, i++, a);
+		} else if (a === "--out-dir") {
+			args.outDir = readCliOptionValue(argv, i++, a);
+		} else if (a === "--expected-sha") {
+			args.expectedSha = readCliOptionValue(argv, i++, a);
 		} else if (a === "--offline") {
 			args.offline = true;
 		} else if (a === "--skip-tests") {
@@ -310,6 +559,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 		const opts = parseCliArgs(process.argv.slice(2));
 		const result = buildCleanRelease(opts);
 		const mainArt = result.provenance.artifacts["main.js"];
+		if (!result.provenance.verificationComplete) {
+			console.warn(
+				`WARN: incomplete verification (skipped: ${result.provenance.skippedSteps.join(", ")}); verifyReleaseDir will reject this staging directory.`,
+			);
+		}
 		console.log(
 			`PASS: clean release built from ${result.provenance.source.commitSha} -> main.js sha256=${mainArt.sha256} (${mainArt.bytes} bytes)`,
 		);
