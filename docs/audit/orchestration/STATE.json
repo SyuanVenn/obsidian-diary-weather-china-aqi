@@ -640,14 +640,14 @@
       "stage": "COMPLETED"
     },
     "G6": {
-      "status": "VERIFYING",
+      "status": "PASS",
       "depends_on": [
         "P6.2"
       ],
       "attempts": 1,
       "base_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
       "candidate_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
-      "integrated_sha": null,
+      "integrated_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
       "evidence": [
         "docs/audit/evidence/g6/contract.md",
         "docs/audit/evidence/g6/launch.txt",
@@ -657,11 +657,12 @@
         "docs/audit/reports/g6-remote-ci-gate.md",
         "docs/audit/evidence/g6/remote-authorized/pr.json",
         "docs/audit/evidence/g6/remote-authorized/runs.json",
-        "docs/audit/evidence/g6/remote-continuation-contract.md"
+        "docs/audit/evidence/g6/remote-continuation-contract.md",
+        "docs/audit/evidence/g6/remote-continuation/verdict.json",
+        "docs/audit/evidence/g6/remote-continuation/report.md",
+        "docs/audit/evidence/g6/root-remote-acceptance.json"
       ],
-      "blockers": [
-        "G6-RCI-1: actual remote GitHub Actions CI has not run for reviewed SHA5d459ef; no authorized push or workflow dispatch"
-      ],
+      "blockers": [],
       "qa_provider": "claude-code",
       "qa_session": "978e0862",
       "qa_conversation_id": "978e0862-d577-48e8-a349-7c56b582ba6a",
@@ -670,11 +671,13 @@
       "notes": [
         "OriginalPhase6fullgate afterP61/P62PASS; actualremoteCI/Sigstore notclaimed, read-only existingrun lookup only/no pushdispatch. Must finishalllocalgateworkbeforeconcretehumanrequest; absentactualCI=>G6BLOCKED eventechnicalPASS.",
         "ReceipttechnicalPASS butoverallBLOCKED authoritative; rootdidNOTacceptautomatedalertPASSsummary. AlllocalPhase6clauses passNode22/26/393TS+15tests/cleanSHA/audit0. Read-onlyremoteonlymain0721ae9/no workflows/no candidate=>noCI run. Needexplicituserexceptiontonopushfornonmainbranch+draftPR/CI, no actualremoteactions taken. G7PENDINGdepG6. Returnmonitoroverallverdictpriorityfixed/testregressionbeforeFAILafter11/11PASS; nextrestartloadsfix.",
-        "Explicitlyauthorizednewbranchaudit/g6-ci-candidate pushedEXACT5d459ef, read-onlylsremoteconfirmsmain0721unchanged. No force/tag/release/publish/defaultbranchchange. PreparingdraftPR/CIauth; pushdoesnottriggeronpushmain-onlyfilter."
+        "Explicitlyauthorizednewbranchaudit/g6-ci-candidate pushedEXACT5d459ef, read-onlylsremoteconfirmsmain0721unchanged. No force/tag/release/publish/defaultbranchchange. PreparingdraftPR/CIauth; pushdoesnottriggeronpushmain-onlyfilter.",
+        "Independent remote continuation PASS: actual CI47052895744 success, 393TS+15tooling in2TZ, audits0, six-file archive API digest and asset hashes match. Actual PR merge commit4b31607/treeabee9256 equals exact reviewed source tree; main0721 unchanged. Optional release-build/Sigstore NOT_EXECUTED, not claimed. Original sole G6-RCI-1 closed."
       ],
       "technical_status": "PASS",
-      "overall_verdict": "BLOCKED",
-      "remote_ci_status": "IN_PROGRESS"
+      "overall_verdict": "PASS",
+      "remote_ci_status": "PASS",
+      "remote_ci_run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744"
     },
     "G7": {
       "status": "PENDING",
@@ -974,7 +977,7 @@
     "resolved_on": "2026-12-03T06:44:25.309Z"
   },
   "remote_ci_authorization": {
-    "status": "PR_CI_RUNNING",
+    "status": "CI_VERIFIED",
     "user_reply": "可以，推送到新建分支。",
     "source_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
     "branch": "audit/g6-ci-candidate",

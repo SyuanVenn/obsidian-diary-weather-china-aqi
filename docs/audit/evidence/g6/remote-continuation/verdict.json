@@ -1,0 +1,529 @@
+{
+  "task_id": "G6",
+  "attempt": "independent-remote-continuation-1",
+  "role": "independent QA + reviewer (not a P6 implementer, not root)",
+  "generated_at": "2026-12-03T06:55:53Z",
+  "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "reviewed_tree_sha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+  "worktree": "/tmp/diary-g6-qa (detached, read-only; no tracked edits, no commits, no rework)",
+  "evidence_dir": "/tmp/diary-g6-remote-evidence",
+  "prerequisite_status": {
+    "P6_1": "PASS (recorded in docs/audit/orchestration/STATE.json; approved MIT, Copyright (c) 2026 SyuanVenn, public author SyuanVenn)",
+    "P6_2": "PASS (recorded in docs/audit/orchestration/STATE.json; reviewed candidate b538cfdef004e14542362c472239cf0c9a5cec52, integrated c762da993d4a795a497276320c0d8aa8833b8f6d)",
+    "reviewed_candidate_sha": "b538cfdef004e14542362c472239cf0c9a5cec52",
+    "integrated_sha": "c762da993d4a795a497276320c0d8aa8833b8f6d",
+    "reviewed_g6_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b"
+  },
+  "integration_chain": {
+    "candidate_to_integrated_product_paths_changed": 0,
+    "integrated_to_g6_product_paths_changed": 0,
+    "candidate_to_integrated_excluded": "docs/audit/**",
+    "integrated_to_g6_excluded": "docs/audit/**",
+    "g6_tree_includes_audit_evidence": true,
+    "product_tree_equality_justification": "git diff --name-only b538cfd..c762da9 -- . ':(exclude)docs/audit/**' returned 0 paths; git diff --name-only c762da9..5d459ef -- . ':(exclude)docs/audit/**' returned 0 paths. The only changes from the reviewed candidate through the G6 SHA are docs/audit evidence and orchestration records.",
+    "remote_main_is_ancestor_of_g6": true,
+    "synthetic_merge_tree_of_remote_main_and_g6": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "synthetic_merge_tree_equals_g6_tree": true
+  },
+  "technical_verdict": "PASS",
+  "technical_verdict_scope": "Exact reviewed source 5d459ef / tree abee9256, evaluated against ALL original Phase 6 clauses. Local technical PASS from prior independent evidence is retained by reference; no same-SHA local rerun was performed solely for remote authorization. New remote CI evidence independently corroborates build/test/audit/artifact truthfulness.",
+  "overall_verdict": "PASS",
+  "overall_verdict_reason": "The sole prior blocker G6-RCI-1 is closed by an actual, successful, read-only-observed GitHub Actions run (47052895744) on the exact reviewed head SHA, with all expected steps green and traceable six-file artifacts whose main.js matches the reviewed baseline bit-for-bit. Optional Sigstore attestation was never claimed and remains NOT_EXECUTED; G7 device gates remain separate and pending. No release-readiness claim is made.",
+  "release_status": "NOT_READY (G6 gate PASS; G7 device/Vault/Sync/live-API gates pending; no publish/tag/release)",
+  "g7_status": "NOT_STARTED_PENDING (separate mandatory gate; not waived)",
+  "remote_ci_gap": {
+    "previous_status": "NOT_EXECUTED",
+    "status": "PASS",
+    "conclusion": "success",
+    "required_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744",
+    "run_id": 47052895744,
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "head_branch": "audit/g6-ci-candidate",
+    "checkout_ref": "refs/pull/1/merge",
+    "checkout_commit": "4b3160704b54f42746dae2437f8bd9e57b2d4004",
+    "checkout_tree": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "checkout_tree_equals_reviewed_tree": true,
+    "workflows": {
+      "ci.yml": "PASS (run 47052895744)",
+      "release-build.yml": "NOT_EXECUTED",
+      "actions/attest": "NOT_EXECUTED"
+    },
+    "closed_finding": "G6-RCI-1"
+  },
+  "closed_findings": [
+    {
+      "id": "G6-RCI-1",
+      "previous_verdict": "BLOCKED",
+      "new_status": "CLOSED",
+      "evidence": [
+        "run/run-api.json",
+        "run/run-view-final.json",
+        "run/run-jobs-api.json",
+        "logs/run-log.txt",
+        "artifacts/artifacts-list.json"
+      ],
+      "closure_basis": "Actual CI run 47052895744 completed success on head 5d459ef with all 13 substantive steps success; artifacts downloaded and verified; tree equality established."
+    }
+  ],
+  "acceptance_mapping": {
+    "TASKS-P6-1_A14_privacy_dataflow": {
+      "original_clause": "README/PRD/privacy documentation must consistently state what is sent (city name, coordinates, date, timezone, connection metadata), when requests occur, batch risks, cache location/clearing; no note body and no telemetry must be verifiable from source.",
+      "local": "PASS",
+      "local_evidence": [
+        "docs/privacy.md",
+        "README.md (data source/privacy section)",
+        "PRD.md (section 5.1)",
+        "checks/privacy-source-audit.txt",
+        "checks/official-sources.txt"
+      ],
+      "remote": "NOT_APPLICABLE",
+      "notes": "Source exposes exactly four fixed Open-Meteo HTTPS endpoints; no vault.read/cachedRead, fetch, XMLHttpRequest, WebSocket, sendBeacon, or telemetry code exists in src/. metadataCache changed text is ignored; processFrontMatter callbacks operate on frontmatter keys only. Queue defaults and cache-clearing instructions match source.",
+      "remote_note": "Privacy/data-flow properties are source/documentation facts; CI execution adds no new privacy evidence. Unchanged from prior independent local PASS."
+    },
+    "TASKS-P6-2_A15_attribution_license_manifest_python": {
+      "original_clause": "Verify Open-Meteo/CAMS attribution and terms; maintainer decides the license; fill manifest author, version, minAppVersion; validate versions.json; if independent Python scripts remain, synchronize docs/tests.",
+      "local": "PASS",
+      "local_evidence": [
+        "docs/attribution.md",
+        "docs/release-checklist.md",
+        "docs/maintainer-decisions.md",
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/evidence/p6-1/metadata/qa/verdict.json",
+        "checks/metadata-consistency.txt",
+        "checks/official-sources.txt"
+      ],
+      "remote": "NOT_APPLICABLE",
+      "notes": "Approved root MIT with Copyright (c) 2026 SyuanVenn and public author SyuanVenn is applied consistently. manifest/package/package-lock/versions/src/types all agree on 0.1.0 and 1.5.0. No product Python entrypoint exists; weather.py is absent; historical Python is archived audit evidence only, governed by the uv-only policy.",
+      "remote_note": "Attribution/license/manifest are static repo facts. CI artifacts independently confirm manifest author/version and LICENSE content match the reviewed tree."
+    },
+    "TASKS-P6-3_A16_ci_and_dependency_scan": {
+      "original_clause": "CI must implement npm ci -> typecheck -> test -> build -> dependency scan; least-privilege contents:read; pin third-party actions to full SHAs; prevent untrusted PRs from reading secrets; separate release workflow. Record actual npm audit results, distinguish dev/runtime, and do not run npm audit fix --force.",
+      "local": "PASS",
+      "local_evidence": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-build.yml",
+        "checks/workflow-static-audit.txt",
+        "checks/pinned-actions-online.txt",
+        "audit/audit-env-node22.txt",
+        "audit/npm-audit-prod-node22.json",
+        "audit/npm-audit-all-node22.json",
+        "audit/npm-ls-omit-dev-node26.txt"
+      ],
+      "remote": "PASS",
+      "notes": "Local configuration and online audit PASS. Actual GitHub Actions execution is absent; this is the sole blocking gate.",
+      "remote_evidence": [
+        "/tmp/diary-g6-remote-evidence/run/run-api.json",
+        "/tmp/diary-g6-remote-evidence/run/run-jobs-api.json",
+        "/tmp/diary-g6-remote-evidence/logs/run-log.txt",
+        "/tmp/diary-g6-remote-evidence/workflows/ci.yml",
+        "/tmp/diary-g6-remote-evidence/checks/remote-checks-summary.txt"
+      ],
+      "remote_note": "ci.yml executed for real on run 47052895744 (pull_request) on head 5d459ef: npm ci, typecheck, tests (default + America/Los_Angeles), build, verify:release, npm audit --omit=dev, npm audit, clean archive build, upload. Least-privilege contents:read, actions pinned to full 40-hex SHAs as seen in the log (checkout 3d3c42e..., upload-artifact cf430e0...), no secrets consumed, separate release-build.yml exists and was not auto-run. Audits returned 0 vulnerabilities (prod and all)."
+    },
+    "TASKS-P6-4_A17_clean_build_and_provenance": {
+      "original_clause": "Build from a clean directory using the lockfile, record artifact SHA256, dependencies and Node version; verify no Node-only APIs and no irrelevant bundles.",
+      "local": "PASS",
+      "local_evidence": [
+        "checks/build-clean-release-node22.txt",
+        "checks/build-clean-release-node26.txt",
+        "clean-release/node22/provenance.json",
+        "clean-release/node22/SHA256SUMS.txt",
+        "clean-release/node26/provenance.json",
+        "clean-release/node26/SHA256SUMS.txt",
+        "checks/verify-dir-only-node22.json",
+        "checks/verify-dir-only-node26.json",
+        "probes/probe_results.json"
+      ],
+      "remote": "PASS",
+      "notes": "Exact-SHA clean builds on official Node 22.23.5 and Node 26.13.1 produce identical four assets and the baseline main.js hash. Local provenance is explicitly unsigned metadata, not Sigstore. Remote Sigstore attestation was not executed because the manual release-build workflow was not run.",
+      "remote_evidence": [
+        "/tmp/diary-g6-remote-evidence/logs/run-log.txt",
+        "/tmp/diary-g6-remote-evidence/artifacts/downloaded/plugin-ci-artifacts/provenance.json",
+        "/tmp/diary-g6-remote-evidence/artifacts/downloaded/plugin-ci-artifacts/SHA256SUMS.txt",
+        "/tmp/diary-g6-remote-evidence/provenance/commit-4b3160704b54f42746dae2437f8bd9e57b2d4004.json",
+        "/tmp/diary-g6-remote-evidence/checks/remote-checks-summary.txt"
+      ],
+      "remote_note": "Remote clean git-archive build from the actual CI checkout (PR merge ref 4b31607, tree abee9256) produced main.js SHA-256 16cf06b4...56b6 (367137 bytes), identical to the reviewed baseline. provenance.json records commitSha=4b31607 (truthful synthetic merge), treeSha=abee9256 (exact reviewed tree), workingTreeClean=true, lockfile sha256 3819633..., Node v22.23.5/npm 10.9.9, commands all PASS. Not a cryptographic/Sigstore attestation and does not claim to be."
+    },
+    "TASKS-P6-5_A17_release_assets_and_checklist": {
+      "original_clause": "Check release attachments main.js, manifest.json, styles.css, version tag, and license against the official Obsidian submit-plugin requirements; maintainer approval is required before release.",
+      "local": "PASS",
+      "local_evidence": [
+        "docs/release-checklist.md",
+        "docs/release-provenance.md",
+        "manifest.json",
+        "versions.json",
+        "LICENSE",
+        "sources/raw-Submit_20your_20plugin.md",
+        "sources/raw-Manifest.md",
+        "sources/raw-Versions.md"
+      ],
+      "remote": "PASS",
+      "notes": "The checklist truthfully states that the project is not releasable, remote CI is not executed, and desktop/iOS/Android, real Vault, Sync, and live API are untested. No tag, release, or publication exists remotely.",
+      "remote_evidence": [
+        "/tmp/diary-g6-remote-evidence/artifacts/artifacts-list.json",
+        "/tmp/diary-g6-remote-evidence/artifacts/downloaded/plugin-ci-artifacts/",
+        "/tmp/diary-g6-remote-evidence/artifacts/zip/plugin-ci-artifacts.zip",
+        "/tmp/diary-g6-remote-evidence/logs/run-log.txt"
+      ],
+      "remote_note": "CI uploaded exactly six files (artifact 15693372988, zip sha256 2f8814e7...): main.js/manifest.json/styles.css/LICENSE/provenance.json/SHA256SUMS.txt. All four release-asset hashes equal the reviewed tree; version 0.1.0 mapping is consistent; no tag or GitHub Release was created. Manual release-build/Sigstore was not claimed and is NOT_EXECUTED."
+    },
+    "PHASE6_ACCEPTANCE_CI_TRULY_RUNS_AND_PASSES": {
+      "local": "NOT_APPLICABLE",
+      "remote": "PASS",
+      "evidence": [
+        "/tmp/diary-g6-remote-evidence/run/run-api.json",
+        "/tmp/diary-g6-remote-evidence/run/run-view-final.json",
+        "/tmp/diary-g6-remote-evidence/run/run-jobs-api.json",
+        "/tmp/diary-g6-remote-evidence/logs/run-log.txt",
+        "/tmp/diary-g6-remote-evidence/run/run-watch.txt"
+      ],
+      "notes": "CLOSED: actual remote CI ran and passed for exact source head 5d459ef on run 47052895744 (pull_request, attempt 1), conclusion success, all 13 substantive steps success. The previous BLOCKED/NOT_EXECUTED state is superseded by this observed run. Local execution is no longer being substituted for remote evidence."
+    },
+    "PHASE6_ACCEPTANCE_DEPENDENCY_RISKS_RECORDED": {
+      "local": "PASS",
+      "remote": "PASS",
+      "evidence": [
+        "/tmp/diary-g6-remote-evidence/logs/run-log.txt",
+        "/tmp/diary-g6-remote-evidence/logs/audit-results.txt",
+        "/tmp/diary-g6-evidence/audit/"
+      ],
+      "notes": "Genuine online CI audit on 2026-12-03: npm ci and npm audit --omit=dev and npm audit each reported 0 vulnerabilities. This corroborates the prior Node 22/26 local online audits; no forced fix was applied."
+    },
+    "PHASE6_ACCEPTANCE_DOCUMENTS_ACCURATE": {
+      "local": "PASS",
+      "remote": "NOT_APPLICABLE",
+      "evidence": [
+        "docs/privacy.md",
+        "docs/attribution.md",
+        "docs/ci.md",
+        "docs/release-provenance.md",
+        "docs/release-checklist.md",
+        "checks/metadata-consistency.txt",
+        "checks/official-sources.txt"
+      ],
+      "notes": "Documentation accuracy remains a repo/static fact from prior independent PASS. The CI-generated provenance.json wording is truthful: it explicitly marks cryptographicAttestation=false and attestationType=local-build-metadata-only."
+    },
+    "PHASE6_ACCEPTANCE_RELEASE_ARTIFACTS_TRACEABLE": {
+      "local": "PASS",
+      "remote": "PASS (Sigstore optional NOT_EXECUTED)",
+      "evidence": [
+        "/tmp/diary-g6-remote-evidence/artifacts/downloaded/plugin-ci-artifacts/",
+        "/tmp/diary-g6-remote-evidence/provenance/commit-5d459ef31a10af62d3ec6f19d3823dc2911dc17b.json",
+        "/tmp/diary-g6-remote-evidence/provenance/commit-4b3160704b54f42746dae2437f8bd9e57b2d4004.json",
+        "/tmp/diary-g6-remote-evidence/provenance/ref-pull1merge.json"
+      ],
+      "notes": "Remote build is traceable to the reviewed source by ACTUAL TREE EQUALITY: PR head 5d459ef and synthetic CI checkout 4b31607 both have tree abee9256 (identical); merge parents are main 0721ae9 + head 5d459ef. Artifact zip digest, per-file SHA-256, and baseline main.js all match. actions/attest Sigstore remains NOT_EXECUTED and was never claimed; the original contract makes it actual-if-claimed, so its absence is not a hard-gate failure and is not fabricated."
+    },
+    "PHASE6_ACCEPTANCE_MOBILE_NOT_CLAIMED_TESTED": {
+      "local": "PASS",
+      "remote": "G7_PENDING",
+      "evidence": [
+        "README.md",
+        "docs/release-checklist.md",
+        "docs/maintainer-decisions.md"
+      ],
+      "notes": "Unchanged: no document claims desktop/iOS/Android/real Vault/Sync/live-API testing. G7 remains a separate mandatory gate and was not started or waived."
+    }
+  },
+  "checks": [
+    {
+      "id": "git-identity-readonly",
+      "command": "git rev-parse HEAD; git status --porcelain",
+      "exit_code": 0,
+      "result": "PASS: detached HEAD=5d459ef..., tree=abee9256..., clean; no tracked edits made.",
+      "evidence": "checks/remote-checks-summary.txt"
+    },
+    {
+      "id": "remote-main-unchanged",
+      "command": "git ls-remote origin refs/heads/main (before and after run)",
+      "exit_code": 0,
+      "result": "PASS: refs/heads/main=0721ae91332eb3cc5d62cd08d3c635298497ff7a both times; no main update, force-push, tag, or release created.",
+      "evidence": "refs/ls-remote.txt; refs/ls-remote-postrun.txt; run/all-runs.json"
+    },
+    {
+      "id": "pr-draft-unmerged",
+      "command": "gh pr view 1 --json state,isDraft,mergedAt,mergeStateStatus",
+      "exit_code": 0,
+      "result": "PASS: state=OPEN, isDraft=true, mergedAt=null, mergeable=MERGEABLE, mergeStateStatus=CLEAN post-run.",
+      "evidence": "pr/pr-view-final.json"
+    },
+    {
+      "id": "ci-run-completed-success",
+      "command": "gh run view 47052895744 --json status,conclusion; timeout 900 gh run watch ... --exit-status",
+      "exit_code": 0,
+      "result": "PASS: status=completed, conclusion=success, run_attempt=1, event=pull_request, head_sha=5d459ef..., all 13 substantive steps success (watch exit 0).",
+      "evidence": "run/run-view-final.json; run/run-watch.txt"
+    },
+    {
+      "id": "ci-step-coverage",
+      "command": "gh api .../actions/runs/47052895744/jobs",
+      "exit_code": 0,
+      "result": "PASS: npm ci, typecheck, tests default, tests America/Los_Angeles, build, verify, audit --omit=dev, audit all, clean archive stage, upload all completed success.",
+      "evidence": "run/run-jobs-api.json; checks/remote-checks-summary.txt"
+    },
+    {
+      "id": "test-counts-remote",
+      "command": "grep '# tests|# pass|# fail' run log",
+      "exit_code": 0,
+      "result": "PASS: 393 TS + 15 tooling pass with 0 fail in both default and America/Los_Angeles timezones.",
+      "evidence": "logs/test-counts.txt"
+    },
+    {
+      "id": "online-audit-remote",
+      "command": "(CI) npm ci; npm audit --omit=dev; npm audit",
+      "exit_code": 0,
+      "result": "PASS: found 0 vulnerabilities in all three invocations; genuine online run.",
+      "evidence": "logs/audit-results.txt"
+    },
+    {
+      "id": "verify-release-remote",
+      "command": "(CI) npm run verify:release",
+      "exit_code": 0,
+      "result": "PASS: diary-weather-china-aqi@0.1.0, main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6, 367137 bytes, requires=[\"obsidian\"].",
+      "evidence": "logs/key-lines.txt"
+    },
+    {
+      "id": "clean-archive-build-remote",
+      "command": "(CI) node scripts/build-release.mjs --out-dir release",
+      "exit_code": 0,
+      "result": "PASS: clean release built from 4b3160704b54f42746dae2437f8bd9e57b2d4004; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6.",
+      "evidence": "logs/key-lines.txt"
+    },
+    {
+      "id": "artifact-upload-and-digest",
+      "command": "gh api .../artifacts/15693372988/zip; sha256sum",
+      "exit_code": 0,
+      "result": "PASS: artifact 15693372988, 80116 bytes, api digest and independently downloaded zip sha256 both 2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8; six files uploaded.",
+      "evidence": "artifacts/artifacts-list.json; artifacts/zip/plugin-ci-artifacts.zip; logs/key-lines.txt"
+    },
+    {
+      "id": "artifact-file-hashes-vs-baseline",
+      "command": "sha256sum released six files vs reviewed tree git cat-file",
+      "exit_code": 0,
+      "result": "PASS: main.js=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (baseline exact); manifest/styles/LICENSE equal reviewed tree; SHA256SUMS.txt consistent.",
+      "evidence": "checks/remote-checks-summary.txt; artifacts/downloaded/plugin-ci-artifacts/"
+    },
+    {
+      "id": "artifact-verifier-downloaded-dir",
+      "command": "node trusted-runner calling verifyReleaseDir(downloaded six-file dir)",
+      "exit_code": 0,
+      "result": "PASS: {\"ok\": true, \"errors\": []}. (CLI combined form would exit 1 only due to absent repo-root main.js in a clean checkout; recorded, not a release-dir failure.)",
+      "evidence": "artifacts/verify-release-dir.json; artifacts/verify-release-dir.stderr.txt; artifacts/verifier-result.json"
+    },
+    {
+      "id": "provenance-tree-equality",
+      "command": "gh api git/commits/{head,merge,main}; git ls-remote",
+      "exit_code": 0,
+      "result": "PASS: head 5d459ef31a10af62d3ec6f19d3823dc2911dc17b tree=abee9256c8a22b6e9ebc09820b1bba5cac38125d; merge 4b3160704b54f42746dae2437f8bd9e57b2d4004 parents=[0721ae91332eb3cc5d62cd08d3c635298497ff7a,5d459ef31a10af62d3ec6f19d3823dc2911dc17b] tree=abee9256c8a22b6e9ebc09820b1bba5cac38125d; tree equality proves CI checkout equals reviewed source. Provenance honestly records commitSha=4b3160704b54f42746dae2437f8bd9e57b2d4004, not the head SHA.",
+      "evidence": "provenance/commit-5d459ef*.json; provenance/commit-4b31607*.json; provenance/ref-pull1merge.json"
+    },
+    {
+      "id": "release-build-sigstore-not-executed",
+      "command": "gh api actions/workflows; actions/runs; attestations/sha256:16cf06b4...",
+      "exit_code": 0,
+      "result": "NOT_EXECUTED (recorded, not a failure): only CI workflow/run exists; release-build.yml not dispatched; attestations API 404; no Sigstore claim made.",
+      "evidence": "run/workflows.json; run/all-runs.json; checks/remote-checks-summary.txt"
+    },
+    {
+      "id": "secret-scan-logs",
+      "command": "grep token patterns over downloaded run log",
+      "exit_code": 1,
+      "result": "PASS (no matches): no ghp_/github_pat_/AKIA/private-key/xox patterns in 686540-byte log; checkout token masked as ***.",
+      "evidence": "logs/run-log.txt; checks/remote-checks-summary.txt"
+    }
+  ],
+  "blocking_findings": [],
+  "remote_run_facts": {
+    "run_id": 47052895744,
+    "url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744",
+    "workflow": "CI",
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_file_sha256_remote_equals_local": true,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "attempt": 1,
+    "created_at": "2026-12-03T06:48:41Z",
+    "updated_at": "2026-12-03T06:52:14Z",
+    "runner": "GitHub Actions (ubuntu-latest)",
+    "runtime": {
+      "node": "v22.23.5",
+      "npm": "10.9.9"
+    },
+    "tests": {
+      "typescript": 393,
+      "tooling": 15,
+      "fail": 0,
+      "timezones": [
+        "default",
+        "America/Los_Angeles"
+      ]
+    },
+    "audit": {
+      "npm_ci": "0 vulnerabilities",
+      "omit_dev": "0 vulnerabilities",
+      "all": "0 vulnerabilities"
+    },
+    "check_suites": {
+      "github_actions": "completed success",
+      "external_cloudflare_workers_pages": "queued, 0 check runs, unrelated app, non-blocking"
+    }
+  },
+  "remote_provenance_facts": {
+    "reviewed_head_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "reviewed_head_tree": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "reviewed_head_parent": "c762da993d4a795a497276320c0d8aa8833b8f6d",
+    "pr_merge_ref": "refs/pull/1/merge -> 4b3160704b54f42746dae2437f8bd9e57b2d4004",
+    "pr_merge_parents": [
+      "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
+      "5d459ef31a10af62d3ec6f19d3823dc2911dc17b"
+    ],
+    "pr_merge_tree": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "merge_commit_differs_from_head": true,
+    "tree_equality_not_commit_identity": "The synthetic merge commit is a different commit whose tree is exactly the reviewed tree; provenance records 4b31607 as commitSha and abee9256 as treeSha, which is truthful.",
+    "remote_main_sha": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
+    "remote_main_unchanged_before_and_after": true,
+    "ci_provenance_expected_sha_verified": false,
+    "ci_provenance_expected_sha_note": "false is truthful for a pull_request run without expected_sha; not a failure claim.",
+    "ci_provenance_attestation_type": "local-build-metadata-only",
+    "ci_provenance_cryptographic_attestation": false
+  },
+  "artifact_facts": {
+    "artifact_name": "plugin-ci-artifacts",
+    "artifact_id": 15693372988,
+    "artifact_size_bytes": 80116,
+    "artifact_api_digest": "sha256:2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8",
+    "artifact_downloaded_zip_sha256": "2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8",
+    "artifact_digest_match": true,
+    "file_count": 6,
+    "baseline_main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+    "baseline_main_js_match": true,
+    "files": {
+      "main.js": {
+        "sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+        "bytes": 367137,
+        "equals_reviewed": true
+      },
+      "manifest.json": {
+        "sha256": "32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df",
+        "bytes": 314,
+        "equals_reviewed": true
+      },
+      "styles.css": {
+        "sha256": "7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1",
+        "bytes": 2507,
+        "equals_reviewed": true
+      },
+      "LICENSE": {
+        "sha256": "20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788",
+        "bytes": 1066,
+        "equals_reviewed": true
+      },
+      "provenance.json": {
+        "sha256": "cffbd4bd8717ed23d15c46b8e239f2206f5c2f912bc4a21fdb79eead71633d66"
+      },
+      "SHA256SUMS.txt": {
+        "sha256": "aaae59f3525a48a7b59143d44065fd62f6e0a565c9055d52003b1cdd463a5b04"
+      }
+    },
+    "package_lock_sha256": "381963374cc8a3de72f0f180b30778ab321eb344ef9fdde64a75dea6a239b8b6",
+    "package_lock_matches_reviewed": true,
+    "verifier": {
+      "verifyReleaseDir_ok": true,
+      "errors": []
+    },
+    "bundling_note": "GitHub exposes one bundled artifact (total_count=1); the upload step listed six paths and zipped them into a single archive, not six separate artifacts."
+  },
+  "nonblocking_findings": [
+    {
+      "id": "G6-RCI-NB1",
+      "summary": "External Cloudflare Workers and Pages GitHub App created a queued check suite with 0 check runs on the head SHA before the CI run.",
+      "impact": "None on Phase 6; not a workflow, not required, PR mergeStateStatus=CLEAN.",
+      "new_vs_repeat": "NEW/OBSERVATIONAL remote-repo configuration fact, not a code defect."
+    },
+    {
+      "id": "G6-RCI-NB2",
+      "summary": "provenance.json records source.commitSha=4b31607 (synthetic PR merge) with expectedShaVerified=false rather than the head SHA.",
+      "impact": "Truthful and expected for a pull_request run; traceability is preserved by exact tree equality abee9256. Not a defect.",
+      "new_vs_repeat": "NEW/OBSERVATIONAL."
+    },
+    {
+      "id": "G6-RCI-NB3",
+      "summary": "The combined verify-release CLI cannot run on a clean checkout root because main.js is generated; the release-dir verifier itself passes on the downloaded six files.",
+      "impact": "Harness limitation only; project CI runs verify after build, which passed.",
+      "new_vs_repeat": "NEW/OBSERVATIONAL test-harness note, not a product defect."
+    }
+  ],
+  "limits": [
+    "G7 (real Obsidian desktop/iOS/Android, real Vault, Sync, live Open-Meteo API, privacy/permission sign-off) is NOT_STARTED_PENDING; G6 PASS must not be read as release readiness.",
+    "Manual release-build.yml and actions/attest Sigstore were NOT_EXECUTED; no cryptographic attestation exists. The original contract requires Sigstore only if claimed; no claim was made and none is fabricated.",
+    "provenance.json is unsigned local-build metadata, not an authenticity proof against whole-directory rewrite.",
+    "CI ran on the public hosted runner ubuntu-latest with Node v22.23.5; Node 26 was not part of this remote run (prior local Node 26 parity evidence remains by reference).",
+    "No tag, GitHub Release, marketplace submission, or publication was performed; PR #1 remains an open draft and merge is a maintainer decision."
+  ],
+  "remaining_human_or_external_actions": [
+    {
+      "action": "Close/merge or abandon draft PR #1 as the maintainer chooses.",
+      "owner": "maintainer/root",
+      "not_executed": true,
+      "why": "G6 CI verification is complete; merge policy is not an independent QA action."
+    },
+    {
+      "action": "If a cryptographic build attestation is wanted, manually run release-build.yml with expected_sha on an approved ref and record the Sigstore attestation.",
+      "owner": "maintainer/root with Actions/id-token/attestations permissions",
+      "not_executed": true,
+      "why": "Optional per original contract; not claimed; requires workflow_dispatch on an approved ref."
+    },
+    {
+      "action": "Execute G7 real-device/Vault/Sync/live-API acceptance before any release claim.",
+      "owner": "maintainer/root",
+      "not_executed": true,
+      "why": "Separate mandatory downstream gate; G6 PASS does not waive it."
+    },
+    {
+      "action": "Do not tag or publish until G7 and final release approval.",
+      "owner": "maintainer/root",
+      "not_executed": true,
+      "why": "Release is post-READY; not part of G6."
+    }
+  ],
+  "evidence_index": [
+    "run/run-api.json",
+    "run/run-view-early.json",
+    "run/run-view-final.json",
+    "run/run-jobs-api.json",
+    "run/run-watch.txt",
+    "run/all-runs.json",
+    "run/workflows.json",
+    "pr/pr-view.json",
+    "pr/pr-view-final.json",
+    "refs/ls-remote.txt",
+    "refs/ls-remote-postrun.txt",
+    "workflows/ci.yml",
+    "workflows/release-build.yml",
+    "logs/run-log.txt",
+    "logs/test-counts.txt",
+    "logs/audit-results.txt",
+    "logs/key-lines.txt",
+    "artifacts/artifacts-list.json",
+    "artifacts/zip/plugin-ci-artifacts.zip",
+    "artifacts/downloaded/plugin-ci-artifacts/",
+    "artifacts/verifier-result.json",
+    "artifacts/verify-release-dir.json",
+    "provenance/commit-5d459ef31a10af62d3ec6f19d3823dc2911dc17b.json",
+    "provenance/commit-4b3160704b54f42746dae2437f8bd9e57b2d4004.json",
+    "provenance/commit-0721ae91332eb3cc5d62cd08d3c635298497ff7a.json",
+    "provenance/ref-pull1head.json",
+    "provenance/ref-pull1merge.json",
+    "provenance/ref-main.json",
+    "provenance/branch-g6-candidate.json",
+    "checks/check-suites.json",
+    "checks/check-runs.json",
+    "checks/remote-checks-summary.txt"
+  ],
+  "stop_after_delivery": true
+}

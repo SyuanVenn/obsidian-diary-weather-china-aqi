@@ -1,0 +1,122 @@
+G6 remote CI continuation — actual observed facts
+Captured: 2026-12-03T06:52Z (after run completion) and re-read post-run at ~06:56Z
+All values below are read from GitHub API / gh run view / downloaded artifacts. No manual override.
+
+RUN
+  run id        : 47052895744
+  url           : https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744
+  workflow      : CI (.github/workflows/ci.yml), workflow_id 439265767
+  event         : pull_request
+  run_attempt   : 1
+  status        : completed
+  conclusion    : success
+  head_sha      : 5d459ef31a10af62d3ec6f19d3823dc2911dc17b
+  head_branch   : audit/g6-ci-candidate
+  created_at    : 2026-12-03T06:48:41Z
+  updated_at    : 2026-12-03T06:52:14Z
+  job           : "Build, Test, Verify & Audit", ubuntu-latest, completed success, 3m29s
+  run-api pull_requests[0]: number=1, head.ref=audit/g6-ci-candidate, head.sha=5d459ef..., base.ref=main, base.sha=0721ae9...
+  run-api head_repository: SyuanVenn/obsidian-diary-weather-china-aqi
+
+STEPS (all succeeded; no skipped substantive steps)
+   1 Set up job                                   success
+   2 Checkout repository                          success
+   3 Setup Node.js                                success
+   4 Install dependencies cleanly (npm ci)        success
+   5 Typecheck                                    success
+   6 Run tests (default timezone)                 success
+   7 Run tests (America/Los_Angeles timezone)     success
+   8 Build production bundle                      success
+   9 Verify release metadata, bundle purity, workflows  success
+  10 Dependency audit (production dependencies)   success
+  11 Dependency audit (all dependencies)          success
+  12 Clean archive build and stage CI artifacts   success
+  13 Upload CI build artifacts                    success
+  25 Post Setup Node.js                           success
+  26 Post Checkout repository                     success
+  27 Complete job                                 success
+
+RUNTIME
+  node: v22.23.5
+  npm : 10.9.9
+  os  : ubuntu-latest, linux x64
+  TZ step 7 env: TZ=America/Los_Angeles
+
+TEST COUNTS (from run log, both timezones)
+  default (UTC)        : # tests 393 / # pass 393 / # fail 0 ; then # tests 15 / # pass 15 / # fail 0
+  America/Los_Angeles  : # tests 393 / # pass 393 / # fail 0 ; then # tests 15 / # pass 15 / # fail 0
+  => 393 TS + 15 tooling, all pass, in both timezones.
+
+AUDIT (genuine online `npm audit` in CI)
+  install step (`npm ci`): found 0 vulnerabilities
+  npm audit --omit=dev   : found 0 vulnerabilities
+  npm audit (all)        : found 0 vulnerabilities
+
+VERIFY RELEASE
+  npm run verify:release -> PASS: verified diary-weather-china-aqi@0.1.0,
+    main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes), requires=["obsidian"]
+
+CLEAN ARCHIVE BUILD
+  PASS: clean release built from 4b3160704b54f42746dae2437f8bd9e57b2d4004 ->
+    main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes)
+  (4b31607 is the GitHub synthetic PR merge commit, not the reviewed head; see provenance facts.)
+
+ARTIFACT
+  name        : plugin-ci-artifacts
+  id          : 15693372988
+  size        : 80116 bytes
+  expired     : false
+  api digest  : sha256:2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8
+  upload-log digest: 2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8
+  independently downloaded zip sha256: 2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8 (MATCH)
+  contents: exactly 6 files (main.js, manifest.json, styles.css, LICENSE, provenance.json, SHA256SUMS.txt)
+
+ARTIFACT FILE HASHES (independent sha256sum of downloaded files)
+  16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6  main.js        367137 bytes  == reviewed baseline
+  32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df  manifest.json  314 bytes     == reviewed tree HEAD:manifest.json
+  7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1  styles.css     2507 bytes    == reviewed tree HEAD:styles.css
+  20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788  LICENSE        1066 bytes    == reviewed tree HEAD:LICENSE
+  cffbd4bd8717ed23d15c46b8e239f2206f5c2f912bc4a21fdb79eead71633d66  provenance.json
+  aaae59f3525a48a7b59143d44065fd62f6e0a565c9055d52003b1cdd463a5b04  SHA256SUMS.txt
+  SHA256SUMS.txt lists exactly the four release assets and all four match the files above.
+
+ARTIFACT VERIFIER (project's own verifyReleaseDir, run on downloaded exact six files)
+  node scripts/verify-release.mjs-style direct call of verifyReleaseDir(downloadedDir)
+  exit 0, {"ok": true, "errors": []}
+  (CLI combined form exits 1 only because this clean QA checkout has no generated main.js at repo root;
+   that is the repo-root bundle check, not a release-dir failure. Recorded honestly.)
+
+PROVENANCE FACTS (remote, via GitHub API / git refs)
+  reviewed head            5d459ef31a10af62d3ec6f19d3823dc2911dc17b
+    tree                   abee9256c8a22b6e9ebc09820b1bba5cac38125d  (== local reviewed tree)
+    parent                 c762da993d4a795a497276320c0d8aa8833b8f6d
+  PR head ref              refs/pull/1/head -> 5d459ef31a10af62d3ec6f19d3823dc2911dc17b
+  PR merge ref             refs/pull/1/merge -> 4b3160704b54f42746dae2437f8bd9e57b2d4004 (synthetic)
+    parents                0721ae91332eb3cc5d62cd08d3c635298497ff7a (main), 5d459ef31a10af62d3ec6f19d3823dc2911dc17b (head)
+    tree                   abee9256c8a22b6e9ebc09820b1bba5cac38125d  (== reviewed tree; NOT same commit as head)
+  remote main              refs/heads/main -> 0721ae91332eb3cc5d62cd08d3c635298497ff7a (tree 68216ffb...)
+  candidate branch         refs/heads/audit/g6-ci-candidate -> 5d459ef31a10af62d3ec6f19d3823dc2911dc17b
+  CI checked out the PR merge ref (provenance ci.ref=refs/pull/1/merge); provenance honestly records
+  source.commitSha=4b31607 and source.treeSha=abee9256, workingTreeClean=true, expectedShaVerified=false.
+  Tree equality (not commit identity) ties the CI build to the reviewed source.
+
+WORKFLOWS / ATTESTATION / REPO STATE (post-run)
+  actions workflows visible: 1 (CI, .github/workflows/ci.yml, active); release-build.yml NOT active/not on default branch
+  actions runs total_count: 1 (only run 47052895744)
+  release-build.yml remote execution: NOT_EXECUTED
+  Sigstore / actions/attest: NOT_EXECUTED (attestations API 404; no claim made)
+  tags: 0 ; releases: 0
+  PR #1: OPEN, isDraft=true, mergedAt=null, mergeable=MERGEABLE, mergeStateStatus=CLEAN after run
+  remote main unchanged: 0721ae9 before and after
+
+CHECK SUITES for head SHA
+  127254651446 GitHub Actions   completed success (our run)
+  127253017538 Cloudflare Workers and Pages  queued, 0 check runs (external app auto-suite created 06:43:53Z
+               before this run; not a Phase 6 workflow, not required, does not affect conclusion)
+
+SECRET SCAN
+  Downloaded run log (686540 bytes) scanned for ghp_/github_pat_/AKIA/private-key/xox tokens: no matches.
+  Checkout token appears only as `token: ***` (GitHub masking).
+
+OPERATIONAL vs CODE FAILURE
+  No failure occurred. Run reached success on attempt 1; no infrastructure/operational failure to classify.

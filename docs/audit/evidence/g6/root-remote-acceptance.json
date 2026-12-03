@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-03T06:57:35.170Z",
+  "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "ci_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744",
+  "actual_ci_conclusion": "success",
+  "remote_main_unchanged": true,
+  "artifact_verifier": {
+    "ok": true,
+    "errors": []
+  },
+  "main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+  "zip_sha256": "2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8",
+  "product_changes_since_review": [],
+  "limits": [
+    "No Sigstore attestation executed or claimed",
+    "G7 and platform real-device sign-offs pending",
+    "No merge/tag/release/publish"
+  ]
+}

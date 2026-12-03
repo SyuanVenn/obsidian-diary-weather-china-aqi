@@ -1,0 +1,36 @@
+172:Build, Test, Verify & Audit	Setup Node.js	2026-12-03T06:48:50.2722937Z node: v22.23.5
+173:Build, Test, Verify & Audit	Setup Node.js	2026-12-03T06:48:50.2723334Z npm: 10.9.9
+2725:Build, Test, Verify & Audit	Run tests (America/Los_Angeles timezone)	2026-12-03T06:49:54.5993954Z   TZ: America/Los_Angeles
+5266:Build, Test, Verify & Audit	Verify release metadata, bundle purity, and workflows	2026-12-03T06:50:58.1055794Z PASS: verified diary-weather-china-aqi@0.1.0, main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes), requires=["obsidian"]
+5281:Build, Test, Verify & Audit	Clean archive build and stage CI artifacts	2026-12-03T06:52:07.5212985Z PASS: clean release built from 4b3160704b54f42746dae2437f8bd9e57b2d4004 -> main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes)
+5282:Build, Test, Verify & Audit	Upload CI build artifacts	﻿2026-12-03T06:52:07.5352952Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+5283:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5353366Z with:
+5284:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5353850Z   name: plugin-ci-artifacts
+5285:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5354226Z   if-no-files-found: error
+5286:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5354507Z   retention-days: 14
+5287:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5355022Z   path: release/main.js
+5288:Build, Test, Verify & Audit	Upload CI build artifacts	release/manifest.json
+5289:Build, Test, Verify & Audit	Upload CI build artifacts	release/styles.css
+5290:Build, Test, Verify & Audit	Upload CI build artifacts	release/LICENSE
+5291:Build, Test, Verify & Audit	Upload CI build artifacts	release/provenance.json
+5292:Build, Test, Verify & Audit	Upload CI build artifacts	release/SHA256SUMS.txt
+5293:Build, Test, Verify & Audit	Upload CI build artifacts	
+5294:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5355594Z   compression-level: 6
+5295:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5355817Z   overwrite: false
+5296:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5356056Z   include-hidden-files: false
+5297:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5356309Z   archive: true
+5298:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.5356513Z ##[endgroup]
+5299:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.6965995Z Multiple search paths detected. Calculating the least common ancestor of all paths
+5300:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.6969182Z The least common ancestor is /home/runner/work/obsidian-diary-weather-china-aqi/obsidian-diary-weather-china-aqi/release. This will be the root directory of the artifact
+5301:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.6970574Z With the provided path, there will be 6 files uploaded
+5302:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.6971500Z Artifact name is valid!
+5303:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:07.6971950Z Root directory input is valid!
+5304:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:08.0106695Z Uploading artifact: plugin-ci-artifacts.zip
+5305:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:08.0147731Z Beginning upload of artifact content to blob storage
+5306:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:08.3767887Z Uploaded bytes 80116
+5307:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:08.4321232Z Finished uploading artifact content to blob storage!
+5308:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:08.4322386Z SHA256 digest of uploaded artifact is 2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8
+5309:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:08.4323263Z Finalizing artifact upload
+5310:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:08.8976172Z Artifact plugin-ci-artifacts successfully finalized. Artifact ID 15693372988
+5311:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:08.8977476Z Artifact plugin-ci-artifacts has been successfully uploaded! Final size is 80116 bytes. Artifact ID is 15693372988
+5312:Build, Test, Verify & Audit	Upload CI build artifacts	2026-12-03T06:52:08.8981467Z Artifact download URL: https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744/artifacts/15693372988
