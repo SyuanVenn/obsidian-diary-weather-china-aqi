@@ -680,7 +680,7 @@
       "remote_ci_run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744"
     },
     "G7": {
-      "status": "BLOCKED",
+      "status": "VERIFYING",
       "depends_on": [
         "G6"
       ],
@@ -700,11 +700,10 @@
         "docs/platform-signoff.json",
         "docs/rollback-runbook.md",
         "docs/audit/reports/g7-handoff.md",
-        "docs/audit/evidence/g7/manual/user-return.json"
+        "docs/audit/evidence/g7/manual/user-return.json",
+        "docs/audit/evidence/g7/manual/desktop-confirmation.json"
       ],
-      "blockers": [
-        "G7-PLAT-1: Linux M0-M7 reported PASS; distinct Desktop D0-D9 scope confirmation pending before final independent closure."
-      ],
+      "blockers": [],
       "qa_session": "e4796640",
       "qa_conversation_id": "e4796640-e8d8-49b6-92e5-87f660b88493",
       "qa_provider": "claude-code",
@@ -716,22 +715,24 @@
         "Independent final review launched after actual G6 local+remote PASS; exact reviewed candidate5d459ef, later integration changes audit evidence only. Full A01-A17 and fresh tests/build/syntheticVault upgrade/cancel/downgrade drills required before human device handoff. Desktop/iOS/Android unsigned, no realVault/liveAPI/networksmoke permission. No waiver or READY claim.",
         "Independent local technical PASS:393TS+15toolingNode22twoTZ/Node26,268independentchecks(102AQI+149drills+17adversarial)allPASS. OriginalsigneddevicegateBLOCKEDdesktop/iOS/Android. No runtimefixneeded; staleCIstatus/unsignedmanualkit documentation being reviewed as separate ordinary doc scope. No liveAPI/realVault/signeddeviceclaims.",
         "Documentation follow-up PASS and safely integrated; all authorized local work finished. Signed Desktop/iOS/Android device gate remains mandatory and missing. Ready for concrete human device handoff only; no real user Vault required or authorized.",
-        "Direct user device report received verbatim: linux android ios M0-M7均核验通过，各项功能无异常。 iOS/Android M0-M7 accepted as user attestation; no screenshot/version/hash facts fabricated. Linux D0-D9 scope clarification requested; no duplicate testing requested."
+        "Direct user device report received verbatim: linux android ios M0-M7均核验通过，各项功能无异常。 iOS/Android M0-M7 accepted as user attestation; no screenshot/version/hash facts fabricated. Linux D0-D9 scope clarification requested; no duplicate testing requested.",
+        "User explicitly confirmed Linux Desktop D0-D9 complete in reply to scope question. Three-platform attestations now complete; fresh independent closure pending. Versions/screenshots/hash measurements not supplied, no such details claimed."
       ],
       "overall_verdict": "BLOCKED",
       "manual_validation": {
-        "status": "AWAITING_DEVICE_HOLDERS",
+        "status": "USER_ATTESTATIONS_COMPLETE_PENDING_INDEPENDENT_CLOSURE",
         "artifact_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
         "platforms": {
-          "desktop": "USER_REPORTED_LINUX_M0_M7_PASS; D0_D9_CONFIRMATION_PENDING",
-          "ios": "PASS_USER_REPORTED",
-          "android": "PASS_USER_REPORTED"
+          "desktop": "PASS_USER_REPORTED_LINUX_D0_D9",
+          "ios": "PASS_USER_REPORTED_M0_M7",
+          "android": "PASS_USER_REPORTED_M0_M7"
         },
         "live_network_authorization": "NOT_GRANTED",
         "vault_scope": "FRESH_SYNTHETIC_ONLY; REAL_USER_VAULT_FORBIDDEN",
         "kit": "docs/manual-validation-kit.md",
         "signoff": "docs/platform-signoff.json",
-        "user_return": "docs/audit/evidence/g7/manual/user-return.json"
+        "user_return": "docs/audit/evidence/g7/manual/user-return.json",
+        "desktop_confirmation": "docs/audit/evidence/g7/manual/desktop-confirmation.json"
       }
     },
     "REPAIR-001": {
@@ -1053,13 +1054,15 @@
     "stop_reason": "explicit_human_gate"
   },
   "human_gate": {
-    "active": true,
+    "active": false,
     "id": "G7-PLATFORM-SIGNOFF",
     "reason": "User reports Linux/Android/iOS M0-M7 PASS; only distinct Linux D0-D9 desktop coverage clarification remains before independent final closure.",
     "required_action": "Confirm whether Linux D0-D9 already passed; no re-execution if already complete. Optional Obsidian versions can be recorded without inventing them.",
     "scope": "G7 platform acceptance only; use reviewed exact CI artifact5d459ef with unchanged runtime. Final publication authorization remains post-READY.",
     "evidence": "docs/audit/reports/g7-handoff.md",
-    "requested_at": "2026-12-03T07:35:17.567Z"
+    "requested_at": "2026-12-03T07:35:17.567Z",
+    "resolved_by": "Direct user three-platform M0-M7 PASS report and explicit Linux D0-D9 confirmation 同样已完成。",
+    "resolved_on": "2026-12-03T08:18:58.606Z"
   },
   "remote_ci_authorization": {
     "status": "CI_VERIFIED",

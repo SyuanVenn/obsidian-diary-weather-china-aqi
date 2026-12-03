@@ -3,7 +3,7 @@
   "generated_at": "2026-12-03T07:08:04Z",
   "task_id": "G7",
   "attempt": 1,
-  "generated_by": "Root transcription of direct user report, not an agent device execution or fabricated signature",
+  "generated_by": "Root transcription of direct maintainer device attestations; no agent-performed device tests claimed",
   "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
   "reviewed_tree_sha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
   "artifact": {
@@ -51,7 +51,7 @@
   "platforms": {
     "desktop": {
       "required": true,
-      "status": "MOBILE_CHECKLIST_PASS_USER_REPORTED_DESKTOP_SCOPE_PENDING",
+      "status": "PASS_USER_REPORTED",
       "minimum_scope": "At least one target desktop OS fully executed; record every tested OS.",
       "environment": {
         "os": "Linux",
@@ -61,30 +61,30 @@
         "install_method": null
       },
       "scenarios": {
-        "D0_install_load": "NOT_EXECUTED",
-        "D1_commands": "NOT_EXECUTED",
-        "D2_basic_fill_net": "NOT_EXECUTED",
-        "D3_custom_template_net": "NOT_EXECUTED",
-        "D4_failure_isolation_net": "NOT_EXECUTED",
-        "D5_existing_and_force_net": "NOT_EXECUTED",
-        "D6_write_conflict_net": "NOT_EXECUTED",
-        "D7_batch_preview_cancel_net": "NOT_EXECUTED",
-        "D8_unload_reload_net": "NOT_EXECUTED",
-        "D9_provenance_shape_rollback_no_overwrite": "NOT_EXECUTED"
+        "D0_install_load": "PASS_USER_REPORTED",
+        "D1_commands": "PASS_USER_REPORTED",
+        "D2_basic_fill_net": "PASS_USER_REPORTED",
+        "D3_custom_template_net": "PASS_USER_REPORTED",
+        "D4_failure_isolation_net": "PASS_USER_REPORTED",
+        "D5_existing_and_force_net": "PASS_USER_REPORTED",
+        "D6_write_conflict_net": "PASS_USER_REPORTED",
+        "D7_batch_preview_cancel_net": "PASS_USER_REPORTED",
+        "D8_unload_reload_net": "PASS_USER_REPORTED",
+        "D9_provenance_shape_rollback_no_overwrite": "PASS_USER_REPORTED"
       },
       "signatory": {
-        "name": null,
-        "role": null,
-        "signed_at": null,
-        "statement": null
+        "name": "本会话用户（项目维护者）",
+        "role": "user-reported Linux device tester",
+        "signed_at": "2026-12-03T08:18:58.606Z",
+        "statement": "linux android ios M0-M7均核验通过，各项功能无异常。随后对 Linux D0–D9 是否完成的明确追问回复：同样已完成。"
       },
       "evidence": {
         "artifact_hashes": null,
         "screenshots": null,
         "logs": null,
-        "notes": "User reports Linux M0-M7 PASS; D0-D9 distinct desktop scope requested for confirmation."
+        "notes": "Direct user attestation; Linux D0-D9 explicitly confirmed. Device/OS/Obsidian versions, screenshots and measured hashes not supplied and not inferred."
       },
-      "reported_checklist": "M0-M7"
+      "reported_checklist": "D0-D9, explicitly confirmed in follow-up; M0-M7 reported previously"
     },
     "ios": {
       "required": true,
@@ -153,9 +153,13 @@
       }
     }
   },
-  "overall_status": "BLOCKED",
-  "overall_reason": "iOS/Android M0-M7 confirmed by direct user report; Linux D0-D9 distinct desktop checklist coverage awaiting clarification. No fabricated versions, screenshots, hash measurements or agent tests.",
-  "release_status": "NOT_READY",
-  "updated_at": "2026-12-03T08:17:50.329Z",
-  "report_source": "audit/evidence/g7/manual/user-return.json"
+  "overall_status": "PASS_USER_REPORTED_PENDING_INDEPENDENT_CLOSURE",
+  "overall_reason": "Maintainer reports Android/iOS M0-M7 PASS and explicitly confirms Linux D0-D9 complete. Independent gate closure pending; no agent test execution or unprovided details fabricated.",
+  "release_status": "NOT_READY_PENDING_INDEPENDENT_CLOSURE",
+  "updated_at": "2026-12-03T08:18:58.606Z",
+  "report_source": "audit/evidence/g7/manual/user-return.json",
+  "report_sources": [
+    "audit/evidence/g7/manual/user-return.json",
+    "audit/evidence/g7/manual/desktop-confirmation.json"
+  ]
 }
