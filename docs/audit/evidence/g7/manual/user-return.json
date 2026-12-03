@@ -1,0 +1,29 @@
+{
+  "schema": "g7-user-device-return/v1",
+  "received_at": "2026-12-03T08:17:50.329Z",
+  "reporter": "本会话项目维护者（用户）；未提供其他署名",
+  "verbatim_user_statement": "linux android ios M0-M7均核验通过，各项功能无异常。",
+  "reported_platforms": [
+    "Linux",
+    "Android",
+    "iOS"
+  ],
+  "reported_scenarios": "M0-M7",
+  "reported_result": "全部通过，各项功能无异常",
+  "source": "Direct user statement in the active orchestration conversation, after reviewed candidate build/install instructions",
+  "candidate_context": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "candidate_hash_measured_by_user": "NOT_REPORTED",
+  "obsidian_versions": null,
+  "device_models": null,
+  "os_versions": null,
+  "screenshots_or_execution_logs": "NOT_PROVIDED",
+  "agent_ran_device_tests": false,
+  "agent_live_api_calls": false,
+  "interpretation": {
+    "ios": "M0-M7 PASS_USER_REPORTED",
+    "android": "M0-M7 PASS_USER_REPORTED",
+    "linux": "M0-M7 PASS_USER_REPORTED; D0-D9 coverage clarification pending"
+  },
+  "pending_clarification": "Linux D0-D9 includes distinct desktop conflict/unload/provenance/rollback scenarios; user asked to confirm completed scope, no repeat test required if already done",
+  "authorization_limits": "No new push/merge/tag/release/publish or agent access to real user Vault authorized; user report is not authorization to run additional live API calls"
+}
