@@ -1,0 +1,137 @@
+{
+  "ran_at_utc": "2026-12-03T05:29:55.422Z",
+  "node": "v26.13.1",
+  "results": [
+    {
+      "id": "STAGED-LICENSE-IS-DIR",
+      "threw": true,
+      "message": "EISDIR: illegal operation on a directory, read"
+    },
+    {
+      "id": "STAGED-styles.css-IS-DIR",
+      "threw": true,
+      "message": "EISDIR: illegal operation on a directory, read"
+    },
+    {
+      "id": "STAGED-main.js-IS-DIR",
+      "threw": true,
+      "message": "EISDIR: illegal operation on a directory, read"
+    },
+    {
+      "id": "STAGED-manifest.json-IS-DIR",
+      "threw": true,
+      "message": "EISDIR: illegal operation on a directory, read"
+    },
+    {
+      "id": "STAGED-provenance.json-IS-DIR",
+      "threw": false,
+      "ok": false,
+      "errors": [
+        "Unexpected non-file entry in release directory: provenance.json",
+        "Missing or non-regular staged release file: provenance.json",
+        "Invalid JSON in provenance.json: EISDIR: illegal operation on a directory, read"
+      ]
+    },
+    {
+      "id": "STAGED-SHA256SUMS.txt-IS-DIR",
+      "threw": true,
+      "message": "EISDIR: illegal operation on a directory, read"
+    },
+    {
+      "id": "CLI-STAGED-LICENSE-DIR",
+      "exit": 1,
+      "stderr_first": "FAIL: EISDIR: illegal operation on a directory, read",
+      "stdout_head": ""
+    },
+    {
+      "id": "ROOT-LICENSE-IS-DIR",
+      "threw": true,
+      "message": "EISDIR: illegal operation on a directory, read"
+    },
+    {
+      "id": "ROOT-styles.css-IS-DIR",
+      "threw": true,
+      "message": "EISDIR: illegal operation on a directory, read"
+    },
+    {
+      "id": "ROOT-manifest.json-IS-DIR",
+      "threw": false,
+      "ok": false,
+      "errors": [
+        "Invalid JSON in manifest.json: EISDIR: illegal operation on a directory, read"
+      ]
+    },
+    {
+      "id": "WF-bare-if-secrets",
+      "ok": false,
+      "rejected": true,
+      "expectReject": true,
+      "errors": [
+        "Step in ci/ci if condition must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "WF-bare-if-tojson-secrets",
+      "ok": false,
+      "rejected": true,
+      "expectReject": true,
+      "errors": [
+        "Step in ci/ci if condition must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "WF-expr-if-tojson-secrets",
+      "ok": false,
+      "rejected": true,
+      "expectReject": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "WF-mixed-if-literal-tojson-secrets",
+      "ok": true,
+      "rejected": false,
+      "expectReject": false,
+      "errors": []
+    },
+    {
+      "id": "WF-run-tojson-secrets",
+      "ok": false,
+      "rejected": true,
+      "expectReject": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "WF-env-tojson-secrets",
+      "ok": false,
+      "rejected": true,
+      "expectReject": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "WF-prose-secrets-word",
+      "ok": true,
+      "rejected": false,
+      "expectReject": false,
+      "errors": []
+    },
+    {
+      "id": "WF-literal-secrets-word",
+      "ok": true,
+      "rejected": false,
+      "expectReject": false,
+      "errors": []
+    },
+    {
+      "id": "WF-ACTUAL-REPO",
+      "ok": true,
+      "errors": []
+    }
+  ]
+}

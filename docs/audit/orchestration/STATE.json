@@ -541,7 +541,7 @@
       "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
-      "status": "VERIFYING",
+      "status": "BLOCKED",
       "depends_on": [
         "P6.1"
       ],
@@ -572,13 +572,15 @@
         "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/provider-failure.json",
         "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
         "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/topup-launch.json",
-        "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/topup-contract.md"
+        "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/topup-contract.md",
+        "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/verdict.json",
+        "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/report.md",
+        "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/root-case-confirmation.json",
+        "docs/audit/reports/p6-2-rework-limit.md",
+        "docs/audit/evidence/p6-2/extra-round-proposal.md"
       ],
       "blockers": [
-        "P62-QA2-F1 high: literal null/non-object JSON bypasses metadata/schema validation",
-        "P62-QA2-F2 high: unknown/conflicting command records and skip consistency accepted",
-        "P62-QA2-F3 medium: concurrent output files may be deleted before swap revalidation",
-        "P62-QA2-F4 medium: bare/function secrets context workflow expression bypass"
+        "P62-QA3-B1 high: workflow validator accepts uppercase/mixed-case SECRETS/GITHUB/INPUTS despite GitHub case-insensitive context semantics; 2/2 automatic reworks exhausted"
       ],
       "rework_round": 2,
       "worker_provider": "agy",
@@ -594,7 +596,8 @@
         "IndependentQA2FAIL: original22semanticprobes+Node22runtimeclosed,4newboundarydefectsremain. FINALrework2/2 narrowlyscripts/toolingtests/necessarylimitsdoc. No thirdround/renaming; failedcandidatesNOTintegrated. OriginalP1dangerouspathcasesclosedbutdata-protectionresidualF3stillblocksacceptance.",
         "FINALrework2candidatef3fb5d0 clean/fourallowlistedpaths/diffcheck0, protectedruntime/lock/metadata/workflowsunchanged. Author22orig+9newprobes/393TS+13toolingNode22&26/fullcleanSHAhash/audit0PASS; freshQA563728requiredforallblockers. Max2reworksexhausted, realFAIL=>BLOCKED notthirdround; sourceunintegrated.",
         "FinalAGYreviewexitedprovider429145h21m27s, no formalverdict; operationalFAILEDreceiptpreserved/renamed. PrimaryClaudeCode availability recheck ac333bdf actual402InsufficientBalance, fallbackAGY preserved peruserpolicy. SameAGYconversation recovery scheduledDec9Taipei14:29, attempts3/rework2 unchanged, no codeBLOCKED/PASS implied. PartialnewQA3semanticcases2pendingadjudication (license-is-dir EISDIR, mixedifsecrets); noauthoritativeFAIL/PASSuntilindependentreviewcomplete. No candidate integrated.",
-        "UserconfirmedClaudeCodetopup/requestedcontinuation. Rootused--resume ac333bdf-ca5f-49af-9ce7-d39192de546c --bg; nativeCLI returnednewbackground16b16e99 conversation16b16e99-9ae3-4805-bc0a-22f383281c61. Actual toolcalls observed, not mereprobe. PreserveAGYpartials and pending2QA3findings forformaladjudication. CancelledoldAGY6daywake toavoidduplicate. Attempts3/rework2 unchanged, no extraimplementationauthorized."
+        "UserconfirmedClaudeCodetopup/requestedcontinuation. Rootused--resume ac333bdf-ca5f-49af-9ce7-d39192de546c --bg; nativeCLI returnednewbackground16b16e99 conversation16b16e99-9ae3-4805-bc0a-22f383281c61. Actual toolcalls observed, not mereprobe. PreserveAGYpartials and pending2QA3findings forformaladjudication. CancelledoldAGY6daywake toavoidduplicate. Attempts3/rework2 unchanged, no extraimplementationauthorized.",
+        "FinalfundedClaudeformalFAIL: alloriginal22+QA2new9probes and393TS+13toolingNode22/26/audit0/cleanbuildshashmatch; rootconfirmednewcase-insensitivecontextbypass usingplaceholdernoactualsecrets. PriorB1directorydata-protection/B2/B3 andF1-F3closed; residualB4/F4extendedbyQA3B1. Final2/2limitexhausted=>BLOCKED, sourceNOTintegrated,no thirdrounddispatched. Needexplicituserexceptionforoneadditionalnarrowcasefixorhold. NonregularassetEISDIRfailclosedminor recorded, notcurrentblocker."
       ],
       "qa_provider": "claude-code",
       "qa_session": "16b16e99",
@@ -602,10 +605,11 @@
       "qa_evidence_dir": "/tmp/diary-p62-qa3-claude-evidence",
       "qa_conversation_id": "16b16e99-9ae3-4805-bc0a-22f383281c61",
       "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
-      "last_reviewed_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
+      "last_reviewed_sha": "f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea",
       "resume_plan_id": null,
       "resume_not_before": null,
-      "wait_reason": null
+      "wait_reason": null,
+      "technical_status": "FAIL"
     },
     "G6": {
       "status": "PENDING",
@@ -861,7 +865,7 @@
     }
   },
   "automation_supervisor": {
-    "status": "RUNNING",
+    "status": "WAITING_HUMAN",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -880,7 +884,7 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "RUNNING",
+      "status": "WAITING_HUMAN",
       "daemon_pid": 447813,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
@@ -906,15 +910,13 @@
     }
   },
   "human_gate": {
-    "active": false,
-    "id": "P61-LICENSE-AUTHOR",
-    "reason": "Original Phase6/A15 requires maintainer-selected root LICENSE and non-empty public author; independentQA2 technicalPASS but overallBLOCKED.",
-    "required_action": "Provide SPDX license, copyright year(s), copyright holder name, and exact public author string. Optional authorUrl/fundingUrl may be omitted.",
-    "scope": "P6.1 full acceptance and dependent P6.2/G6/G7; reviewed documentation deliverable safely integrated, no taskPASS claimed.",
-    "evidence": "docs/audit/reports/p6-1-human-gate.md",
-    "requested_at": "2026-12-02T21:44:31.446Z",
-    "resume_instructions": "Apply only approved LICENSE/author metadata on isolated worktree, preserve existing0.1.0/min1.5.0 unless user changes, sync factual descriptions, independentlyreview/check then P6.1PASS unlocksP6.2; restart supervision if exited.",
-    "resolved_by": "User explicitly accepted the concrete MIT / 2026 SyuanVenn / SyuanVenn example: 可以这么写",
-    "resolved_on": "2026-12-03T03:29:25.502Z"
+    "active": true,
+    "id": "P62-AUTOMATIC-REWORK-LIMIT",
+    "reason": "User and ORCHESTRATOR.md permit at most two automatic rework rounds; formal final independent QA and root confirmation still find one high workflow-verifier case-sensitivity defect.",
+    "required_action": "Authorize exactly one additional targeted code/review round for P62-QA3-B1, limited to scripts/verify-release.mjs and test/release-tooling.test.mjs, or keep task blocked.",
+    "scope": "P6.2 acceptance/integration and dependent G6/G7. Failed candidates remain unintegrated; no publication.",
+    "evidence": "docs/audit/reports/p6-2-rework-limit.md",
+    "proposed_contract": "docs/audit/evidence/p6-2/extra-round-proposal.md",
+    "requested_at": "2026-12-03T05:38:49.258Z"
   }
 }

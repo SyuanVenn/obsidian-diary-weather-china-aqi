@@ -1,0 +1,44 @@
+const SHA_40_RE = /^[0-9a-f]{40}$/;
+const PINNED_ACTION_RE = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)?@[0-9a-f]{40}$/;
+const RAW_HOST_PATH_RE = /(?:\/home\/|\/Users\/|\/tmp\/|[A-Za-z]:\\\\Users\\\\)/;
+const ALLOWED_CI_TRIGGERS = new Set(["push", "pull_request", "workflow_dispatch"]);
+const UNTRUSTED_RUN_EXPR_RE =
+	/\b(?:inputs\s*(?:\.|\[)|github\s*(?:\.\s*event(?:\s*(?:\.|\[)|\b)|\[\s*['"]event['"]\s*\]|\.\s*head_ref\b|\[\s*['"]head_ref['"]\s*\]|\.\s*ref_name\b|\[\s*['"]ref_name['"]\s*\]))/;
+const ALLOWED_SKIPPABLE_STEPS = new Set(["npm test", "verifyWorkflowsInRepo"]);
+function exprReferencesSecrets(expr) {
+	const withoutSingleQuoted = expr.replace(/'(?:[^']|'')*'/g, "''");
+	for (const match of withoutSingleQuoted.matchAll(/\bsecrets\b/g)) {
+		const before = withoutSingleQuoted.slice(0, match.index);
+		if (!/\.\s*$/.test(before)) {
+			return true;
+		}
+	}
+	return false;
+}
+			}
+			if (job["continue-on-error"] === true) {
+				errors.push(`Job '${jobName}' in ${kind} must not set continue-on-error: true.`);
+			}
+			if (typeof job.if === "string" && !job.if.includes("${{") && exprReferencesSecrets(job.if)) {
+				errors.push(`${kind} job '${jobName}' if condition must not reference repository secrets.`);
+			}
+			const perms = job.permissions;
+			for (const step of steps) {
+				if (isPlainObject(step) && step["continue-on-error"] === true) {
+					errors.push(`Step in ${kind}/${jobName} must not set continue-on-error: true.`);
+				}
+				if (isPlainObject(step) && typeof step.if === "string" && !step.if.includes("${{") && exprReferencesSecrets(step.if)) {
+					errors.push(`Step in ${kind}/${jobName} if condition must not reference repository secrets.`);
+				}
+				if (step && typeof step.uses === "string") {
+				}
+				if (step && typeof step.run === "string") {
+					for (const expr of extractWorkflowExpressions(step.run)) {
+						if (UNTRUSTED_RUN_EXPR_RE.test(expr) || exprReferencesSecrets(expr)) {
+							errors.push(
+								`Unsafe direct expression interpolation in ${kind}/${jobName} run step; pass untrusted inputs/context via env.`,
+							);
+						}
+					}
+				}
+			}
