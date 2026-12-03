@@ -666,11 +666,12 @@
       "qa_evidence_dir": "/tmp/diary-g6-evidence",
       "notes": [
         "OriginalPhase6fullgate afterP61/P62PASS; actualremoteCI/Sigstore notclaimed, read-only existingrun lookup only/no pushdispatch. Must finishalllocalgateworkbeforeconcretehumanrequest; absentactualCI=>G6BLOCKED eventechnicalPASS.",
-        "ReceipttechnicalPASS butoverallBLOCKED authoritative; rootdidNOTacceptautomatedalertPASSsummary. AlllocalPhase6clauses passNode22/26/393TS+15tests/cleanSHA/audit0. Read-onlyremoteonlymain0721ae9/no workflows/no candidate=>noCI run. Needexplicituserexceptiontonopushfornonmainbranch+draftPR/CI, no actualremoteactions taken. G7PENDINGdepG6. Returnmonitoroverallverdictpriorityfixed/testregressionbeforeFAILafter11/11PASS; nextrestartloadsfix."
+        "ReceipttechnicalPASS butoverallBLOCKED authoritative; rootdidNOTacceptautomatedalertPASSsummary. AlllocalPhase6clauses passNode22/26/393TS+15tests/cleanSHA/audit0. Read-onlyremoteonlymain0721ae9/no workflows/no candidate=>noCI run. Needexplicituserexceptiontonopushfornonmainbranch+draftPR/CI, no actualremoteactions taken. G7PENDINGdepG6. Returnmonitoroverallverdictpriorityfixed/testregressionbeforeFAILafter11/11PASS; nextrestartloadsfix.",
+        "Explicitlyauthorizednewbranchaudit/g6-ci-candidate pushedEXACT5d459ef, read-onlylsremoteconfirmsmain0721unchanged. No force/tag/release/publish/defaultbranchchange. PreparingdraftPR/CIauth; pushdoesnottriggeronpushmain-onlyfilter."
       ],
       "technical_status": "PASS",
       "overall_verdict": "BLOCKED",
-      "remote_ci_status": "AUTHORIZED_PENDING_PUSH"
+      "remote_ci_status": "PUSHED_PENDING_PR_CI"
     },
     "G7": {
       "status": "PENDING",
@@ -970,12 +971,15 @@
     "resolved_on": "2026-12-03T06:44:25.309Z"
   },
   "remote_ci_authorization": {
-    "status": "APPROVED",
+    "status": "PUSH_COMPLETED",
     "user_reply": "可以，推送到新建分支。",
     "source_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
     "branch": "audit/g6-ci-candidate",
     "scope": "New non-main branch push and draft PR/CI as proposed; no merge/main update/force/tag/release/publish/default-branch changes.",
     "approved_at": "2026-12-03T06:44:25.309Z",
-    "evidence": "docs/audit/evidence/g6/remote-authorization.md"
+    "evidence": "docs/audit/evidence/g6/remote-authorization.md",
+    "pushed_at": "2026-12-03T06:45:34.669Z",
+    "verified_remote_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "remote_main_unchanged": true
   }
 }

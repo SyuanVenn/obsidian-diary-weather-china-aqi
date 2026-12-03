@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-03T06:45:34.669Z",
+  "branch": "audit/g6-ci-candidate",
+  "sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "remote_main": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
+  "new_branch": true,
+  "force": false,
+  "main_changed": false,
+  "pr_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/pull/new/audit/g6-ci-candidate",
+  "ci_status": "NOT_EXECUTED_PENDING_PR",
+  "tag_release_publish": false
+}
