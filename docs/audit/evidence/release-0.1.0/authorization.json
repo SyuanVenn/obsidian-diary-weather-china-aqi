@@ -1,0 +1,11 @@
+{
+  "status": "AUTHORIZED_PREPARING",
+  "version": "0.1.0",
+  "tag": "0.1.0",
+  "user_reply": "源代码push,发布0.1.0 release",
+  "authorized_at": "2026-12-03T08:28:29.568Z",
+  "scope": "Push verified source to existing audit/g6-ci-candidate branch and publish GitHub Release0.1.0 with exact matching source tag/assets; no main merge/force/userVault/community submission",
+  "source_branch": "audit/g6-ci-candidate",
+  "candidate_runtime_source": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "release_url": null
+}
