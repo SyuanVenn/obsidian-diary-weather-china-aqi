@@ -50,7 +50,7 @@
         "D6_write_conflict_net": "NOT_EXECUTED",
         "D7_batch_preview_cancel_net": "NOT_EXECUTED",
         "D8_unload_reload_net": "NOT_EXECUTED",
-        "D9_provenance_user_protection": "NOT_EXECUTED"
+        "D9_provenance_shape_rollback_no_overwrite": "NOT_EXECUTED"
       },
       "signatory": { "name": null, "role": null, "signed_at": null, "statement": null },
       "evidence": { "artifact_hashes": null, "screenshots": null, "logs": null, "notes": null }
