@@ -577,17 +577,20 @@
         "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/report.md",
         "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/root-case-confirmation.json",
         "docs/audit/reports/p6-2-rework-limit.md",
-        "docs/audit/evidence/p6-2/extra-round-proposal.md"
+        "docs/audit/evidence/p6-2/extra-round-proposal.md",
+        "docs/audit/evidence/p6-2/exception-1/approval.md",
+        "docs/audit/evidence/p6-2/exception-1/contract.md",
+        "docs/audit/evidence/p6-2/exception-1/launch.txt"
       ],
       "blockers": [
         "P62-QA3-B1 high: workflow validator accepts uppercase/mixed-case SECRETS/GITHUB/INPUTS despite GitHub case-insensitive context semantics; 2/2 automatic reworks exhausted"
       ],
       "rework_round": 2,
-      "worker_provider": "agy",
-      "worker_session": "agy:520089",
-      "worker_conversation_id": "603229e6-02c0-4c88-983a-e8b5aed01685",
-      "worktree": "/tmp/diary-p62-r2",
-      "worker_evidence_dir": "/tmp/diary-p62-r2-evidence",
+      "worker_provider": "claude-code",
+      "worker_session": "9256b0e5",
+      "worker_conversation_id": "9256b0e5-04fc-46cd-8146-f9fb7f46dda4",
+      "worktree": "/tmp/diary-p62-exception-1",
+      "worker_evidence_dir": "/tmp/diary-p62-exception-1-evidence",
       "notes": [
         "P6.1FULLPASS prerequisite met. ScopeCI/nonpublishingreleasebuild/workflowsecurity/actualonlineaudit/cleanartifactprovenance; no push/tag/publish/workflowdispatch. ActualremoteCI notclaimedlocal, preserveG6gate; finishreviewableworkbeforeanypermissionquestion.",
         "Worker0ca03d4 clean/11allowedpaths/diffcheck0; reportsonlineaudit0vulnerabilities,393TS+5toolingtests2TZ, cleanarchiveartifacts/hashsame. FreshQA463489 checksdestructiveoutDirsafety/provenancetamper/workflowpermissions/officialpins/Node22vsworkerNode26. RemoteCI/attestationnotexecuted; never equivalentlocalPASS. Sourceunintegrated.",
@@ -597,7 +600,8 @@
         "FINALrework2candidatef3fb5d0 clean/fourallowlistedpaths/diffcheck0, protectedruntime/lock/metadata/workflowsunchanged. Author22orig+9newprobes/393TS+13toolingNode22&26/fullcleanSHAhash/audit0PASS; freshQA563728requiredforallblockers. Max2reworksexhausted, realFAIL=>BLOCKED notthirdround; sourceunintegrated.",
         "FinalAGYreviewexitedprovider429145h21m27s, no formalverdict; operationalFAILEDreceiptpreserved/renamed. PrimaryClaudeCode availability recheck ac333bdf actual402InsufficientBalance, fallbackAGY preserved peruserpolicy. SameAGYconversation recovery scheduledDec9Taipei14:29, attempts3/rework2 unchanged, no codeBLOCKED/PASS implied. PartialnewQA3semanticcases2pendingadjudication (license-is-dir EISDIR, mixedifsecrets); noauthoritativeFAIL/PASSuntilindependentreviewcomplete. No candidate integrated.",
         "UserconfirmedClaudeCodetopup/requestedcontinuation. Rootused--resume ac333bdf-ca5f-49af-9ce7-d39192de546c --bg; nativeCLI returnednewbackground16b16e99 conversation16b16e99-9ae3-4805-bc0a-22f383281c61. Actual toolcalls observed, not mereprobe. PreserveAGYpartials and pending2QA3findings forformaladjudication. CancelledoldAGY6daywake toavoidduplicate. Attempts3/rework2 unchanged, no extraimplementationauthorized.",
-        "FinalfundedClaudeformalFAIL: alloriginal22+QA2new9probes and393TS+13toolingNode22/26/audit0/cleanbuildshashmatch; rootconfirmednewcase-insensitivecontextbypass usingplaceholdernoactualsecrets. PriorB1directorydata-protection/B2/B3 andF1-F3closed; residualB4/F4extendedbyQA3B1. Final2/2limitexhausted=>BLOCKED, sourceNOTintegrated,no thirdrounddispatched. Needexplicituserexceptionforoneadditionalnarrowcasefixorhold. NonregularassetEISDIRfailclosedminor recorded, notcurrentblocker."
+        "FinalfundedClaudeformalFAIL: alloriginal22+QA2new9probes and393TS+13toolingNode22/26/audit0/cleanbuildshashmatch; rootconfirmednewcase-insensitivecontextbypass usingplaceholdernoactualsecrets. PriorB1directorydata-protection/B2/B3 andF1-F3closed; residualB4/F4extendedbyQA3B1. Final2/2limitexhausted=>BLOCKED, sourceNOTintegrated,no thirdrounddispatched. Needexplicituserexceptionforoneadditionalnarrowcasefixorhold. NonregularassetEISDIRfailclosedminor recorded, notcurrentblocker.",
+        "Userexplicitexceptionapproved ONEextra narrowround P62-QA3-B1; originalautomaticreworkround2remains, manualexception1/1 recordedseparately. Claude9256b0e5 workinginnewisolatedf3fb5d0; onlyverifier/toolingtests allowed. FreshindependentQAafterdeliveryrequired, nofurtherroundwithoutnewauthorization."
       ],
       "qa_provider": "claude-code",
       "qa_session": "16b16e99",
@@ -880,7 +884,7 @@
     }
   },
   "automation_supervisor": {
-    "status": "STARTING",
+    "status": "RUNNING",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -888,8 +892,8 @@
     "target_thread": "01a234b4-cb09-7460-abaa-0b4e059389d8",
     "purpose": "Monitor actual Codex five-hour usage limit, resume same thread after exhausted window resets; do not duplicate workers",
     "authorization": "User: 我去睡觉了 交给你了 弄个小agy监控一下五小时限制 重置了就继续工作。",
-    "daemon_pid": 447825,
-    "inhibitor_pid": 447812,
+    "daemon_pid": 623954,
+    "inhibitor_pid": 623945,
     "interval_seconds": 45,
     "reset_buffer_seconds": 60,
     "reset_timestamp": 1796215299,
@@ -899,11 +903,11 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "WAITING_HUMAN",
-      "daemon_pid": 447813,
+      "status": "RUNNING",
+      "daemon_pid": 623946,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P6.2-reviewer-claude-topup-1796274960748",
+      "watch_id": "9256b0e5",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",

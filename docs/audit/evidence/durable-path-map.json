@@ -68,6 +68,7 @@
     "/tmp/diary-p62-qa2-evidence": "docs/audit/evidence/p6-2/attempt-2/qa",
     "/tmp/diary-p62-r2-evidence": "docs/audit/evidence/p6-2/attempt-3/worker",
     "/tmp/diary-p62-qa3-evidence": "docs/audit/evidence/p6-2/attempt-3/qa",
-    "/tmp/diary-p62-qa3-claude-evidence": "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck"
+    "/tmp/diary-p62-qa3-claude-evidence": "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck",
+    "/tmp/diary-p62-exception-1-evidence": "docs/audit/evidence/p6-2/exception-1/worker"
   }
 }
