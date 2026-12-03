@@ -557,7 +557,7 @@
       "rework_round": 0,
       "worker_provider": "agy",
       "worker_session": "agy:454499",
-      "worker_conversation_id": null,
+      "worker_conversation_id": "e87322a5-9d72-44e1-809e-81502a60fd52",
       "worktree": "/tmp/diary-p62-worker",
       "worker_evidence_dir": "/tmp/diary-p62-evidence",
       "notes": [
