@@ -541,13 +541,13 @@
       "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
-      "status": "BLOCKED",
+      "status": "RUNNING",
       "depends_on": [
         "P6.1"
       ],
-      "attempts": 3,
-      "base_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
-      "candidate_sha": "f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea",
+      "attempts": 4,
+      "base_sha": "f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea",
+      "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p6-2/contract.md",
@@ -609,7 +609,22 @@
       "resume_plan_id": null,
       "resume_not_before": null,
       "wait_reason": null,
-      "technical_status": "FAIL"
+      "technical_status": "FAIL",
+      "manual_rework_exception": {
+        "status": "APPROVED",
+        "authorized_rounds": 1,
+        "used_rounds": 1,
+        "automatic_rounds_exhausted": 2,
+        "issue": "P62-QA3-B1",
+        "allowed_paths": [
+          "scripts/verify-release.mjs",
+          "test/release-tooling.test.mjs"
+        ],
+        "user_reply": "可以，修复。",
+        "approval_evidence": "docs/audit/evidence/p6-2/exception-1/approval.md",
+        "approved_at": "2026-12-03T05:48:33.231Z"
+      },
+      "stage": "USER_AUTHORIZED_EXCEPTION_1"
     },
     "G6": {
       "status": "PENDING",
@@ -865,7 +880,7 @@
     }
   },
   "automation_supervisor": {
-    "status": "WAITING_HUMAN",
+    "status": "STARTING",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -910,13 +925,15 @@
     }
   },
   "human_gate": {
-    "active": true,
+    "active": false,
     "id": "P62-AUTOMATIC-REWORK-LIMIT",
     "reason": "User and ORCHESTRATOR.md permit at most two automatic rework rounds; formal final independent QA and root confirmation still find one high workflow-verifier case-sensitivity defect.",
     "required_action": "Authorize exactly one additional targeted code/review round for P62-QA3-B1, limited to scripts/verify-release.mjs and test/release-tooling.test.mjs, or keep task blocked.",
     "scope": "P6.2 acceptance/integration and dependent G6/G7. Failed candidates remain unintegrated; no publication.",
     "evidence": "docs/audit/reports/p6-2-rework-limit.md",
     "proposed_contract": "docs/audit/evidence/p6-2/extra-round-proposal.md",
-    "requested_at": "2026-12-03T05:38:49.258Z"
+    "requested_at": "2026-12-03T05:38:49.258Z",
+    "resolved_by": "User explicitly authorized exactly one extra targeted fix and independent review: 可以，修复。",
+    "resolved_on": "2026-12-03T05:48:33.232Z"
   }
 }
