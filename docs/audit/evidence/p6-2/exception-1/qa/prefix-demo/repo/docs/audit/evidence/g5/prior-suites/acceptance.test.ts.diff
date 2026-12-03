@@ -1,0 +1,46 @@
+--- /tmp/diary-g5-qa/docs/audit/evidence/p5-1/qa/prior-suites/acceptance.test.ts	2026-12-03 01:18:02.066064547 +0800
++++ /tmp/diary-g5-evidence/prior-suites/acceptance.test.ts	2026-12-03 01:23:01.014354197 +0800
+@@ -10,31 +10,31 @@
+ import {
+ 	fillNote,
+ 	autoUpdateWeatherNote,
+-} from "/tmp/diary-p51-qa/src/core/noteProcessor";
+-import type { FillDeps } from "/tmp/diary-p51-qa/src/core/noteProcessor";
++} from "/tmp/diary-g5-qa/src/core/noteProcessor";
++import type { FillDeps } from "/tmp/diary-g5-qa/src/core/noteProcessor";
+ import {
+ 	cityIdentityDigest,
+ 	isWeatherArchiveEligible,
+ 	readProvenance,
+-} from "/tmp/diary-p51-qa/src/core/provenance";
++} from "/tmp/diary-g5-qa/src/core/provenance";
+ import {
+ 	sha256Hex,
+ 	sha256HexPure,
+-} from "/tmp/diary-p51-qa/src/core/provenanceHash";
+-import { cityIdentityKey } from "/tmp/diary-p51-qa/src/core/cityCache";
+-import type { FieldProvenance } from "/tmp/diary-p51-qa/src/types";
+-import type { PluginSettings } from "/tmp/diary-p51-qa/src/settings";
+-import { FakeClock, installWindow } from "/tmp/diary-p51-qa/test/harness/clock";
+-import { deferred } from "/tmp/diary-p51-qa/test/harness/deferred";
++} from "/tmp/diary-g5-qa/src/core/provenanceHash";
++import { cityIdentityKey } from "/tmp/diary-g5-qa/src/core/cityCache";
++import type { FieldProvenance } from "/tmp/diary-g5-qa/src/types";
++import type { PluginSettings } from "/tmp/diary-g5-qa/src/settings";
++import { FakeClock, installWindow } from "/tmp/diary-g5-qa/test/harness/clock";
++import { deferred } from "/tmp/diary-g5-qa/test/harness/deferred";
+ import {
+ 	SHANGHAI,
+ 	TestRequests,
+ 	airQualityResponse,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-p51-qa/test/harness/fixtures";
+-import type { TestRequestHandler } from "/tmp/diary-p51-qa/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p51-qa/test/harness/syntheticVault";
++} from "/tmp/diary-g5-qa/test/harness/fixtures";
++import type { TestRequestHandler } from "/tmp/diary-g5-qa/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-g5-qa/test/harness/syntheticVault";
+ 
+ const DAY_MS = 86_400_000;
+ const CLOCK = Date.UTC(2024, 0, 2, 4, 0, 0);

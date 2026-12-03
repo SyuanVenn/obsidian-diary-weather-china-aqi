@@ -1,0 +1,39 @@
+NOW=2026-12-02T04:00:00.000Z
+EXPECT-ACCEPT Santiago spring-forward-eve 2026-09-05: OK tmax=12 aqi pm2_5[0]=10 calls=2
+EXPECT-ACCEPT Havana spring-forward-eve 2026-03-07: OK tmax=12 aqi pm2_5[0]=10 calls=2
+EXPECT-ACCEPT Apia skipped-date-eve (weather only; AQI min is 2013) 2011-12-29: OK tmax=12 calls=1
+EXPECT-REJECT Havana 25h fall-back 2026-11-01: OK kind=unsupported-local-time calls=0 msg=无法核实该日期的当地日界
+EXPECT-REJECT Santiago 25h fall-back 2026-04-04: OK kind=unsupported-local-time calls=0 msg=无法核实该日期的当地日界
+EXPECT-REJECT Apia skipped date 2011-12-30: OK kind=unsupported-local-time calls=0 msg=无法核实该日期的当地日界
+EXPECT-ACCEPT Havana normal after fall-back 2026-11-02: OK tmax=12 aqi pm2_5[0]=10 calls=2
+EXPECT-ACCEPT Havana normal before fall-back 2026-10-31: OK tmax=12 aqi pm2_5[0]=10 calls=2
+EXPECT-ACCEPT Santiago normal after fall-back 2026-04-05: OK tmax=12 aqi pm2_5[0]=10 calls=2
+EXPECT-ACCEPT Santiago normal before fall-back 2026-04-03: OK tmax=12 aqi pm2_5[0]=10 calls=2
+EXPECT-ACCEPT Apia day after skipped date 2011-12-31: OK tmax=12 calls=1
+EXPECT-ACCEPT Havana normal before spring-forward 2026-03-06: OK tmax=12 aqi pm2_5[0]=10 calls=2
+EXPECT-REJECT Havana 23h spring-forward day 2026-03-08: OK kind=unsupported-local-time calls=0 msg=无法核实该日期的当地日界
+EXPECT-REJECT Santiago 23h spring-forward day 2026-09-06: OK kind=unsupported-local-time calls=0 msg=无法核实该日期的当地日界
+PRECHECK far-future-unknown-city 2027-06-01: status=failed updated=[] notices=[天气获取失败：超出天气预报日期范围 | AQI 获取失败：超出空气质量日期范围] calls=0 fm={"日期":"2027-06-01","地点":"未知城市"}
+PRECHECK pre-1940-unknown-city 1939-12-31: status=failed updated=[] notices=[天气获取失败：超出天气预报日期范围 | AQI 获取失败：超出空气质量日期范围] calls=0 fm={"日期":"1939-12-31","地点":"未知城市"}
+PRECHECK far-future-default-city 2027-06-01: status=failed updated=[] notices=[天气获取失败：超出天气预报日期范围 | AQI 获取失败：超出空气质量日期范围] calls=0 fm={"日期":"2027-06-01"}
+PRECHECK far-future-already-filled-default-mode 2027-06-01: status=failed updated=[] notices=[天气获取失败：超出天气预报日期范围 | AQI 获取失败：超出空气质量日期范围] calls=0 fm={"日期":"2027-06-01","地点":"上海","天气":"旧天气","AQI":"旧AQI"}
+PRECHECK far-future-already-filled-force 2027-06-01: status=failed updated=[] notices=[天气获取失败：超出天气预报日期范围 | AQI 获取失败：超出空气质量日期范围] calls=0 fm={"日期":"2027-06-01","地点":"上海","天气":"旧天气","AQI":"旧AQI"}
+PRECHECK gateway-last-day(2026-12-17)-filled 2026-12-17: status=unchanged updated=[] notices=[] calls=0 fm={"日期":"2026-12-17","地点":"上海","天气":"旧天气","AQI":"旧AQI"}
+PRECHECK gateway-first-out(2026-12-18)-filled 2026-12-18: status=failed updated=[] notices=[天气获取失败：超出天气预报日期范围 | AQI 获取失败：超出空气质量日期范围] calls=0 fm={"日期":"2026-12-18","地点":"上海","天气":"旧天气","AQI":"旧AQI"}
+PRECHECK archive-first-day(1940-01-01)-filled 1940-01-01: status=unchanged updated=[] notices=[] calls=0 fm={"日期":"1940-01-01","地点":"上海","天气":"旧天气","AQI":"旧AQI"}
+PRECHECK archive-last-out(1939-12-31)-filled 1939-12-31: status=failed updated=[] notices=[天气获取失败：超出天气预报日期范围 | AQI 获取失败：超出空气质量日期范围] calls=0 fm={"日期":"1939-12-31","地点":"上海","天气":"旧天气","AQI":"旧AQI"}
+
+-- independent second-level boundary table --
+America/Santiago 2026-09-05: length=24h start=05/09/2026, 00:00:00 off(start)=-4h end-1s=05/09/2026, 23:59:59 off=-4h end=06/09/2026, 01:00:00 off=-3h
+America/Havana 2026-03-07: length=24h start=07/03/2026, 00:00:00 off(start)=-5h end-1s=07/03/2026, 23:59:59 off=-5h end=08/03/2026, 01:00:00 off=-4h
+Pacific/Apia 2011-12-29: length=24h start=29/12/2011, 00:00:00 off(start)=-10h end-1s=29/12/2011, 23:59:59 off=-10h end=31/12/2011, 00:00:00 off=14h
+America/Havana 2026-11-01: length=25h start=01/11/2026, 00:00:00 off(start)=-4h end-1s=01/11/2026, 23:59:59 off=-5h end=02/11/2026, 00:00:00 off=-5h
+America/Santiago 2026-04-04: length=25h start=04/04/2026, 00:00:00 off(start)=-3h end-1s=04/04/2026, 23:59:59 off=-4h end=05/04/2026, 00:00:00 off=-4h
+Pacific/Apia 2011-12-30: length=0h (skipped local date; no start)
+Pacific/Apia 2011-12-31: length=24h start=31/12/2011, 00:00:00 off(start)=14h end-1s=31/12/2011, 23:59:59 off=14h end=01/01/2012, 00:00:00 off=14h
+America/Santiago 2026-09-06: length=23h start=06/09/2026, 01:00:00 off(start)=-3h end-1s=06/09/2026, 23:59:59 off=-3h end=07/09/2026, 00:00:00 off=-3h
+America/Havana 2026-03-08: length=23h start=08/03/2026, 01:00:00 off(start)=-4h end-1s=08/03/2026, 23:59:59 off=-4h end=09/03/2026, 00:00:00 off=-4h
+America/Havana 2026-10-31: length=24h start=31/10/2026, 00:00:00 off(start)=-4h end-1s=31/10/2026, 23:59:59 off=-4h end=01/11/2026, 00:00:00 off=-4h
+America/Havana 2026-11-02: length=24h start=02/11/2026, 00:00:00 off(start)=-5h end-1s=02/11/2026, 23:59:59 off=-5h end=03/11/2026, 00:00:00 off=-5h
+America/Santiago 2026-04-03: length=24h start=03/04/2026, 00:00:00 off(start)=-3h end-1s=03/04/2026, 23:59:59 off=-3h end=04/04/2026, 00:00:00 off=-3h
+America/Santiago 2026-04-05: length=24h start=05/04/2026, 00:00:00 off(start)=-4h end-1s=05/04/2026, 23:59:59 off=-4h end=06/04/2026, 00:00:00 off=-4h

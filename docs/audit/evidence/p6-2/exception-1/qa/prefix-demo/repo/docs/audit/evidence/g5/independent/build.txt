@@ -1,0 +1,4 @@
+
+  ../diary-g5-evidence/independent/.build/g5-cross-adversarial.cjs  2.1mb ⚠️
+
+⚡ Done in 33ms

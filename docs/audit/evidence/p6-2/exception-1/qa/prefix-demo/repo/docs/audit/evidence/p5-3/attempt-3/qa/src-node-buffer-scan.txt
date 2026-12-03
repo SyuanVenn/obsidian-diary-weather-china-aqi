@@ -1,0 +1,3 @@
+src/core/provenanceHash.ts:6: * Node 内置 `crypto`/`node:crypto`——插件运行在 Obsidian 的浏览器环境。
+src/core/provenanceHash.ts:106:function toHex(bytes: ArrayBuffer | Uint8Array): string {
+src/core/provenanceHash.ts:125:				utf8Bytes(text).buffer as ArrayBuffer,

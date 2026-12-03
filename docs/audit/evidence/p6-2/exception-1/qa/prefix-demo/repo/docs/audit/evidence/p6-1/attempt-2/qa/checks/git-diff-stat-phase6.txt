@@ -1,0 +1,8 @@
+ PRD.md                       | 122 +++++++++++++++++++++---------------
+ README.md                    | 144 ++++++++++++++++++++++++++-----------------
+ docs/attribution.md          |  48 +++++++++++++++
+ docs/maintainer-decisions.md |  44 +++++++++++++
+ docs/privacy.md              |  83 +++++++++++++++++++++++++
+ docs/python-maintenance.md   |  28 +++++++++
+ docs/release-checklist.md    |  68 ++++++++++++++++++++
+ 7 files changed, 432 insertions(+), 105 deletions(-)

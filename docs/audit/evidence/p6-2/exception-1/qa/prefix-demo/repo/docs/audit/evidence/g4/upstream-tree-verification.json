@@ -1,0 +1,8 @@
+{
+  "reviewed_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
+  "current_integration_sha": "91cd3111098be711244985d8fd1ff12c95b0e297",
+  "scope": "All product/source/test/build/docs except audit evidence",
+  "exit_code": 0,
+  "diff": "",
+  "regression_evidence": "G4 independent npmci/typecheck316test/default+LA/build and earlier P4.3integration fullchecks; unchangedproducttree, no repeatedbuild required"
+}

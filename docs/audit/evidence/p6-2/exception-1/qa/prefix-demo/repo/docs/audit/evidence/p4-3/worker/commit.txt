@@ -1,0 +1,9 @@
+[audit/p4-3 ef02bb4] feat(p4.3): add provenance adoption, rollback, removal and settings migration
+ 14 files changed, 4249 insertions(+), 203 deletions(-)
+ create mode 100644 docs/provenance.md
+ create mode 100644 src/core/provenanceActions.ts
+ create mode 100644 src/core/settingsMigration.ts
+ create mode 100644 src/ui/provenancePreviewModal.ts
+ create mode 100644 test/provenance-actions.test.ts
+ create mode 100644 test/provenance-migration.test.ts
+ create mode 100644 test/settings-migration.test.ts

@@ -1,0 +1,12 @@
+✔ ADV-R2-1: assessNoteAutoFillReadiness exhaustive missing vs unsafe-frontmatter, Proxy traps, and 2nd-read drift (6.250689ms)
+✔ ADV-R2-2: AutoFillReadinessCoordinator event/timer unsafe transitions, recovery, missing-vs-unsafe, zero network/write, and cancel/unload cleanup (18.055061ms)
+✔ ADV-R2-3: multirow batchPlanner + runner + revalidator fail closed on unsafe rows while committing valid rows (27.488978ms)
+✔ ADV-R2-4: boundedSnapshot new detached clone, topLevelCanonicals, readVerifiedFrontmatterField, budget/isolation/absent-vs-undefined semantics (1.437826ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.824423

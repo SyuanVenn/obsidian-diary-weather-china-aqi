@@ -1,0 +1,66 @@
+--- /tmp/diary-g5-qa/docs/audit/evidence/g4/prior-independent/p43-qa2-adversarial-caseb-explicit.test.ts	2026-12-03 01:18:02.043317584 +0800
++++ /tmp/diary-g5-evidence/prior-suites/p43-qa2-adversarial-caseb-explicit.test.ts	2026-12-03 01:23:01.119354210 +0800
+@@ -8,19 +8,19 @@
+ import { Modal, Notice } from "obsidian";
+ import type { TFile } from "obsidian";
+ 
+-import DiaryWeatherPlugin from "/tmp/diary-g4-qa/src/main";
+-import type { PluginSettings } from "/tmp/diary-g4-qa/src/settings";
++import DiaryWeatherPlugin from "/tmp/diary-g5-qa/src/main";
++import type { PluginSettings } from "/tmp/diary-g5-qa/src/settings";
+ import {
+ 	autoUpdateWeatherNote,
+ 	fillNote,
+-} from "/tmp/diary-g4-qa/src/core/noteProcessor";
+-import type { FillDeps } from "/tmp/diary-g4-qa/src/core/noteProcessor";
++} from "/tmp/diary-g5-qa/src/core/noteProcessor";
++import type { FillDeps } from "/tmp/diary-g5-qa/src/core/noteProcessor";
+ import {
+ 	isFieldProvenance,
+ 	ownershipOf,
+ 	provenanceOriginIsTrusted,
+ 	readProvenance,
+-} from "/tmp/diary-g4-qa/src/core/provenance";
++} from "/tmp/diary-g5-qa/src/core/provenance";
+ import {
+ 	adoptLegacyFields,
+ 	previewLegacyAdoption,
+@@ -28,19 +28,19 @@
+ 	previewProvenanceRollback,
+ 	removeProvenanceFields,
+ 	rollbackProvenanceFields,
+-} from "/tmp/diary-g4-qa/src/core/provenanceActions";
+-import type { ProvenanceActionDeps } from "/tmp/diary-g4-qa/src/core/provenanceActions";
+-import type { ProvenancePreviewOptions } from "/tmp/diary-g4-qa/src/ui/provenancePreviewModal";
++} from "/tmp/diary-g5-qa/src/core/provenanceActions";
++import type { ProvenanceActionDeps } from "/tmp/diary-g5-qa/src/core/provenanceActions";
++import type { ProvenancePreviewOptions } from "/tmp/diary-g5-qa/src/ui/provenancePreviewModal";
+ import type {
+ 	CityLocation,
+ 	CityRecord,
+ 	ProvenanceNamespace,
+-} from "/tmp/diary-g4-qa/src/types";
+-import { cityIdentityKey } from "/tmp/diary-g4-qa/src/core/cityCache";
++} from "/tmp/diary-g5-qa/src/types";
++import { cityIdentityKey } from "/tmp/diary-g5-qa/src/core/cityCache";
+ 
+-import { FakeClock, installWindow } from "/tmp/diary-g4-qa/test/harness/clock";
+-import { deferred } from "/tmp/diary-g4-qa/test/harness/deferred";
+-import type { Deferred } from "/tmp/diary-g4-qa/test/harness/deferred";
++import { FakeClock, installWindow } from "/tmp/diary-g5-qa/test/harness/clock";
++import { deferred } from "/tmp/diary-g5-qa/test/harness/deferred";
++import type { Deferred } from "/tmp/diary-g5-qa/test/harness/deferred";
+ import {
+ 	SHANGHAI,
+ 	TestRequests,
+@@ -48,8 +48,8 @@
+ 	startDateOf,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-g4-qa/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-g4-qa/test/harness/syntheticVault";
++} from "/tmp/diary-g5-qa/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-g5-qa/test/harness/syntheticVault";
+ 
+ const DAY_MS = 86_400_000;
+ const CLOCK = Date.UTC(2024, 0, 2, 4, 0, 0);

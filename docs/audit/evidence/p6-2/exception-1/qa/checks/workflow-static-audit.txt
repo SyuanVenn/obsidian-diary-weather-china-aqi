@@ -1,0 +1,51 @@
+== trigger/permission/security greps ==
+.github/workflows/ci.yml:4:  push:
+.github/workflows/ci.yml:7:  pull_request:
+.github/workflows/ci.yml:8:  workflow_dispatch:
+.github/workflows/ci.yml:10:permissions:
+.github/workflows/ci.yml:11:  contents: read
+.github/workflows/ci.yml:17:    permissions:
+.github/workflows/ci.yml:18:      contents: read
+.github/workflows/release-build.yml:4:  workflow_dispatch:
+.github/workflows/release-build.yml:12:permissions:
+.github/workflows/release-build.yml:13:  contents: read
+.github/workflows/release-build.yml:19:    permissions:
+.github/workflows/release-build.yml:20:      contents: read
+.github/workflows/release-build.yml:21:      id-token: write
+.github/workflows/release-build.yml:22:      attestations: write
+== uses pins ==
+.github/workflows/ci.yml:21:        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+.github/workflows/ci.yml:26:        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+.github/workflows/ci.yml:61:        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+.github/workflows/release-build.yml:25:        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+.github/workflows/release-build.yml:30:        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+.github/workflows/release-build.yml:50:        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+.github/workflows/release-build.yml:58:        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+== remote mutation search (should be empty) ==
+none
+== artifact allowlists ==
+.github/workflows/ci.yml:66:          path: |
+.github/workflows/ci.yml-67-            release/main.js
+.github/workflows/ci.yml-68-            release/manifest.json
+.github/workflows/ci.yml-69-            release/styles.css
+.github/workflows/ci.yml-70-            release/LICENSE
+.github/workflows/ci.yml-71-            release/provenance.json
+.github/workflows/ci.yml-72-            release/SHA256SUMS.txt
+--
+.github/workflows/release-build.yml:52:          subject-path: |
+.github/workflows/release-build.yml-53-            release/main.js
+.github/workflows/release-build.yml-54-            release/manifest.json
+.github/workflows/release-build.yml-55-            release/styles.css
+.github/workflows/release-build.yml-56-
+.github/workflows/release-build.yml-57-      - name: Upload prepared release artifacts
+.github/workflows/release-build.yml-58-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+.github/workflows/release-build.yml-59-        with:
+.github/workflows/release-build.yml-60-          name: obsidian-release-candidate-artifacts
+--
+.github/workflows/release-build.yml:63:          path: |
+.github/workflows/release-build.yml-64-            release/main.js
+.github/workflows/release-build.yml-65-            release/manifest.json
+.github/workflows/release-build.yml-66-            release/styles.css
+.github/workflows/release-build.yml-67-            release/LICENSE
+.github/workflows/release-build.yml-68-            release/provenance.json
+.github/workflows/release-build.yml-69-            release/SHA256SUMS.txt

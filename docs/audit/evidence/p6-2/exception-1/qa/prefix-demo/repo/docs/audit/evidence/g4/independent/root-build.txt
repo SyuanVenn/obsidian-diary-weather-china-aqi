@@ -1,0 +1,4 @@
+
+  ../diary-g4-evidence/independent/.build/g4-e2e.cjs  2.4mb ⚠️
+
+⚡ Done in 36ms

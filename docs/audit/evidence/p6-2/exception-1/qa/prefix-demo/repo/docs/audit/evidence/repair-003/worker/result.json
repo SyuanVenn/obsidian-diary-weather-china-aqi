@@ -1,0 +1,99 @@
+{
+  "task_id": "REPAIR-003",
+  "base_sha": "f0cda85869c6ca1e249f947b93a61122d3f4f6b0",
+  "candidate_sha": "b665a3044e9ee55bb210437599bda4581ada2afe",
+  "status": "CANDIDATE_READY",
+  "branch": "audit/repair-003",
+  "worktree": "/tmp/diary-repair003-worker",
+  "changed_files": [
+    "src/main.ts",
+    "test/city-cache.test.ts",
+    "test/main-settings.test.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "log": "/tmp/diary-repair003-evidence/npm-ci.txt",
+      "note": "19 packages; esbuild postinstall blocked by npm allowScripts, test/build unaffected"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "log": "/tmp/diary-repair003-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test (before fix)",
+      "exit_code": 1,
+      "log": "/tmp/diary-repair003-evidence/tests-before.txt",
+      "note": "164 tests, 158 pass, 6 fail: the six new NB-1/backup/conflict/failure/concurrency/unknown-key regressions"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "log": "/tmp/diary-repair003-evidence/tests.txt",
+      "note": "165 tests, 165 pass, 0 fail"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "log": "/tmp/diary-repair003-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "log": "/tmp/diary-repair003-evidence/main.js.sha256",
+      "artifact_sha256": "4a7c110bf42d9bf28468e537d2d4265a62b537eb92edb559662d5687250cd39d"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "log": "/tmp/diary-repair003-evidence/diff-check.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "NB-1",
+      "status": "FIXED_PENDING_QA",
+      "summary": "Deferred legacy savedLocations migration is now completed by the first same-session saveSettings or city selection after the blocking setting is fixed. The version-1 write carries cityCacheBackup containing the original legacy cache, keeps conflicts, is idempotent, and suppresses automatic re-migration after an explicit rollback."
+    },
+    {
+      "id": "OBS-1",
+      "status": "NON_BLOCKING",
+      "summary": "Failure paths publish nothing: in-memory settings stay unmigrated and data.json is untouched until a later successful save retries the deterministic migration."
+    },
+    {
+      "id": "OBS-2",
+      "status": "NON_BLOCKING",
+      "summary": "Unknown top-level settings keys are now preserved across load/save via safe defineProperty; Phase 4 schemaVersion work may formalize unknown-key policy."
+    },
+    {
+      "id": "OBS-3",
+      "status": "NON_BLOCKING",
+      "summary": "Rollback suppression is session-scoped; persisted rollback semantics (version 0 re-migrates on next load) are unchanged and left to Phase 4 if a durable marker is desired."
+    }
+  ],
+  "decisions_required": [
+    {
+      "id": "DEC-1",
+      "blocking": false,
+      "summary": "Independent QA must re-run the checks and verify the NB-1 sequence before any PASS verdict."
+    },
+    {
+      "id": "DEC-2",
+      "blocking": false,
+      "summary": "Whether to make rollback durable across reloads belongs to Phase 4 schemaVersion; current behavior intentionally preserves existing semantics."
+    },
+    {
+      "id": "DEC-3",
+      "blocking": false,
+      "summary": "Conflict/rollback settings-UI wiring (G3 NB-2) remains out of scope for this repair."
+    }
+  ],
+  "not_performed": [
+    "real Obsidian / real Vault",
+    "live Open-Meteo weather, archive, air-quality or geocoding API calls",
+    "mobile device testing",
+    "push, release, merge"
+  ]
+}

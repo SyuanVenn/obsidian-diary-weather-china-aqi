@@ -1,0 +1,16 @@
+ docs/task-lifecycle.md               |  42 ++
+ src/api/openMeteo.ts                 |  39 +-
+ src/api/requestQueue.ts              |  79 +++-
+ src/core/noteProcessor.ts            | 160 ++++++-
+ src/core/provenanceActions.ts        | 125 ++++-
+ src/core/taskLifecycle.ts            | 457 ++++++++++++++++++
+ src/main.ts                          | 888 +++++++++++++++++++++++++++--------
+ src/ui/provenancePreviewModal.ts     |  36 +-
+ test/harness/syntheticVault.ts       |  26 +-
+ test/main-lifecycle.test.ts          | 559 ++++++++++++++++++++++
+ test/note-cancellation.test.ts       | 406 ++++++++++++++++
+ test/provenance-cancellation.test.ts | 352 ++++++++++++++
+ test/request-queue.test.ts           |  75 +++
+ test/stubs/obsidian.ts               |  39 +-
+ test/task-lifecycle.test.ts          | 147 ++++++
+ 15 files changed, 3175 insertions(+), 255 deletions(-)

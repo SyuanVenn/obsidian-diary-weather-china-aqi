@@ -1,0 +1,15 @@
+A	docs/task-lifecycle.md
+M	src/api/openMeteo.ts
+M	src/api/requestQueue.ts
+M	src/core/noteProcessor.ts
+M	src/core/provenanceActions.ts
+A	src/core/taskLifecycle.ts
+M	src/main.ts
+M	src/ui/provenancePreviewModal.ts
+M	test/harness/syntheticVault.ts
+A	test/main-lifecycle.test.ts
+A	test/note-cancellation.test.ts
+A	test/provenance-cancellation.test.ts
+M	test/request-queue.test.ts
+M	test/stubs/obsidian.ts
+A	test/task-lifecycle.test.ts

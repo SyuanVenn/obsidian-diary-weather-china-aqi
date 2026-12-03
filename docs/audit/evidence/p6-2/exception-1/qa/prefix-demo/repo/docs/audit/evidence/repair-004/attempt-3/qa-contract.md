@@ -1,0 +1,5 @@
+# REPAIR-004 attempt3 最终独立复审
+独立Reviewer非实现者，候选85f7faf7cad1d0bc1d11f06a75ec6f42fc45c2ac，工作树/tmp/diary-repair004-qa3 detached，返工基线4025c84，原任务基线9260790。只读tracked，不提交/merge/push/release/真实Vault/实时API，Python仅uv。新反例和日志只在/tmp/diary-repair004-qa3-evidence/，npm依赖与ignored构建允许。
+读/tmp/diary-repair004-contract.md、两轮QA verdict（/tmp/diary-repair004-qa-evidence/verdict.json，/tmp/diary-repair004-qa2-evidence/verdict.json）、/tmp/diary-repair004-w3-evidence/result.json。验证原全部合同，重点QA2-R4-1：pending rollback慢disk时saveSettings与saveCityChoice调用立即失效旧fillNote，即使旧weather先返回也不写旧城市/天气；snapshot落盘仍等屏障。不因版本提前失效破坏之前已修的同轮save→rollback、reverse与failure/retry/自动缓存/unknown键/非缓存编辑保护。
+重新打包执行27-probe及probe2-template在本候选；inspect PROBE_RESULT，不把wrapper node exit0当所有断言通过。可加最小独立反例，但勿发散产品策略。对比原始/中间基线确认关键修复与无回退。主测试预期190项。
+全跑npm ci/typecheck/test/build，真实exitcode与main.js SHA256。输出/tmp/diary-repair004-qa3-evidence/{verdict.json,report.md,npm-ci.txt,typecheck.txt,tests.txt,build.txt,main.js.sha256}，verdict PASS|FAIL|BLOCKED/reviewed_sha/checks/acceptance/blocking_findings最小复现/scope/notes。可指出未集成或未来持久策略，但不能将未批准功能作为本修复失败条件。完成停止，不修复。

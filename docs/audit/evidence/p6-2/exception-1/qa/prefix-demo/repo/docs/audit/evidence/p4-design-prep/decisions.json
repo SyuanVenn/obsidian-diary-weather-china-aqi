@@ -1,0 +1,198 @@
+{
+  "task_id": "DESIGN-PREP-P4",
+  "base_sha": "f0cda85869c6ca1e249f947b93a61122d3f4f6b0",
+  "status": "DESIGN_READY",
+  "decision_state": "PENDING_MAINTAINER_APPROVAL",
+  "note": "以下为设计推荐，不是已批准决定。未获批准前，P4.2 不得把相应持久化、自动更新或迁移语义视为已授权。",
+  "decisions": [
+    {
+      "id": "D1",
+      "title": "新填充笔记默认是否写入 provenance 属性",
+      "question": "用户升级到 Phase 4 后，对空白天气/AQI 字段执行常规填充时，默认是否在笔记中新增 provenance 命名空间属性？",
+      "recommended": "默认不写入。新增 provenanceEnabled，默认 false；只有用户显式开启后才写入。关闭时行为与当前版本完全一致，不新增属性、不改变同步体积、不启用自动更新。",
+      "options": [
+        {
+          "label": "默认关闭（推荐）",
+          "description": "升级后无任何笔记内容变化；provenance 与自动更新均为 opt-in。"
+        },
+        {
+          "label": "默认开启",
+          "description": "所有新填充笔记都新增命名空间属性；需明确接受持久化、同步体积、位置标识与隐私语义变化。"
+        }
+      ],
+      "impact": "影响所有用户笔记内容、Obsidian Sync 数据量、隐私与向后兼容；不得因任务自动执行而推定批准。",
+      "blocking": true
+    },
+    {
+      "id": "D2",
+      "title": "命名空间属性名与布局",
+      "question": "provenance 使用单一命名空间属性还是多个扁平属性？默认属性名是什么？",
+      "recommended": "单一可配置属性，默认名 diary_weather_meta；值为对象，内部固定键为 schemaVersion、writer、writerVersion、weather、aqi。属性名允许用户修改。",
+      "options": [
+        {
+          "label": "diary_weather_meta（推荐）",
+          "description": "ASCII、命名空间感强、与中文用户属性碰撞概率低；一个属性容纳两个字段记录。"
+        },
+        {
+          "label": "天气数据来源（中文默认）",
+          "description": "对中文用户更直观，但与用户属性碰撞概率更高，且需要确认属性名编码/输入体验。"
+        },
+        {
+          "label": "每字段多个扁平顶层属性",
+          "description": "如 天气来源、天气状态、AQI来源等；可读但属性面板噪音大、碰撞面大、合并复杂。"
+        }
+      ],
+      "impact": "决定 Frontmatter 的可见结构、碰撞面与未来扩展方式。",
+      "blocking": true
+    },
+    {
+      "id": "D3",
+      "title": "已有同名字段/属性的处理",
+      "question": "当命名空间属性已存在用户数据，或天气/AQI 字段已有无 provenance 的非空值时，插件应如何处理？",
+      "recommended": "命名空间已有用户数据、外来 writer、无效结构或更高 schemaVersion 时，不覆盖；provenance 开启时阻断该笔记的天气/AQI 写入并返回冲突，要求用户改属性名或清理。已有非空天气/AQI 无 provenance 时归用户：默认填充保留、不补 provenance、自动更新不触碰；显式 force 可按现有规则覆盖并写新 provenance。",
+      "options": [
+        {
+          "label": "阻断并报告（推荐）",
+          "description": "碰撞时不写字段也不写来源，避免产生无来源字段；用户需先解决碰撞。"
+        },
+        {
+          "label": "只跳过 provenance，仍写天气/AQI",
+          "description": "用户仍能拿到数据，但这些字段成为 legacy-unknown，无法自动更新，且与“启用 provenance”的预期不一致。"
+        },
+        {
+          "label": "静默覆盖用户属性",
+          "description": "不推荐；可能造成用户数据丢失。"
+        }
+      ],
+      "impact": "决定碰撞时的可用性与数据安全取舍；也决定已有非空字段是否会被补写来源。",
+      "blocking": true
+    },
+    {
+      "id": "D4",
+      "title": "自动更新默认值与天气/AQI 生命周期",
+      "question": "自动归档更新默认是否开启？天气与 AQI 是否使用独立开关和独立归档资格？AQI 的归档延迟如何处理？",
+      "recommended": "autoUpdateWeatherArchive=false、autoUpdateAqiArchive=false，分开控制。天气沿用现有路由：目标日期 <= 当地今天减 6 天时才算归档资格；今天减 5 天仍为临时值。AQI 的归档延迟/数据集切换在 API 响应中不可见，P4.2 暂不启用 AQI 自动更新；除非另行授权真实 API 验证并批准明确规则。",
+      "options": [
+        {
+          "label": "分开开关，均默认关闭；AQI 暂不自动更新（推荐）",
+          "description": "天气可先落地；AQI 等验证后再启用，避免把天气的 5 天延迟错误类推到 CAMS。"
+        },
+        {
+          "label": "单一总开关，均默认关闭",
+          "description": "UI 更简单，但无法分别控制天气与 AQI 的不同可用性。"
+        },
+        {
+          "label": "默认开启自动更新",
+          "description": "不推荐；会改变笔记内容且可能覆盖用户预期的临时值。"
+        }
+      ],
+      "impact": "决定后台写入行为、用户可见值变化频率与失效风险；AQI 规则无证据时不得编造。",
+      "blocking": true
+    },
+    {
+      "id": "D5",
+      "title": "地点身份持久化与隐私",
+      "question": "provenance 的地点身份应保存到什么粒度？是否把原始经纬度写入笔记？",
+      "recommended": "保存 name、provider、providerId、admin1、country、timezone、alias、resolvedFrom，以及由 provider+providerId+地区/国家+坐标+时区派生的 identity 哈希；默认不保存原始经纬度。",
+      "options": [
+        {
+          "label": "哈希身份、无明文坐标（推荐）",
+          "description": "可比较是否同一地点，减少笔记中明文位置数据；调试时不如原始坐标直观。"
+        },
+        {
+          "label": "保存原始经纬度",
+          "description": "便于审计/复现，但把位置明文写入并同步，隐私面更大。"
+        },
+        {
+          "label": "只保存城市名",
+          "description": "最小化数据，但无法可靠区分同名城市，自动更新可能误判。"
+        }
+      ],
+      "impact": "影响笔记隐私、同步数据与自动更新的地点匹配可靠性。",
+      "blocking": true
+    },
+    {
+      "id": "D6",
+      "title": "值快照/哈希与回滚备份",
+      "question": "provenance 是否保存完整渲染值？是否保存哈希？是否为自动归档更新保存旧值？",
+      "recommended": "保存精确 value 快照；crypto.subtle 可用时写 valueSha256，否则省略并以精确字符串比较；自动归档更新保存一层 previous；普通填充不保存历史值。",
+      "options": [
+        {
+          "label": "value + 可选 hash + 一层 previous（推荐）",
+          "description": "所有权判断可靠、可回滚一步；属性体积可控。"
+        },
+        {
+          "label": "只存哈希",
+          "description": "体积更小，但不能直接审计/展示旧值，且哈希不可用时退化困难。"
+        },
+        {
+          "label": "保存多级历史",
+          "description": "回滚能力更强，但属性明显变大，同步/隐私成本更高。"
+        }
+      ],
+      "impact": "影响笔记体积、回滚能力与所有权判断的可靠性。",
+      "blocking": true
+    },
+    {
+      "id": "D7",
+      "title": "外来/损坏/更高 schemaVersion 的处理",
+      "question": "命名空间被其他写入者使用、结构损坏，或 schemaVersion 高于当前插件支持版本时，应如何处理？",
+      "recommended": "不覆盖、不降级；provenance 开启时阻断该笔记的天气/AQI 写入并报告冲突；后续提供显式修复命令，不自动修复或覆盖。",
+      "options": [
+        {
+          "label": "阻断并报告（推荐）",
+          "description": "保护未知/更新数据；用户需升级插件或显式修复。"
+        },
+        {
+          "label": "只跳过 provenance，仍写字段",
+          "description": "可用性更高，但会产生无来源字段，且可能掩盖数据版本问题。"
+        },
+        {
+          "label": "尝试降级覆盖",
+          "description": "不推荐；可能破坏更高版本写入的数据。"
+        }
+      ],
+      "impact": "决定降级/多插件共存时的数据安全策略。",
+      "blocking": true
+    },
+    {
+      "id": "D8",
+      "title": "旧笔记迁移/采用 provenance 的范围",
+      "question": "已有旧天气/AQI 字段但没有 provenance 的笔记，应如何获得来源信息？",
+      "recommended": "不批量、不推测；仅显式选择目标文件、预览、确认后处理；只有新抓取值与当前字段完全一致时才写 provenance，否则跳过并说明无法确认旧值来源。",
+      "options": [
+        {
+          "label": "显式、逐文件、值必须匹配（推荐）",
+          "description": "不伪造来源；用户可控；不会批量改写旧笔记。"
+        },
+        {
+          "label": "批量预览后批量采用",
+          "description": "效率更高，但需要额外授权、dry run、逐文件冲突处理与回滚。"
+        },
+        {
+          "label": "按模板格式自动推断来源",
+          "description": "不推荐；字符串格式不能证明来源，会制造虚假 provenance。"
+        }
+      ],
+      "impact": "决定旧笔记的迁移范围、用户体验与来源可信度。",
+      "blocking": true
+    }
+  ],
+  "non_product_requirements": [
+    {
+      "id": "R1",
+      "title": "配置迁移必须保留未知键",
+      "detail": "当前 mergeSettingsData/copySettings 会丢弃 data.json 的未知顶层键。P4.3 必须先修复，并新增 settingsSchemaVersion 的幂等迁移；迁移失败保留原 data.json。"
+    },
+    {
+      "id": "R2",
+      "title": "不得依赖 REPAIR-003 未完成实现",
+      "detail": "REPAIR-003 正在另一工作树修复城市缓存迁移不变量；P4.2/P4.3 必须基于其集成后的 SHA 重新核对 cityCacheVersion/cityCacheBackup 不变量。"
+    },
+    {
+      "id": "R3",
+      "title": "来源声明必须诚实",
+      "detail": "天气/AQI 响应不返回具体模型/数据集/归档延迟。provenance 的 model 保持 null；AQI 标注 CAMS 模型估算，非监测站官方 AQI；不得写入 ERA5、CAMS Europe 等未确认名称。"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+--- /tmp/diary-p53-qa2-evidence/prior-suites/p52-edge-probes-p53-adapted.test.ts
++++ /tmp/diary-p53-qa3-evidence/prior-suites/p52-edge-probes-p53-adapted.test.ts
+@@ -3,20 +3,20 @@
+ import { Notice, TFile } from "obsidian";
+ import type { CachedMetadata } from "obsidian";
+ 
+-import DiaryWeatherPlugin from "/tmp/diary-p53-qa2/src/main";
+-import { CURRENT_SETTINGS_SCHEMA } from "/tmp/diary-p53-qa2/src/settings";
+-import type { PluginSettings } from "/tmp/diary-p53-qa2/src/settings";
+-import { canonicalFrontmatterSnapshot } from "/tmp/diary-p53-qa2/src/core/autoFillReadiness";
+-import { FakeClock, installWindow } from "/tmp/diary-p53-qa2/test/harness/clock";
+-import { deferred } from "/tmp/diary-p53-qa2/test/harness/deferred";
++import DiaryWeatherPlugin from "/tmp/diary-p53-qa3/src/main";
++import { CURRENT_SETTINGS_SCHEMA } from "/tmp/diary-p53-qa3/src/settings";
++import type { PluginSettings } from "/tmp/diary-p53-qa3/src/settings";
++import { canonicalFrontmatterSnapshot } from "/tmp/diary-p53-qa3/src/core/autoFillReadiness";
++import { FakeClock, installWindow } from "/tmp/diary-p53-qa3/test/harness/clock";
++import { deferred } from "/tmp/diary-p53-qa3/test/harness/deferred";
+ import {
+ 	SHANGHAI,
+ 	TestRequests,
+ 	airQualityResponse,
+ 	startDateOf,
+ 	weatherResponse,
+-} from "/tmp/diary-p53-qa2/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p53-qa2/test/harness/syntheticVault";
++} from "/tmp/diary-p53-qa3/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-p53-qa3/test/harness/syntheticVault";
+ 
+ interface PluginInternals {
+ 	loadData: () => Promise<unknown>;

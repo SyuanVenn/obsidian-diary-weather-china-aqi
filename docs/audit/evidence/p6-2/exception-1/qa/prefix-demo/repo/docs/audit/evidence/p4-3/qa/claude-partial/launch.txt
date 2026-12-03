@@ -1,0 +1,5 @@
+backgrounded · 007da02a
+  claude agents             list sessions
+  claude attach 007da02a    open in this terminal
+  claude logs 007da02a      show recent output
+  claude stop 007da02a      stop this session

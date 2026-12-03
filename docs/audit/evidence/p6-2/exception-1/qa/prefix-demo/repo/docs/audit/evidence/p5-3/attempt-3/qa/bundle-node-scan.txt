@@ -1,0 +1,1 @@
+src/core/provenanceHash.ts:6: * Node 内置 `crypto`/`node:crypto`——插件运行在 Obsidian 的浏览器环境。

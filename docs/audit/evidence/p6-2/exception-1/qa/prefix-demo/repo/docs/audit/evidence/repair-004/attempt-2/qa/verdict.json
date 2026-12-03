@@ -1,0 +1,222 @@
+{
+  "task_id": "REPAIR-004",
+  "attempt": 2,
+  "role": "independent_qa_reviewer",
+  "verdict": "FAIL",
+  "reviewed_sha": "4025c842ad736e3014aeb3598cea9c2e0debe75c",
+  "base_sha": "0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4",
+  "original_base_sha": "9260790444ae243c19a6e48871ddee22cfcc083d",
+  "reviewed_branch": "audit/repair-004-attempt-2",
+  "reviewed_worktree": "/tmp/diary-repair004-qa2",
+  "review_scope": {
+    "read_only": true,
+    "tracked_files_modified": false,
+    "commits_made": false,
+    "merge_or_push_performed": false,
+    "real_vault_or_live_api_used": false,
+    "python_used": false,
+    "independent_evidence_dir": "/tmp/diary-repair004-qa2-evidence"
+  },
+  "changed_files_under_review": [
+    "src/main.ts",
+    "test/settings-rollback-race.test.ts"
+  ],
+  "hashes": {
+    "diff_0deeb2b_to_candidate_sha256": "26bdd11c6361f3e9451c03276ad5a5519379fd4527d23ca01853d1a7828249e2",
+    "src_main_ts_sha256": "068fb8f1767da823d04c7f851bbafb26cd7923ae0a72eb32a640b06652213ac3",
+    "test_settings_rollback_race_ts_sha256": "4c4162005c1ed022d4c225b6c272eb1c887e2cbf41edfbae483fe3f8c144358b",
+    "main_js_sha256": "e219c19935efa9fbdc13aeb9fb0f06c06df90ed338412444814f732d5d8e08ac"
+  },
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "19 packages installed; esbuild postinstall blocked by npm allowScripts; tests and build still work",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "184 tests / 184 pass / 0 fail / 0 skipped / 0 todo; original 176 tests retained",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js (production build, repeated)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "e219c19935efa9fbdc13aeb9fb0f06c06df90ed338412444814f732d5d8e08ac; repeated build reproduced the same hash and the worker's hash",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/main.js.sha256"
+    },
+    {
+      "command": "git diff --check 0deeb2b..4025c84",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "node --test (upstream probe-template suite, candidate 4025c84 source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "27 PROBE_RESULT lines, 0 FAIL; node exit 0 is not used as acceptance, PROBE_RESULT lines were parsed",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/probes-candidate4025c84.txt"
+    },
+    {
+      "command": "node --test (upstream probe-template suite, rework baseline 0deeb2b source)",
+      "exit_code": 0,
+      "result": "EXPECTED_FAILURES_RECORDED",
+      "detail": "27 PROBE_RESULT lines, 2 FAIL: P1a-save-then-rollback-same-turn and P2a-select-then-rollback-same-turn (previous QA-R4-1)",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/probes-baseline0deeb2b.txt"
+    },
+    {
+      "command": "node --test (upstream probe-template suite, original 9260790 source)",
+      "exit_code": 1,
+      "result": "FAILURES_RECORDED",
+      "detail": "26 PROBE_RESULT lines (P4e threw before recording), 13 FAIL; separates the pre-existing defect from the repair",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/probes-orig9260790.txt"
+    },
+    {
+      "command": "node --test (candidate regression suite test/settings-rollback-race.test.ts, original 9260790 source)",
+      "exit_code": 1,
+      "result": "EXPECTED_FAIL",
+      "detail": "19 tests / 7 pass / 12 fail; the new tests detect the original defect",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/race2-orig9260790.txt"
+    },
+    {
+      "command": "node --test (candidate regression suite, rework baseline 0deeb2b source)",
+      "exit_code": 1,
+      "result": "EXPECTED_FAIL",
+      "detail": "19 tests / 13 pass / 6 fail; matches the worker's 6 expected failures",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/race2-baseline0deeb2b.txt"
+    },
+    {
+      "command": "node --test (candidate regression suite, candidate 4025c84 source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "19 tests / 19 pass / 0 fail",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/race2-candidate4025c84.txt"
+    },
+    {
+      "command": "node --test (independent counterexample suite probe2, candidate 4025c84 source)",
+      "exit_code": 0,
+      "result": "COUNTEREXAMPLE_FOUND",
+      "detail": "Q1 and Q1b FAIL: pending rollback barrier delays settingsVersion, stale fill writes 地点=上海 and weather to the note; Q0/Q2/Q3 PASS. Node exit 0 is not acceptance; PROBE_RESULT FAIL governs.",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/probe2-candidate4025c84.txt"
+    },
+    {
+      "command": "node --test (independent counterexample suite probe2, rework baseline 0deeb2b source)",
+      "exit_code": 0,
+      "result": "COUNTEREXAMPLE_FOUND",
+      "detail": "Q1/Q1b stale note write and Q0 no-barrier deferral FAIL; Q2/Q3 PASS",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/probe2-baseline0deeb2b.txt"
+    },
+    {
+      "command": "node --test (independent counterexample suite probe2, original 9260790 source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "Q1/Q1b/Q0/Q2/Q3 all PASS; the original saveSettings increments settingsVersion synchronously and the stale fill aborts",
+      "evidence": "/tmp/diary-repair004-qa2-evidence/probe2-orig9260790.txt"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "R1",
+      "requirement": "所有相关配置持久化串行，回滚与在途/排队快照有确定先后",
+      "status": "PASS",
+      "evidence": "Upstream probes P1a-P1e, P2a-P2d, P3a-P3d all PASS on the candidate; candidate regression suite 19/19. P1a write sequence v1 -> rollback v0 with the rollback last."
+    },
+    {
+      "id": "R2",
+      "requirement": "旧快照不能在成功回滚后恢复旧 v1 状态",
+      "status": "PASS",
+      "evidence": "P1a/P2a now PASS; on 0deeb2b the identical probes failed with the rollback restored as last write."
+    },
+    {
+      "id": "R3",
+      "requirement": "回滚后新发起的合法设置编辑/城市选择按现有语义保存；不静默丢失非缓存设置编辑",
+      "status": "PASS",
+      "evidence": "P1d/P2c/P5a/P5b/P4f PASS; in the Q1 counterexample the edited defaultCity=北京 is persisted by the later save (last settings write), so no user edit is lost. The stale note write is a separate defect (R8)."
+    },
+    {
+      "id": "R4",
+      "requirement": "回滚 saveData 失败恢复一致状态、无未捕获挂起 Promise",
+      "status": "PASS",
+      "evidence": "P4a/P4b/P4e/P4f/P7 PASS; failure restores city view, backup retained, retry works, barrier cleared, no unhandledRejection."
+    },
+    {
+      "id": "R5",
+      "requirement": "显式回滚仅仍有快照才有效",
+      "status": "PASS",
+      "evidence": "P4c consecutive rollback (second false, no write) and P4d concurrent rollback (exactly one true) PASS."
+    },
+    {
+      "id": "R6",
+      "requirement": "保持 REPAIR-003 同会话抑制迁移与现有重载行为，不引入未批准持久策略",
+      "status": "PASS",
+      "evidence": "P5c PASS. Diff touches only src/main.ts and the new test file; no settings format, provenance, reload, or persisted rollback flag changes. src/core/cityCache.ts unchanged."
+    },
+    {
+      "id": "R7",
+      "requirement": "不削弱原测试断言",
+      "status": "PASS",
+      "evidence": "Only src/main.ts and a new test file are changed; no existing test modified; 184/184 and the original 176 tests retained."
+    },
+    {
+      "id": "R8",
+      "requirement": "新增 await 不得延迟过期任务对版本失效的感知（迟到地理编码/设置编辑同一事件）",
+      "status": "FAIL",
+      "evidence": "No-barrier case fixed (Q0 immediateAfterCall=2). With a pending rollback barrier, saveSettings/saveCityChoice still wait before settingsVersion++ (src/main.ts:664-667, 684-687); while the rollback saveData is blocked, an already-running cached-city fill passes every version check and writes 地点=上海 plus weather to the note (Q1/Q1b). Original 9260790 bumps synchronously and the fill aborts; 0deeb2b and this candidate both fail."
+    }
+  ],
+  "blocking_findings": [
+    {
+      "id": "QA2-R4-1",
+      "severity": "major",
+      "category": "data-consistency / version-invalidation timing",
+      "summary": "A pending rollback barrier defers the settingsVersion increment of saveSettings/saveCityChoice until the rollback disk write completes. During that window an in-flight fillNote whose city was resolved from cache (so it never enters the settings write queue) passes all getSettingsVersion() guards and writes stale pre-edit content (old default city and weather) into the note, silently and with status=success. The fix for QA-R4-1 removed the no-barrier microtask deferral but left this barrier path.",
+      "impact": "User notes can be written with content derived from settings the user has already changed and saved. No conflict notice is shown. This violates R8 (no new await may delay invalidation of stale tasks) and is the same failure class the version guard exists to prevent. Settings memory/disk stay consistent; the note content is the divergent artifact.",
+      "mechanism": "src/main.ts:664-667 and 684-687 await pendingSettingsRollback before settingsVersion++. The rollback only increments the version at src/main.ts:598 after its saveData succeeds, so the version is unchanged for the whole rollback disk write. src/core/noteProcessor.ts checks only getSettingsVersion() (lines 232, 246, 371, 393); a cached-city fill does not call cacheLocation and therefore is not serialized behind the rollback.",
+      "independent_repro": [
+        "cd /tmp/diary-repair004-qa2-evidence && node --test probe-dist/probe2-candidate4025c84.cjs  (also probe2-orig9260790.cjs and probe2-baseline0deeb2b.cjs)",
+        "Q1 DETAIL (candidate): versionBeforeSave=1 versionAfterSaveCall=1 rolled=true saved=true status=success locationDuringGate=\"上海\" weatherDuringGate=\"晴（1~10℃）\" lastWriteDefaultCity=\"北京\"",
+        "Q1 DETAIL (original 9260790): versionBeforeSave=1 versionAfterSaveCall=2 rolled=true saved=true status=conflict locationDuringGate=undefined weatherDuringGate=undefined",
+        "Q1b uses saveCityChoice instead of saveSettings and fails the same way on candidate and 0deeb2b, passes on 9260790.",
+        "Q0 (no barrier) passes on the candidate (immediateAfterCall=2), so the no-barrier half of R8 is fixed."
+      ],
+      "minimal_deferred_case": "Setup: legacy {defaultCity:'上海', savedLocations:{上海}} loads and migrates to v1; start runFill on a note with no 地点 field and defer the weather response. 1) const gate = disk.blockCall(2); const rolling = plugin.rollbackCityCacheMigration(); await gate.started.promise; 2) plugin.settings.defaultCity = '北京'; 3) const saving = plugin.saveSettings(); assert getSettingsVersion() === before + 1 (candidate/0deeb2b: unchanged); 4) weather.resolve(weatherResponse('2024-01-01')); await setImmediate twice; note frontmatter now has 地点='上海' and 天气 set, fill status='success' (9260790: no write, status='conflict'); 5) gate.release.resolve(); await Promise.all([rolling, saving]). Full source: probe-src/probe2-template.ts.",
+      "baseline_comparison": "Original 9260790: saveSettings increments settingsVersion synchronously (Q1 1->2), the fill aborts (status=conflict), no note write; Q1b likewise PASS. Rework baseline 0deeb2b: version stays 1 during the barrier, the fill writes the old default city and weather, status=success; Q1b likewise FAIL. Candidate 4025c84: identical to 0deeb2b for the barrier path; it only fixes the no-barrier path (Q0) and the same-turn save/rollback ordering (P1a/P2a). Therefore the defect was introduced by the 0deeb2b barrier and is not eliminated by this candidate.",
+      "boundary": "Reproducible only while the rollback saveData is slow enough to cover the fill's remaining async work (network response + processFrontMatter). With a one-tick release (Q2) all three versions abort the fill. Geocoding/cache writes are protected by the settings queue (Q3 PASS on all versions). Since no in-repo production code calls rollbackCityCacheMigration yet, the current UI does not trigger it; the Phase 4 controller will.",
+      "evidence": [
+        "/tmp/diary-repair004-qa2-evidence/probe2-candidate4025c84.txt",
+        "/tmp/diary-repair004-qa2-evidence/probe2-baseline0deeb2b.txt",
+        "/tmp/diary-repair004-qa2-evidence/probe2-orig9260790.txt",
+        "/tmp/diary-repair004-qa2-evidence/probe-src/probe2-template.ts",
+        "/tmp/diary-repair004-qa2-evidence/report.md"
+      ],
+      "possible_fix_direction": "Bump settingsVersion synchronously at save call time (invalidating in-flight fills immediately) while still creating/enqueueing the snapshot only after the rollback barrier; or otherwise make the barrier wait not mask the version change. Not applied by this reviewer."
+    }
+  ],
+  "non_blocking_findings": [],
+  "scope_violations": [],
+  "notes": [
+    "Candidate SHA verified as 4025c842ad736e3014aeb3598cea9c2e0debe75c against rework baseline 0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4 and original baseline 9260790444ae243c19a6e48871ddee22cfcc083d.",
+    "Working tree clean after review; only ignored artifacts (main.js, .test-dist, node_modules) were produced. All counterexamples, bundles and logs live in /tmp/diary-repair004-qa2-evidence/.",
+    "Worker evidence was independently re-run: npm ci/typecheck/test/build exit 0; 184/184 tests; main.js SHA256 reproduced and stable across two builds; the candidate regression suite fails 6/19 on 0deeb2b and 12/19 on 9260790, passes 19/19 on the candidate.",
+    "The upstream 27-probe suite passes 27/27 on the candidate, including P1a, P2a, P0, P0b, P3b, P4b, P4f (previously the blocking and noted findings). QA-R4-1's persistence ordering fix is verified; only the barrier version-timing path remains.",
+    "On 9260790 the upstream suite records 26 PROBE_RESULT lines because P4e throws before its record() call; this does not affect the comparison.",
+    "No byte-level YAML round-trip requirement was imposed; existing YAML tests pass unchanged.",
+    "Reviewer did not fix, commit, merge, push, or release anything."
+  ]
+}

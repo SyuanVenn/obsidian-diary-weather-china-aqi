@@ -1,0 +1,22 @@
+✔ independent SHA-256 vectors match node:crypto and fallback is equivalent (12.130814ms)
+✔ enabled fill writes exact values, actual route source and no coordinate plaintext (21.919916ms)
+✔ actual weather route and state follow the location-local T-5/T-6 boundary (4.88565ms)
+✔ AQI standard boundaries and states come from the actual computed result (8.951212ms)
+✔ legacy and user-edited weather are never auto-claimed (3.82432ms)
+✔ archive success writes one-layer previous, clears pending, and is not repeated (4.629539ms)
+✔ namespace collision and damaged plain-object records block before any request (1.070497ms)
+✔ unknown namespace/record keys and dangerous keys survive without prototype pollution (6.480981ms)
+✔ in-place nested namespace mutation during the hash window is a conflict (1.947942ms)
+✔ settings version change during the fill hash window writes nothing (1.50929ms)
+✔ auto-update snapshots cache identity before the first hash; a same-name cache change is a conflict (2.504185ms)
+✔ archive failure writes only sanitized pending and reports metadata-only truthfully (3.159683ms)
+✔ AQI auto-update remains inert even when its switch is on (2.942567ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.016812
+acceptance exit=0

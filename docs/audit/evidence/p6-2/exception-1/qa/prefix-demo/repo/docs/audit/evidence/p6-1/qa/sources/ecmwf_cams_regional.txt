@@ -1,0 +1,1148 @@
+CAMS Regional: European air quality analysis and forecast data documentation - Copernicus Knowledge Base - ECMWF Confluence Wiki
+Log in
+Linked Applications
+Loading…
+Spaces
+Hit enter to search
+Help
+Online Help
+Keyboard Shortcuts
+Feed Builder
+What’s new
+About Confluence
+Log in
+Copernicus Knowledge Base
+Edit space details
+Space shortcuts
+ERA5: data documentation
+Software upgrade for geographical area extraction from data on regular lat-lon grids
+Service status
+ECMWF Training resources
+Page tree
+Browse pages
+Configure
+Space tools
+Pages
+…
+CAMS and C3S Knowledge Base (CKB)
+CAMS Knowledge Base (CKB)
+ADS dataset documentation
+European data
+Jira links
+A
+t
+tachments (121)
+Page History
+Page Information
+Resolved comments
+View in Hierarchy
+View Source
+Export to PDF
+Export to Word
+Hide Inline Comments
+Explore Built-in Scripts
+CAMS Regional: European air quality analysis and forecast data documentation
+Created by
+Michela Giusti
+, last updated on
+Nov 24, 2026
+16 minute read
+Last modified on Nov 24, 2026 16:44
+Table of Contents
+Introduction
+The
+regional air quality
+production of the Copernicus Atmosphere Monitoring Service (CAMS) is based on an ensemble of
+11 state-of-the-art numerical air quality models
+developed in Europe: CHIMERE from INERIS (France), DEHM from AARHUS UNIVERSITY (Denmark), EMEP from MET Norway (Norway), EURAD-IM from
+JÜLICH IEK
+(Germany), GEM-AQ from IEP-NRI (Poland), LOTOS-EUROS from KNMI and TNO (Netherlands), MATCH from SMHI (Sweden),
+MINNI from ENEA (Italy)
+, MOCAGE from METEO-FRANCE (France),
+MONARCH from BSC (Spain) and
+SILAM from FMI (Finland)
+.
+The regional air quality models provide
+4-day
+, daily
+forecasts
+of the main atmospheric
+pollutants
+concentrations, in the lowest
+layers
+of the atmosphere for the European domain (
+east boundary=25.00° W, west=45.00° E, south=30.00° N, north=72.00°
+). Their
+horizontal resolution
+is 0.1° (approximately 10 km), allowing background air pollution levels and medium-range atmospheric composition to be monitored and forecasted. Note that, to get insight into your local area, please liaise with your national or local air quality agency.
+Alongside forecasts, the models perform daily
+analyses
+of pollutants near the surface by
+assimilating
+, i.e. merging, 1-day-old observations with the models. For this purpose, each model relies on its own data assimilation system.
+Surface observations
+are split into two sets: one used in the data assimilation process and the other for statistical evaluations of forecasts and analyses
+. They are collected on a daily basis from the European Environment Agency (EEA), and more precisely from its
+up-to-date (UTD)
+service for air quality measurements over Europe.
+The forecasts and analyses from all partner models are combined in calculating the
+median
+value of the individual outputs, which currently gives the best estimate from the ensemble. In that case the median value is designated as the
+ENSEMBLE
+output.
+Beside this near-real-time production, validated and interim reanalyses of previous years are produced with the same ensemble of different models.
+Reanalyses products provide a revised version of the analyses
+using more observations, a reanalysis weather modeling and
+much better quality control (hence the term re-analyses).
+Please note that access to the numerical data produced by the production chains of the individual models and the
+ENSEMBLE
+output is subject to your prior acceptance of the Licence agreement and registration (read more
+here
+for licence and
+here
+for registration).
+Air quality models and data assimilation system
+11 Air quality models
+Table 1: Air quality models and Factsheets
+Model
+Institution
+Factsheets
+CHIMERE
+INERIS (France)
+CHIMERE Factsheet.pdf
+DEHM
+AARHUS UNIVERSITY (Denmark)
+DEHM Factsheet.pdf
+EMEP
+MET Norway (Norway)
+EMEP Factsheet.pdf
+EURAD-IM
+Jülich IEK
+(Germany)
+EURAD-IM Factsheet.pdf
+GEM-AQ
+IEP-NRI (Poland)
+GEM-AQ Factsheet.pdf
+LOTOS-EUROS
+KNMI and TNO (the Netherlands)
+LOTOS-EUROS Factsheet.pdf
+MATCH
+SMHI (Sweden)
+MATCH Factsheet.pdf
+MINNI
+ENEA (Italy)
+MINNI Factsheet.pdf
+MOCAGE
+METEO-FRANCE (France)
+MOCAGE Factsheet.pdf
+MONARCH
+BSC (Spain)
+MONARCH Fact sheet.pdf
+SILAM
+FMI (Finland)
+SILAM Fact sheet.pdf
+Upgrades of the CAMS European air quality forecasting system
+Upgrade
+Date
+Development items
+U0
+February 2019
+Integration of hourly GFAS emissions
+U1.1
+June 2019
+Anthropogenic CAMS-REG-AP_v2.2.1 (2015) emissions
+New domain extended 2deg North
+Addition of parameter: dust in PM
+10
+fraction
+Addition of parameter: secondary inorganic aerosols, in PM
+2.5
+fraction
+C-IFS and IFS moving to 137 vertical levels
+U1.2
+October 2019
+Addition of two new state-of-the-art numerical air quality models to form a
+9-member ENSEMBLE
+:
+DEHM from AU (Denmark)
+GEMAQ from IEP-NRI (Poland)
+U2
+February 2020
+Anthropogenic CAMS-REG-AP_v3.1 (2016) emissions
+Addition of parameter: primary non-reactive aerosol tracers of wildfires, in PM
+10
+fraction
+Addition of parameter: elemental carbon from residential wood burning, in PM
+2.5
+fraction
+Standardisation of GFAS forcings
+U3
+February 2020
+Anthropogenic CAMS_REG_AG_v4.2 (2017) emissions
+Addition of parameter: alder pollen
+Increase of number of observation stations
+U4
+June 2020
+Addition of parameter: mugwort pollen
+Implementation of CAMS-REG-AP_v4.2_REF2.1 emissions
+Withdrawal of parameters: elemental carbon from fossil fuel (EC_ff) and elemental carbon from residential wood burning (EC_wb) in PM
+2.5
+fraction
+Addition of parameter: total elemental carbon from all activity sectors (EC_tot) in the PM
+2.5
+fraction
+Addition of parameter: elemental carbon from residential emissions (EC_res) in the PM
+2.5
+fraction
+U5
+March 2022
+Implementation of new emissions CAMS-REG-v5.1 REF2 v2.0.1 for the year 2018
+Addition of two vertical output levels: 100m and 750m
+U6
+June 2022
+Addition of two new state-of-the-art numerical air quality models to form an 11
+-member ENSEMBLE
+:
+MONARCH from BSC (Spain)
+MINNI from ENEA (Italy)
+U7
+November 2022
+Addition of formaldehyde (HCHO) and glyoxal (CHOCHO) in the model output species
+U7b
+June 2023
+Implementation of improvements in individual models
+Adaptation of productions to the CAMS cycle 48r1
+U8
+November 2023
+Addition of parameter:
+Total Organic Matter, in PM
+2.5
+fraction
+Addition of parameter: Sea Salt Dry, in PM
+10
+fraction
+Implementation of new emissions CAMS-REG-v6.1 for the year 2022
+U8b
+June 2024
+Implementation of improvements in individual models
+U9
+November/December 2024
+Implementation of new emissions CAMS_REG.v7 for the year 2023
+Adaptation of productions to the IFS and CAMS cycle
+cy49r1
+Addition of parameter: Nitrate , in PM
+2.5
+fraction
+Addition of parameter: Sulfate, in PM
+2.5
+fraction
+Addition of parameter: Ammonium, in PM
+2.5
+fraction
+U10
+November 2025
+Implementation of new emissions CAMSREG8 - ry2024 for the year 2024
+Implementation of improvements in individual models
+U10b
+May 2026
+Adaptation of productions to the IFS and CAMS cycle
+cy50r1
+Implementation of improvements in individual models
+U11
+November 2026
+Implementation of new emissions CAMS_REG.v9.1 - ry2025 for the year 2025
+CAMS-REG-TEMPOv6.1
+Addition of two vertical output levels: 20 m and 8000 m
+Modification of the surface level definition (e.g. standard T&P conditions for conversion from model mixing ratio to mass concentration for gases)
+Addition of parameters:
+Hazel Pollen
+Deposition fluxes:
+Wet deposition oxidised Sulphur
+Dry deposition oxidised Sulphur
+Wet deposition reduced Nitrogen
+Dry deposition reduced Nitrogen
+Wet deposition oxidised Nitrogen
+Dry deposition oxidised Nitrogen
+Implementation of improvements in individual models
+System description
+Domain
+The CAMS Regional domain covers the European area:
+25W/30N/45E/72N since 12
+th
+June 2019.
+Before this date, the domain coverage was smaller, namely 25W/30N/45E/70N.
+Land-sea mask
+The land-sea mask on the CAMS Regional domain is given below:
+name
+units
+land_sea_mask.nc
+(netCDF4)
+(0-1)
+Horizontal resolution
+The horizontal resolution of outputs is 0.1° × 0.1° (≈ 10 km).
+The eleven individual models have different native spatial grids (for details see
+Regional Production, Updated documentation covering all Regional operational systems and the ENSEMBLE (02-2020) document
+) and they are interpolated on the ENSEMBLE common regular grid for each time step of the daily forecasts.
+Vertical
+resolution
+Currently outputs are provided on
+12 levels
+, detailed below.
+All heights given below are defined relatively to the ground.
+Pollen data and deposition products are available only at the surface.
+Level
+Comments
+Availability
+surface 0
+Details regarding “conversion” of model mixing ratios to output mass concentrations
+since U11 (November 2026):
+for gases: use of standard temperature (293 K) and pressure (1013 hPa) (compliant with
+AAQD 2024/2881)
+;
+for aerosols: use of local temperature and pressure.
+(see models factsheets for details)
+Before:
+use of local Temperature and Pressure for gases and aerosols
+Details regarding elevation
+The elevation of the "surface level" outputs varies from one model to another. Some of them perform a vertical interpolation to 3m level height whereas others provide the lowest level of their model. Cf. FactSheets of each individual model to access details.
+The surface level output of the ENSEMBLE is still computed as the pointwise median of all 11 individual surface level outputs.
+20 m
+use of local temperature and pressure for “conversion” of model mixing ratios to mass concentrations
+available since U11 (November 2026)
+50 m
+100 m
+250 m
+500 m
+750 m
+1000 m
+2000 m
+3000 m
+5000 m
+8000 m
+available since U11 (November 2026)
+External forcing
+The eleven air quality models use:
+meteorological forcing
+coming from
+ECMWF IFS model
+the
+boundary conditions
+for chemical species coming from ECMWF IFS-COMPO model
+the
+emissions
+coming from
+CAMS emission service
+over Europe
+the
+emissions
+coming from
+GFAS service
+for biomass burning emissions
+In Situ Observations used in Near-Real Time
+In situ observations at surface level are collected from the European Environment Agency (EEA) on a daily basis. Despite covering a great portion of the European continent, the measurement network is not evenly distributed. That heterogeneity is all the more important given the coarse resolution of numerical air quality models. The latter are indeed intended for predicting large-scale pollutant transport features (typically captured at the scale of grid resolution), rather than treating local phenomena occuring at subgrid level (e.g. near an industrial facility). This is why in the CAMS regional service, only measurement sites representative of background air pollution are used. Although each site can be assigned a "background" metadata flag at the time of its installation based on rigorous criteria, this flag remains subjective (the operator makes a choice according to their knowledge of the site's area). Another limitation of this method is that the environment around a measurement station may change over time. On the contrary, it is believed that the analysis of the time-series can provide an objective overview of each site's environment and help tell whether it has, in practice, a sufficient spatial representativity of background air pollution. On top of that, this type of thorough review contributes to the harmonisation and the homogenisation of the observation data used in the CAMS Regional service at the scale of the continent. To that end, the past years time-series at each measurement site is passed into AI-based algorithms to: (1) detect and remove outliers; (2) classify stations and keep only those deemed representative of background air quality.
+Note that this selection is pollutant-specific, i.e. it can happen that one physical measurement station be flagged as "background" for one pollutant but not for another one. The process is repeated every year during the first quarter to produce a list of stations representative of background air quality based on the latest available data (thereby accounting for any change in the site's environment).
+Once this list of stations is fixed
+, hourly UTD ob
+servations can be used in the Regional air quality Near-Real Time (NRT) products. They serve two purposes:
+For the assimilation by the models producing NRT analyses (to constrain the regional forecast models);
+For the evaluation of model outputs (both forecasts and analyses);
+For the production of
+air quality forecasts optimised at observation sites
+Consequently, special care is taken to deliver 2 independent datasets:
+Stations set 1 is used to select stations that will provide observations for the NRT analysis of individual models;
+Stations set 2 is used to select stations that will provide observations for analysis evaluation;
+Stations set 1 + set 2 are used to produce optimised forecasts at observations sites.
+This split into 2 sets for assimilation and analysis evaluation applies to O
+3
+, NO
+2
+, PM
+2.5
+, PM
+10
+and for CO and SO
+2
+, since 2024-04-25 (before that, for CO and SO
+2
+, all selected stations were used by models in the assimilation). The stations defined for verification are used for quarterly evaluations/reports and visualisation.
+For the evaluation of the forecast, all stations of those two sets are used, without split.
+Click here to download the list of stations of in situ observations used
+Year
+Stations for Analysis assimilation
+Stations reserved for Analysis evaluation
+2026
+stations_analysis_assimilation_CO_2026.csv
+stations_analysis_assimilation_NO2_2026.csv
+stations_analysis_assimilation_O3_2026.csv
+stations_analysis_assimilation_PM10_2026.csv
+stations_analysis_assimilation_PM25_2026.csv
+stations_analysis_assimilation_SO2_2026.csv
+stations_analysis_evaluation_CO_2026.csv
+stations_analysis_evaluation_NO2_2026.csv
+stations_analysis_evaluation_O3_2026.csv
+stations_analysis_evaluation_PM10_2026.csv
+stations_analysis_evaluation_PM25_2026.csv
+stations_analysis_evaluation_SO2_2026.csv
+2025
+stations_analysis_assimilation_CO_2025.csv
+stations_analysis_assimilation_NO2_2025.csv
+stations_analysis_assimilation_O3_2025.csv
+stations_analysis_assimilation_PM10_2025.csv
+stations_analysis_assimilation_PM25_2025.csv
+stations_analysis_assimilation_SO2_2025.csv
+stations_analysis_assesment_CO_2025.csv
+stations_analysis_
+assesment
+_NO2_2025.csv
+stations_analysis_
+assesment
+_O3_2025.csv
+stations_analysis_
+assesment
+_PM10_2025.csv
+stations_analysis_
+assesment
+_PM25_2025.csv
+stations_analysis_
+assesment
+_SO2_2025.csv
+2024
+stations_analysis_assimilation_CO_2024.csv
+stations_analysis_assimilation_NO2_2024.csv
+stations_analysis_assimilation_O3_2024.csv
+stations_analysis_assimilation_PM10_2024.csv
+stations_analysis_assimilation_PM25_2024.csv
+stations_analysis_assimilation_SO2_2024.csv
+stations_analysis_assessment_CO_2024.csv
+stations_analysis_assessment_NO2_2024.csv
+stations_analysis_assessment_O3_2024.csv
+stations_analysis_assessment_PM10_2024.csv
+stations_analysis_assessment_PM25_2024.csv
+stations_analysis_assessment_SO2_2024.csv
+2023
+stations_analysis_assimilation_CO_2023.csv
+stations_analysis_assimilation_NO2_2023.csv
+stations_analysis_assimilation_O3_2023.csv
+stations_analysis_assimilation_PM10_2023.csv
+stations_analysis_assimilation_PM25_2023.csv
+stations_analysis_assimilation_SO2_2023.csv
+stations_analysis_assessment_NO2_2023.csv
+stations_analysis_assessment_O3_2023.csv
+stations_analysis_assessment_PM10_2023.csv
+stations_analysis_assessment_PM25_2023.csv
+2022
+stations_analysis_assimilation_CO_2022.csv
+stations_analysis_assimilation_NO2_2022.csv
+stations_analysis_assimilation_O3_2022.csv
+stations_analysis_assimilation_PM10_2022.csv
+stations_analysis_assimilation_PM25_2022.csv
+stations_analysis_assimilation_SO2_2022.csv
+stations_analysis_assessment_NO2_2022.csv
+stations_analysis_assessment_O3_2022.csv
+stations_analysis_assessment_PM10_2022.csv
+stations_analysis_assessment_PM25_2022.csv
+2021
+stations_analysis_assimilation_CO_2021.csv
+stations_analysis_assimilation_NO2_2021.csv
+stations_analysis_assimilation_O3_2021.csv
+stations_analysis_assimilation_PM10_2021.csv
+stations_analysis_assimilation_PM25_2021.csv
+stations_analysis_assimilation_SO2_2021.csv
+stations_analysis_assessment_NO2_2021.csv
+stations_analysis_assessment_O3_2021.csv
+stations_analysis_assessment_PM10_2021.csv
+stations_analysis_assessment_PM25_2021.csv
+2020
+stations_analysis_assimilation_CO_2020.csv
+stations_analysis_assimilation_NO2_2020.csv
+stations_analysis_assimilation_O3_2020.csv
+stations_analysis_assimilation_PM10_2020.csv
+stations_analysis_assimilation_PM25_2020.csv
+stations_analysis_assimilation_SO2_2020.csv
+stations_analysis_assessment_NO2_2020.csv
+stations_analysis_assessment_O3_2020.csv
+stations_analysis_assessment_PM10_2020.csv
+stations_analysis_assessment_PM25_2020.csv
+Products presentation
+Products listing
+Product
+Analyses
+Forecasts
+ENS (median Ensemble)
+x
+x
+11 individual models production
+x
+x
+Output species listing
+Model forecasts are not suitable for clinical trials.
+The following species must be considered experimental and without evaluation and to be used with caution:
+SIA
+CHOCHO
+HCHO
+NO
+PANs
+NMVOC
+PM10_WF
+PM25_ECtot
+PM25_ECres
+NH3
+DUST
+Sea Salt Dry
+Total Organic Matter
+NO3
+NH4
+SO4
+Deposition products
+Variable Name
+NetCDF Units
+Grib Units
+Variable name in ADS
+Analysis
+Forecast
+Note
+Alder pollen
+grains m
+-3
+grains m
+-3
+alder_pollen
+×
+Since November
+21
+st
+2023
+: forecast available all over the year
+Before November
+21
+st
+2023
+: forecast available from
+January
+1
+st
+to
+June
+30
+th
+(implemented in November 2020)
+Ammonia
+µg m
+-3
+kg m
+-3
+ammonia
+×
+×
+Birch pollen
+grains m
+-3
+grains m
+-3
+birch_pollen
+×
+Since
+November
+21
+st
+2023
+: forecast available all over the year
+Before
+November
+21
+st
+2023
+: forecast available from
+March 1
+st
+to
+July
+3
+1
+st
+(implemented in November 2015)
+Carbon monoxide
+µg m
+-3
+kg m
+-3
+carbon_monoxide
+×
+×
+Dust
+µg m
+-3
+kg m
+-3
+dust
+×
+×
+Dust
+is fraction in PM10
+Grass pollen
+grains m
+-3
+grains m
+-3
+grass_pollen
+×
+Since
+November
+21
+st
+2023
+:
+forecast available all over the year
+Before
+November
+21
+st
+2023
+: forecast available from March 1
+st
+to
+August
+3
+1
+st
+(implemented in November 2016)
+Grass pollen species are not distinguishable at microscopic analysis, i.e., the grass source term has been parameterised to meet the “general-grass” observations.
+Mugwort pollen
+grains m
+-3
+grains m
+-3
+mugwort_pollen
+×
+Since
+November
+21
+st
+2023
+: forecast available all over the year
+Before
+November
+21
+st
+2023
+: forecast available from June 1
+st
+to October 31
+st
+(implemented in June 2021)
+Nitrogen dioxide
+µg m
+-3
+kg m
+-3
+nitrogen_dioxide
+×
+×
+Nitrogen monoxide
+µg m
+-3
+kg m
+-3
+nitrogen_monoxide
+×
+×
+Non-methane
+volatile compounds (
+VOCs)
+µg m
+-3
+kg m
+-3
+non_methane_vocs
+×
+×
+Mass concentration expressed as carbon in air
+Olive pollen
+grains m
+-3
+grains m
+-3
+olive_pollen
+×
+Since
+November
+21
+st
+2023
+: forecast available all over the year
+Before
+November
+21
+st
+2023
+: forecast available from
+January 1
+st
+to
+June 30
+th
+(implemented in November 2016)
+Ozone
+µg m
+-3
+kg m
+-3
+ozone
+×
+×
+Particulate matter d < 10 µm (PM10)
+µg m
+-3
+kg m
+-3
+particulate_matter_10um
+×
+×
+Particulate matter d < 10 µm, wildfires only (PM10_WF)
+µg m
+-3
+kg m
+-3
+pm10_wildfires
+×
+Forecast available from March 2020
+Particulate matter d < 2.5 µm (PM2.5)
+µg m
+-3
+kg m
+-3
+particulate_matter_2.5um
+×
+×
+Anthropogenic total elementary carbon
+µg m
+-3
+kg m
+-3
+pm2.5_anthropogenic_total_carbon
+×
+×
+Total elementary carbon
+is
+fraction in PM2.5
+, Forecast available from June 2021
+Anthropogenic residential elementary carbon
+µg m
+-3
+kg m
+-3
+pm2.5_anthropogenic_residential_carbon
+×
+×
+Residential elementary carbon
+is
+fraction in PM2.5
+, Forecast available from June 2021
+Peroxyacyl nitrates (PANs)
+µg m
+-3
+kg m
+-3
+peroxyacyl_nitrates
+×
+×
+Ragweed pollen
+grains m
+-3
+grains m
+-3
+ragweed_pollen
+×
+Since
+November
+21
+st
+2023
+: forecast available all over the year
+Before
+November
+21
+st
+2023
+: forecast available from July 1
+st
+to October 31
+st
+(implemented in June 2019).
+In principle, the season starts in mid-summer: the 2 main driving parameters are the temperature and the photoperiod. A minimum of daily mean temperature is required whereas too long photoperiods slow down the phenological development. So, the shortening of the photoperiod is used in models as a threshold for the season start (end of July in Eastern and Southeastern Europe).
+Secondary inorganic aerosol (SIA)
+µg m
+-3
+kg m
+-3
+secondary_inorganic_aerosol
+×
+×
+SIA is
+fraction in PM2.5.
+Data available from June 12
+th
+2019
+Sulphur dioxide
+µg m
+-3
+kg m
+-3
+sulphur_dioxide
+×
+×
+Glyoxal
+µg m
+-3
+kg m
+-3
+glyoxal
+×
+×
+The models DEHM, LOTOS-EUROS, MONARCH and SILAM deliver methylglyoxal as glyoxal for a limited period of time until glyoxal has been added to their chemical mechanisms.
+Formaldehyde
+µg m
+-3
+kg m
+-3
+formaldehyde
+×
+×
+Sea Salt Dry
+µg m
+-3
+kg m
+-3
+pm10_sea_salt_dry
+×
+×
+Sea salt dry is
+fraction in PM10
+Total Organic Matter
+µg m
+-3
+kg m
+-3
+pm2.5_total_organic_matter
+×
+×
+Total organic matter
+is
+fraction in PM2.5
+Nitrate
+µg m
+-3
+kg m
+-3
+pm2.5_nitrate
+×
+×
+Nitrate
+is
+fraction in PM2.5.
+Data available from December 3
+rd
+2024.
+Ammonium
+µg m
+-3
+kg m
+-3
+pm2.5_ammonium
+×
+×
+Ammonium
+is
+fraction in PM2.5.
+Data available from December
+3
+rd
+2024.
+Sulfate
+µg m
+-3
+kg m
+-3
+pm2.5_sulphate
+×
+×
+Sulfate
+is
+fraction in PM2.5.
+Data available from December
+3
+rd
+2024.
+Wet deposition oxidised Sulphur
+kgS m-2 s-1
+kgS m-2 s-1
+wet_deposition_oxidised_sulphur
+x
+x
+Average rate of deposition since the beginning of the hour (i.e. from H-1 to H, so product not available for the first validity times -24 for AN and 0 for FC)
+sum of SO2 and SO4
+Dry deposition oxidised Sulphur
+kgS m-2 s-1
+kgS m-2 s-1
+dry_deposition_oxidised_sulphur
+x
+x
+Wet deposition reduced Nitrogen
+kgN m-2 s-1
+kgN m-2 s-1
+wet_deposition_reduced_nitrogen
+x
+x
+Average rate of deposition since the beginning of the hour (i.e. from H-1 to H, so product not available for the first validity times -24 for AN and 0 for FC)
+sum of NH3 and NH4
+Dry deposition reduced Nitrogen
+kgN m-2 s-1
+kgN m-2 s-1
+dry_deposition_reduced_nitrogen
+x
+x
+Wet deposition oxidised Nitrogen
+kgN m-2 s-1
+kgN m-2 s-1
+wet_deposition_oxidised_nitrogen
+x
+x
+Average rate of deposition since the beginning of the hour (i.e. from H-1 to H, so product not available for the first validity times -24 for AN and 0 for FC)
+sum of NO, NO2, HO2NO2, HONO, N2O5, HNO3, NO3, NO3 radical
+Dry deposition oxidised Nitrogen
+kgN m-2 s-1
+kgN m-2 s-1
+dry_deposition_oxidised_nitrogen
+x
+x
+Hazel pollen
+grains m
+-3
+grains m
+-3
+hazel_pollen
+x
+Available since U11 (November 2026)
+Data access
+Platforms
+Data is available for download from the
+CAMS Atmosphere Data Store (ADS)
+. CAMS ADS registered users can access the available data interactively through the
+CAMS European air quality forecast ADS download web interface
+and/or programmatically using the API as per instructions detailed
+here.
+A
+subset
+of the
+CAMS European air quality forecasts
+data (multi-model ensemble forecast only)
+for the latest three days
+can also be accessed through the
+ECMWF Data Portal (SFTP/FTP/HTTPS access)
+. This service is
+recommended for time-critical applications only
+.
+From July 1
+st
+2020, the access method to the European air quality
+Web Map Service (WMS)
+is through a new server at ECMWF which hosts the Copernicus Atmosphere Monitoring Service. Details are available
+here
+.
+The Web Coverage Service (WCS) was shut down on June 30
+th
+2020. CAMS European air quality data retrieval for a specific geographical area and/or level is now served through the
+Atmosphere Data Store
+.
+Data availability
+The CAMS European air quality forecasts is a
+3-year rolling archive
+in the ADS for NRT product, as other/better products become available in the form of reanalyses. For traceability of research results making use of this data, we invite users to keep the files that they have downloaded and used for their research.
+Ensemble data
+Availability guaranteed
+analyses
+12:00 UTC
+0-24h forecast
+08:00 UTC
+25-48h forecast
+08:00 UTC
+49-72h forecast
+10:00 UTC
+73-96h forecast
+10:00 UTC
+It is possible that the data will be available earlier but without guarantee.
+Please see the following
+page for the missing data for each model for the full archive period
+:
+CAMS European air quality models data availability errors
+Data format
+Data are available in
+NetCDF
+and Grib-Edition2 format.
+Care should be taken when decoding regional CAMS grib files. The page
+How to identify fields in European air-quality forecast grib files
+describes how they should be handled.
+Validation reports
+Validation Reports for the CAMS reanalysis can be found on the
+CAMS Quality Assurance website
+.
+Individual and ENSEMBLE
+model evaluations
+are available at station level and aggregated by country through an interactive visualization platform for
+Forecast
+and
+Analysis
+.
+Guidelines
+Calculate concentration (in µg/m3) of the total atmospheric column (up to 5000m) for NO2 data
+Please find two documents that describe this (compare CAMS data with Tropomi observations).
+https://sentinels.copernicus.eu/documents/247904/2474726/Sentinel-5P-Level-2-Product-User-Manual-Nitrogen-Dioxide.pdf
+EGUsphere - Comparing Sentinel-5P TROPOMI NO2 column observations with the CAMS-regional air quality ensemble (
+copernicus.org
+)
+https://egusphere.copernicus.org/preprints/2022/egusphere-2022-365/
+How to acknowledge, cite and refer to the data
+All users of data uploaded on the Atmosphere Data Store (ADS) must provide clear and visible attribution to the Copernicus programme and are asked to cite and reference the dataset provider.
+(1) Acknowledge according to the licence to use Copernicus Products.
+(2) Cite each dataset used:
+For ENSEMBLE downloaded until 14/06/2022
+METEO FRANCE, Institut national de l'environnement industriel et des risques (Ineris),
+Aarhus
+University, Norwegian Meteorological Institute (MET Norway), Jülich Institut für Energie- und Klimaforschung (IEK),
+Institute of Environmental Protection – National Research Institute (IEP-NRI)
+, Koninklijk Nederlands Meteorologisch Instituut (KNMI), Nederlandse Organisatie voor toegepast-natuurwetenschappelijk onderzoek (TNO),
+Swedish Meteorological and Hydrological Institute (SMHI)
+and
+Finnish Meteorological Institute
+(FMI) (2020)
+: CAMS European air quality forecasts
+, ENSEMBLE data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For ENSEMBLE downloaded since 15/06/2022
+METEO FRANCE, Institut national de l'environnement industriel et des risques (Ineris),
+Aarhus
+University, Norwegian Meteorological Institute (MET Norway), Jülich Institut für Energie- und Klimaforschung (IEK),
+Institute of Environmental Protection – National Research Institute (IEP-NRI)
+, Koninklijk Nederlands Meteorologisch Instituut (KNMI), Nederlandse Organisatie voor toegepast-natuurwetenschappelijk onderzoek (TNO),
+Swedish Meteorological and Hydrological Institute (SMHI),
+Finnish Meteorological Institute
+(FMI), Italian National Agency for New Technologies, Energy and Sustainable Economic Development (ENEA) and
+Barcelona Supercomputing Center
+(BSC) (2022)
+: CAMS European air quality forecasts
+, ENSEMBLE data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For CHIMERE
+Institut national de l'environnement industriel et des risques (Ineris)
+(2020)
+: CAMS European air quality forecasts
+, CHIMERE model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For DEHM
+Aarhus
+University (2020)
+: CAMS European air quality forecasts
+, DEHM model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For EMEP
+Norwegian Meteorological Institute (MET Norway) (2020)
+: CAMS European air quality forecasts
+, EMEP model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For EURAD-IM
+Jülich Institut für Energie- und Klimaforschung (IEK) (2020): CAMS European air quality forecasts
+, EURAD-IM model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For GEM-AQ
+Institute of Environmental Protection – National Research Institute (IEP-NRI) (2020)
+: CAMS European air quality forecasts
+, GEM-AQ model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For LOTOS-EUROS
+Koninklijk Nederlands Meteorologisch Instituut (KNMI) and Nederlandse Organisatie voor toegepast-natuurwetenschappelijk onderzoek (TNO) (2020): CAMS European air quality forecasts
+, LOTOS-EUROS model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For MATCH
+Swedish Meteorological and Hydrological Institute (SMHI) (2020): CAMS European air quality forecasts
+, MATCH model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For MOCAGE
+METEO-FRANCE (2020): CAMS European air quality forecasts
+, MOCAGE model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For SILAM
+Finnish Meteorological Institute (FMI) (2020): CAMS European air quality forecasts
+, SILAM model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For MONARCH
+Barcelona Supercomputing Center
+(BSC) (2022)
+: CAMS European air quality forecasts
+, MONARCH model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+For MINNI
+Italian National Agency for New Technologies, Energy and Sustainable Economic Development (ENEA)
+(2022)
+: CAMS European air quality forecasts
+, MINNI model data.
+Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store (ADS).  (Accessed on <DD-MMM-YYYY>),
+https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts?tab=overview
+(3) Throughout the content of your publication, the dataset used is referred to as Author (YYYY) e.g. for Ensemble data:  METEO-FRANCE et. al (2020)
+References
+A regional air quality forecasting system over Europe: the MACC-II daily ensemble production (Mar 2015)
+Regional Production, Updated documentation covering all Regional operational systems and the ENSEMBLE (Jan 2021) document
+Copernicus Atmosphere Monitoring Service – Regional Air Quality Production System v1.0 (Oct 2026)
+This document has been produced in the context of the
+Copernicus Atmosphere Monitoring Service (CAMS)
+.
+The activities leading to these results have been contracted by the European Centre for Medium-Range Weather Forecasts, operator of CAMS on behalf of the European Union (Delegation Agreement signed on 11/11/2014 and Contribution Agreement signed on 22/07/2021). All information in this document is provided "as is" and no guarantee or warranty is given that the information is fit for any particular purpose.
+The users thereof use the information at their sole risk and liability. For the avoidance of all doubt , the European Commission and the European Centre for Medium - Range Weather Forecasts have no liability in respect of this document, which is merely representing the author's view.
+Related articles
+Page:
+CAMS Regional: European air quality analysis and forecast data documentation
+Page:
+CAMS global biomass burning emissions based on fire radiative power (GFAS): data documentation
+Page:
+CAMS: Global atmospheric composition forecast data documentation
+Page:
+CAMS - Q &amp; A
+Page:
+CAMS: Reanalysis data documentation
+cams
+cams-regional
+pollen
+owned-single-by-usmg
+Overview
+Community Forums
+Content Tools
+Feedback:
+C3S User Satisfaction Survey
+-
+CAMS User Satisfaction Survey
+Training:
+ECMWF training resources
+Web:
+C3S Help and  Support
+-
+CAMS Help and  Support
+Powered by
+Atlassian Confluence
+10.2.19
+(confluence-0: 5468d13c)
+Printed by Atlassian Confluence 10.2.19
+Report a bug
+Atlassian News
+Atlassian
+{"serverDuration": 528, "requestCorrelationId": "d990a8cde1ad5e04"}

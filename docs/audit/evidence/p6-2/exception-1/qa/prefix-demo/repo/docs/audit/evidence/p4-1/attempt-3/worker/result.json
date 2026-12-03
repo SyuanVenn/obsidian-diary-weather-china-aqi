@@ -1,0 +1,104 @@
+{
+  "task_id": "P4.1",
+  "attempt": 3,
+  "base_sha": "1a3acdd40112f15b1aab69a03b1703a7a10b7493",
+  "candidate_sha": "d4bcb1deb53631d163c03262686b4b226bbaecfe",
+  "status": "CANDIDATE_READY",
+  "changed_files": [
+    "docs/audit/designs/phase-4-provenance-draft.md"
+  ],
+  "diff_stat": {
+    "insertions": 97,
+    "deletions": 25,
+    "tracked_tree_clean_after_commit": true
+  },
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "/tmp/diary-p41-design-w3-evidence/npm-ci.txt",
+      "detail": "added 19 packages, audited 20, 0 vulnerabilities; esbuild postinstall script blocked by allowScripts but the existing linux-x64 binary was usable (typecheck/test/build all succeeded)."
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "/tmp/diary-p41-design-w3-evidence/typecheck.txt",
+      "detail": "tsc -noEmit -skipLibCheck clean."
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "/tmp/diary-p41-design-w3-evidence/tests.txt",
+      "detail": "tests 165 / pass 165 / fail 0 / cancelled 0 / skipped 0 / todo 0."
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "/tmp/diary-p41-design-w3-evidence/build.txt",
+      "detail": "typecheck + esbuild production succeeded; main.js SHA256 4a7c110bf42d9bf28468e537d2d4265a62b537eb92edb559662d5687250cd39d (matches prior review)."
+    },
+    {
+      "command": "git diff --check; git diff --name-only 1a3acdd..HEAD; git status --porcelain",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": null,
+      "detail": "Only docs/audit/designs/phase-4-provenance-draft.md changed; no whitespace errors; tracked tree clean after commit."
+    }
+  ],
+  "findings": [
+    {
+      "id": "P4.1-B2-R1",
+      "status": "ADDRESSED",
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:484-566 (4.7.4), :867-873 (F8/F12-F14), :998-1009 (attempt 3 change note)",
+      "before_after_assertions": [
+        {
+          "requirement": "屏障入队同步预留 epoch/序号；后续调用按同步调用/队列顺序标记 post-barrier；失败不回退序号",
+          "before": "generational counter advanced only after barrier commit; a save queued during the pending window carried the old generation and was classified stale after commit.",
+          "after": "4.7.4(b): every call reserves monotonic seq + epochAtCall synchronously before await; the barrier synchronously advances barrierEpochIssued before enqueue; committedBarrierEpoch advances only on successful barrier saveData; failures neither rewind nor reuse seq/epoch."
+        },
+        {
+          "requirement": "changedUserKeys 相对 lastSuccessfullyPersistedSettings，绝不以 live 对象为基线；intent 值不可变",
+          "before": "changedUserKeys = snapshot vs live settings at enqueue; a user edit already present in live produced an empty diff.",
+          "after": "4.7.4(a)(c): lastCommittedSettings is the only diff baseline (projected through unexecuted explicit intents); liveSettings is input-only and never a baseline; intent patches store frozen values/deletion markers."
+        },
+        {
+          "requirement": "saveCityChoice/cacheLocation 队列条目保存操作 payload 与版本资格，rebase 时重放；显式选择与过期自动任务分开",
+          "before": "saveCityChoice applied the selection inside the queued callback, so a snapshot did not contain the selection and rebase could lose it.",
+          "after": "4.7.4(c)(d): explicit-city/auto-cache entries carry alias/location/setAsDefault/name and call-time version; explicit-city replays the payload and is never dropped for staleness; only auto-cache with expired eligibility may be skipped."
+        },
+        {
+          "requirement": "失败恢复仅恢复该事务拥有且仍匹配暂存状态的字段；禁止整份 Object.assign",
+          "before": "failure restored 'the in-memory settings before that write' as a whole, overwriting edits made after the snapshot.",
+          "after": "4.7.4(e): restore only T.ownedKeys whose live value still equals T's staged value; newer edits are preserved and marked for retry; no whole-object restore; lastCommitted/live/pending intent remain distinct."
+        },
+        {
+          "requirement": "不因 generation 旧丢弃显式保存/选择并报成功；增加 3 个矩阵 case",
+          "before": "F8 only started saveSettings before the rollback and landed it before the barrier, so the pending-window loss was unexercised.",
+          "after": "4.7.4(d) forbids dropping explicit intents and forbids reporting success before saveData succeeds; F12 (pending-window saveSettings), F13 (pending-window saveCityChoice), F14 (failed write + concurrent edit + retry) added, plus paper state tables T1/T2 covering old/new epoch, lastCommitted, intent, lastDisk and live."
+        }
+      ]
+    }
+  ],
+  "decisions_required": [
+    "D1-D9 remain AWAITING_USER; this technical revision does not grant product approval.",
+    "D9 (durable rollback state across reload) remains explicitly unauthorized; 4.7.4(g) preserves current session-level behavior only.",
+    "REPAIR-004 remains RUNNING and not integrated; implementation must re-verify against its final integrated SHA."
+  ],
+  "evidence_boundaries": {
+    "real_vault_accessed": false,
+    "live_api_calls": false,
+    "push_merge_release": false,
+    "source_test_state_files_modified": false,
+    "synthetic_only": true,
+    "python_package_install": false
+  },
+  "notes": [
+    "Only P4.1-B2-R1 was revised; B1/B3/B4/B5 and the prior five-finding design direction are retained.",
+    "The design document describes a protocol contract, not an implementation algorithm; no source, test, or state file was touched.",
+    "The commit was made on branch audit/p4-1-design-rework-2; nothing was pushed."
+  ]
+}

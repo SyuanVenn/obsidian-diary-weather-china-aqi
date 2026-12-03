@@ -541,14 +541,14 @@
       "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
-      "status": "VERIFYING",
+      "status": "PASS",
       "depends_on": [
         "P6.1"
       ],
       "attempts": 4,
       "base_sha": "f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea",
       "candidate_sha": "b538cfdef004e14542362c472239cf0c9a5cec52",
-      "integrated_sha": null,
+      "integrated_sha": "c762da993d4a795a497276320c0d8aa8833b8f6d",
       "evidence": [
         "docs/audit/evidence/p6-2/contract.md",
         "docs/audit/evidence/p6-2/launch.json",
@@ -583,11 +583,15 @@
         "docs/audit/evidence/p6-2/exception-1/launch.txt",
         "docs/audit/evidence/p6-2/exception-1/worker/result.json",
         "docs/audit/evidence/p6-2/exception-1/worker/report.md",
-        "docs/audit/evidence/p6-2/exception-1/qa/contract.md"
+        "docs/audit/evidence/p6-2/exception-1/qa/contract.md",
+        "docs/audit/evidence/p6-2/exception-1/qa/verdict.json",
+        "docs/audit/evidence/p6-2/exception-1/qa/report.md",
+        "docs/audit/evidence/p6-2/integration/checks.json",
+        "docs/audit/evidence/p6-2/integration/reviewed-tree-comparison.json",
+        "docs/audit/evidence/p6-2/integration/provenance.json",
+        "docs/audit/evidence/p6-2/integration/clean-release-verification.json"
       ],
-      "blockers": [
-        "P62-QA3-B1 high: workflow validator accepts uppercase/mixed-case SECRETS/GITHUB/INPUTS despite GitHub case-insensitive context semantics; 2/2 automatic reworks exhausted"
-      ],
+      "blockers": [],
       "rework_round": 2,
       "worker_provider": "claude-code",
       "worker_session": "9256b0e5",
@@ -605,7 +609,8 @@
         "UserconfirmedClaudeCodetopup/requestedcontinuation. Rootused--resume ac333bdf-ca5f-49af-9ce7-d39192de546c --bg; nativeCLI returnednewbackground16b16e99 conversation16b16e99-9ae3-4805-bc0a-22f383281c61. Actual toolcalls observed, not mereprobe. PreserveAGYpartials and pending2QA3findings forformaladjudication. CancelledoldAGY6daywake toavoidduplicate. Attempts3/rework2 unchanged, no extraimplementationauthorized.",
         "FinalfundedClaudeformalFAIL: alloriginal22+QA2new9probes and393TS+13toolingNode22/26/audit0/cleanbuildshashmatch; rootconfirmednewcase-insensitivecontextbypass usingplaceholdernoactualsecrets. PriorB1directorydata-protection/B2/B3 andF1-F3closed; residualB4/F4extendedbyQA3B1. Final2/2limitexhausted=>BLOCKED, sourceNOTintegrated,no thirdrounddispatched. Needexplicituserexceptionforoneadditionalnarrowcasefixorhold. NonregularassetEISDIRfailclosedminor recorded, notcurrentblocker.",
         "Userexplicitexceptionapproved ONEextra narrowround P62-QA3-B1; originalautomaticreworkround2remains, manualexception1/1 recordedseparately. Claude9256b0e5 workinginnewisolatedf3fb5d0; onlyverifier/toolingtests allowed. FreshindependentQAafterdeliveryrequired, nofurtherroundwithoutnewauthorization.",
-        "Userexceptioncandidateb538cfd clean/twoallowedfiles/diffcheck0; actualcodeonlycaseinsensitiveflagsandcomment,109testlines, protectedsource/workflows/lock/metadataunchanged. Worker393TS+15tooling/31priorprobes/new43casePASS; freshindependentClaudee251a93b. No additionalrounds/implementationuntilformalverdict, noP62integrationyet."
+        "Userexceptioncandidateb538cfd clean/twoallowedfiles/diffcheck0; actualcodeonlycaseinsensitiveflagsandcomment,109testlines, protectedsource/workflows/lock/metadataunchanged. Worker393TS+15tooling/31priorprobes/new43casePASS; freshindependentClaudee251a93b. No additionalrounds/implementationuntilformalverdict, noP62integrationyet.",
+        "FinaluserexceptionindependentQA PASSb538cfd:92newmatrix/31priorprobes/393TS+15toolingNode22&26/onlineaudit0, allblockersclosed. AllP62commits safelyintegratedc762da9; producttreeequalexcludingaudit, clean npmci/typecheck393+15tests/build/verifyrelease/hashPASS; EXACTintegratedSHA cleanarchivebuild+stageverifyPASS withtruthfulprovenance. FullP62localdeliverablesPASS; G6ACTUALremoteCI/Sigstoremandatorynotexecuted, G7devicespending. No budgetreset/original2+manual1historyretained."
       ],
       "qa_provider": "claude-code",
       "qa_session": "e251a93b",
@@ -613,13 +618,13 @@
       "qa_evidence_dir": "/tmp/diary-p62-exception-1-qa-evidence",
       "qa_conversation_id": "e251a93b-5211-4fb9-af72-4dc18bf884e0",
       "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
-      "last_reviewed_sha": "f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea",
+      "last_reviewed_sha": "b538cfdef004e14542362c472239cf0c9a5cec52",
       "resume_plan_id": null,
       "resume_not_before": null,
       "wait_reason": null,
-      "technical_status": "FAIL",
+      "technical_status": "PASS_LOCAL_DELIVERABLES_REMOTE_CI_GATE_G6_PENDING",
       "manual_rework_exception": {
-        "status": "CANDIDATE_READY_INDEPENDENT_REVIEW",
+        "status": "PASS",
         "authorized_rounds": 1,
         "used_rounds": 1,
         "automatic_rounds_exhausted": 2,
@@ -632,7 +637,7 @@
         "approval_evidence": "docs/audit/evidence/p6-2/exception-1/approval.md",
         "approved_at": "2026-12-03T05:48:33.231Z"
       },
-      "stage": "USER_AUTHORIZED_EXCEPTION_1"
+      "stage": "COMPLETED"
     },
     "G6": {
       "status": "PENDING",

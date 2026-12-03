@@ -1,0 +1,887 @@
+{
+  "candidate_sha": "b538cfdef004e14542362c472239cf0c9a5cec52",
+  "checkout": "/tmp/diary-p62-exception-1-qa",
+  "generated_at": "2026-12-03T06:15:03.978Z",
+  "workflow_cases_total": 85,
+  "workflow_cases_passed": 85,
+  "e2e_total": 7,
+  "e2e_passed": 7,
+  "total": 92,
+  "passed": 92,
+  "failed": 0,
+  "results": [
+    {
+      "label": "R-secrets-lower-run-control",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-UPPER-dot",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-Mixed-dot",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-weird-case",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-UPPER-bare-context",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-bracket-single-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-bracket-double-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-bracket-mixed",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-toJSON-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-toJson-mixed",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-nested-format",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-nested-contains",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-uppercase-space-dot",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-upper-env",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-mixed-env",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-upper-with",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-mixed-with",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-upper-bare-step-if",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Step in ci/ci if condition must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-mixed-bare-step-if",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Step in ci/ci if condition must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-upper-braced-step-if",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-mixed-braced-step-if",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-upper-bare-job-if",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci job 'ci' if condition must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-mixed-braced-job-if",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-upper-in-name-key",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-github-event-lower-control",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-event-UPPER",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-event-Mixed",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-event-weird",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-event-bracket-single-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-event-bracket-mixed",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-event-bracket-double-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-event-toJSON-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-event-nested-format",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-head-ref-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-head-ref-mixed",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-head-ref-bracket-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-ref-name-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-ref-name-mixed",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-github-ref-name-bracket-upper",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-inputs-upper-dot",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-inputs-mixed-dot",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-inputs-upper-bracket",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-inputs-mixed-bracket",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-inputs-upper-spaced-bracket",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-inputs-nested-format",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-inputs-upper-brace",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-rel-secrets-upper-run",
+      "kind": "release-build",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "release-build must not reference repository secrets.",
+        "Unsafe direct expression interpolation in release-build/prepare-release-artifacts run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-rel-github-event-mixed-run",
+      "kind": "release-build",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in release-build/prepare-release-artifacts run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-rel-secrets-mixed-braced-if",
+      "kind": "release-build",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "release-build must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "A-prose-run-secrets",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-prose-name-secrets",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-quoted-literal-upper",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-quoted-literal-mixed",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-quoted-literal-doubled",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-quoted-literal-in-format",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-property-other-context-event-secrets-env",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-property-other-context-event-SECRETS-env",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-property-other-context-inputs-secrets-env",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-property-other-context-event-secrets-with",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-property-other-context-event-SECRETS-braced-if",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-property-other-context-event-secrets-bare-if",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-property-other-context-inputs-secrets-bare-if",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-run-guard-event-secrets-control",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "A-property-other-context-steps-SECRETS",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-property-other-context-env-SECRETS",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-property-other-context-vars-secrets",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-env-github-event-upper",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-env-inputs-mixed",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-env-prose-run",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-if-event-name-bare",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-if-event-name-upper-bare",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-if-success",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-if-braced-event-name",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-if-step-property-SECRETS",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-run-steps-output",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-run-env",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-safe-run-event-name-upper",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-adjudicated-mixed-literal-if",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "R-secrets-upper-folded-run-scalar",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-upper-literal-block-run",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "R-secrets-mixed-negated-braced-if",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-upper-jobs-env",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "R-secrets-upper-double-quoted-yaml-escape",
+      "kind": "ci",
+      "expectedOk": false,
+      "actualOk": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "A-safe-jobs-env-github-event-upper",
+      "kind": "ci",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "label": "A-shipped-workflows-ok",
+      "kind": "repo",
+      "expectedOk": true,
+      "actualOk": true,
+      "pass": true,
+      "errors": []
+    }
+  ],
+  "e2e": [
+    {
+      "label": "SECRETS.TOKEN-run",
+      "injectedPresent": true,
+      "ok": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "GITHUB.EVENT.PULL_REQUEST.TITLE-run",
+      "injectedPresent": true,
+      "ok": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "Secrets-mixed-braced-if",
+      "injectedPresent": true,
+      "ok": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "INPUTS.expected_sha-run",
+      "injectedPresent": true,
+      "ok": false,
+      "pass": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "SECRETS-bracket-double-run",
+      "injectedPresent": true,
+      "ok": false,
+      "pass": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "label": "SECRETS-upper-bare-if",
+      "injectedPresent": true,
+      "ok": false,
+      "pass": true,
+      "errors": [
+        "Step in ci/ci if condition must not reference repository secrets."
+      ]
+    },
+    {
+      "label": "clean-copy-ok",
+      "injectedPresent": false,
+      "ok": true,
+      "pass": true,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+Claude Code session 69ea177d-e230-4968-a72e-b24ec93f9ac6
+Read-only review of candidate tree f88768b7431429d9f887629e517921d4786a9bee
+
+# G02 只读复核报告
+
+**审查范围**：基线 `0721ae9`，审查树 `f88768b`（按任务说明；本会话无 Bash，未执行 git/npm/真实 Obsidian/联网，所有命令结果均标“未执行”）。Phase 2 报告写的 Head 仍是 `0721ae9`（未提交），与给定审查树口径不一致，需 Codex 核对。
+
+## G02 建议 verdict
+
+**FAIL（定向返工，不需重做整阶段）。** A04/A08 基本满足；A05 有明确的用户数据覆盖反例，A13 的锁键在重命名时失效，Phase 2 第 6 项的 YAML round-trip 验收未落实。在 Codex 实跑与真实 Obsidian/YAML 验证前不能记 PASS。
+
+## 阻断
+
+1. **force 会覆盖等待期内用户对目标的“清空”操作（A05）**
+   - 证据：`src/core/noteProcessor.ts:136-158`，尤其 `149-151`：force 下 `current.kind === "blank"` 且 `original.kind === "text"` 仍返回可写；由 `440-461` 执行写入。
+   - 反例：笔记 `天气: 旧值`，强制刷新并挂起天气请求；期间用户删除 `天气`（或设为 `null`/空串）；请求返回后字段被重新写入，`fields["天气"].outcome === "written"`，无冲突。与 `docs/audit/issue-register.md:82` 及 `docs/audit/reports/phase-2.md:22` 的“force 只在当前文本仍等于快照文本时覆盖”不符。
+   - 现有 `test/write-safety.test.ts:213-238` 只测“改成另一个文本”，未测清空。
+   - 建议：force 下 blank 仅当 `original.kind === "blank"` 可写；补回归测试。
+
+2. **文件锁键使用可变的 `file.path`，重命名会泄漏旧锁并可能删掉别人的锁（A13）**
+   - 证据：`src/main.ts:211-224` 以 `file.path` 加锁，`265-267` 的 `finally` 再按当时的 `file.path` 删除；`test/harness/syntheticVault.ts:58-75` 明确模拟了重命名后同一 `TFile.path` 变化。
+   - 反例 A：在 P 上启动填充，挂起期间重命名到 Q；填充以 conflict 结束，`processing` 仍残留 P，之后在 P 新建同名笔记会永远返回 `busy`（直到重载）。
+   - 反例 B：P 上的填充未结束时重命名到 Q，在 Q 上启动第二个填充（锁是 P，故被接受）；第一个结束后 `delete(Q)` 误删第二个的锁，再在 Q 上启动第三个即可与第二个并发，违反“同一文件任务互斥”。
+   - 现有 `test/main-lock.test.ts:24-62` 只测同路径 `busy`；`write-safety` 直接调 `fillNote`，绕过锁。
+   - 建议：进入时捕获 `lockKey = file.path`，finally 删除该常量；补重命名并发测试。
+
+3. **Phase 2 第 6 项“真实或代表性 YAML round-trip”未完成（验收缺口）**
+   - 证据：`test/harness/syntheticVault.ts:85-93` 的 `processFrontMatter` 只是复制并替换 JS 对象，不做任何 YAML 序列化/解析；`test/write-safety.test.ts:487-507` 的“特殊字符/正文”只验证内存模型；`docs/audit/reports/phase-2.md:110` 也承认真实 YAML 格式未验证。
+   - `docs/audit/TASKS.md:26-27` 明确要求“测试真实或代表性 YAML round-trip”及“YAML 注释/特殊字符”。这不等于要求字节级保持，但当前一项都没做到，不能据此记 PASS。
+   - 建议：在隔离 Obsidian 测试库实测，或在测试中引入 Obsidian 的 YAML 解析/序列化做代表性 round-trip（评论、引号、多行、特殊字符、未知键、正文）。
+
+## A04 / A05 / A08 / A13
+
+- **A04：基本通过，残余风险。** `src/core/settingsValidation.ts:164-250` 覆盖非空/互异/危险键/类型/路径/坐标/时区；`src/main.ts:388-425` 加载与保存都校验且无效不覆盖 `data.json`。残余：
+  - `savedLocations` 任一坏条目会禁用全部写入（`settingsValidation.ts:125-158`），而 `noteProcessor.ts` 的“不可用缓存则重查”回退（`636-675`）在 `assertValidSettings`（`195`）之后实际不可达；旧/手工损坏缓存会升级即停写，需用户去设置页删除。
+  - `citySearchModal.ts:174` 直接 `savedLocations[key] = ...`，未做危险键检查；`defaultCity` 的危险键只在填充时由 `noteProcessor.ts:632-634` 拦截，不在保存校验中。
+  - 模板只校验非空、`dateFormat` 只校验非空；设置页错误列表失败后不刷新（`settings.ts:62-76`）。`mergeSettingsData` 丢弃未知顶层键（`main.ts:41-72`），留待 Phase 4。
+
+- **A05：不通过（阻断 1）。** 快照/配置版本/回调内来源与目标重验已实现（`noteProcessor.ts:189-507`）；删除/重命名预检（`368-389`）与配置版本双检（`383-389`、`407-410`）有效。缓存写回使用不递增版本的 `saveSettingsData`（`main.ts:414-425`），快照在 geocoding 前捕获（`noteProcessor.ts:234`），这一点未发现阻断。
+  - 残余：回调内未复查路径/basename/文件身份（`405-421` 只查版本、日期、地点）。若重命名恰好发生在预检与 Obsidian 异步 `processFrontMatter` 之间，且日期来自文件名，可能按旧日期写入新路径；不满足“重命名影响文件名解析时一定冲突”的绝对表述。删除后同路径重建同理，且该场景无测试。
+
+- **A08：通过，测试缺口。** `getFieldState`（`noteProcessor.ts:87-110`）区分 blank/text/number/boolean/complex；`false`/`0`/复杂值保留，blank 可写；地点非文本直接报错（`225-229`）。测试覆盖 0/false、复杂值、null/空串（`test/write-safety.test.ts:394-432,509-522`），但**没有非文本地点**的回归测试。
+
+- **A13：不通过（阻断 2）。** `FillResult.status/fields` 与汇总已实现（`noteProcessor.ts:42-50,544-567`；`main.ts:304-346`），测试覆盖 success/partial/unchanged/failed/conflict/busy 及逐字段结果。残余：
+  - 批量只累计状态，`runFill` 不返回 fields，逐字段结果不会在批量界面/汇总中出现（`main.ts:317-346`）。
+  - `cancelled` 仅预留，属 Phase 5；`busy` 无字段结果。
+  - 重命名瞬间新路径不受旧锁约束的问题已由阻断 2 证实，且比报告描述更严重。
+
+## Phase 0–1
+
+- **Phase 0：基本通过，有追溯性缺口。** `docs/audit/baseline.md` 记录了 SHA、环境、文件核对、测试基础；离线 harness（合成 Vault/fake clock/deferred/请求替身）满足“不读真实 Vault、不联网”。缺口：`docs/audit/issue-register.md:5-9` 明确 A01–A17 是按 `TASKS.md` 重建，原始审计正文缺失，A04/A05/A08/A13 的编号映射无法独立核对；Phase 0 报告为 `Reviewer findings: pending`（`phase-0-report.md:124`）。本会话未复跑 `npm ci/build`，报告中数字未验证。
+- **Phase 1：代码与测试大体符合 TASKS。** `src/core/aqi.ts:53-143` 的新/旧断点、`188-199` 的日期切换、`229-258` 的 GB/T 8170 与 IAQI 进位、`365-439` 的正规化、`441-530` 的 O3 窗口、`583-768` 的缺失/NA/结构结果均与任务书一致；`test/aqi-standards.test.ts` 覆盖断点±边界、PM2.5 75→114、CO 单位、0/NaN/Infinity/负值、O3 5/6 小时与 13/14 窗口及例外、100/101、全缺、并列首要污染物、2026-02-28/03-01、跨日/错位/重复。
+  - 待确认/缺口：2012 版“不修约、仅 IAQI 进位”是插件策略（`aqi.ts:101-102`，`phase-1.md:169-175`）；旧版 O3 1 小时最低有效小时数、160 µg/m³ 例外限值、历史日期标准策略均待维护者确认；旧版的有效性/缺失规则没有独立的旧版测试（共用新规则路径）；O3 8 小时窗口对 6 个有效小时按有效值求均值（`aqi.ts:446-453`），需按 HJ 663 原文确认解释；任务书要求“预测采用同等保守规则……注明与日报规定区别”，代码/报告未明确写出该区别；README/PRD 仍写 2012 版（A14，Phase 6）。标准原文本次未联网复核。
+
+## 仍需的验证
+
+1. Codex 在指定审查树执行 `git diff --cached` 范围核对、`npm ci`、`npm run typecheck`、`npm test`、`npm run build`，确认 73/73、产物 SHA 与报告一致，并核对 `0721ae9` 与 `f88768b` 的关系。
+2. 新增并运行回归测试：force + 等待期清空目标（阻断 1）、重命名时锁键/第三任务并发（阻断 2）、删除后同路径重建、非文本地点、缓存写回不触发自带版本冲突、自定义属性名下的逐字段结果。
+3. 隔离 Obsidian 测试库验证真实 `processFrontMatter`：YAML 注释/引号/特殊字符/正文保持，快照对象与回调对象的一致性，真实 rename/delete 事件；不得使用真实用户 Vault。
+4. Phase 1 标准原文与旧标准复核（本次未联网），以及 2012 修约、O3 1 小时有效性、160 例外、历史标准策略的产品决策。
+5. 维护者确认：无效 `savedLocations` 是否应禁用全部写入、`cancelled` 是否允许留到 Phase 5、YAML 非字节级保持的对外表述；并补充原始审计 A01–A17 或正式接受重建台账。
+6. 移动端/`Intl` 时区校验行为（Phase 6/7 门禁）。

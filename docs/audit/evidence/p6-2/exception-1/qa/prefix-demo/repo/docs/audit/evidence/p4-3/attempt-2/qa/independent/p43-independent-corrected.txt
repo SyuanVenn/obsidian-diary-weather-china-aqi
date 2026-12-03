@@ -1,0 +1,27 @@
+✔ 1. settingsSchemaVersion 0->1 is independent of cityCacheVersion, pure, idempotent, preserves deep/dangerous keys (4.191909ms)
+✔ 1b. deferred load migration failure keeps disk/lastCommitted/drafts intact and no premature conflict notices (11.116071ms)
+✔ 1c. future and invalid settingsSchemaVersion fail safe without downgrade (1.178039ms)
+✔ 2a. lastCommittedSettings distinct from live; no shared refs with nested objects or city selection (2.014957ms)
+✔ 2b. failure of 1st and 2nd queue entries + newer same-key draft + retry writes latest (1.278538ms)
+✔ 2c. D9 session-scoped city-cache rollback + reload + post-rollback saveCityChoice boundary (2.668423ms)
+✔ PROBE 2d [ADVERSARIAL]: saveSettings() during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (2.064551ms)
+✔ PROBE 2g [ADVERSARIAL]: saveCityChoice(GUANGZHOU, false) during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (2.556463ms)
+✔ PROBE 2e-1 [ADVERSARIAL]: rollbackCityCacheMigration() with unsaved draft + revert in live (1.99998ms)
+✔ PROBE 2e-2 [ADVERSARIAL]: invalid non-cache draft in live must not block city cache rollback (1.071349ms)
+✔ 3a. zero implicit adoption at load, normal fill, autoUpdateWeatherNote, and runBatch (4.388949ms)
+✔ 3b. adoption via real registered command & Modal UI: cancel zero writes, confirm writes adopted-match, repeat confirm conflicts (82.917609ms)
+✔ 3c. adoption blocks on modal-window changes (date/location/template/settings/file/field/namespace) and processFrontMatter throw (12.146893ms)
+✔ PROBE 3d [ADVERSARIAL]: settingsVersion/provenanceEnabled/template change DURING fetch/hash in previewLegacyAdoption (17.510029ms)
+✔ 4a. rollback & removal via real registered commands, Modal cancel/confirm, lock serialization (96.908189ms)
+✔ 4b. rollback & removal refuse whitespace edits and foreign/corrupt/newer namespaces (8.422401ms)
+✔ PROBE 4c [ADVERSARIAL]: rollback MUST reject date/location/identity changes before or after preview (5.039018ms)
+✔ 5a. provenance migration schema1 unchanged/unknown preserved; foreign/future/damaged fail closed; bare legacy untouched (2.872986ms)
+✔ 5b. NB1 coherence: malformed fails closed, adopted->archive & adopted->force emit clean observed, YAML & no-WebCrypto valid (16.431306ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 348.410841

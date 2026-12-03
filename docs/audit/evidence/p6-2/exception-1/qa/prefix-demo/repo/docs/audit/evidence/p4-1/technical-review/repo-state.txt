@@ -1,0 +1,17 @@
+command: git rev-parse HEAD
+3f5f5b3d11211bb0453be9b49ae4edda2278d68c
+EXIT_CODE=0
+
+command: git status --short
+(no output)
+EXIT_CODE=0
+
+command: git diff --check
+(no output)
+EXIT_CODE=0
+
+command: sha256sum main.js
+4a7c110bf42d9bf28468e537d2d4265a62b537eb92edb559662d5687250cd39d  main.js
+EXIT_CODE=0
+
+note: main.js is ignored by .gitignore; size 121256 bytes. The hash matches the REPAIR-003 integration/QA and RESUME-G02-G3 records.

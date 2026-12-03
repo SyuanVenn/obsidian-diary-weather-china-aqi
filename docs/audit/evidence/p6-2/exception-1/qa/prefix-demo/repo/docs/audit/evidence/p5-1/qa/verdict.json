@@ -1,0 +1,154 @@
+{
+  "task_id": "P5.1",
+  "attempt": 1,
+  "verdict": "PASS",
+  "reviewed_sha": "929951d2b6b5bca399fd2f25afe8635ed77efca4",
+  "base_sha": "646fde0a4dc3f90d933c52d7be00a47228364a90",
+  "checkout": "/tmp/diary-p51-qa",
+  "checks": [
+    {
+      "command": "git rev-parse HEAD && git status --short --branch",
+      "exit_code": 0,
+      "result": "PASS: detached HEAD at 929951d2b6b5bca399fd2f25afe8635ed77efca4, clean tracked tree",
+      "evidence": "/tmp/diary-p51-qa-evidence/repo-state.txt"
+    },
+    {
+      "command": "git diff --name-status 646fde0a4dc3f90d933c52d7be00a47228364a90..HEAD",
+      "exit_code": 0,
+      "result": "PASS: 15 changed files strictly within P5.1 allowlist (docs/task-lifecycle.md, src/* lifecycle/cancellation + minimal RequestQueue/OpenMeteo adapters, test/*)",
+      "evidence": "/tmp/diary-p51-qa-evidence/diff-scope.txt, /tmp/diary-p51-qa-evidence/diff-stat.txt, /tmp/diary-p51-qa-evidence/diff-src.patch"
+    },
+    {
+      "command": "git diff --check 646fde0a4dc3f90d933c52d7be00a47228364a90..HEAD",
+      "exit_code": 2,
+      "result": "MINOR_NON_BLOCKING: exit 2 solely on trailing blank line at test/main-lifecycle.test.ts:559; 0 whitespace errors in src/ or docs/",
+      "evidence": "/tmp/diary-p51-qa-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS: clean install of 19 dev packages",
+      "evidence": "/tmp/diary-p51-qa-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p51-qa-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 348/348 tests pass (316 baseline + 32 P5.1 tests; 0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p51-qa-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS: 348/348 tests pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p51-qa-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit + production main.js",
+      "evidence": "/tmp/diary-p51-qa-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "0c0527d09b2a9e356379fc537f1f1dc9dd57bfd8bd5696ad5b6cb98e26c097db  main.js",
+      "evidence": "/tmp/diary-p51-qa-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require(\"[^\"]+\")' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p51-qa-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:|from \"crypto\"|require(\"crypto\")|require(\"fs\")|require(\"path\")' main.js",
+      "exit_code": 1,
+      "result": "PASS: exit 1 (0 Node runtime API matches)",
+      "evidence": "/tmp/diary-p51-qa-evidence/bundle-node-scan.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p51-qa-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "node --test .test-dist/{baseline,aqi-standards,write-safety,main-lock,main-settings,city-cache,request-queue,open-meteo,open-meteo-requests,settings-validation,settings-rollback-race,settings-version-race}.test.cjs",
+      "exit_code": 0,
+      "result": "PASS: 193/193 pass across 12 baseline/G02/G3/REPAIR-003/REPAIR-004 suites",
+      "evidence": "/tmp/diary-p51-qa-evidence/regressions.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-p51-qa-evidence/prior-suites/.build/g4-e2e-corrected.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 8/8 pass in both timezones",
+      "evidence": "/tmp/diary-p51-qa-evidence/prior-suites/g4-e2e-corrected.txt, /tmp/diary-p51-qa-evidence/prior-suites/g4-e2e-corrected-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-p51-qa-evidence/prior-suites/.build/acceptance.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 13/13 pass in both timezones",
+      "evidence": "/tmp/diary-p51-qa-evidence/prior-suites/acceptance.txt, /tmp/diary-p51-qa-evidence/prior-suites/acceptance-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-p51-qa-evidence/prior-suites/.build/adversarial.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 7/7 pass in both timezones",
+      "evidence": "/tmp/diary-p51-qa-evidence/prior-suites/adversarial.txt, /tmp/diary-p51-qa-evidence/prior-suites/adversarial-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-p51-qa-evidence/prior-suites/.build/p43-qa3-adversarial.cjs (unmodified, default + TZ=America/Los_Angeles)",
+      "exit_code": 1,
+      "result": "4/5 pass; 1 expected P5.1-contract failure on QA3-5 because opened[0].onCancel() now cancels modalToken and blocks subsequent opened[0].onConfirm() on the same cancelled session",
+      "evidence": "/tmp/diary-p51-qa-evidence/prior-suites/p43-qa3-adversarial.txt, /tmp/diary-p51-qa-evidence/prior-suites/p43-qa3-adversarial-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-p51-qa-evidence/prior-suites/.build/p43-qa3-adversarial-p51-adapted.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 5/5 pass in both timezones (verifies cancelled session blocks onConfirm AND freshly reopened modal confirms cleanly)",
+      "evidence": "/tmp/diary-p51-qa-evidence/prior-suites/p43-qa3-adversarial-p51-adapted.txt, /tmp/diary-p51-qa-evidence/prior-suites/p43-qa3-adversarial-p51-adapted-la.txt, /tmp/diary-p51-qa-evidence/prior-suites/p43-qa3-adversarial-p51-adapted.diff"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-p51-qa-evidence/independent/.build/p51-independent-qa.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 8/8 new independent P5.1 adversarial tests pass in both timezones",
+      "evidence": "/tmp/diary-p51-qa-evidence/independent/p51-independent-qa.txt, /tmp/diary-p51-qa-evidence/independent/p51-independent-qa-la.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault I/O, live Open-Meteo APIs, Obsidian Sync",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": {
+    "clause_1_scope_build_and_baseline": "PASS: SHA 929951d2b6b5bca399fd2f25afe8635ed77efca4 clean on base 646fde0a4dc3f90d933c52d7be00a47228364a90; 15 allowlisted files; 348/348 tests pass (316 baseline preserved); main.js SHA 0c0527d09b2a9e356379fc537f1f1dc9dd57bfd8bd5696ad5b6cb98e26c097db; only require(\"obsidian\"), 0 Node runtime imports, 0 runtime deps.",
+    "clause_2_and_3_await_boundaries_and_write_guards": "PASS (synthetic + source audit): token/generation captured before first await and checked at entry, after geocode/cacheLocation/fetchWeather/fetchAirQuality/native WebCrypto provenance hashing, before processFrontMatter, and inside processFrontMatter callback before mutation; blocks defaultCity fallback, stale cacheLocation writes, and error-after-cancel writePending; snapshots and user edits preserved.",
+    "clause_4_entry_paths_unload_reload_and_locks": "PASS (synthetic + source audit): all registered commands (fill, force, archive, batch, cancel-running-tasks, adopt, rollback, remove), migrate, and auto-create delay + metadata polling share TaskLifecycleManager; onunload invalidates generation before cleanup, is idempotent, detaches create listener, clears owned timers/modals; same-instance & fresh-instance reload and TFile lock ownership prevent stale finally unlock.",
+    "clause_5_honest_request_queue_cancellation": "PASS (synthetic + source audit): logical waiters reject immediately and withTimeout timers are removed while physical slots are retained until settled (no bypass of maxConcurrency); late 500/429 does not trip circuit or populate cache; clearCache() isolates reload cache while resetState() uses stateEpoch to isolate stale settlements; shared dedup waiters and cache-hit abort verified.",
+    "clause_6_commit_cancel_ordering_batch_and_settings_intents": "PASS (synthetic): pre-callback cancel produces zero writes; post-commit cancel retains actual updated fields and completed counts across fillNote, autoUpdateWeatherNote, writePending, adopt, rollback, removal, and runBatch; batch partial/cancelled/notStarted stats accurate and stop further files/sleeps; explicit Phase 4 settings intents remain intact across task cancellation and unload.",
+    "clause_7_baseline_and_prior_qa_suites": "PASS (synthetic): 193/193 baseline/G02/G3/REPAIR suites, 8/8 G4 E2E, 13/13 + 7/7 P4.2 suites, and 5/5 P4.3 QA3 (with documented P5.1 modal-cancel contract adaptation) pass in both default TZ and TZ=America/Los_Angeles.",
+    "clause_8_docs_and_cancel_command": "PASS (source audit + synthetic): docs/task-lifecycle.md accurately matches implementation and physical/P5.2/P5.3/offline limits; cancel-running-tasks operational through registered checkCallback."
+  },
+  "blocking_findings": [],
+  "non_blocking_findings": [
+    {
+      "id": "NB-P51-1",
+      "severity": "minor",
+      "description": "git diff --check exits 2 due to a trailing blank line at EOF in test/main-lifecycle.test.ts:559 (zero whitespace issues in src/ or docs/).",
+      "evidence": "/tmp/diary-p51-qa-evidence/diff-check.txt"
+    }
+  ],
+  "limits": [
+    "Real Obsidian desktop/mobile UI, real Vault file I/O, and live processFrontMatter atomicity were not executed; tests run against SyntheticVault and test/stubs/obsidian.ts.",
+    "Live Open-Meteo geocoding, forecast, archive, and air-quality endpoints were not called; all network calls and timings are synthetic via TestRequests and FakeClock.",
+    "Obsidian Sync conflict merging across devices was not executed.",
+    "P5.2 template-completion readiness (metadataCache events + debounce) and P5.3 dry-run preview UI / 1000-task resource bounds remain out of scope for P5.1."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "daemon": {
+    "pid": 300696,
+    "running": true,
+    "startedAtMs": 1796195400868,
+    "lastPollAtMs": 1796195445877,
+    "stoppedAtMs": null,
+    "stopReason": null
+  },
+  "rootReader": {
+    "jsonlPath": "/home/primeverose/.codex/sessions/2026/12/02/rollout-2026-12-02T11-03-13-01a234b4-cb09-7460-abaa-0b4e059389d8.jsonl",
+    "inode": 856514,
+    "dev": 46,
+    "offset": 8411088,
+    "sourceMissing": false,
+    "malformedLines": 0
+  },
+  "rootStatus": "unknown",
+  "lastRootEvent": null,
+  "currentWatch": {
+    "watchId": "007da02a",
+    "sessionId": "007da02a",
+    "cwd": "/tmp/diary-p43-qa",
+    "evidenceDir": "/tmp/diary-p43-qa-evidence",
+    "role": "reviewer",
+    "createdAt": 1796195305823,
+    "createdAtMs": 1796195305823,
+    "receiptPath": "/tmp/diary-p43-qa-evidence/verdict.json",
+    "watchKey": "007da02a|007da02a|reviewer|/tmp/diary-p43-qa-evidence|1796195305823"
+  },
+  "activeWake": null,
+  "wokenKeys": {},
+  "lastInvalidWatchDigest": null,
+  "lastStopEvaluation": {
+    "atMs": 1796195445877,
+    "allowed": true,
+    "shouldStop": false,
+    "reason": "active_tasks_present",
+    "details": {
+      "activeTasks": [
+        {
+          "taskId": "P4.3",
+          "status": "VERIFYING"
+        }
+      ]
+    }
+  }
+}

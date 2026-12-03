@@ -1,0 +1,69 @@
+{
+  "ran_at_utc": "2026-12-03T06:08:50.206Z",
+  "node": "v26.13.1",
+  "results": [
+    {
+      "id": "N1A-REPODIR-WORKTREE",
+      "category": "B1-outDir-safety",
+      "expectation": "PASS",
+      "actual": "PASS",
+      "detail": "acceptedBad=[], wtDotGitRejected=true, wtDotGitIntact=true, wtBuildOk=true"
+    },
+    {
+      "id": "N1B-ALIASES-CLI-DEFAULT",
+      "category": "B1-outDir-safety",
+      "expectation": "PASS",
+      "actual": "PASS",
+      "detail": "defaultRejected=true, privateIntact=true, acceptedApi=[], cliAccepted=[], deepNotCreated=true, userIntact=true"
+    },
+    {
+      "id": "N1C-SYMLINK-PRIOR-AND-CLEANUP",
+      "category": "B1-outDir-safety",
+      "expectation": "PASS",
+      "actual": "PASS",
+      "detail": "symReleaseRejected=true, extMainIntact=true, roThrew=true, roPreserved=true, leftovers=[]"
+    },
+    {
+      "id": "N1D-TOCTOU-OUTDIR-RACE",
+      "category": "B1-outDir-race",
+      "expectation": "PRESERVE_CONCURRENT_USER_FILE",
+      "actual": "PASS",
+      "detail": "exit=1, raceFilePreserved=true (stageAndVerifyReleaseDir did not revalidate outDir before backup+rmSync)"
+    },
+    {
+      "id": "N2A-INDIVIDUAL-SKIPS",
+      "category": "B2-skips",
+      "expectation": "PASS",
+      "actual": "PASS",
+      "detail": "skipTestsStrict=false, skipTestsAllow=true, skipWfStrict=false, skipWfAllow=true"
+    },
+    {
+      "id": "N2B-COMMANDS-AND-PARTIAL-CONSISTENCY",
+      "category": "B2-B3-commands",
+      "expectation": "REJECT_ALL_INCONSISTENT_OR_FORGED",
+      "actual": "PASS",
+      "detail": "Accepted inconsistent/forged command cases (0/7): "
+    },
+    {
+      "id": "N3A-NULL-JSON-BYPASS",
+      "category": "B3-schema",
+      "expectation": "REJECT_NULL_OR_NONOBJECT_JSON",
+      "actual": "PASS",
+      "detail": "Accepted null/non-object JSON cases (0): "
+    },
+    {
+      "id": "N3B-DEEP-SCHEMA-AND-ASSETS",
+      "category": "B3-schema-assets",
+      "expectation": "PASS",
+      "actual": "PASS",
+      "detail": "accepted=[], canonicalValidOk=true"
+    },
+    {
+      "id": "N4-WORKFLOW-SECURITY-BOUNDARIES",
+      "category": "B4-workflows",
+      "expectation": "PASS",
+      "actual": "PASS",
+      "detail": "falseRejects=[], missedRejects=[]"
+    }
+  ]
+}

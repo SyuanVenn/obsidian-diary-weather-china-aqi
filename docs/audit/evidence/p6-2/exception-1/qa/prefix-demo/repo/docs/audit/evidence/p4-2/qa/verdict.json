@@ -1,0 +1,211 @@
+{
+  "task_id": "P4.2",
+  "attempt": 1,
+  "role": "independent QA + reviewer",
+  "verdict": "FAIL",
+  "reviewed_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
+  "base_sha": "7720b60350d37ffc9618790e630b3151fe87fb03",
+  "worktree": "/tmp/diary-p42-qa",
+  "candidate_status_claimed": "CANDIDATE_READY",
+  "candidate_range": [
+    "7c8a002 feat(p4.2): implement field provenance and weather archive lifecycle",
+    "4c3d65a test(p4.2): cover default-city fixation and legacy-field skip"
+  ],
+  "worktree_clean": true,
+  "checks": [
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "result": "PASS: detached HEAD at candidate SHA",
+      "evidence": "/tmp/diary-p42-qa-evidence/repo-state.txt"
+    },
+    {
+      "command": "git diff --numstat 7720b60..4c3d65a",
+      "exit_code": 0,
+      "result": "PASS: 14 changed paths, all within contract-allowed src/test paths; no docs/state/queue/AQI changes",
+      "evidence": "/tmp/diary-p42-qa-evidence/diff-scope.txt"
+    },
+    {
+      "command": "git diff --name-only 7720b60..4c3d65a -- package.json package-lock.json manifest.json versions.json",
+      "exit_code": 0,
+      "result": "PASS: empty; no dependency, lockfile or manifest changes",
+      "evidence": "/tmp/diary-p42-qa-evidence/dependency-diff.txt"
+    },
+    {
+      "command": "git diff --check 7720b60..4c3d65a",
+      "exit_code": 0,
+      "result": "PASS: no whitespace errors",
+      "evidence": "/tmp/diary-p42-qa-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS: 19 packages installed; install-script warning only (esbuild postinstall blocked by environment, build still works)",
+      "evidence": "/tmp/diary-p42-qa-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p42-qa-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 254 tests, 254 pass, 0 fail (190 baseline + 64 new)",
+      "evidence": "/tmp/diary-p42-qa-evidence/tests.txt"
+    },
+    {
+      "command": "node --test <the 12 baseline test files only>",
+      "exit_code": 0,
+      "result": "PASS: 190 tests, 190 pass, 0 fail; baseline test files are byte-identical to base",
+      "evidence": "/tmp/diary-p42-qa-evidence/baseline-190.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: typecheck + production bundle",
+      "evidence": "/tmp/diary-p42-qa-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS: ab505547cbad7b78ad0df3e7aadbdd2b8fe31ce179333acd85b59a0d6f416b34 (matches author evidence)",
+      "evidence": "/tmp/diary-p42-qa-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\"); no Node runtime imports",
+      "evidence": "/tmp/diary-p42-qa-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:crypto|from \"crypto\"|require\\(\"crypto\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: no matches; SHA-256 fallback has no Node crypto import",
+      "evidence": "/tmp/diary-p42-qa-evidence/node-crypto-check.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p42-qa-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "esbuild independent acceptance/adversarial tests",
+      "exit_code": 0,
+      "result": "PASS: independent test bundles built without importing author test files",
+      "evidence": "/tmp/diary-p42-qa-evidence/independent/build.txt"
+    },
+    {
+      "command": "node --test independent/acceptance.test.cjs",
+      "exit_code": 0,
+      "result": "PASS: 13 independent acceptance probes passed",
+      "evidence": "/tmp/diary-p42-qa-evidence/independent/acceptance.txt"
+    },
+    {
+      "command": "node --test independent/adversarial.test.cjs",
+      "exit_code": 1,
+      "result": "FAIL (expected): 7 independent structural-validity probes failed; candidate accepted damaged records and overwrote them",
+      "evidence": "/tmp/diary-p42-qa-evidence/independent/adversarial.txt"
+    },
+    {
+      "command": "real Obsidian desktop/mobile UI, real Vault, real weather/geocoding/AQI endpoints, Obsidian Sync",
+      "exit_code": null,
+      "result": "NOT EXECUTED; no claim made",
+      "evidence": null
+    }
+  ],
+  "acceptance": {
+    "A1-A7": "PASS for tested synthetic cases: disabled mode preserves exact baseline shape; enabled mode writes exact values and SHA-256 value/template digests; custom keys/templates; YAML Date/ISO round-trip; no-WebCrypto fallback and no plaintext coordinates; unknown placeholders preserved.",
+    "B1-B10": "PASS in independent/source review: actual fetch route drives source.endpoint; T-5/T-6 boundary and location-local day are correct; AQI states/standards/coverage come from the computed result; model remains null; fetchedAt is UTC; legacy/manual/default identities stable; default-city fixation and changed location behave as designed.",
+    "C1-C12": "PASS for valid records: legacy/user-owned fields skip; automatic update disabled skips; success writes one-layer previous and clears pending; archive failure keeps value and writes sanitized pending; user/whitespace edits, date/location/template/settings changes conflict or skip; T-5/T-6 and future records behave; AQI remains independent and automatic AQI update is absent.",
+    "D1-D9": "MOSTLY PASS; D1-D3, D5-D9 pass. D4 / structural validity is FAIL for malformed known fields: a writer/schemaVersion-valid plain-object record such as weather.fetchedAt=\"not-a-timestamp\", valueSha256=123, pending=\"...\", previous=7, standard=\"not-an-aqi-standard\", source {endpoint:\"forecast\", dataset:\"cams\"}, or coverage.kind=\"aqi-daily\" is accepted as plugin-owned and can be silently overwritten. See blocking finding P4.2-QA-B1.",
+    "F1-F2-F6-F7": "PASS: namespace changes (including in-place nested mutation) and settings changes during hash/request conflict; processFrontMatter failure commits neither value nor metadata; full regression/typecheck/build pass; all evidence is synthetic and offline. Real transaction atomicity in Obsidian is not proven.",
+    "extra_focus": "PASS for hash/identity, Date/ISO, source route, independent weather/AQI failure, metadata-only pending accuracy, no-coordinate leakage, prototype-safe unknown-key preservation, and AQI automatic update inertness; FAIL for strict validation of damaged known record fields (P4.2-QA-B1).",
+    "contract_items": {
+      "1_defaults_and_settings": "PASS: provenance off, weather archive auto-update off, AQI auto-update off; provenanceKey validation; settings page entries exist and can be disabled; no existing namespace is touched while off. Non-blocking note: the AQI toggle is user-enableable but no code path reads it.",
+      "2_write_provenance_with_fields": "PASS for valid records: value+record in the same processFrontMatter; per-field records; actual endpoint; model null; AQI standard/coverage from AqiResult.",
+      "3_hash_identity_privacy": "PASS: known vectors, native/pure equivalence, no Node crypto; identity includes timezone and provider/region/coords digest; no plaintext coordinates in notes or notices under tested paths.",
+      "4_namespace_collision_and_damage": "FAIL (blocking) for malformed known fields; collision/foreign/newer/schema cases and missing-required-field cases pass and block before requests. Damaged optional/known fields are not rejected.",
+      "5_snapshot_and_revalidation": "PASS for tested paths: settings version, file identity, date, location, target values, whitespace edits, namespace top-level and in-place nested mutation were revalidated; hash awaits occur outside the callback.",
+      "6_weather_lifecycle": "PASS: forecast/provisional/historical-model follow actual route and location-local day; T-5/T-6; fetchedAt UTC; archive failure retains value.",
+      "7_ownership_and_archive": "PASS for structurally valid records: legacy fields untouched, untrusted origins skip, value/date/location/template must match, cache miss does not geocode, historical records do not repeat requests. The same structural-validity gap can let a damaged record enter this path.",
+      "8_trigger_and_lock": "PASS by source review and synthetic command tests: one current-note command, shared file-object lock, no timer/batch/note-open auto trigger; automatic AQI path absent.",
+      "9_success_failure_reporting": "PASS: success previous one layer, pending cleared, unknown keys preserved; failure pending sanitized and metadata-only reporting accurate; conflicts do not bypass snapshot protection in tested paths.",
+      "10_legacy_and_p4_3": "PASS: old non-empty fields are not claimed; adopted-match and rollback scaffolds exist only as types/pure functions; no P4.3 migration/adoption/removal/rollback UI is claimed."
+    },
+    "p4_3_not_implemented": [
+      "settingsSchemaVersion migration and its serialized queue/persistent baseline replay",
+      "explicit per-file legacy adoption/preview command and adopted-match writing",
+      "remove-provenance and rollback commands/UI",
+      "formal user documentation for CAMS estimates, non-official AQI, and default-off behavior",
+      "AQI automatic archive policy and real API availability validation"
+    ]
+  },
+  "blocking_findings": [
+    {
+      "id": "P4.2-QA-B1",
+      "severity": "blocking",
+      "origin": "new",
+      "title": "Known record fields are under-validated; damaged records are treated as plugin-owned and silently overwritten",
+      "root_cause": "src/core/provenance.ts isFieldProvenance() validates only the core required fields. normalizeIsoTimestamp() accepts any non-empty string, normalizeDateOnly() accepts a date prefix such as 2024-01-01Tgarbage, and the optional known fields valueSha256, template, adoptedAt, matchedAgainst, pending, previous, rollbackSuppressedAt are not type-checked. isSource() and isCoverage() do not enforce endpoint/dataset/sampleType or weather/AQI coverage coherence; standard and stateBasis are not constrained to the field type. readProvenance() therefore classifies these damaged objects as plugin-owned.",
+      "minimal_independent_counterexample": "Take a namespace with writer=\"diary-weather-china-aqi\", schemaVersion=1, and a weather record containing every required field but fetchedAt=\"not-a-timestamp\" (all other fields valid). readProvenance() returns {kind:\"plugin\"}. A normal fill (force=false) on a note with blank 天气/AQI then returns status \"success\", updated [\"天气\",\"AQI\"], and rewrites the malformed record. With automatic weather archive enabled and reached eligibility, autoUpdateWeatherNote() returns \"updated\" and replaces it. The same was observed for valueSha256=123, pending=\"not-an-object\", previous=7, malformed adoptedAt/matchedAgainst, standard=\"not-an-aqi-standard\", a weather source with endpoint=\"forecast\" but dataset=\"cams\"/sampleType=\"instantaneous-model\", and weather coverage.kind=\"aqi-daily\" (the auto-update path only checks source.endpoint, state, date, value and template).",
+      "observed": "readProvenance -> plugin for all malformed cases above. Normal fill -> success, updated [\"天气\",\"AQI\"], namespace changed. force=true also succeeds. Auto-update with fetchedAt damage -> updated. Auto-update with CAMS/incoherent source -> updated. Relevant evidence: independent/adversarial.txt.",
+      "expected": "Treat the namespace as invalid/damaged (conflict), write nothing, and do not automatically update or repair the record; preserve unknown keys and require explicit user repair/migration. Per D4/4.4.2 condition 3, structural validity must cover all known fields, not only presence of required keys.",
+      "contract_clauses": [
+        "docs/audit/designs/phase-4-provenance-draft.md 4.2: fetchedAt is a required UTC ISO 8601 string; valueSha256/template/pending/previous have defined types.",
+        "docs/audit/designs/phase-4-provenance-draft.md 4.4.2 condition 3: namespace is plugin-owned, schemaVersion supported, and record structure valid.",
+        "docs/audit/designs/phase-4-provenance-draft.md 4.5.1: plain object with current writer/schemaVersion and valid structure is plugin-owned; damaged structure is invalid.",
+        "P4.2 QA contract item 5: illegal/damaged record structures must not be loosely downgraded to writable; normal fill/force must not silently turn damaged records into plugin-owned ones."
+      ],
+      "impact": "A damaged record that should block the note is silently claimed and overwritten; automatic archive updates can mutate metadata that should be user/conflict-owned. The candidate's D4 tests only cover weather:{} and missing required keys, not malformed known optional fields or cross-field coherence.",
+      "evidence": [
+        "/tmp/diary-p42-qa-evidence/independent/adversarial.test.ts",
+        "/tmp/diary-p42-qa-evidence/independent/adversarial.txt",
+        "/tmp/diary-p42-qa-evidence/independent/acceptance.txt"
+      ]
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "P4.2-QA-N1",
+      "severity": "minor",
+      "title": "AQI automatic-update toggle is user-enableable but inert",
+      "detail": "src/settings.ts exposes an AQI auto-update toggle and persists it, but no production code reads autoUpdateAqiArchive after validation. Behavior remains off, which matches the approved policy, but the UI can present an enabled switch with no effect. Consider disabling/hiding it until P4.3 defines a verified policy."
+    },
+    {
+      "id": "P4.2-QA-N2",
+      "severity": "minor",
+      "title": "The new 128-character property-key cap applies to all existing field keys",
+      "detail": "The cap was added in the shared validatePropertyKey(), so a legacy dateKey/locationKey/weatherKey/aqiKey longer than 128 characters would become invalid after upgrade, even when provenance is off. This is outside the immediate provenanceKey requirement and is an upgrade-compatibility risk, not exercised by an old regression test."
+    },
+    {
+      "id": "P4.2-QA-N3",
+      "severity": "minor",
+      "title": "ownershipOf() reports plugin ownership for an adopted-match record without adoptedAt/matchedAgainst",
+      "detail": "isFieldProvenance() accepts provenanceOrigin=\"adopted-match\" without markers; provenanceOriginIsTrusted() correctly returns false and auto-update checks it separately, but ownershipOf() returns {kind:\"plugin\"}. Future callers (P4.3 adoption/removal/rollback) must not treat ownershipOf alone as authorization."
+    },
+    {
+      "id": "P4.2-QA-N4",
+      "severity": "minor",
+      "title": "Auto-update treats an empty-string/whitespace location as a non-matching location rather than blank",
+      "detail": "autoUpdateWeatherNote uses rawString(locationField.raw), so \"\" or \"   \" is not null and is compared to location.alias instead of entering the resolvedFrom=default/defaultCity branch. This is a conservative skip, not an overwrite risk, but differs from getFieldState's blank definition."
+    }
+  ],
+  "scope_violations": [],
+  "not_executed": [
+    "Real Obsidian desktop or mobile UI/property panel; no real Vault was opened.",
+    "Real Open-Meteo forecast/archive/AQI/geocoding network requests; all request evidence is synthetic.",
+    "Obsidian Sync conflict behavior or byte-level processFrontMatter atomicity.",
+    "AQI archive availability/finality validation.",
+    "npm audit or platform release checks (not part of P4.2)."
+  ],
+  "notes": [
+    "No source, test, state, commit or worktree content was modified by this QA. The detached worktree remained clean.",
+    "Author evidence was read, but independent probes were built in /tmp/diary-p42-qa-evidence/independent and do not import author test files; only the synthetic harness is reused.",
+    "The author's 190 baseline tests are retained byte-for-byte and independently rerun from the candidate build; 254 total tests pass.",
+    "The candidate is strong on valid-record semantics, hashing, routing, transaction snapshots, pending reporting and command wiring; the blocking issue is a structural-validity boundary, not a regression in those paths.",
+    "No fix was attempted, as required by the independent-QA role."
+  ]
+}

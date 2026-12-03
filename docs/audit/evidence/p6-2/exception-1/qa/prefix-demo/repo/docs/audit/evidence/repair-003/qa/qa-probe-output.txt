@@ -1,0 +1,402 @@
+{
+  "rollbackDuringInflightSave": {
+    "rolledBack": true,
+    "saveResult": true,
+    "lastDisk": {
+      "version": 1,
+      "backup": {
+        "savedLocations": {
+          "上海": {
+            "name": "上海",
+            "lat": 31.2222,
+            "lon": 121.4581,
+            "timezone": "Asia/Shanghai"
+          }
+        },
+        "cityRecords": {},
+        "cityAliases": {},
+        "cityCacheVersion": 0
+      },
+      "aliases": {
+        "上海": "legacy-cache|0|||31.222200|121.458100"
+      },
+      "records": {
+        "legacy-cache|0|||31.222200|121.458100": {
+          "provider": "legacy-cache",
+          "providerId": 0,
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    },
+    "memory": {
+      "version": 0,
+      "backup": null,
+      "aliases": {},
+      "records": {},
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    },
+    "diskWrites": [
+      {
+        "version": 1,
+        "backup": {
+          "savedLocations": {
+            "上海": {
+              "name": "上海",
+              "lat": 31.2222,
+              "lon": 121.4581,
+              "timezone": "Asia/Shanghai"
+            }
+          },
+          "cityRecords": {},
+          "cityAliases": {},
+          "cityCacheVersion": 0
+        },
+        "aliases": {
+          "上海": "legacy-cache|0|||31.222200|121.458100"
+        },
+        "records": {
+          "legacy-cache|0|||31.222200|121.458100": {
+            "provider": "legacy-cache",
+            "providerId": 0,
+            "name": "上海",
+            "lat": 31.2222,
+            "lon": 121.4581,
+            "timezone": "Asia/Shanghai"
+          }
+        },
+        "savedLocations": {
+          "上海": {
+            "name": "上海",
+            "lat": 31.2222,
+            "lon": 121.4581,
+            "timezone": "Asia/Shanghai"
+          }
+        }
+      },
+      {
+        "version": 0,
+        "backup": null,
+        "aliases": {},
+        "records": {},
+        "savedLocations": {
+          "上海": {
+            "name": "上海",
+            "lat": 31.2222,
+            "lon": 121.4581,
+            "timezone": "Asia/Shanghai"
+          }
+        }
+      },
+      {
+        "version": 1,
+        "backup": {
+          "savedLocations": {
+            "上海": {
+              "name": "上海",
+              "lat": 31.2222,
+              "lon": 121.4581,
+              "timezone": "Asia/Shanghai"
+            }
+          },
+          "cityRecords": {},
+          "cityAliases": {},
+          "cityCacheVersion": 0
+        },
+        "aliases": {
+          "上海": "legacy-cache|0|||31.222200|121.458100"
+        },
+        "records": {
+          "legacy-cache|0|||31.222200|121.458100": {
+            "provider": "legacy-cache",
+            "providerId": 0,
+            "name": "上海",
+            "lat": 31.2222,
+            "lon": 121.4581,
+            "timezone": "Asia/Shanghai"
+          }
+        },
+        "savedLocations": {
+          "上海": {
+            "name": "上海",
+            "lat": 31.2222,
+            "lon": 121.4581,
+            "timezone": "Asia/Shanghai"
+          }
+        }
+      }
+    ]
+  },
+  "rollbackDuringInflightCity": {
+    "rolledBack": true,
+    "cityResult": true,
+    "lastDisk": {
+      "version": 1,
+      "backup": {
+        "savedLocations": {
+          "上海": {
+            "name": "上海",
+            "lat": 31.2222,
+            "lon": 121.4581,
+            "timezone": "Asia/Shanghai"
+          }
+        },
+        "cityRecords": {},
+        "cityAliases": {},
+        "cityCacheVersion": 0
+      },
+      "aliases": {
+        "上海": "legacy-cache|0|||31.222200|121.458100",
+        "北京": "open-meteo|1816670|||39.904200|116.407400"
+      },
+      "records": {
+        "legacy-cache|0|||31.222200|121.458100": {
+          "provider": "legacy-cache",
+          "providerId": 0,
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        },
+        "open-meteo|1816670|||39.904200|116.407400": {
+          "provider": "open-meteo",
+          "providerId": 1816670,
+          "name": "北京",
+          "lat": 39.9042,
+          "lon": 116.4074,
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        },
+        "北京": {
+          "name": "北京",
+          "lat": 39.9042,
+          "lon": 116.4074,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    },
+    "memory": {
+      "version": 1,
+      "backup": null,
+      "aliases": {
+        "北京": "open-meteo|1816670|||39.904200|116.407400"
+      },
+      "records": {
+        "open-meteo|1816670|||39.904200|116.407400": {
+          "provider": "open-meteo",
+          "providerId": 1816670,
+          "name": "北京",
+          "lat": 39.9042,
+          "lon": 116.4074,
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        },
+        "北京": {
+          "name": "北京",
+          "lat": 39.9042,
+          "lon": 116.4074,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    }
+  },
+  "rollbackThenAutoCache": {
+    "rolledBack": true,
+    "cached": {
+      "name": "广州",
+      "lat": 23.1291,
+      "lon": 113.2644,
+      "timezone": "Asia/Shanghai"
+    },
+    "lastDisk": {
+      "version": 1,
+      "backup": null,
+      "aliases": {
+        "广州": "manual|0|||23.129100|113.264400"
+      },
+      "records": {
+        "manual|0|||23.129100|113.264400": {
+          "provider": "manual",
+          "providerId": 0,
+          "name": "广州",
+          "lat": 23.1291,
+          "lon": 113.2644,
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        },
+        "广州": {
+          "name": "广州",
+          "lat": 23.1291,
+          "lon": 113.2644,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    }
+  },
+  "rollbackAcrossReload": {
+    "diskAfterRollbackAndSave": {
+      "version": 0,
+      "backup": null,
+      "aliases": {},
+      "records": {},
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    },
+    "reloadWrites": 1,
+    "reloadMemory": {
+      "version": 1,
+      "backup": {
+        "savedLocations": {
+          "上海": {
+            "name": "上海",
+            "lat": 31.2222,
+            "lon": 121.4581,
+            "timezone": "Asia/Shanghai"
+          }
+        },
+        "cityRecords": {},
+        "cityAliases": {},
+        "cityCacheVersion": 0
+      },
+      "aliases": {
+        "上海": "legacy-cache|0|||31.222200|121.458100"
+      },
+      "records": {
+        "legacy-cache|0|||31.222200|121.458100": {
+          "provider": "legacy-cache",
+          "providerId": 0,
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    }
+  },
+  "prototypeNamedUnknownKeys": {
+    "hasOwnProperty": {
+      "tag": "hop"
+    },
+    "toString": {
+      "tag": "str"
+    },
+    "valueOf": "not-a-function",
+    "version": 1,
+    "hasBackup": true
+  },
+  "rollbackAfterDeferredMigrationAndSelection": {
+    "rolledBack": true,
+    "lastDisk": {
+      "version": 0,
+      "backup": null,
+      "aliases": {},
+      "records": {},
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    },
+    "memory": {
+      "version": 0,
+      "backup": null,
+      "aliases": {},
+      "records": {},
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    }
+  },
+  "failedSaveConflictReporting": {
+    "failed": true,
+    "conflicts": [
+      "别名「上海」已指向其他城市记录，保留现有映射"
+    ],
+    "writes": 0,
+    "memory": {
+      "version": 0,
+      "backup": null,
+      "aliases": {
+        "上海": "open-meteo|999|||30.000000|120.000000"
+      },
+      "records": {
+        "open-meteo|999|||30.000000|120.000000": {
+          "provider": "open-meteo",
+          "providerId": 999,
+          "name": "上海",
+          "lat": 30,
+          "lon": 120,
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "savedLocations": {
+        "上海": {
+          "name": "上海",
+          "lat": 31.2222,
+          "lon": 121.4581,
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    }
+  }
+}

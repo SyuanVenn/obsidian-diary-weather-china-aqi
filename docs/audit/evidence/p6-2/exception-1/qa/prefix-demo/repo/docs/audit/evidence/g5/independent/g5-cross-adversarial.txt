@@ -1,0 +1,18 @@
+✔ G5-1: every entry shares generation/cancel, unload/reload isolation, physical slot honesty & post-commit retention (49.653333ms)
+[Diary Weather] 日记/2026-03-11.md: 未收到元数据更新事件（metadataCache changed），跳过自动填充，请手动重试
+[Diary Weather] 日记/2026-03-12.md: 元数据在超时上限内未稳定，跳过自动填充，请手动重试
+[Diary Weather] 日记/2026-03-05.md: 已跳过城市「未知多候选城」：地理编码返回 2 个候选，请在设置中手动选择城市
+✔ G5-2: metadataCache readiness, slow templates, storms, folder/rename/replace bounds, config invalidation & no resurrection (15.219014ms)
+✔ G5-3: batch readonly preview zero-network/writes, frozen immutability, multi-stage revalidation & replay block (10.082122ms)
+[Diary Weather] 日记/2026-03-06.md: 天气与 AQI 已有内容，跳过自动填充
+✔ G5-4: cross-component races (manual/auto vs open batch preview, pending auto + batch write, Phase 4 settings intent + cancel) (30.481889ms)
+✔ G5-5: 1000 writable synthetic notes end-to-end (pool=1 & pool=2, mid-cancel, bounded DOM/timers/graph) + boundedSnapshot stress (5332.753421ms)
+✔ G5-6: source privacy & UI honesty across preview, progress, skip logs and requests (39.715521ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5563.023165

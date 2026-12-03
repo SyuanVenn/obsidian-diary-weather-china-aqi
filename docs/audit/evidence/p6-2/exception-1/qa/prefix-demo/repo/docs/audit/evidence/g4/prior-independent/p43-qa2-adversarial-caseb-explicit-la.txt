@@ -1,0 +1,17 @@
+✔ QA2-1: 4.7.4(e)/T2 newer edit during EACH failure window (s1 and s2) survives in live, disk/lastCommitted stay distinct, retry persists latest (6.006492ms)
+✔ QA2-2: explicit user revert during/after failure clears retry intent and writes committed value (2.357801ms)
+✔ QA2-3: B1 multi-way concurrent saveCityChoice + saveSettings + failed first setAsDefault (17.566695ms)
+✔ QA2-4: B2 mixed valid + invalid live drafts, pre-intent failure, barrier failure, and deferred migration conflicts (11.828407ms)
+✔ QA2-5: NB2 cacheLocation never returns mutable alias to lastCommittedSettings or live (1.414282ms)
+✔ QA2-6: B3 deferred hash/fetch changes, partial selection, untrusted missing markers, and processFrontMatter throw (36.262197ms)
+✔ QA2-7: B4 rollback custom dateFormat, YAMLDate UTC alignment, concurrent lock across adoption/archive/rollback, and throw safety (43.645098ms)
+✔ QA2-8: removal throw safety, simultaneous settings+city migration interleaving, and negative-TZ YAMLDate rollback (9.205229ms)
+✔ QA2-9: concurrent unrelated saveSettings during in-flight pendingRetryPatch retry must NOT revert retry or desync live (1.00275ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.635762

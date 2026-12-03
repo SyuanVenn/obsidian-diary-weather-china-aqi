@@ -1,0 +1,4 @@
+LICENSE_CHECK: PASS (sha256=20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788, spdx_source_sha256=b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5, bytes=1066)
+METADATA_JSON_CHECK: PASS (manifest desc len=115, author=SyuanVenn, license=MIT, version_map={'0.1.0': '1.5.0'})
+BUNDLE_REQUIRES_CHECK: PASS (requires=['obsidian'])
+DOC_LINKS_AND_CLAIMS_CHECK: PASS (files=11, internal_links=56, broken=0, checked_boxes=1)

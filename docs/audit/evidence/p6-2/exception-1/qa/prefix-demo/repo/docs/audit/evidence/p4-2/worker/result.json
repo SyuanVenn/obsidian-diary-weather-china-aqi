@@ -1,0 +1,109 @@
+{
+  "task_id": "P4.2",
+  "attempt": 1,
+  "base_sha": "7720b60350d37ffc9618790e630b3151fe87fb03",
+  "candidate_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
+  "status": "CANDIDATE_READY",
+  "changed_files": [
+    "src/api/openMeteo.ts",
+    "src/core/cityCache.ts",
+    "src/core/noteProcessor.ts",
+    "src/core/provenance.ts",
+    "src/core/provenanceHash.ts",
+    "src/core/settingsValidation.ts",
+    "src/main.ts",
+    "src/settings.ts",
+    "src/types.ts",
+    "test/main-provenance.test.ts",
+    "test/note-provenance.test.ts",
+    "test/provenance-lifecycle.test.ts",
+    "test/provenance.test.ts",
+    "test/stubs/obsidian.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p42-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p42-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS (254 tests; 190 baseline + 64 new; 0 fail)",
+      "evidence": "/tmp/diary-p42-evidence/tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p42-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "ab505547cbad7b78ad0df3e7aadbdd2b8fe31ce179333acd85b59a0d6f416b34",
+      "evidence": "/tmp/diary-p42-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep bundle external requires (only obsidian)",
+      "exit_code": 0,
+      "result": "PASS: main.js has no node builtin imports; only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p42-evidence/build.txt"
+    },
+    {
+      "command": "node --test .test-dist/note-provenance.test.cjs (before implementation)",
+      "exit_code": 1,
+      "result": "EXPECTED_FAIL: new behavioral regressions failed before code was implemented",
+      "evidence": "/tmp/diary-p42-evidence/tests-before.txt"
+    },
+    {
+      "command": "node --test (pre-fix emulation for hash-window and damaged-record findings)",
+      "exit_code": 1,
+      "result": "REPRODUCED: pre-fix returned status=updated instead of conflict and accepted damaged plain-object records",
+      "evidence": "/tmp/diary-p42-evidence/reproduction-prefix.txt"
+    }
+  ],
+  "acceptance": {
+    "A1-A7": "PASS",
+    "B1-B10": "PASS",
+    "C1-C12": "PASS",
+    "D1-D9": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F6": "PASS",
+    "F7": "PASS",
+    "extra_focus": "PASS: Date/ISO round-trip, missing provenanceOrigin untrusted, strong hash without WebCrypto, no await in callback, actual request route, independent weather/AQI failure, metadata-only pending accuracy",
+    "note": "Author has no final PASS authority; independent QA required."
+  },
+  "findings": [
+    {
+      "id": "P4.2-UP-1",
+      "severity": "test-only",
+      "status": "FIXED",
+      "summary": "startFill returned a Promise directly, so await flattened it and F1 waited on the unresolved weather request. Changed to return { pending } and destructure at call sites.",
+      "evidence": "/tmp/diary-p42-evidence/tests.txt"
+    },
+    {
+      "id": "P4.2-UP-2",
+      "severity": "important",
+      "status": "FIXED",
+      "summary": "autoUpdateWeatherNote captured settingsVersion and file/namespace snapshots after the first hash await. A settings change or filename-date rename during the hash window was accepted as status=updated. Snapshots are now fixed before the first await and revalidated after each await and inside the callback.",
+      "evidence": "/tmp/diary-p42-evidence/reproduction-prefix.txt"
+    },
+    {
+      "id": "P4.2-UP-3",
+      "severity": "important",
+      "status": "FIXED",
+      "summary": "readProvenance accepted writer/schemaVersion-valid namespaces whose weather/aqi was a plain object but not a valid record, allowing silent overwrite. Known-field structural validity is now enforced; damaged records block the whole note while unknown keys remain preserved.",
+      "evidence": "/tmp/diary-p42-evidence/reproduction-prefix.txt"
+    }
+  ],
+  "decisions_required": []
+}

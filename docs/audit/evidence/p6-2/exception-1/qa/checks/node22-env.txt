@@ -1,0 +1,5 @@
+which_node=/tmp/diary-p62-qa2-evidence/node22-tmp/node-v22.23.5-linux-x64/bin/node
+which_npm=/tmp/diary-p62-qa2-evidence/node22-tmp/node-v22.23.5-linux-x64/bin/npm
+v22.23.5
+10.9.9
+PATH_head=/tmp/diary-p62-qa2-evidence/node22-tmp/node-v22.23.5-linux-x64/bin

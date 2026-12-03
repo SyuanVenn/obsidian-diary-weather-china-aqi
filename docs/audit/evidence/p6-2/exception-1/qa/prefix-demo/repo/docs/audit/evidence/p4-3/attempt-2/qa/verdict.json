@@ -1,0 +1,154 @@
+{
+  "task_id": "P4.3",
+  "attempt": 2,
+  "verdict": "FAIL",
+  "reviewed_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
+  "rework_base_sha": "ef02bb4918caf546e4ea978ad3fd127475f2e3f3",
+  "base_sha": "05f8f96e6d8e0c4b5c64e7dd876e8e35b957980a",
+  "checkout": "/tmp/diary-p43-qa2",
+  "checks": [
+    {
+      "command": "git -C /tmp/diary-p43-qa2 rev-parse HEAD; git status --short --branch; git diff --numstat 05f8f96..HEAD; git diff --name-only 05f8f96..HEAD -- <forbidden>; git diff --check 05f8f96..HEAD",
+      "exit_code": 0,
+      "result": "PASS: detached HEAD at c647871ecada69e43f8e665843b460483fb02b3c, clean working tree, 14 changed paths total (5 in rework ef02bb4..c647871) all within contract allowlist, zero forbidden path edits, baseline test files untouched, zero whitespace errors",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/repo-state.txt, /tmp/diary-p43-qa2-agy-evidence/diff-scope.txt, /tmp/diary-p43-qa2-agy-evidence/forbidden-paths.txt, /tmp/diary-p43-qa2-agy-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS: 19 packages installed (esbuild postinstall blocked by sandbox; production bundle succeeds)",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 311 tests, 311 pass, 0 fail, 0 skipped",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit + esbuild production bundle",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "f163936070c869a423fac7fef01a92a7daf8646c7398baec2bb0d1d6c587a63a",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:crypto|from \"crypto\"|require\\(\"crypto\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: no matches (zero Node crypto runtime imports)",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/node-crypto-check.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 .build/acceptance.cjs (adapted P4.2 independent acceptance 13)",
+      "exit_code": 0,
+      "result": "PASS: 13/13 pass",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/independent/acceptance.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 .build/adversarial.cjs (adapted P4.2 independent adversarial 7)",
+      "exit_code": 0,
+      "result": "PASS: 7/7 pass",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/independent/adversarial.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/rework-verification.cjs (adapted P4.2 independent rework 18)",
+      "exit_code": 1,
+      "result": "17/18 pass; 1 expected fail on pre-NB1 incoherent fixture (hardcoded matchedAgainst.identity !== record.location.identity)",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/independent/rework-verification.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/rework-verification-nb1-fixed.cjs (NB1-corrected 18)",
+      "exit_code": 0,
+      "result": "PASS: 18/18 pass",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/independent/rework-verification-nb1-fixed.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 .build/semantic-coherence-probe.cjs",
+      "exit_code": 0,
+      "result": "OBSERVED: NB1 cross-field semantic coherence checks reject archive+provisional, forecast+historical-model, observed+adoption-markers, and mismatched matchedAgainst",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/independent/semantic-coherence-probe.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/p43-independent.cjs (original 19-case suite adapted only for /tmp/diary-p43-qa2 imports)",
+      "exit_code": 1,
+      "result": "18/19 pass: all 6 former blocking PROBEs (2d, 2g, 2e-1, 2e-2, 3d, 4c) PASS; only 2b line 433 fails because P4.3-QA-NB1 fix per 4.7.4(e)/T2 restores s2's owned staged keys to baseline when no newer edit occurred in s2's window",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/independent/p43-independent-original.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/p43-independent-corrected.cjs (contract-conformant 4.7.4(e)/T2 copy of 19-case suite)",
+      "exit_code": 0,
+      "result": "PASS: 19/19 pass (diff saved in p43-independent-2b.diff)",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/independent/p43-independent-corrected.txt, /tmp/diary-p43-qa2-agy-evidence/independent/p43-independent-2b.diff"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/p43-qa2-adversarial.cjs (and TZ=America/Los_Angeles run)",
+      "exit_code": 1,
+      "result": "7/9 pass, 2/9 fail (QA2-2 Case B and QA2-9 expose P4.3-QA2-B1 in src/main.ts pendingRetryPatch + publishExplicitSettings)",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/independent/p43-qa2-adversarial.txt, /tmp/diary-p43-qa2-agy-evidence/independent/p43-qa2-adversarial-la.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault, live Open-Meteo APIs, Obsidian Sync, npm audit",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": {
+    "rework_B1": "RESOLVED (synthetic): concurrent saveSettings() and saveCityChoice(..., false) during in-flight saveCityChoice(..., true) no longer revert defaultCity (PROBE 2d, PROBE 2g, QA2-3 pass).",
+    "rework_B2": "RESOLVED (synthetic): rollbackCityCacheMigration() owns only CITY_SYSTEM_KEYS; valid pre-rollback non-cache drafts register as separate explicit-settings intent and invalid drafts do not block cache rollback (PROBE 2e-1, PROBE 2e-2, QA2-4 pass).",
+    "rework_B3": "RESOLVED (synthetic): previewLegacyAdoption() freezes settingsVersion, provenanceEnabled, templates, setting keys, cached city identity/timezone, and namespace before first await and verifyAdoptionSnapshot() revalidates them (PROBE 3d, QA2-6 pass).",
+    "rework_B4": "RESOLVED (synthetic): previewProvenanceRollback() and rollbackProvenanceFields() guard date (including YAMLDate and custom dateFormat), location/default-city fixation, same-name cache identity/timezone without geocoding, template, file identity, and settings (PROBE 4c, QA2-7, QA2-8 pass).",
+    "rework_NB2": "RESOLVED (synthetic): cacheLocation() returns cloned CityLocation across live hit, lastCommittedSettings fallback, and fresh miss write (QA2-5 pass).",
+    "rework_NB1_and_pendingRetryPatch": "PARTIAL/FAIL (synthetic): 4.7.4(e)/T2 restoration of owned staged keys without newer edit and single-tx retry pass (2b corrected, QA2-1), HOWEVER concurrent saveSettings() / saveCityChoice(..., false) or explicit revert during an in-flight pendingRetryPatch retry triggers P4.3-QA2-B1 (QA2-9, QA2-2 Case B fail).",
+    "1_settings_schema_migration": "PASS (synthetic): settingsSchemaVersion 0->1 independent of cityCacheVersion, pure planning, idempotent reload, unknown/deep/dangerous keys preserved, simultaneous settings+city migration single-write, future/invalid fail closed, deferred failure safe.",
+    "2_serialized_4_7_4_queue_protocol": "FAIL (synthetic): B1, B2, NB2, D9 session-scoped rollback/reload, stale auto-cache vs explicit replay, and multi-failure newer-edit retention pass; HOWEVER P4.3-QA2-B1 breaks concurrent unrelated saveSettings() and live-vs-committed sync during in-flight pendingRetryPatch retries.",
+    "3_legacy_adoption": "PASS (synthetic): zero implicit adoption, command/Modal preview/cancel/confirm, unknown original source notices, partial selection, missing markers untrusted, B3 pre-await freeze + modal/fetch/hash revalidation, processFrontMatter throw safety.",
+    "4_rollback_and_removal": "PASS (synthetic): command/Modal preview/cancel/confirm, B4 date/location/identity/template/file/YAMLDate/default-city guards without geocoding, whitespace refusal, rollbackSuppressedAt auto-update skip, removal preserving values/other records/unknown keys, processing file-object lock across adoption/archive/rollback.",
+    "5_provenance_migration_and_nb1": "PASS (synthetic): migrateProvenanceNamespace schema1 no-op/idempotent, unknown keys preserved, future/foreign/damaged/v0 fail closed, bare legacy untouched, writeMigrationTransaction throw atomic, NB1 semantic coherence closed.",
+    "6_documentation_alignment": "PASS (source review): docs/provenance.md, README.md, PRD.md accurately align with implemented behavior (including B4 rollback date/location guards and 4.7.4(e) owned-key failure recovery) without unwitnessed desktop/mobile/CI/live claims.",
+    "matrix_E1_to_E11": "PASS (synthetic): E1-E11 verified.",
+    "matrix_F3_to_F5_F8_to_F14": "PARTIAL/FAIL: F3-F5, F8-F13 pass; F14 retry interaction fails under concurrent saveSettings()/revert during in-flight pendingRetryPatch retry (P4.3-QA2-B1)."
+  },
+  "blocking_findings": [
+    {
+      "id": "P4.3-QA2-B1",
+      "severity": "major",
+      "rootcause": "In src/main.ts, when recoverOwnedKeys() reverts an owned key in live this.settings to base while saving its staged value in pendingRetryPatch, an in-flight retry transaction (s2 = saveSettings() or c2 = saveCityChoice()) reads pendingRetryPatch into intent.patch while this.settings[key] stays at base. Two bugs then interact: (1) projectUserPatchBaseline() (lines 205-216) projects that retry intent.patch onto patchBaseline, so any concurrent unrelated saveSettings() (e.g. editing diaryFolder) or saveCityChoice(..., false) sees this.settings[key] (still at base) !== patchBaseline[key] and emits a spurious revert patch for key, clobbering the retried value on disk and in lastCommittedSettings; (2) publishExplicitSettings() (lines 1599-1605) and runCityChoice() (lines 1658-1664) check only settingValueEqual(this.settings[typed], liveAtCall[typed]) without checking base[typed] (unlike publishCityChange()), so when an explicit revert s3 (keeping live at base) is queued behind retry s2, s2 publishes the retried value into this.settings[typed] and s3 refuses to publish base back into this.settings[typed], leaving live desynced from disk/lastCommittedSettings so the next save silently resurrects the retried value.",
+      "repro": "(1) QA2-9: Fail s1 (dateKey='D1') -> live.dateKey reverts to '日期' and pendingRetryPatch.dateKey='D1'. Start retry s2 = plugin.saveSettings() and block at saveData. While s2 is pending, edit unrelated plugin.settings.diaryFolder='日记' and call s3 = plugin.saveSettings(). Release saveData. (2) QA2-2 Case B: In the same blocked-retry window, call s3 = plugin.saveSettings() keeping live.dateKey='日期' (explicit revert), release saveData, then edit diaryFolder='AfterRevert' and call saveSettings().",
+      "actual": "(1) QA2-9: Final persisted data.json and lastCommittedSettings have dateKey === '日期' (s2's retried 'D1' is reverted by unrelated s3), while plugin.settings.dateKey is left as 'D1'. (2) QA2-2 Case B: disk.writes[1].dateKey === '日期' and lastCommittedSettings.dateKey === '日期', but plugin.settings.dateKey remains 'D1', causing subsequent saveSettings() to write 'D1' back to disk.",
+      "expected": "(1) Concurrent unrelated saveSettings() or saveCityChoice(..., false) during an in-flight pendingRetryPatch retry must not write or revert the retried key; final persisted and live dateKey must be 'D1'. (2) Explicit revert s3 queued behind retry s2 must leave disk, lastCommittedSettings, and live this.settings synchronized at '日期' so subsequent saves do not resurrect 'D1'.",
+      "evidence": "/tmp/diary-p43-qa2-agy-evidence/independent/p43-qa2-adversarial.txt (QA2-2, QA2-9)"
+    }
+  ],
+  "non_blocking_findings": [],
+  "limits": [
+    "Real Obsidian desktop/mobile UI, property panel rendering, and real Vault file IO were not executed.",
+    "Live Open-Meteo weather, archive, air-quality, and geocoding endpoints were not called; all network responses are synthetic.",
+    "Obsidian Sync conflict behavior, YAML byte-level formatting preservation, and real processFrontMatter atomicity were not executed.",
+    "AQI archive availability/finalization policy remains unverified and disabled.",
+    "Remote CI and npm audit were not executed."
+  ]
+}

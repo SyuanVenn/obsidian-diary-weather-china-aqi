@@ -1,0 +1,1120 @@
+diff --git a/docs/batch-fill.md b/docs/batch-fill.md
+index 848a446..1ec90eb 100644
+--- a/docs/batch-fill.md
++++ b/docs/batch-fill.md
+@@ -22,8 +22,8 @@ This document defines the dry-run batch planning, preview/confirm UI, per-file r
+ - `src/core/boundedSnapshot.ts`:
+   - `SNAPSHOT_MAX_DEPTH = 64`
+   - `SNAPSHOT_MAX_NODES = 4096`
+-  - `SNAPSHOT_MAX_CHARS = 262_144`
+-  - Iterative explicit-stack traversal; cycles, `BigInt`, `Symbol`, `Function`, `NaN`/`Infinity`/`-Infinity`, invalid `Date`, non-plain objects, and over-budget inputs fail closed (`ok: false`, `canonical: null`) without throwing `RangeError`/`TypeError` or returning matching sentinels.
++  - `SNAPSHOT_MAX_CHARS = 262_144` (UTF-16 code units via JS `string.length`, ~256 KiB for ASCII)
++  - Iterative explicit-stack traversal with pre-budget checks before key sorting/`JSON.stringify` and guarded root/nested `Proxy` handling; cycles, `BigInt`, `Symbol`, `Function`, `NaN`/`Infinity`/`-Infinity`, invalid `Date`, non-plain objects, and over-budget inputs fail closed (`ok: false`, `canonical: null`) without throwing `RangeError`/`TypeError` or returning matching sentinels.
+ - `src/core/batchPlanner.ts`:
+   - `BATCH_PLAN_YIELD_CHUNK_SIZE = 50`: cooperatively yields to the event loop during planning so UI cancel/unload remains responsive across 1,000+ notes.
+   - Compact per-row facts and SHA-256 field digests (`O(rowcount)`), never cloning whole Frontmatter objects or reading Markdown bodies.
+@@ -36,5 +36,6 @@ This document defines the dry-run batch planning, preview/confirm UI, per-file r
+ ## Revalidation & Concurrency Guarantees
+ 
+ 1. **Before execution (`revalidateBatchRowPrecondition`)**: Verifies generation/token validity, `settingsVersion` & `configDigest`, `TFile` object identity (`getAbstractFileByPath(path) === file`), normalized folder membership, bounded Frontmatter validity, compact snapshots (`rawDigest`) of `dateKey`/`locationKey`/`weatherKey`/`aqiKey`/`provenanceKey` (catching leading/trailing whitespace and empty-string vs blank changes), and known cached city identity (`cityIdentityKey` + `timezone`).
+-2. **Inside `processFrontMatter` (`BatchNoteGuard`)**: Re-checks `token.isCancelled()`, `TFile` identity, `settingsVersion`, live `fm` bounded snapshot, live field snapshots against frozen preview preconditions, and restricts writes strictly to planned `allowedWriteKeys`.
+-3. **Programmatic Compatibility API (`runBatch`)**: Retained for explicit programmatic/test invocation; executes the same dry-run planner + per-file revalidation without bypassing UI for the registered user command `fill-diary-folder`.
++2. **Per-request & post-await revalidation (`fillNote` + `BatchNoteGuard`)**: Validates the exact `frontmatter` object read into `NoteSnapshot` before the first request, re-validates before automatic city cache writes (`cacheLocation`), re-validates after `resolveCityLocation()` before weather/AQI requests, re-validates independently before `fetchAirQuality()` if `fetchWeather()` ran, and enforces `validateBatchCityResolution` alias + full identity (`cityIdentityKey` + `timezone`) immutability across `requires-lookup` and `cached` cities.
++3. **Inside `processFrontMatter` (`BatchNoteGuard`)**: Re-checks `token.isCancelled()`, `TFile` identity, `settingsVersion`, live `fm` bounded snapshot, live field snapshots against frozen preview preconditions, and restricts writes strictly to planned `allowedWriteKeys`.
++4. **Programmatic Compatibility API (`runBatch`)**: Retained for explicit programmatic/test invocation; executes the same dry-run planner + per-file revalidation without bypassing UI for the registered user command `fill-diary-folder`.
+diff --git a/src/core/batchPlanner.ts b/src/core/batchPlanner.ts
+index 004a474..f3b463f 100644
+--- a/src/core/batchPlanner.ts
++++ b/src/core/batchPlanner.ts
+@@ -25,6 +25,7 @@ import {
+ 	resolveFilenameDate,
+ } from "./noteProcessor";
+ import { readProvenance } from "./provenance";
++import { sha256HexPure } from "./provenanceHash";
+ import { isForbiddenObjectKey } from "./settingsValidation";
+ import { currentEpochNowMs } from "./taskLifecycle";
+ import type { TaskToken } from "./taskLifecycle";
+@@ -933,6 +934,12 @@ export function revalidateBatchRowFrontmatter(
+ 	return null;
+ }
+ 
++function batchCityFullIdentity(record: CityRecord): string {
++	return sha256HexPure(
++		JSON.stringify([cityIdentityKey(record), record.timezone]),
++	);
++}
++
+ export function revalidateBatchRowPrecondition(params: {
+ 	app: App;
+ 	settings: PluginSettings;
+@@ -940,6 +947,8 @@ export function revalidateBatchRowPrecondition(params: {
+ 	config: BatchConfigSnapshot;
+ 	precondition: BatchRowPrecondition;
+ 	batchResolvedCities: ReadonlyMap<string, string>;
++	frontmatter?: unknown;
++	hasFrontmatter?: boolean;
+ }): string | null {
+ 	const {
+ 		app,
+@@ -980,15 +989,22 @@ export function revalidateBatchRowPrecondition(params: {
+ 		return "笔记已被删除、移动或替换为新文件，未写入";
+ 	}
+ 
+-	const cache = app.metadataCache.getFileCache(file);
+-	const rawFm = cache?.frontmatter;
++	let rawFm: unknown;
++	try {
++		rawFm = params.hasFrontmatter
++			? params.frontmatter
++			: app.metadataCache.getFileCache(file)?.frontmatter;
++	} catch {
++		return "笔记 Frontmatter 读取失败，已跳过写入";
++	}
+ 	if (rawFm !== undefined) {
+ 		const fmSnap = createBoundedFrontmatterSnapshot(rawFm);
+ 		if (!fmSnap.ok) {
+-			return "笔记 Frontmatter 超出安全限制或包含不支持的值，未写入";
++			return "笔记 Frontmatter 超出安全限制或包含不支持的值，已跳过写入";
+ 		}
+ 	}
+-	const fm: Record<string, unknown> = isPlainObject(rawFm) ? rawFm : {};
++	const fm: Record<string, unknown> =
++		rawFm !== undefined ? (rawFm as Record<string, unknown>) : {};
+ 	const fmErr = revalidateBatchRowFrontmatter(fm, config, precondition);
+ 	if (fmErr !== null) {
+ 		return fmErr;
+@@ -1008,7 +1024,10 @@ export function revalidateBatchRowPrecondition(params: {
+ 	} else {
+ 		if (cached) {
+ 			const batchKey = batchResolvedCities.get(precondition.locationName);
+-			if (batchKey !== cityIdentityKey(cached.record)) {
++			if (
++				batchKey === undefined ||
++				batchKey !== batchCityFullIdentity(cached.record)
++			) {
+ 				return "城市缓存自预览后被外部修改，未写入";
+ 			}
+ 		}
+@@ -1023,10 +1042,12 @@ export function validateBatchCityResolution(
+ 	record: CityRecord,
+ 	batchResolvedCities: Map<string, string>,
+ ): string | null {
++	if (alias !== precondition.locationName) {
++		return "城市别名与预览快照不一致，禁止静默重定位";
++	}
+ 	const resolvedKey = cityIdentityKey(record);
+ 	if (precondition.cityStatus === "cached") {
+ 		if (
+-			alias !== precondition.locationName ||
+ 			resolvedKey !== precondition.knownCityIdentityKey ||
+ 			record.timezone !== precondition.knownCityTimezone
+ 		) {
+@@ -1034,6 +1055,14 @@ export function validateBatchCityResolution(
+ 		}
+ 		return null;
+ 	}
+-	batchResolvedCities.set(alias, resolvedKey);
++	const fullIdentity = batchCityFullIdentity(record);
++	const existing = batchResolvedCities.get(alias);
++	if (existing !== undefined) {
++		if (existing !== fullIdentity) {
++			return "城市解析身份与批内已确立身份不一致，禁止静默重定位";
++		}
++		return null;
++	}
++	batchResolvedCities.set(alias, fullIdentity);
+ 	return null;
+ }
+diff --git a/src/core/batchRunner.ts b/src/core/batchRunner.ts
+index 682fe1b..0430c4c 100644
+--- a/src/core/batchRunner.ts
++++ b/src/core/batchRunner.ts
+@@ -216,12 +216,15 @@ export async function runBatchPlan(
+ 		}
+ 
+ 		try {
+-			const validatePre = (): string | null => {
+-				if (
+-					rowToken.isCancelled() ||
+-					!deps.lifecycle.isGenerationCurrent(plan.generation)
+-				) {
+-					return null;
++			const validatePre = (
++				hasFrontmatter = false,
++				frontmatterOverride?: unknown,
++			): string | null => {
++				if (rowToken.isCancelled()) {
++					return "任务已取消，未写入";
++				}
++				if (!deps.lifecycle.isGenerationCurrent(plan.generation)) {
++					return "预览已过期（插件已重载或配置世代已切换），未写入";
+ 				}
+ 				return revalidateBatchRowPrecondition({
+ 					app: deps.app,
+@@ -230,10 +233,13 @@ export async function runBatchPlan(
+ 					config: plan.config,
+ 					precondition,
+ 					batchResolvedCities,
++					...(hasFrontmatter
++						? { hasFrontmatter: true, frontmatter: frontmatterOverride }
++						: {}),
+ 				});
+ 			};
+ 
+-			const initialErr = validatePre();
++			const initialErr = validatePre(false);
+ 			if (rowToken.isCancelled()) {
+ 				wasCancelled = true;
+ 				cancelled += 1;
+@@ -249,16 +255,33 @@ export async function runBatchPlan(
+ 			const allowedWriteKeys = new Set<string>(precondition.allowedWriteKeys);
+ 			const batchGuard: BatchNoteGuard = {
+ 				allowedWriteKeys,
+-				validatePreRequest: validatePre,
+-				validateCityResolution: (alias, record) =>
+-					validateBatchCityResolution(
++				validatePreRequest: (...args: unknown[]) =>
++					args.length > 0 ? validatePre(true, args[0]) : validatePre(false),
++				validateFrontmatter: (fm) => {
++					if (rowToken.isCancelled()) {
++						return "任务已取消，未写入";
++					}
++					if (!deps.lifecycle.isGenerationCurrent(plan.generation)) {
++						return "预览已过期（插件已重载或配置世代已切换），未写入";
++					}
++					return revalidateBatchRowFrontmatter(fm, plan.config, precondition);
++				},
++				validateCityResolution: (alias, record) => {
++					if (rowToken.isCancelled()) {
++						return "任务已取消，未写入";
++					}
++					if (!deps.lifecycle.isGenerationCurrent(plan.generation)) {
++						return "预览已过期（插件已重载或配置世代已切换），未写入";
++					}
++					return validateBatchCityResolution(
+ 						precondition,
+ 						alias,
+ 						record,
+ 						batchResolvedCities,
+-					),
++					);
++				},
+ 				validateInTransaction: (fm) => {
+-					const preErr = validatePre();
++					const preErr = validatePre(false);
+ 					if (preErr !== null) {
+ 						return preErr;
+ 					}
+diff --git a/src/core/boundedSnapshot.ts b/src/core/boundedSnapshot.ts
+index 467afe8..15d54bd 100644
+--- a/src/core/boundedSnapshot.ts
++++ b/src/core/boundedSnapshot.ts
+@@ -4,7 +4,7 @@ import { sha256HexPure } from "./provenanceHash";
+  * 共享有界快照序列化常量：
+  * - 最大嵌套深度：64 层，足够覆盖合法 Frontmatter/配置，同时对超深嵌套快速阻断；
+  * - 最大遍历节点数：4096 个节点，限制宽对象/稀疏数组引起的 CPU 与内存开销；
+- * - 最大输出字符数：262,144 字符（256 KiB），限制巨型文本/对象序列化体积。
++ * - 最大输出长度：262,144 个 UTF-16 码元（JS `string.length`，ASCII 下约 256 KiB），限制巨型文本/对象序列化体积。
+  */
+ export const SNAPSHOT_MAX_DEPTH = 64;
+ export const SNAPSHOT_MAX_NODES = 4096;
+@@ -137,6 +137,9 @@ export function createBoundedValueSnapshot(
+ 				continue;
+ 			}
+ 			if (frame.kind === "object-key") {
++				if (charCount + frame.key.length + 3 > maxChars) {
++					return fail("size-limit", "快照序列化输出超出最大字符预算");
++				}
+ 				const keyText = `${JSON.stringify(frame.key)}:`;
+ 				if (!append(keyText)) {
+ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+@@ -176,6 +179,9 @@ export function createBoundedValueSnapshot(
+ 				continue;
+ 			}
+ 			if (valueType === "string") {
++				if (charCount + (value as string).length + 2 > maxChars) {
++					return fail("size-limit", "快照序列化输出超出最大字符预算");
++				}
+ 				const encoded = JSON.stringify(value);
+ 				if (encoded === undefined || !append(encoded)) {
+ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+@@ -230,6 +236,9 @@ export function createBoundedValueSnapshot(
+ 					if (nodesVisited + obj.length > maxNodes) {
+ 						return fail("node-limit", "快照数组长度超出节点预算");
+ 					}
++					if (charCount + obj.length * 2 + 1 > maxChars) {
++						return fail("size-limit", "快照序列化输出超出最大字符预算");
++					}
+ 					if (!append("[")) {
+ 						return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 					}
+@@ -249,19 +258,32 @@ export function createBoundedValueSnapshot(
+ 				}
+ 
+ 				if (isPlainObject(obj)) {
+-					const keys = Object.keys(obj).sort();
++					const remainingNodes = maxNodes - nodesVisited;
++					const keys: string[] = [];
++					let minObjectChars = 1;
++					for (const key in obj) {
++						if (!Object.prototype.hasOwnProperty.call(obj, key)) {
++							continue;
++						}
++						if (depth >= maxDepth) {
++							return fail("depth-limit", "快照嵌套深度超出限制");
++						}
++						if (keys.length >= remainingNodes) {
++							return fail("node-limit", "快照对象键数超出节点预算");
++						}
++						minObjectChars += key.length + 5;
++						if (charCount + minObjectChars > maxChars) {
++							return fail("size-limit", "快照序列化输出超出最大字符预算");
++						}
++						keys.push(key);
++					}
+ 					if (keys.length === 0) {
+ 						if (!append("{}")) {
+ 							return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 						}
+ 						continue;
+ 					}
+-					if (depth >= maxDepth) {
+-						return fail("depth-limit", "快照嵌套深度超出限制");
+-					}
+-					if (nodesVisited + keys.length > maxNodes) {
+-						return fail("node-limit", "快照对象键数超出节点预算");
+-					}
++					keys.sort();
+ 					if (!append("{")) {
+ 						return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 					}
+@@ -310,12 +332,23 @@ export function createBoundedFrontmatterSnapshot(
+ 	frontmatter: unknown,
+ 	options: BoundedSnapshotOptions = {},
+ ): BoundedSnapshotResult {
+-	if (!isPlainObject(frontmatter)) {
++	try {
++		if (!isPlainObject(frontmatter)) {
++			return {
++				ok: false,
++				status: "not-plain-object",
++				canonical: null,
++				reason: "Frontmatter 不是普通对象",
++				nodesVisited: 0,
++				maxDepthObserved: 0,
++			};
++		}
++	} catch {
+ 		return {
+ 			ok: false,
+-			status: "not-plain-object",
++			status: "unsupported-value",
+ 			canonical: null,
+-			reason: "Frontmatter 不是普通对象",
++			reason: "读取 Frontmatter 对象时发生异常",
+ 			nodesVisited: 0,
+ 			maxDepthObserved: 0,
+ 		};
+diff --git a/src/core/noteProcessor.ts b/src/core/noteProcessor.ts
+index 4876469..7266cf4 100644
+--- a/src/core/noteProcessor.ts
++++ b/src/core/noteProcessor.ts
+@@ -67,7 +67,8 @@ import {
+ 
+ export interface BatchNoteGuard {
+ 	allowedWriteKeys: ReadonlySet<string>;
+-	validatePreRequest: () => string | null;
++	validatePreRequest: (frontmatter?: unknown) => string | null;
++	validateFrontmatter?: (fm: Record<string, unknown>) => string | null;
+ 	validateCityResolution?: (alias: string, record: CityRecord) => string | null;
+ 	validateInTransaction: (fm: Record<string, unknown>) => string | null;
+ }
+@@ -264,17 +265,69 @@ export async function fillNote(
+ 		return cancelledResult(settings, []);
+ 	}
+ 	const notices: string[] = [];
++	const hash = deps.hash ?? sha256Hex;
++	const now = deps.now ?? (() => window.moment().toISOString());
++
++	let rawFrontmatter: unknown;
++	try {
++		rawFrontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
++	} catch (error) {
++		if (batchGuard) {
++			return conflictResult(settings, notices, "读取笔记 Frontmatter 失败，未写入");
++		}
++		throw error;
++	}
++
+ 	if (batchGuard) {
+-		const preErr = batchGuard.validatePreRequest();
++		const preErr = batchGuard.validatePreRequest(rawFrontmatter);
++		if (token?.isCancelled()) {
++			return cancelledResult(settings, []);
++		}
+ 		if (preErr !== null) {
+ 			return conflictResult(settings, notices, preErr);
+ 		}
+ 	}
+-	const hash = deps.hash ?? sha256Hex;
+-	const now = deps.now ?? (() => window.moment().toISOString());
+ 
+-	const frontmatter: Record<string, unknown> =
+-		app.metadataCache.getFileCache(file)?.frontmatter ?? {};
++	let frontmatter: Record<string, unknown>;
++	if (batchGuard) {
++		const captured: Record<string, unknown> = {};
++		const sourceFm =
++			rawFrontmatter !== undefined &&
++			rawFrontmatter !== null &&
++			typeof rawFrontmatter === "object"
++				? (rawFrontmatter as Record<string, unknown>)
++				: {};
++		const relevantKeys = [
++			settings.dateKey,
++			settings.locationKey,
++			settings.weatherKey,
++			settings.aqiKey,
++		];
++		if (settings.provenanceEnabled) {
++			relevantKeys.push(settings.provenanceKey);
++		}
++		try {
++			for (const key of relevantKeys) {
++				if (Object.prototype.hasOwnProperty.call(sourceFm, key)) {
++					setFrontmatterEntry(captured, key, sourceFm[key]);
++				}
++			}
++		} catch {
++			return conflictResult(settings, notices, "读取笔记 Frontmatter 字段失败，未写入");
++		}
++		if (batchGuard.validateFrontmatter) {
++			const fmErr = batchGuard.validateFrontmatter(captured);
++			if (token?.isCancelled()) {
++				return cancelledResult(settings, []);
++			}
++			if (fmErr !== null) {
++				return conflictResult(settings, notices, fmErr);
++			}
++		}
++		frontmatter = captured;
++	} else {
++		frontmatter = (rawFrontmatter ?? {}) as Record<string, unknown>;
++	}
+ 	const dateField = getFieldState(frontmatter, settings.dateKey);
+ 	const dateResolution = resolveNoteDate(file, frontmatter, settings);
+ 	if (!dateResolution) {
+@@ -366,7 +419,13 @@ export async function fillNote(
+ 		resolution.kind === "conflict" ||
+ 		deps.getSettingsVersion() !== snapshot.configVersion
+ 	) {
+-		return conflictResult(settings, notices, "插件设置在请求期间已变化，未写入");
++		return conflictResult(
++			settings,
++			notices,
++			resolution.kind === "conflict" && resolution.reason
++				? resolution.reason
++				: "插件设置在请求期间已变化，未写入",
++		);
+ 	}
+ 	if (resolution.kind === "skipped") {
+ 		notices.push(`已跳过城市「${locationName}」：${resolution.reason}`);
+@@ -377,10 +436,22 @@ export async function fillNote(
+ 			locationName,
+ 			resolution.record,
+ 		);
++		if (token?.isCancelled()) {
++			return cancelledResult(settings, []);
++		}
+ 		if (cityErr !== null) {
+ 			return conflictResult(settings, notices, cityErr);
+ 		}
+ 	}
++	if (batchGuard) {
++		const postResolveErr = batchGuard.validatePreRequest();
++		if (token?.isCancelled()) {
++			return cancelledResult(settings, []);
++		}
++		if (postResolveErr !== null) {
++			return conflictResult(settings, notices, postResolveErr);
++		}
++	}
+ 	const location = resolution.location;
+ 
+ 	const updated: string[] = [];
+@@ -423,6 +494,16 @@ export async function fillNote(
+ 		return cancelledResult(settings, []);
+ 	}
+ 
++	if (aqiFetch && weatherFetch && batchGuard) {
++		const preAqiErr = batchGuard.validatePreRequest();
++		if (token?.isCancelled()) {
++			return cancelledResult(settings, []);
++		}
++		if (preAqiErr !== null) {
++			return conflictResult(settings, notices, preAqiErr);
++		}
++	}
++
+ 	if (aqiFetch) {
+ 		try {
+ 			const airQuality = await fetchAirQuality(location, dateISO, { signal: token });
+@@ -605,6 +686,9 @@ export async function fillNote(
+ 	}
+ 	if (batchGuard) {
+ 		const preCommitErr = batchGuard.validatePreRequest();
++		if (token?.isCancelled()) {
++			return cancelledResult(settings, []);
++		}
+ 		if (preCommitErr !== null) {
+ 			return conflictResult(settings, notices, preCommitErr);
+ 		}
+@@ -640,6 +724,9 @@ export async function fillNote(
+ 			}
+ 			if (batchGuard) {
+ 				const txErr = batchGuard.validateInTransaction(fm);
++				if (token?.isCancelled()) {
++					throw new TaskCancelledError("任务已取消，未写入");
++				}
+ 				if (txErr !== null) {
+ 					throw new NoteWriteConflict(txErr);
+ 				}
+@@ -1049,7 +1136,7 @@ export function parseDateValue(value: unknown): string | null {
+ 
+ type CityResolution =
+ 	| { kind: "found"; location: CityLocation; record: CityRecord }
+-	| { kind: "conflict" }
++	| { kind: "conflict"; reason?: string }
+ 	| { kind: "cancelled" }
+ 	| { kind: "skipped"; reason: string };
+ 
+@@ -1138,6 +1225,27 @@ async function resolveCityLocation(
+ 	if (token?.isCancelled()) {
+ 		return { kind: "cancelled" };
+ 	}
++	if (deps.batchGuard) {
++		const preCacheErr = deps.batchGuard.validatePreRequest();
++		if (token?.isCancelled()) {
++			return { kind: "cancelled" };
++		}
++		if (preCacheErr !== null) {
++			return { kind: "conflict", reason: preCacheErr };
++		}
++		if (deps.batchGuard.validateCityResolution) {
++			const cityErr = deps.batchGuard.validateCityResolution(
++				name,
++				cityRecordFromLocation(name, location, CITY_PROVIDER),
++			);
++			if (token?.isCancelled()) {
++				return { kind: "cancelled" };
++			}
++			if (cityErr !== null) {
++				return { kind: "conflict", reason: cityErr };
++			}
++		}
++	}
+ 	const cachedLocation = await deps.cacheLocation(name, location, configVersion, token);
+ 	if (token?.isCancelled()) {
+ 		return { kind: "cancelled" };
+@@ -1145,10 +1253,18 @@ async function resolveCityLocation(
+ 	if (!cachedLocation) {
+ 		return { kind: "conflict" };
+ 	}
++	const postCache = resolveCachedCityRecord(deps.settings, name);
++	const effectiveRecord = postCache
++		? postCache.record
++		: cityRecordFromLocation(
++				name,
++				cachedLocation.providerId !== undefined ? cachedLocation : location,
++				CITY_PROVIDER,
++			);
+ 	return {
+ 		kind: "found",
+-		location: cachedLocation,
+-		record: cityRecordFromLocation(name, location, CITY_PROVIDER),
++		location: postCache ? postCache.location : cachedLocation,
++		record: effectiveRecord,
+ 	};
+ }
+ 
+diff --git a/test/auto-fill-readiness.test.ts b/test/auto-fill-readiness.test.ts
+index c0e358a..1e6cdcd 100644
+--- a/test/auto-fill-readiness.test.ts
++++ b/test/auto-fill-readiness.test.ts
+@@ -431,3 +431,64 @@ test("boundedSnapshot handles depth/node/size limits, cycles, BigInt, non-finite
+ 		assert.equal(res.reason, "unsafe-frontmatter");
+ 	}
+ });
++
++test("boundedSnapshot covers root Proxy traps without throwing and enforces budgets before sort/stringify", () => {
++	// Root Proxy with throwing getPrototypeOf trap must fail closed without throwing
++	const protoProxy = new Proxy(
++		{},
++		{
++			getPrototypeOf() {
++				throw new Error("root proxy getPrototypeOf boom");
++			},
++		},
++	);
++	const protoRes = createBoundedFrontmatterSnapshot(protoProxy);
++	assert.equal(protoRes.ok, false);
++	assert.equal(protoRes.canonical, null);
++
++	// Root Proxy with throwing ownKeys trap must fail closed without throwing
++	const keysProxy = new Proxy(
++		{},
++		{
++			ownKeys() {
++				throw new Error("root proxy ownKeys boom");
++			},
++		},
++	);
++	const keysRes = createBoundedFrontmatterSnapshot(keysProxy);
++	assert.equal(keysRes.ok, false);
++	assert.equal(keysRes.canonical, null);
++
++	// Over-budget wide object must stop at bounded prefix without reading later properties
++	let touchedHighKey = false;
++	const wideGuarded: Record<string, unknown> = {};
++	for (let i = 0; i < SNAPSHOT_MAX_NODES + 200; i++) {
++		if (i === SNAPSHOT_MAX_NODES + 150) {
++			Object.defineProperty(wideGuarded, `k_${i}`, {
++				enumerable: true,
++				get() {
++					touchedHighKey = true;
++					return i;
++				},
++			});
++		} else {
++			wideGuarded[`k_${i}`] = i;
++		}
++	}
++	const wideRes = createBoundedFrontmatterSnapshot(wideGuarded);
++	assert.equal(wideRes.ok, false);
++	assert.equal(wideRes.status, "node-limit");
++	assert.equal(touchedHighKey, false);
++
++	// Huge object key exceeding SNAPSHOT_MAX_CHARS must fail closed cleanly with size-limit
++	const hugeKeyObj: Record<string, unknown> = {
++		["k".repeat(SNAPSHOT_MAX_CHARS + 10)]: 1,
++	};
++	const hugeKeyRes = createBoundedFrontmatterSnapshot(hugeKeyObj);
++	assert.equal(hugeKeyRes.ok, false);
++	assert.equal(hugeKeyRes.status, "size-limit");
++
++	// Exact char boundary check (UTF-16 code units)
++	assert.equal(createBoundedValueSnapshot("abc", { maxChars: 5 }).ok, true);
++	assert.equal(createBoundedValueSnapshot("abcd", { maxChars: 5 }).status, "size-limit");
++});
+diff --git a/test/batch-planner.test.ts b/test/batch-planner.test.ts
+index 0012758..4df5f23 100644
+--- a/test/batch-planner.test.ts
++++ b/test/batch-planner.test.ts
+@@ -4,7 +4,9 @@ import {
+ 	computeBatchEstimateSummary,
+ 	planBatchFill,
+ 	revalidateBatchRowPrecondition,
++	validateBatchCityResolution,
+ } from "../src/core/batchPlanner";
++import type { BatchRowPrecondition } from "../src/core/batchPlanner";
+ import { TaskLifecycleManager } from "../src/core/taskLifecycle";
+ import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER } from "../src/types";
+ import { FakeClock, installWindow } from "./harness/clock";
+@@ -321,3 +323,135 @@ test("revalidateBatchRowPrecondition detects stale file, whitespace, settings, p
+ 		}),
+ 	);
+ });
++
++test("validateBatchCityResolution enforces alias match, full identity+timezone immutability, and alias independence", async () => {
++	const recHangzhou = {
++		provider: "open-meteo",
++		providerId: 1796236,
++		name: "杭州",
++		lat: 30.2741,
++		lon: 120.1551,
++		timezone: "Asia/Shanghai",
++	};
++	const recHangzhouDifferentId = {
++		...recHangzhou,
++		providerId: 9999999,
++		lat: 30.5,
++		lon: 120.5,
++	};
++	const recHangzhouDifferentTz = {
++		...recHangzhou,
++		timezone: "Asia/Tokyo",
++	};
++	const recNanjing = {
++		provider: "open-meteo",
++		providerId: 1799962,
++		name: "南京",
++		lat: 32.0617,
++		lon: 118.7778,
++		timezone: "Asia/Shanghai",
++	};
++
++	const resolved = new Map<string, string>();
++	const unknownPre = {
++		cityStatus: "requires-lookup",
++		locationName: "杭州",
++		knownCityIdentityKey: null,
++		knownCityTimezone: null,
++	} as unknown as BatchRowPrecondition;
++
++	// Alias mismatch must be rejected for both requires-lookup and cached without mutating map
++	const aliasErrUnknown = validateBatchCityResolution(
++		unknownPre,
++		"杭州别名",
++		recHangzhou,
++		resolved,
++	);
++	assert.notEqual(aliasErrUnknown, null);
++	assert.equal(resolved.size, 0);
++
++	const cachedPre = {
++		cityStatus: "cached",
++		locationName: "上海",
++		knownCityIdentityKey: "open-meteo|1796228|||31.222220|121.458060",
++		knownCityTimezone: "Asia/Shanghai",
++	} as unknown as BatchRowPrecondition;
++	assert.notEqual(
++		validateBatchCityResolution(cachedPre, "上海别名", recHangzhou, resolved),
++		null,
++	);
++
++	// First requires-lookup resolution records stable identity; identical repeat is idempotent
++	assert.equal(validateBatchCityResolution(unknownPre, "杭州", recHangzhou, resolved), null);
++	const established = resolved.get("杭州");
++	assert.ok(established);
++	assert.equal(validateBatchCityResolution(unknownPre, "杭州", { ...recHangzhou }, resolved), null);
++	assert.equal(resolved.get("杭州"), established);
++
++	// Different providerId/coords OR different timezone must conflict without overwriting established entry
++	assert.notEqual(
++		validateBatchCityResolution(unknownPre, "杭州", recHangzhouDifferentId, resolved),
++		null,
++	);
++	assert.equal(resolved.get("杭州"), established);
++
++	assert.notEqual(
++		validateBatchCityResolution(unknownPre, "杭州", recHangzhouDifferentTz, resolved),
++		null,
++	);
++	assert.equal(resolved.get("杭州"), established);
++
++	// Distinct alias remains independent
++	const nanjingPre = {
++		...unknownPre,
++		locationName: "南京",
++	} as BatchRowPrecondition;
++	assert.equal(validateBatchCityResolution(nanjingPre, "南京", recNanjing, resolved), null);
++	assert.equal(resolved.get("杭州"), established);
++	assert.ok(resolved.get("南京"));
++	assert.notEqual(resolved.get("南京"), established);
++
++	// Revalidate catches external timezone-only mutation for requires-lookup city already established in batch
++	const clock = new FakeClock(Date.UTC(2024, 0, 10, 12, 0, 0));
++	installWindow(clock);
++	const vault = new SyntheticVault();
++	vault.createFile("日记/2024-01-01.md", { 日期: "2024-01-01", 地点: "杭州" });
++	const app = vault.createApp();
++	const settings = testSettings({ diaryFolder: "日记" });
++	const lifecycle = new TaskLifecycleManager();
++	const gen = lifecycle.startGeneration();
++	const planRes = await planBatchFill({
++		app,
++		settings,
++		getSettingsVersion: () => 1,
++		generation: gen,
++	});
++	assert.equal(planRes.status, "ready");
++	if (planRes.status !== "ready") return;
++	const rowPre = planRes.plan.rows[0].precondition!;
++	const batchMap = new Map<string, string>();
++	assert.equal(validateBatchCityResolution(rowPre, "杭州", recHangzhou, batchMap), null);
++	const driftedSettings = testSettings({
++		diaryFolder: "日记",
++		savedLocations: {
++			...settings.savedLocations,
++			杭州: {
++				name: "杭州",
++				lat: recHangzhou.lat,
++				lon: recHangzhou.lon,
++				timezone: "Asia/Tokyo",
++			},
++		},
++	});
++	assert.notEqual(
++		revalidateBatchRowPrecondition({
++			app,
++			settings: driftedSettings,
++			settingsVersion: 1,
++			config: planRes.plan.config,
++			precondition: rowPre,
++			batchResolvedCities: batchMap,
++		}),
++		null,
++	);
++});
+diff --git a/test/batch-resources.test.ts b/test/batch-resources.test.ts
+index 2030a0d..1a40ed5 100644
+--- a/test/batch-resources.test.ts
++++ b/test/batch-resources.test.ts
+@@ -101,7 +101,9 @@ test("1000 synthetic eligible writable notes plan and execute with bounded tasks
+ 
+ 	let peakActiveTasks = 0;
+ 	let peakPendingTimers = 0;
+-	let peakPlanMetadataBytesApprox = 0;
++	let planSummaryUtf8Bytes = 0;
++	let planRowsUtf8Bytes = 0;
++	let avgRowUtf8Bytes = 0;
+ 
+ 	try {
+ 		const planStart = Date.now();
+@@ -123,9 +125,25 @@ test("1000 synthetic eligible writable notes plan and execute with bounded tasks
+ 			`Expected bounded paginated preview DOM <= 200 nodes, got ${peakPreviewDomNodes}`,
+ 		);
+ 
+-		// Verify plan row metadata does not store whole frontmatter/body clones
+-		peakPlanMetadataBytesApprox = JSON.stringify(pm.options.plan.summary).length;
+-		assert.ok(peakPlanMetadataBytesApprox < 4096);
++		// Verify plan row metadata does not store whole frontmatter/body clones (actual UTF-8 bytes)
++		planSummaryUtf8Bytes = Buffer.byteLength(
++			JSON.stringify(pm.options.plan.summary),
++			"utf8",
++		);
++		assert.ok(planSummaryUtf8Bytes < 4096);
++		const rowPayload = pm.options.plan.rows.map((r) => ({
++			...r,
++			file: r.file.path,
++			precondition: r.precondition
++				? { ...r.precondition, file: r.precondition.file.path }
++				: null,
++		}));
++		planRowsUtf8Bytes = Buffer.byteLength(JSON.stringify(rowPayload), "utf8");
++		avgRowUtf8Bytes = Math.round(planRowsUtf8Bytes / pm.options.plan.rows.length);
++		assert.ok(
++			avgRowUtf8Bytes < 2048,
++			`Expected compact O(1) per-row snapshot <2048 UTF-8 B, got ${avgRowUtf8Bytes}B`,
++		);
+ 
+ 		const execStart = Date.now();
+ 		const execPromise = plugin.executeBatchPlan(
+@@ -209,6 +227,9 @@ test("1000 synthetic eligible writable notes plan and execute with bounded tasks
+ 						peakQueueConcurrency: requests.maxActive,
+ 						peakPreviewDomNodes,
+ 						peakProgressDomNodes,
++						planSummaryUtf8Bytes,
++						planRowsUtf8Bytes,
++						avgRowUtf8Bytes,
+ 						httpRequestsExecuted: requests.calls.length,
+ 						finalActiveTasks: plugin.getActiveTaskCount(),
+ 						finalPendingTimers: clock.pendingTimers(),
+diff --git a/test/batch-runner.test.ts b/test/batch-runner.test.ts
+index c6902cb..ef72ad1 100644
+--- a/test/batch-runner.test.ts
++++ b/test/batch-runner.test.ts
+@@ -1,8 +1,12 @@
+ import { test } from "node:test";
+ import * as assert from "node:assert/strict";
++import type { CachedMetadata } from "obsidian";
++import { configureRequestQueue } from "../src/api/requestQueue";
+ import { planBatchFill } from "../src/core/batchPlanner";
+ import { runBatchPlan } from "../src/core/batchRunner";
+ import type { BatchProgressSnapshot } from "../src/core/batchRunner";
++import { fillNote } from "../src/core/noteProcessor";
++import type { BatchNoteGuard } from "../src/core/noteProcessor";
+ import { TaskLifecycleManager } from "../src/core/taskLifecycle";
+ import { FakeClock, installWindow } from "./harness/clock";
+ import { deferred } from "./harness/deferred";
+@@ -236,3 +240,281 @@ test("runBatchPlan cancel before start, in-flight, and post-commit reports hones
+ 	await tick();
+ 	assert.equal(vault.frontmatter(f3.path)["天气"], undefined);
+ });
++
++test("runBatchPlan + fillNote emit zero unplanned requests on getter drift, mid-geocode edit, mid-weather edit, or cancelled guard", async () => {
++	const clock = new FakeClock(Date.UTC(2024, 0, 10, 12, 0, 0));
++	installWindow(clock);
++	const requests = new TestRequests();
++	requests.install();
++	requests.handler = async (url) => {
++		const date = startDateOf(url);
++		return url.includes("air-quality")
++			? { json: airQualityResponse(date) }
++			: { json: weatherResponse(date) };
++	};
++
++	// 1. Metadata getter drift before fillNote reads frontmatter -> 0 requests, 0 commits
++	const vaultGap = new SyntheticVault();
++	const fGap = vaultGap.createFile("日记/2024-01-05.md", { 日期: "2024-01-05", 地点: "上海" });
++	const gapApp = vaultGap.createApp();
++	let cacheReads = 0;
++	const origGetCache = gapApp.metadataCache.getFileCache.bind(gapApp.metadataCache);
++	gapApp.metadataCache.getFileCache = (file) => {
++		cacheReads++;
++		if (file === fGap && cacheReads === 4) {
++			return { frontmatter: { 日期: "2024-01-06", 地点: "上海" } } as CachedMetadata;
++		}
++		return origGetCache(file);
++	};
++	const gapSettings = testSettings({ diaryFolder: "日记", provenanceEnabled: true });
++	const gapLifecycle = new TaskLifecycleManager();
++	const gapGen = gapLifecycle.startGeneration();
++	const gapPlan = await planBatchFill({
++		app: gapApp,
++		settings: gapSettings,
++		getSettingsVersion: () => 1,
++		generation: gapGen,
++	});
++	assert.equal(gapPlan.status, "ready");
++	if (gapPlan.status !== "ready") return;
++	const gapToken = gapLifecycle.createTask("batch", "日记");
++	const gapRes = await runBatchPlan(
++		{
++			app: gapApp,
++			lifecycle: gapLifecycle,
++			getSettings: () => gapSettings,
++			getSettingsVersion: () => 1,
++			cacheLocation: async () => null,
++		},
++		{
++			plan: gapPlan.plan,
++			selectedRows: gapPlan.plan.rows,
++			batchToken: gapToken,
++			delayMs: 0,
++		},
++	);
++	gapToken.dispose();
++	assert.equal(gapRes.conflict, 1);
++	assert.equal(gapRes.committedFiles, 0);
++	assert.equal(requests.calls.length, 0);
++
++	// 2. Note edited during geocodeCity await -> 0 weather/AQI requests and 0 cacheLocation calls
++	requests.calls.length = 0;
++	const geoGate = deferred<TestRequestResponse>();
++	requests.handler = (url) => {
++		if (url.includes("geocoding-api")) {
++			return geoGate.promise;
++		}
++		const date = startDateOf(url);
++		return Promise.resolve(
++			url.includes("air-quality")
++				? { json: airQualityResponse(date) }
++				: { json: weatherResponse(date) },
++		);
++	};
++	const vaultGeo = new SyntheticVault();
++	const fGeo = vaultGeo.createFile("日记/2024-01-05.md", { 日期: "2024-01-05", 地点: "杭州" });
++	const geoApp = vaultGeo.createApp();
++	const geoSettings = testSettings({ diaryFolder: "日记" });
++	const geoLifecycle = new TaskLifecycleManager();
++	const geoGen = geoLifecycle.startGeneration();
++	const geoPlan = await planBatchFill({
++		app: geoApp,
++		settings: geoSettings,
++		getSettingsVersion: () => 1,
++		generation: geoGen,
++	});
++	assert.equal(geoPlan.status, "ready");
++	if (geoPlan.status !== "ready") return;
++	let cacheWrites = 0;
++	const geoToken = geoLifecycle.createTask("batch", "日记");
++	const geoRun = runBatchPlan(
++		{
++			app: geoApp,
++			lifecycle: geoLifecycle,
++			getSettings: () => geoSettings,
++			getSettingsVersion: () => 1,
++			cacheLocation: async (_name, loc) => {
++				cacheWrites++;
++				return loc;
++			},
++		},
++		{
++			plan: geoPlan.plan,
++			selectedRows: geoPlan.plan.rows,
++			batchToken: geoToken,
++			delayMs: 0,
++		},
++	);
++	await tick();
++	assert.equal(requests.geoCalls().length, 1);
++	vaultGeo.setFrontmatter(fGeo.path, { 日期: "2024-01-05", 地点: "杭州", 天气: "手写晴" });
++	geoGate.resolve({
++		json: {
++			results: [{ id: 1796236, name: "杭州", latitude: 30.27, longitude: 120.15, timezone: "Asia/Shanghai" }],
++		},
++	});
++	const geoRes = await geoRun;
++	geoToken.dispose();
++	assert.equal(geoRes.conflict, 1);
++	assert.equal(geoRes.committedFiles, 0);
++	assert.equal(cacheWrites, 0);
++	assert.equal(requests.weatherCalls().length, 0);
++	assert.equal(requests.airCalls().length, 0);
++
++	// 3. Note edited during fetchWeather await -> reject before fetchAirQuality (0 AQI requests, 0 writes)
++	requests.calls.length = 0;
++	const weatherGate = deferred<TestRequestResponse>();
++	requests.handler = (url) => {
++		if (!url.includes("air-quality")) {
++			return weatherGate.promise;
++		}
++		return Promise.resolve({ json: airQualityResponse(startDateOf(url)) });
++	};
++	const vaultWeather = new SyntheticVault();
++	const fWeather = vaultWeather.createFile("日记/2024-01-05.md", { 日期: "2024-01-05", 地点: "上海" });
++	const weatherApp = vaultWeather.createApp();
++	const weatherSettings = testSettings({ diaryFolder: "日记" });
++	const weatherLifecycle = new TaskLifecycleManager();
++	const weatherGen = weatherLifecycle.startGeneration();
++	const weatherPlan = await planBatchFill({
++		app: weatherApp,
++		settings: weatherSettings,
++		getSettingsVersion: () => 1,
++		generation: weatherGen,
++	});
++	assert.equal(weatherPlan.status, "ready");
++	if (weatherPlan.status !== "ready") return;
++	const weatherToken = weatherLifecycle.createTask("batch", "日记");
++	const weatherRun = runBatchPlan(
++		{
++			app: weatherApp,
++			lifecycle: weatherLifecycle,
++			getSettings: () => weatherSettings,
++			getSettingsVersion: () => 1,
++			cacheLocation: async () => null,
++		},
++		{
++			plan: weatherPlan.plan,
++			selectedRows: weatherPlan.plan.rows,
++			batchToken: weatherToken,
++			delayMs: 0,
++		},
++	);
++	await tick();
++	assert.equal(requests.weatherCalls().length, 1);
++	vaultWeather.setFrontmatter(fWeather.path, { 日期: "2024-01-05", 地点: "上海", AQI: "手写50" });
++	weatherGate.resolve({ json: weatherResponse("2024-01-05") });
++	const weatherRes = await weatherRun;
++	weatherToken.dispose();
++	assert.equal(weatherRes.conflict, 1);
++	assert.equal(weatherRes.committedFiles, 0);
++	assert.equal(requests.airCalls().length, 0);
++	assert.equal(vaultWeather.frontmatter(fWeather.path)["天气"], undefined);
++
++	// 4. Cancelled BatchNoteGuard must not treat cancelled token as null (valid)
++	let capturedGuard: BatchNoteGuard | undefined;
++	const vaultCancel = new SyntheticVault();
++	const fCancel = vaultCancel.createFile("日记/2024-01-05.md", { 日期: "2024-01-05", 地点: "上海" });
++	const cancelApp = vaultCancel.createApp();
++	const cancelLifecycle = new TaskLifecycleManager();
++	cancelLifecycle.startGeneration();
++	const cancelToken = cancelLifecycle.createTask("fill", fCancel.path);
++	cancelToken.cancel("user-cancelled");
++	const cancelFillRes = await fillNote(
++		{
++			app: cancelApp,
++			settings: testSettings({ diaryFolder: "日记" }),
++			cacheLocation: async () => null,
++			getSettingsVersion: () => 1,
++			token: cancelToken,
++			batchGuard: (() => {
++				capturedGuard = {
++					allowedWriteKeys: new Set(["天气", "AQI"]),
++					validatePreRequest: () => null,
++					validateInTransaction: () => null,
++				};
++				return capturedGuard;
++			})(),
++		},
++		fCancel,
++		false,
++	);
++	assert.equal(cancelFillRes.status, "cancelled");
++
++	// 5. requires-lookup conflict across two notes sharing same uncached alias: 2nd resolution with different identity fails closed without overwriting or firing weather/AQI
++	configureRequestQueue({ maxConcurrency: 2, maxAttempts: 1, cacheTtlMs: 0, circuitFailureThreshold: 0 });
++	requests.calls.length = 0;
++	let geoSeq = 0;
++	const geo1Gate = deferred<TestRequestResponse>();
++	const geo2Gate = deferred<TestRequestResponse>();
++	requests.handler = (url) => {
++		if (url.includes("geocoding-api")) {
++			geoSeq++;
++			return geoSeq === 1 ? geo1Gate.promise : geo2Gate.promise;
++		}
++		const date = startDateOf(url);
++		return Promise.resolve(
++			url.includes("air-quality")
++				? { json: airQualityResponse(date) }
++				: { json: weatherResponse(date) },
++		);
++	};
++	const vaultMulti = new SyntheticVault();
++	const fm1 = vaultMulti.createFile("日记/2024-01-05.md", { 日期: "2024-01-05", 地点: "杭州" });
++	const fm2 = vaultMulti.createFile("日记/2024-01-06.md", { 日期: "2024-01-06", 地点: "杭州" });
++	const multiApp = vaultMulti.createApp();
++	const multiSettings = testSettings({ diaryFolder: "日记" });
++	const multiLifecycle = new TaskLifecycleManager();
++	const multiGen = multiLifecycle.startGeneration();
++	const multiPlan = await planBatchFill({
++		app: multiApp,
++		settings: multiSettings,
++		getSettingsVersion: () => 1,
++		generation: multiGen,
++	});
++	assert.equal(multiPlan.status, "ready");
++	if (multiPlan.status !== "ready") return;
++	const multiToken = multiLifecycle.createTask("batch", "日记");
++	const multiRun = runBatchPlan(
++		{
++			app: multiApp,
++			lifecycle: multiLifecycle,
++			getSettings: () => multiSettings,
++			getSettingsVersion: () => 1,
++			cacheLocation: async (_name, loc) => loc,
++		},
++		{
++			plan: multiPlan.plan,
++			selectedRows: multiPlan.plan.rows,
++			batchToken: multiToken,
++			concurrency: 1,
++			delayMs: 0,
++		},
++	);
++	await tick();
++	assert.equal(requests.geoCalls().length, 1);
++	geo1Gate.resolve({
++		json: {
++			results: [{ id: 1796236, name: "杭州", latitude: 30.27, longitude: 120.15, timezone: "Asia/Shanghai" }],
++		},
++	});
++	for (let i = 0; i < 30 && geoSeq < 2; i++) {
++		await tick();
++	}
++	assert.equal(requests.geoCalls().length, 2);
++	geo2Gate.resolve({
++		json: {
++			results: [{ id: 9999999, name: "杭州", latitude: 31.0, longitude: 121.0, timezone: "Asia/Shanghai" }],
++		},
++	});
++	const multiRes = await multiRun;
++	multiToken.dispose();
++	assert.equal(multiRes.success, 1);
++	assert.equal(multiRes.conflict, 1);
++	assert.equal(multiRes.committedFiles, 1);
++	assert.ok(vaultMulti.frontmatter(fm1.path)["天气"]);
++	assert.equal(vaultMulti.frontmatter(fm2.path)["天气"], undefined);
++	assert.equal(requests.weatherCalls().filter((u) => u.includes("2024-01-06")).length, 0);
++	assert.equal(requests.airCalls().filter((u) => u.includes("2024-01-06")).length, 0);
++});
+diff --git a/test/main-batch.test.ts b/test/main-batch.test.ts
+index 9a61d8b..3a582e7 100644
+--- a/test/main-batch.test.ts
++++ b/test/main-batch.test.ts
+@@ -663,4 +663,3 @@ test("fill-diary-folder enforces empty/root/sibling boundaries, defaultCity disc
+ 		rootPlugin.onunload();
+ 	}
+ });
+-

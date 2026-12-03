@@ -1,0 +1,220 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/write-safety.test.cjs           1.6mb ⚠️
+  .test-dist/main-settings.test.cjs        870.2kb
+  .test-dist/main-lock.test.cjs            833.4kb
+  .test-dist/baseline.test.cjs             778.1kb
+  .test-dist/aqi-standards.test.cjs        124.3kb
+  .test-dist/settings-validation.test.cjs   91.4kb
+
+⚡ Done in 31ms
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (6.852718ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (0.391544ms)
+✔ breakpoint boundaries are inclusive and rounded up (1.5573ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.382046ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (3.140558ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (3.423097ms)
+✔ all interior breakpoints have correct below/above values (7.171164ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.202971ms)
+✔ legacy IAQI is rounded up, not to nearest (0.172243ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.268333ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.198292ms)
+✔ new CO is rounded to one decimal before interpolation (0.229801ms)
+✔ daily pollutants require 20 valid hours (0.363282ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.254147ms)
+✔ all pollutants missing is AQI NA, not zero (0.177813ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.397335ms)
+✔ each O3 window needs at least 6 valid hours (0.142607ms)
+✔ negative and non-finite values are excluded from coverage (0.1391ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.151244ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (0.54945ms)
+✔ CO units are converted or rejected without guessing (0.284304ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.168145ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.1596ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.262392ms)
+✔ dates before 2016-01-01 have no applicable standard (0.178445ms)
+✔ default mode preserves existing weather/AQI and sends no requests (16.450142ms)
+✔ default mode fills only the missing field (2.732433ms)
+✔ force refresh overwrites weather/AQI and preserves location (2.310321ms)
+✔ weather failure degrades independently and still writes AQI (6.178954ms)
+✔ AQI failure degrades independently and still writes weather (1.310026ms)
+✔ both upstream failures write nothing and report both notices (0.785062ms)
+✔ custom templates render weather and AQI placeholders (0.997731ms)
+✔ filename date and default city are used, and location is completed (0.749986ms)
+✔ dates more than 15 days ahead are rejected before any request (0.778589ms)
+✔ an unparseable date aborts without requests (1.215268ms)
+✔ AQI NA does not write the AQI field but weather is still written (0.926477ms)
+✔ partial AQI is written with a missing-field notice (0.637776ms)
+✔ present non-string values are treated as user data and preserved (0.290444ms)
+✔ all entries for the same file share one mutex (16.490427ms)
+[Diary Weather] 2024-01-02.md: 冲突：笔记已被删除或重命名，未写入
+✔ renaming a file preserves its mutex and leaves the original path reusable (4.848511ms)
+✔ malformed saved settings are reported and never overwritten (12.956041ms)
+✔ non-object saved settings are reported (0.871374ms)
+✔ invalid settings edits are not persisted; fixing them re-enables saving (0.2937ms)
+✔ a settings version bump is observable even when saving fails (0.191579ms)
+✔ path validation rejects absolute input even when surrounded by spaces (0.279745ms)
+✔ late automatic geocoding preserves a manually saved city (8.755435ms)
+✔ invalid geocoding and rejected cache saves leave live settings usable (5.330394ms)
+✔ concurrent cache saves publish only persisted locations in order (2.9977ms)
+✔ invalid or unpersisted manual city selections leave existing settings intact (0.915877ms)
+✖ a started auto-cache write stays published after a later invalid draft (1.652979ms)
+✖ a started manual choice reports persisted success after a later invalid draft (1.331817ms)
+✖ a later rejected manual choice leaves an earlier persisted choice published (1.20592ms)
+✖ successive manual choices retain both cities and apply the newer explicit default (0.475832ms)
+✖ a queued general save retains the persisted city and a newer explicit default (0.355195ms)
+✔ an automatic cache that became stale before starting skips persistence (3.14669ms)
+✔ default test settings are valid (15.299234ms)
+✔ rejects empty and duplicate Frontmatter keys (0.849182ms)
+✔ rejects dangerous object property names (0.278812ms)
+✔ rejects empty templates and invalid types (0.411402ms)
+✔ rejects unsafe or absolute diary folders (0.661941ms)
+✔ rejects malformed savedLocations and dangerous location keys (0.566652ms)
+✔ rejects invalid auto-fill configuration (0.513422ms)
+✔ accepts custom valid values and coordinate boundaries (0.331922ms)
+✔ dangerous location names are rejected before geocoding or caching (16.100697ms)
+✔ invalid settings abort before any request or write (1.00288ms)
+✔ default fill reports success and per-field writes (3.209217ms)
+✔ existing text values are unchanged and preserved (0.625302ms)
+✔ force overwrites text targets and preserves location (0.889297ms)
+✔ force does not overwrite a user edit made while the request is in flight (5.964172ms)
+✔ default mode keeps a user value added while weather is in flight (1.210901ms)
+✔ changing the date field during a request aborts all writes (1.928175ms)
+✔ adding a location while default city is in use aborts all writes (1.284679ms)
+✔ settings version is snapshotted before geocoding (0.872195ms)
+✔ a settings version change during a request aborts all writes (0.816441ms)
+✔ deleting the note during a request aborts with a conflict (0.774532ms)
+✔ renaming the note during a request aborts with a conflict (0.842139ms)
+✔ renaming a note that supplies the filename date aborts all writes (0.918472ms)
+✔ false and zero values are treated as user data, not blanks (0.478437ms)
+✔ force does not overwrite non-text or complex values (0.395712ms)
+✔ both API failures produce failed status and no writes (0.571291ms)
+✔ one API failure produces partial status and writes the other field (0.594835ms)
+✔ AQI NA is reported as missing, while weather is still written (0.705884ms)
+✔ special characters and body/unrelated fields survive the write (0.611666ms)
+✔ null and empty-string targets are writable (0.425779ms)
+✔ location is completed from the default city and reported as written (0.582121ms)
+✔ force preserves an in-flight edit to undefined (2.409467ms)
+✔ force preserves an in-flight edit to "" (0.635401ms)
+✔ force preserves an in-flight edit to "  手写天气  " (0.506339ms)
+✔ blank targets are fillable only while their original value remains unchanged (0.521037ms)
+✔ a rename inside the frontmatter transaction aborts the write (0.557596ms)
+✔ a replace inside the frontmatter transaction aborts the write (1.208536ms)
+✔ two failed API requests still permit the baseline default-city write (0.525776ms)
+✔ a representative YAML round-trip preserves fields, special characters and Markdown body (8.829133ms)
+✔ a field conflict with no writable targets skips YAML serialization (2.205124ms)
+ℹ tests 94
+ℹ suites 0
+ℹ pass 89
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.96586
+
+✖ failing tests:
+
+test at .test-dist/main-settings.test.cjs:6885:27
+✖ a started auto-cache write stays published after a later invalid draft (1.652979ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + {}
+  - {
+  -   '上海': {
+  -     lat: 31,
+  -     lon: 121,
+  -     name: '上海',
+  -     timezone: 'Asia/Shanghai'
+  -   }
+  - }
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6897:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: {},
+    expected: { '上海': { name: '上海', lat: 31, lon: 121, timezone: 'Asia/Shanghai' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/main-settings.test.cjs:6904:27
+✖ a started manual choice reports persisted success after a later invalid draft (1.331817ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6912:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/main-settings.test.cjs:6921:27
+✖ a later rejected manual choice leaves an earlier persisted choice published (1.20592ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6929:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/main-settings.test.cjs:6935:27
+✖ successive manual choices retain both cities and apply the newer explicit default (0.475832ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   false,
+      true,
+  -   true
+    ]
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6942:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ false, true ],
+    expected: [ true, true ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/main-settings.test.cjs:6948:27
+✖ a queued general save retains the persisted city and a newer explicit default (0.355195ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   false,
+      true,
+  -   true
+    ]
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6957:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ false, true ],
+    expected: [ true, true ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

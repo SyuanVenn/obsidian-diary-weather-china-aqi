@@ -1,0 +1,176 @@
+{
+  "task_id": "REPAIR-004",
+  "role": "independent_qa_reviewer",
+  "verdict": "FAIL",
+  "reviewed_sha": "0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4",
+  "base_sha": "9260790444ae243c19a6e48871ddee22cfcc083d",
+  "reviewed_branch": "audit/repair-004",
+  "reviewed_worktree": "/tmp/diary-repair004-qa",
+  "review_scope": {
+    "read_only": true,
+    "tracked_files_modified": false,
+    "commits_made": false,
+    "merge_or_push_performed": false,
+    "real_vault_or_live_api_used": false,
+    "python_used": false
+  },
+  "changed_files_under_review": [
+    "src/main.ts",
+    "test/settings-rollback-race.test.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "19 packages installed; esbuild postinstall blocked by npm allowScripts, tests/build still work",
+      "evidence": "/tmp/diary-repair004-qa-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-qa-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "176 tests / 176 pass / 0 fail / 0 skipped / 0 todo",
+      "evidence": "/tmp/diary-repair004-qa-evidence/tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-qa-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "afaa550cd5e1c31eb87a942174e77375424e03b00ca78072ace96d74f03ec4d9; repeated production build produced the same hash (worker hash reproduced)",
+      "evidence": "/tmp/diary-repair004-qa-evidence/main.js.sha256"
+    },
+    {
+      "command": "git diff --check 9260790..HEAD",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-qa-evidence/diff-check.txt"
+    },
+    {
+      "command": "node --test (worker regression suite test/settings-rollback-race.test.ts) against baseline source 9260790",
+      "exit_code": 1,
+      "result": "EXPECTED_FAIL",
+      "detail": "5 pass / 6 fail; confirms the new tests detect the defect on the pre-fix source",
+      "evidence": "/tmp/diary-repair004-qa-evidence/race-baseline.txt"
+    },
+    {
+      "command": "node --test (worker regression suite) against candidate source 0deeb2b",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "11 pass / 0 fail",
+      "evidence": "/tmp/diary-repair004-qa-evidence/race-candidate.txt"
+    },
+    {
+      "command": "node --test independent probe suite against baseline source 9260790",
+      "exit_code": 1,
+      "result": "FAILURES_RECORDED",
+      "detail": "independent counterexample suite (27 probes); 14 fail on baseline; used to separate pre-existing defects from regressions",
+      "evidence": "/tmp/diary-repair004-qa-evidence/baseline-probes.txt"
+    },
+    {
+      "command": "node --test independent probe suite against candidate source 0deeb2b",
+      "exit_code": 0,
+      "result": "COUNTEREXAMPLE_FOUND",
+      "detail": "P1a and P2a fail (same-turn in-flight save/selection before rollback); node exit is 0 because probe outcomes are recorded, see PROBE_RESULT lines",
+      "evidence": "/tmp/diary-repair004-qa-evidence/candidate-probes.txt"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "R1",
+      "requirement": "所有相关配置持久化串行，回滚与在途/排队快照有确定先后",
+      "status": "FAIL",
+      "evidence": "P1a/P2a: a saveSettings/saveCityChoice call started before the rollback but still awaiting its first microtask is overtaken by the rollback; the save snapshot is then enqueued after the rollback and persisted last. Deterministic order exists, but it is the wrong order. Candidate src/main.ts:669,686 await the barrier once; rollback registers pendingSettingsRollback at src/main.ts:609 after the save has already passed its (null) barrier check."
+    },
+    {
+      "id": "R2",
+      "requirement": "旧快照不能在成功回滚后恢复旧 v1 状态",
+      "status": "FAIL",
+      "evidence": "P1a write sequence: load v1 -> rollback v0 -> stale save v1 (backup restored). P2a: v1[上海] -> v0[] -> v1[上海,北京]. Final memory cityCacheVersion=0 but last persisted write is v1 with backup; a reload restores the pre-rollback migrated state."
+    },
+    {
+      "id": "R3",
+      "requirement": "回滚后新发起的合法设置编辑/城市选择按现有语义保存；不静默丢失非缓存设置编辑",
+      "status": "PASS",
+      "evidence": "P1d, P1e, P2c, P2d, P5a, P5b, P4f; worker tests 'a settings edit made after rollback starts...' pass."
+    },
+    {
+      "id": "R4",
+      "requirement": "回滚 saveData 失败恢复一致状态、无未捕获挂起 Promise",
+      "status": "PASS",
+      "evidence": "P4a (failure restores city view, backup retained, retry works), P4b (failed rollback + queued save + retry), P4e (upstream save failure), P4f (non-cache edit survives failed rollback, unlike baseline which failed this probe), P7 (no unhandledRejection, barrier cleared)."
+    },
+    {
+      "id": "R5",
+      "requirement": "显式回滚仅仍有快照才有效",
+      "status": "PASS",
+      "evidence": "P4c consecutive rollback: second returns false, no write. P4d concurrent rollback: exactly one true, one write."
+    },
+    {
+      "id": "R6",
+      "requirement": "保持 REPAIR-003 同会话抑制迁移与现有重载行为，不引入未批准持久策略",
+      "status": "PASS",
+      "evidence": "P5c: save after successful rollback does not re-migrate (version 0, no backup, empty aliases). No changes to src/core/cityCache.ts, settings format, provenance, reload or orchestration; full existing suite incl. rollback+reload tests passes."
+    },
+    {
+      "id": "R7",
+      "requirement": "不削弱原测试断言",
+      "status": "PASS",
+      "evidence": "Only src/main.ts and a new test file are changed; no existing test file modified; 176/176."
+    },
+    {
+      "id": "R8",
+      "requirement": "新增 await 不得延迟过期任务对版本失效的感知（迟到地理编码/设置编辑同一事件）",
+      "status": "PASS_WITH_NOTE",
+      "evidence": "P0: settingsVersion increment is now deferred by one microtask when no rollback is pending (baseline: synchronous; candidate: immediateAfterCall=1 instead of 2). P6a/P6b: a same-turn geocode resolution followed by saveSettings still yields status=conflict, no note write, no city alias committed. The only order that can commit a stale automatic cache is an internal cacheLocation() immediately followed by saveSettings() in the same turn (P0b), which fillNote cannot produce because cacheLocation is called only from its own async continuation. No existing caller relies on the synchronous bump (src/settings.ts:107 is fire-and-forget and performs no further synchronous work). See notes N-1."
+    }
+  ],
+  "blocking_findings": [
+    {
+      "id": "QA-R4-1",
+      "severity": "major",
+      "category": "data-consistency / contract violation",
+      "summary": "When saveSettings() or saveCityChoice() is invoked in the same synchronous turn before rollbackCityCacheMigration(), the save is overtaken by the rollback: its one-microtask-delayed snapshot is enqueued after the rollback and persisted last, resurrecting the old v1 state on disk while memory stays v0. The queue ordering exists but is the wrong one, contradicting the worker's stated invariant that a snapshot can never land after a successful rollback.",
+      "impact": "Memory/disk divergence; on reload the rollback is silently undone (migration state v1 + backup are restored from disk). This is the exact failure class REPAIR-004 exists to eliminate, in a narrower ordering.",
+      "independent_repro": [
+        "cd /tmp/diary-repair004-qa-evidence && node --test probe-dist/candidate.cjs",
+        "Probe P1a: create plugin from legacy {defaultCity:'上海', savedLocations:{上海}}, so load migration writes v1. Then in one turn: const saving = plugin.saveSettings(); const rolling = plugin.rollbackCityCacheMigration(); await Promise.all([saving, rolling]). Observed disk sequence load v1 -> rollback v0 -> save v1; last write cityCacheVersion=1, backup present, savedLocations legacy; memory cityCacheVersion=0.",
+        "Probe P2a: same with saveCityChoice(BEIJING,false). Observed sequence v1[上海] -> v0[] -> v1[上海,北京]; last write v1 with backup."
+      ],
+      "evidence": "/tmp/diary-repair004-qa-evidence/candidate-probes.txt (PROBE_RESULT P1a/P2a FAIL + DETAIL write sequences); probe source /tmp/diary-repair004-qa-evidence/probe-src/probe-template.ts",
+      "baseline_comparison": "Baseline 9260790 fails the identical order with the identical write sequence (baseline-probes.txt P1a/P2a). This is therefore a residual, not a new regression, but it is within the contract's required ordering set and the candidate's own report claims it is fixed ('旧快照...不可能在其后恢复 v1 状态'), so it blocks acceptance rather than being waived as pre-existing.",
+      "reachability": "Requires a programmatic caller (or a future Phase 4 controller) to start saveSettings/saveCityChoice and rollbackCityCacheMigration in the same turn without awaiting the first, e.g. Promise.all([plugin.saveSettings(), plugin.rollbackCityCacheMigration()]). No in-repo production caller invokes rollbackCityCacheMigration today, so the current UI does not trigger it; the API contract nevertheless requires it.",
+      "possible_fix_direction": "Do not let a save's snapshot/enqueue happen after a rollback that was requested after the save call. Options: re-check pendingSettingsRollback after the barrier await (and re-wait) before snapshotting; or register the rollback synchronously as a queue marker that saves chain behind at call time; or create/enqueue the snapshot inside the serialized closure. Not applied by this reviewer."
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "QA-R4-N1",
+      "severity": "low",
+      "summary": "The unconditional `await this.awaitPendingSettingsRollback()` defers the settingsVersion increment by one microtask even when no rollback exists (baseline incremented synchronously).",
+      "evidence": "P0: baseline immediateAfterCall=2, candidate immediateAfterCall=1; both afterAwait=2. P0b: if a private cacheLocation() task is enqueued immediately before a same-turn saveSettings(), the candidate commits the cache (extra write, 广州 alias) while baseline skips it; cached return is still null.",
+      "assessment": "No production caller depends on the synchronous bump (settings.ts:107 fire-and-forget, awaited in all other callers); tests always await before asserting. Note-write protection is intact in realistic same-turn orderings (P6a/P6b: no note write, no cache alias). Recorded as a latent behaviour change, not blocking."
+    }
+  ],
+  "scope_violations": [],
+  "notes": [
+    "Candidate SHA verified as 0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4 against base 9260790444ae243c19a6e48871ddee22cfcc083d.",
+    "Working tree clean after review; only ignored artifacts (main.js, .test-dist, node_modules) were produced. All counterexample code and outputs live in /tmp/diary-repair004-qa-evidence/.",
+    "Worker evidence was independently re-run: npm ci/typecheck/test/build all exit 0; 176/176 tests; main.js SHA256 afaa550cd5e1c31eb87a942174e77375424e03b00ca78072ace96d74f03ec4d9 reproduced; new race suite fails 6/11 on baseline and passes 11/11 on candidate.",
+    "Independent probes confirm the candidate fixes the original blocked-write order (P1c), save-during-rollback (P1e/P2d), automatic-cache ordering (P3a/P3b), failed-rollback+save+retry (P4b), failure preserving non-cache edits (P4f, baseline failed), and barrier cleanup (P7, baseline has no barrier).",
+    "Hash of reviewed diff: sha256 diff 9260790..0deeb2b = 26f7bc92a28a6a4a801eb644b023a74243d855af91a337fc322913d57ae71f86; src/main.ts = 6755deff509a7d8248b8f42bf0a1b2b286fea67a3074118d4fa059e5e1a5e525; test/settings-rollback-race.test.ts = ff44b68178a971d4d20dc90b887aa3d95a8a2f9c7d183fe4b2c6256b44203415.",
+    "No byte-level YAML round-trip requirement was imposed; existing YAML tests pass unchanged."
+  ]
+}

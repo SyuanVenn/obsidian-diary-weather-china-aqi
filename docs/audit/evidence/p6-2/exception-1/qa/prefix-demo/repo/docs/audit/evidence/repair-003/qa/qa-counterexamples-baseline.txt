@@ -1,0 +1,224 @@
+✖ [baseline-f0cda85] NB-1 exact sequence: invalid load -> fix+save -> select -> reload -> rollback (16.260516ms)
+✖ [baseline-f0cda85] selection before save also completes the deferred migration (3.858344ms)
+✖ [baseline-f0cda85] failed save is retried in-session without losing the selection (1.614778ms)
+✖ [baseline-f0cda85] failed city write while a settings save is queued publishes no stale city (1.060748ms)
+✖ [baseline-f0cda85] automatic cache write after a deferred save keeps backup and city (0.732433ms)
+✖ [baseline-f0cda85] queued settings save does not lose a newer live edit (0.636714ms)
+✖ [baseline-f0cda85] conflicting existing alias is preserved and reported in the deferred flow (0.999644ms)
+✔ [baseline-f0cda85] rollback then same-session save does not re-migrate (1.735564ms)
+✖ [baseline-f0cda85] unknown and dangerous top-level keys survive save without pollution (0.445896ms)
+✖ [baseline-f0cda85] concurrent selection-first then save both carry the migration snapshot (1.64798ms)
+✖ [baseline-f0cda85] stale automatic cache write is skipped after a settings version bump (0.830818ms)
+✖ [baseline-f0cda85] second write failure neither loses the city nor corrupts the backup (0.978675ms)
+✖ [baseline-f0cda85] unknown keys survive the migration-failure compensation path (0.480561ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 1
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.332261
+
+✖ failing tests:
+
+test at dist/qa-baseline.test.cjs:3857:29
+✖ [baseline-f0cda85] NB-1 exact sequence: invalid load -> fix+save -> select -> reload -> rollback (16.260516ms)
+  AssertionError [ERR_ASSERTION]: version 1 must carry the pre-migration snapshot
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:3868:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:3894:29
+✖ [baseline-f0cda85] selection before save also completes the deferred migration (3.858344ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(first.cityCacheBackup)
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:3901:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:3913:29
+✖ [baseline-f0cda85] failed save is retried in-session without losing the selection (1.614778ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(afterSelection.cityCacheBackup)
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:3926:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:3935:29
+✖ [baseline-f0cda85] failed city write while a settings save is queued publishes no stale city (1.060748ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:3948:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:3959:29
+✖ [baseline-f0cda85] automatic cache write after a deferred save keeps backup and city (0.732433ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:3973:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:3983:29
+✖ [baseline-f0cda85] queued settings save does not lose a newer live edit (0.636714ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:3996:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:4002:29
+✖ [baseline-f0cda85] conflicting existing alias is preserved and reported in the deferred flow (0.999644ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok("\u5317\u4EAC" in disk.cityAliases)
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:4032:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:4064:29
+✖ [baseline-f0cda85] unknown and dangerous top-level keys survive save without pollution (0.445896ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:4093:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:4115:29
+✖ [baseline-f0cda85] concurrent selection-first then save both carry the migration snapshot (1.64798ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(snapshot.cityCacheBackup)
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:4125:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:4132:29
+✖ [baseline-f0cda85] stale automatic cache write is skipped after a settings version bump (0.830818ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:4149:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:4153:29
+✖ [baseline-f0cda85] second write failure neither loses the city nor corrupts the backup (0.978675ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(disk.cityCacheBackup)
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:4166:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/qa-baseline.test.cjs:4172:29
+✖ [baseline-f0cda85] unknown keys survive the migration-failure compensation path (0.480561ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/diary-repair003-qa-evidence/dist/qa-baseline.test.cjs:4180:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

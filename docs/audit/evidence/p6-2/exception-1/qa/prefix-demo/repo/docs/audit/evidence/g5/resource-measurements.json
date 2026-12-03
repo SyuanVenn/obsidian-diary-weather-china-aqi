@@ -1,0 +1,49 @@
+{
+  "defaultPool": {
+    "concurrency": 1,
+    "committedFiles": 1000,
+    "committedFields": 2000,
+    "httpRequestsExecuted": 2000,
+    "planDurationMs": 249,
+    "execDurationMs": 2332,
+    "planRowsUtf8Bytes": 1778891,
+    "planRowsJsChars": 1716891,
+    "avgRowUtf8Bytes": 1779,
+    "previewDomNodes": 175,
+    "peakProgressDomNodes": 11,
+    "peakActiveTasks": 2,
+    "peakPendingTimers": 0,
+    "peakHttpActive": 1
+  },
+  "maxPool": {
+    "concurrency": 2,
+    "committedFiles": 1000,
+    "committedFields": 2000,
+    "httpRequestsExecuted": 2000,
+    "planDurationMs": 186,
+    "execDurationMs": 2185,
+    "planRowsUtf8Bytes": 1778891,
+    "planRowsJsChars": 1716891,
+    "avgRowUtf8Bytes": 1779,
+    "previewDomNodes": 175,
+    "peakProgressDomNodes": 11,
+    "peakActiveTasks": 2,
+    "peakPendingTimers": 0,
+    "peakHttpActive": 2
+  },
+  "midPlanningCancel": {
+    "status": "cancelled",
+    "chunksBeforeCancel": 3
+  },
+  "midExecCancel": {
+    "status": "cancelled",
+    "committedFiles": 15,
+    "processed": 15,
+    "notStarted": 985
+  },
+  "boundedSnapshotConstants": {
+    "SNAPSHOT_MAX_DEPTH": 64,
+    "SNAPSHOT_MAX_NODES": 4096,
+    "SNAPSHOT_MAX_CHARS": 262144
+  }
+}

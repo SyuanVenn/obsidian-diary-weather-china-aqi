@@ -1,0 +1,6 @@
+# REPAIR-004 attempt 2 · 第一次定向返工
+Worker。基线0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4，分支audit/repair-004-attempt-2，worktree/tmp/diary-repair004-w2。读原/tmp/diary-repair004-contract.md、/tmp/diary-repair004-qa-evidence/verdict.json QA-R4-1与probe-src/probe-template.ts。只修该阻断，不发散新功能。
+失败：同一同步轮内 const saving=plugin.saveSettings(); const rolling=plugin.rollbackCityCacheMigration(); await Promise.all([saving,rolling]); 最终disk v1+backup而memory v0。saveCityChoice(BEIJING,false)同样。候选无条件await awaitPendingSettingsRollback()在没有pending rollback时也让步一个microtask，让随后发起rollback抢先排队，随后旧快照/计划又被保存。
+先建立真正assert失败回归（不是只打印PROBE_RESULT而node测试exit0），保存before输出，覆盖saveSettings与saveCityChoice同轮先save再rollback、reverse顺序、实际await间隔、多重/失败回滚、队列已有工作。修复方向可考虑仅存在屏障时才await，或在call时同步登记顺序，或在串行回调中取快照；你自行选择最小方案，但保持无回滚普通保存的版本递增/排队时机，避免新增microtask导致过期笔记或地理编码仍获提交。必要时增加version同步失效测试。保留原176项全通过和全部原合同。
+唯一允许 src/main.ts 的队列/回滚/save接线、test/settings-rollback-race.test.ts（必要最小main-settings.test.ts）。禁止格式/持久回滚策略/provenance/默认值变动、其他代码/调度状态、集成分支、真实Vault/实时API/push/release。Python仅uv。
+产出 /tmp/diary-repair004-w2-evidence/{tests-before.txt,npm-ci.txt,typecheck.txt,tests.txt,build.txt,main.js.sha256,report.md,result.json}；npm ci/typecheck/test/build实际退出码。仅允许文件提交候选；result task_id/attempt2/base_sha/candidate_sha/status CANDIDATE_READY|FAILED|BLOCKED/checks/findings/decisions_required；不可自判最终PASS。完成停止，由上游独立复审。

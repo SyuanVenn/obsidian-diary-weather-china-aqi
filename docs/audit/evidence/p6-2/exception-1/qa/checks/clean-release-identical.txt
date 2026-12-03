@@ -1,0 +1,6 @@
+IDENTICAL LICENSE
+IDENTICAL main.js
+IDENTICAL manifest.json
+IDENTICAL styles.css
+IDENTICAL SHA256SUMS.txt
+DIFFER provenance.json

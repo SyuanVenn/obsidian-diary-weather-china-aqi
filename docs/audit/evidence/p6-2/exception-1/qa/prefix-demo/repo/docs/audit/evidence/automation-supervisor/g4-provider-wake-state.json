@@ -1,0 +1,12 @@
+{
+  "status": "QUEUED",
+  "planId": "G4-AGY-429-recheck-1796204353167",
+  "attempts": 1,
+  "attemptedAt": "2026-12-02T11:29:57.112Z",
+  "command": {
+    "exit_code": 0,
+    "stdout": "Queued message 01a23684-b7dd-74b2-9fae-4e90281654f9 for thread 01a234b4-cb09-7460-abaa-0b4e059389d8.\n",
+    "stderr": "",
+    "error": null
+  }
+}
