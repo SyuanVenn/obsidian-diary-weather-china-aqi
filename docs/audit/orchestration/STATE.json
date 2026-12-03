@@ -541,7 +541,7 @@
       "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
-      "status": "PENDING",
+      "status": "VERIFYING",
       "depends_on": [
         "P6.1"
       ],
@@ -570,7 +570,9 @@
         "docs/audit/evidence/p6-2/attempt-3/qa/provider-quota-recovery.json",
         "docs/audit/evidence/p6-2/attempt-3/qa/provider-recovery-notes.md",
         "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/provider-failure.json",
-        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json"
+        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
+        "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/topup-launch.json",
+        "docs/audit/evidence/p6-2/attempt-3/qa-claude-provider-recheck/topup-contract.md"
       ],
       "blockers": [
         "P62-QA2-F1 high: literal null/non-object JSON bypasses metadata/schema validation",
@@ -591,23 +593,19 @@
         "Rework1candidate81104df clean/nineallowedpaths/diffcheck0. Author22semanticprobesPASS,393TS+9tooling2TZ/Node22actualtemporaryofficialbinary verification+quotedglobcompatfix; buildhashsame/audit0. FreshQA499549 reviewsall4blockers/newcounterexamples; criticalP1 remainsOPENuntilindependentclosure; failedcandidateNOTintegrated.",
         "IndependentQA2FAIL: original22semanticprobes+Node22runtimeclosed,4newboundarydefectsremain. FINALrework2/2 narrowlyscripts/toolingtests/necessarylimitsdoc. No thirdround/renaming; failedcandidatesNOTintegrated. OriginalP1dangerouspathcasesclosedbutdata-protectionresidualF3stillblocksacceptance.",
         "FINALrework2candidatef3fb5d0 clean/fourallowlistedpaths/diffcheck0, protectedruntime/lock/metadata/workflowsunchanged. Author22orig+9newprobes/393TS+13toolingNode22&26/fullcleanSHAhash/audit0PASS; freshQA563728requiredforallblockers. Max2reworksexhausted, realFAIL=>BLOCKED notthirdround; sourceunintegrated.",
-        "FinalAGYreviewexitedprovider429145h21m27s, no formalverdict; operationalFAILEDreceiptpreserved/renamed. PrimaryClaudeCode availability recheck ac333bdf actual402InsufficientBalance, fallbackAGY preserved peruserpolicy. SameAGYconversation recovery scheduledDec9Taipei14:29, attempts3/rework2 unchanged, no codeBLOCKED/PASS implied. PartialnewQA3semanticcases2pendingadjudication (license-is-dir EISDIR, mixedifsecrets); noauthoritativeFAIL/PASSuntilindependentreviewcomplete. No candidate integrated."
+        "FinalAGYreviewexitedprovider429145h21m27s, no formalverdict; operationalFAILEDreceiptpreserved/renamed. PrimaryClaudeCode availability recheck ac333bdf actual402InsufficientBalance, fallbackAGY preserved peruserpolicy. SameAGYconversation recovery scheduledDec9Taipei14:29, attempts3/rework2 unchanged, no codeBLOCKED/PASS implied. PartialnewQA3semanticcases2pendingadjudication (license-is-dir EISDIR, mixedifsecrets); noauthoritativeFAIL/PASSuntilindependentreviewcomplete. No candidate integrated.",
+        "UserconfirmedClaudeCodetopup/requestedcontinuation. Rootused--resume ac333bdf-ca5f-49af-9ce7-d39192de546c --bg; nativeCLI returnednewbackground16b16e99 conversation16b16e99-9ae3-4805-bc0a-22f383281c61. Actual toolcalls observed, not mereprobe. PreserveAGYpartials and pending2QA3findings forformaladjudication. CancelledoldAGY6daywake toavoidduplicate. Attempts3/rework2 unchanged, no extraimplementationauthorized."
       ],
-      "qa_provider": "agy",
-      "qa_session": "agy:563728",
+      "qa_provider": "claude-code",
+      "qa_session": "16b16e99",
       "qa_worktree": "/tmp/diary-p62-qa3",
-      "qa_evidence_dir": "/tmp/diary-p62-qa3-evidence",
-      "qa_conversation_id": "aed199ad-f662-4a01-983f-bc510376ec7a",
+      "qa_evidence_dir": "/tmp/diary-p62-qa3-claude-evidence",
+      "qa_conversation_id": "16b16e99-9ae3-4805-bc0a-22f383281c61",
       "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
       "last_reviewed_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
-      "resume_plan_id": "P6.2-AGY-429-1796274392329",
-      "resume_not_before": "2026-12-09T06:29:29.329Z",
-      "wait_reason": {
-        "code": "AGY_QUOTA",
-        "http_status": 429,
-        "source_message": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 145h21m27s. (response may be truncated)",
-        "resume_at": "2026-12-09T06:29:29.329Z"
-      }
+      "resume_plan_id": null,
+      "resume_not_before": null,
+      "wait_reason": null
     },
     "G6": {
       "status": "PENDING",
@@ -846,7 +844,7 @@
     "scope": "Same task contract, worktree, safety and independent review gates; no credential/account or persistent configuration changes.",
     "agy_executable": "/home/primeverose/.local/bin/agy",
     "model_selection": "Inherit provider defaults; no override requested.",
-    "current_provider": "agy",
+    "current_provider": "claude-code",
     "last_primary_failure": "Claude independent reviewer007da02a HTTP402; AGY authenticated fallback active",
     "last_primary_recheck": {
       "session_id": "ac333bdf",
@@ -854,6 +852,12 @@
       "error": "Insufficient Balance",
       "observed_on": "2026-12-03T05:09:58.527Z",
       "fallback": "agy"
+    },
+    "last_primary_recovery": {
+      "user_reply": "claudecode已充值，设计接续审查。",
+      "actual_tools_observed": true,
+      "session_id": "16b16e99",
+      "observed_at": "2026-12-03T05:16:46.474Z"
     }
   },
   "automation_supervisor": {
@@ -880,21 +884,25 @@
       "daemon_pid": 447813,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P6.2-AGY-429-1796274392329-wait",
+      "watch_id": "P6.2-reviewer-claude-topup-1796274960748",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 563729
+      "agy_exit_watch_pid": null,
+      "provider": "claude-code",
+      "native_status_watch": true
     },
     "provider_reset": {
-      "status": "SCHEDULED",
+      "status": "CANCELLED_PRIMARY_RESTORED",
       "task_id": "P6.2",
       "plan_id": "P6.2-AGY-429-1796274392329",
       "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
       "resume_at": "2026-12-09T06:29:29.329Z",
       "pid": 584959,
-      "actual_wake_observed": false
+      "actual_wake_observed": false,
+      "cancelled_at": "2026-12-03T05:16:46.475Z",
+      "scheduler_stopped": true
     }
   },
   "human_gate": {

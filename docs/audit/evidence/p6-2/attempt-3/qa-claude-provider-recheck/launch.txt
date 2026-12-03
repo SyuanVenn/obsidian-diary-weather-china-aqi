@@ -1,5 +1,6 @@
-backgrounded · ac333bdf
+backgrounded · 16b16e99
   claude agents             list sessions
-  claude attach ac333bdf    open in this terminal
-  claude logs ac333bdf      show recent output
-  claude stop ac333bdf      stop this session
+  claude attach 16b16e99    open in this terminal
+  claude logs 16b16e99      show recent output
+  claude stop 16b16e99      stop this session
+note: session ac333bdf is already running in the background, so this started a copy as 16b16e99. `claude attach ac333bdf` opens the original.
