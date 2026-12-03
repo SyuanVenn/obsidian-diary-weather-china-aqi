@@ -35,7 +35,6 @@ import {
 	aqiState,
 	buildFieldProvenance,
 	buildProvenanceLocation,
-	canonicalProvenanceJson,
 	cityIdentityDigest,
 	isFieldProvenance,
 	isWeatherArchiveEligible,
@@ -711,7 +710,7 @@ export async function fillNote(
 	let committed = false;
 
 	try {
-		await app.fileManager.processFrontMatter(file, (fm) => {
+		await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
 			// 回调可能排队。进入事务后先检查取消与世代，再做身份与来源校验。
 			if (token?.isCancelled()) {
 				throw new TaskCancelledError("任务已取消，未写入");
@@ -1616,7 +1615,7 @@ export async function autoUpdateWeatherNote(
 	let metadataUpdated = false;
 	let committed = false;
 	try {
-		await app.fileManager.processFrontMatter(file, (fm) => {
+		await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
 			if (token?.isCancelled()) {
 				throw new TaskCancelledError("任务已取消，未写入");
 			}
@@ -1672,7 +1671,7 @@ export async function autoUpdateWeatherNote(
 		let metadataUpdated = false;
 		let pendingCommitted = false;
 		try {
-			await app.fileManager.processFrontMatter(file, (fm) => {
+			await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
 				if (token?.isCancelled()) {
 					throw new TaskCancelledError("任务已取消，未写入");
 				}

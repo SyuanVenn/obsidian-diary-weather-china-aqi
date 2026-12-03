@@ -50,18 +50,11 @@ export function currentEpochNowMs(): number {
 }
 
 function scheduleTimer(fn: () => void, ms: number): unknown {
-	if (typeof window !== "undefined" && typeof window.setTimeout === "function") {
-		return window.setTimeout(fn, ms);
-	}
-	return setTimeout(fn, ms);
+	return window.setTimeout(fn, ms);
 }
 
 function cancelTimer(handle: unknown): void {
-	if (typeof window !== "undefined" && typeof window.clearTimeout === "function") {
-		window.clearTimeout(handle as number);
-		return;
-	}
-	clearTimeout(handle as ReturnType<typeof setTimeout>);
+	window.clearTimeout(handle as number);
 }
 
 /**

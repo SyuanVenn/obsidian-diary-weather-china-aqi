@@ -90,7 +90,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		containerEl.createEl("h2", { text: "Diary Weather with China AQI" });
+		new Setting(containerEl).setName("Diary Weather with China AQI").setHeading();
 
 		const issues = this.plugin.getSettingsIssues();
 		if (issues.length > 0) {
@@ -154,14 +154,14 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			"YYYY-MM-DD",
 		);
 
-		containerEl.createEl("h3", { text: "Frontmatter 属性名" });
+		new Setting(containerEl).setName("Frontmatter 属性名").setHeading();
 
 		this.addText("日期", "优先读取该属性中的日期。", "dateKey", "日期");
 		this.addText("地点", "笔记中的城市名。", "locationKey", "地点");
 		this.addText("天气", "天气写入的属性名。", "weatherKey", "天气");
 		this.addText("AQI", "AQI 写入的属性名。", "aqiKey", "AQI");
 
-		containerEl.createEl("h3", { text: "输出模板" });
+		new Setting(containerEl).setName("输出模板").setHeading();
 
 		this.addText(
 			"天气模板",
@@ -176,7 +176,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			"{{aqi}}（{{category}}）",
 		);
 
-		containerEl.createEl("h3", { text: "来源记录（Provenance）" });
+		new Setting(containerEl).setName("来源记录（Provenance）").setHeading();
 
 		new Setting(containerEl)
 			.setName("记录字段来源")
@@ -234,7 +234,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 				toggle.setValue(false).setDisabled(true);
 			});
 
-		containerEl.createEl("h3", { text: "自动填充" });
+		new Setting(containerEl).setName("自动填充").setHeading();
 
 		new Setting(containerEl)
 			.setName("新建日记时自动填充")
@@ -262,7 +262,6 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 							? this.plugin.settings.autoFillDelayMs
 							: DEFAULT_SETTINGS.autoFillDelayMs,
 					)
-					.setDynamicTooltip()
 					.onChange(async (value) => {
 						this.plugin.settings.autoFillDelayMs = value;
 						await this.plugin.saveSettings();
@@ -273,7 +272,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 	}
 
 	private renderCachedLocations(containerEl: HTMLElement): void {
-		containerEl.createEl("h3", { text: "已缓存的城市" });
+		new Setting(containerEl).setName("已缓存的城市").setHeading();
 
 		const savedLocations = this.plugin.settings.savedLocations;
 		if (

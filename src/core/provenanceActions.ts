@@ -262,7 +262,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 	if (typeof value !== "object" || value === null || Array.isArray(value)) {
 		return false;
 	}
-	const prototype = Object.getPrototypeOf(value);
+	const prototype: unknown = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;
 }
 
@@ -386,7 +386,7 @@ export async function previewLegacyAdoption(
 			fields.push({
 				field: "weather",
 				fieldKey: weatherKey,
-				currentValue: weatherRaw as string,
+				currentValue: weatherRaw,
 				renderedValue: rendered,
 				source: weatherSource(weather.route),
 				standard: null,
@@ -424,7 +424,7 @@ export async function previewLegacyAdoption(
 				fields.push({
 					field: "aqi",
 					fieldKey: aqiKey,
-					currentValue: aqiRaw as string,
+					currentValue: aqiRaw,
 					renderedValue: "",
 					source: aqiSource(),
 					standard: null,
@@ -442,7 +442,7 @@ export async function previewLegacyAdoption(
 				fields.push({
 					field: "aqi",
 					fieldKey: aqiKey,
-					currentValue: aqiRaw as string,
+					currentValue: aqiRaw,
 					renderedValue: rendered,
 					source: aqiSource(),
 					standard: aqi.standard === "unsupported" ? null : aqi.standard,
@@ -693,7 +693,7 @@ export async function adoptLegacyFields(
 	const written: string[] = [];
 	let committed = false;
 	try {
-		await app.fileManager.processFrontMatter(file, (fm) => {
+		await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
 			if (token?.isCancelled()) {
 				throw new TaskCancelledError("任务已取消，未写入");
 			}
@@ -1135,7 +1135,7 @@ export async function rollbackProvenanceFields(
 	const written: string[] = [];
 	let committed = false;
 	try {
-		await app.fileManager.processFrontMatter(file, (fm) => {
+		await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
 			if (token?.isCancelled()) {
 				throw new TaskCancelledError("任务已取消，未回滚");
 			}
@@ -1287,7 +1287,7 @@ export async function removeProvenanceFields(
 	const written: string[] = [];
 	let committed = false;
 	try {
-		await app.fileManager.processFrontMatter(file, (fm) => {
+		await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
 			if (token?.isCancelled()) {
 				throw new TaskCancelledError("任务已取消，未移除");
 			}
@@ -1411,7 +1411,7 @@ export async function writeMigrationTransaction(
 	const version = deps.getSettingsVersion();
 	let committed = false;
 	try {
-		await deps.app.fileManager.processFrontMatter(file, (fm) => {
+		await deps.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
 			if (deps.token?.isCancelled()) {
 				throw new TaskCancelledError("任务已取消，未写入");
 			}

@@ -1,5 +1,5 @@
-import { Modal, Notice, Plugin, normalizePath } from "obsidian";
-import type { App, TFile } from "obsidian";
+import { Modal, Notice, Plugin } from "obsidian";
+import type { TFile } from "obsidian";
 import { clearRequestQueueCache } from "./api/requestQueue";
 import {
 	autoUpdateWeatherNote,
@@ -81,7 +81,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 	) {
 		return false;
 	}
-	const prototype = Object.getPrototypeOf(value);
+	const prototype: unknown = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;
 }
 
@@ -1643,7 +1643,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 	}
 
 	private async loadSettings(): Promise<void> {
-		const data = await this.loadData();
+		const data: unknown = await this.loadData();
 		const shapeIssues: SettingsValidationIssue[] = [];
 		this.settingsIssues = [];
 		this.cityCacheMigrationConflicts = [];
@@ -2469,7 +2469,7 @@ export default class DiaryWeatherPlugin extends Plugin {
 					}
 					settled = true;
 					unsubscribe();
-					reject(error);
+					reject(error instanceof Error ? error : new Error(String(error)));
 				},
 			);
 		});

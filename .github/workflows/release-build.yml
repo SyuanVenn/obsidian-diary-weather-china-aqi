@@ -54,16 +54,27 @@ jobs:
             release/manifest.json
             release/styles.css
 
-      - name: Upload prepared release artifacts
+      # Attach only these three files to a GitHub Release. LICENSE stays at the
+      # repository root; provenance.json and SHA256SUMS.txt are verification aids,
+      # not plugin install assets.
+      - name: Upload Obsidian install assets
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: obsidian-release-candidate-artifacts
+          name: obsidian-release-install-assets
           if-no-files-found: error
           retention-days: 30
           path: |
             release/main.js
             release/manifest.json
             release/styles.css
+
+      - name: Upload release support files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: obsidian-release-support-files
+          if-no-files-found: error
+          retention-days: 30
+          path: |
             release/LICENSE
             release/provenance.json
             release/SHA256SUMS.txt

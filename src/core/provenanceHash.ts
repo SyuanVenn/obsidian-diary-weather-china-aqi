@@ -117,7 +117,7 @@ function toHex(bytes: ArrayBuffer | Uint8Array): string {
  * 抛出错误，调用方必须放弃写 provenance（绝不使用弱哈希冒充身份）。
  */
 export async function sha256Hex(text: string): Promise<string> {
-	const subtle = globalThis.crypto?.subtle;
+	const subtle = typeof window !== "undefined" ? window.crypto?.subtle : undefined;
 	if (subtle) {
 		try {
 			const digest = await subtle.digest(

@@ -36,12 +36,15 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 	) {
 		return false;
 	}
-	const prototype = Object.getPrototypeOf(value);
+	const prototype: unknown = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;
 }
 
 function hasControlCharacters(value: string): boolean {
-	return /[\u0000-\u001f\u007f]/.test(value);
+	return Array.from(value).some((character) => {
+		const code = character.charCodeAt(0);
+		return code <= 31 || code === 127;
+	});
 }
 
 function isValidTimezone(value: string): boolean {

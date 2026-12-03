@@ -178,8 +178,8 @@ function hasOwn(target: object, key: string): boolean {
 }
 
 function defaultYield(): Promise<void> {
-	if (typeof globalThis.setTimeout === "function") {
-		return new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+	if (typeof window !== "undefined" && window.document) {
+		return new Promise((resolve) => window.setTimeout(resolve, 0));
 	}
 	return Promise.resolve();
 }

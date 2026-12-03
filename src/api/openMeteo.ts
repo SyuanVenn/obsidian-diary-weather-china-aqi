@@ -268,7 +268,7 @@ function withTimeout<T>(
 					window.clearTimeout(timer);
 					timer = undefined;
 				}
-				reject(error);
+				reject(error instanceof Error ? error : new Error(String(error)));
 			},
 		);
 	});
@@ -344,7 +344,7 @@ function networkAttempt<T>(
 			requestUrl({ url: requestUrlFor(url, params), method: "GET", throw: false }),
 		);
 	} catch (error) {
-		started = Promise.reject(error);
+		started = Promise.reject(error instanceof Error ? error : new Error(String(error)));
 	}
 	const network = started.catch((error: unknown) => {
 		if (error instanceof OpenMeteoError) {
@@ -501,15 +501,16 @@ function timesField(value: unknown, label: string): readonly unknown[] {
 }
 
 function finiteSeries(value: unknown, length: number, label: string): readonly (number | null)[] {
+	const samples: unknown[] = Array.isArray(value) ? value : [];
 	if (
-		!Array.isArray(value) || value.length !== length ||
-		!Array.from(value).every((sample) =>
+		!Array.isArray(value) || samples.length !== length ||
+		!samples.every((sample) =>
 			sample === null || (typeof sample === "number" && Number.isFinite(sample)),
 		)
 	) {
 		return invalidResponse(label);
 	}
-	return value;
+	return samples as (number | null)[];
 }
 
 export interface WeatherFetchResult extends WeatherData {

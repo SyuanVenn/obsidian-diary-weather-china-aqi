@@ -24,7 +24,7 @@ npm run build:release
 | `SHA256SUMS.txt` | 上述四个文件的 SHA-256 |
 | `provenance.json` | 源码提交与树、Node/npm 版本、锁文件摘要、命令结果及产物摘要 |
 
-构建输出不提交源码仓库，安装文件从 [GitHub Releases](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases) 获取。
+构建输出不提交源码仓库，安装文件从 [GitHub Releases](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases) 获取。GitHub Release 的插件附件只应包含 `main.js`、`manifest.json`、`styles.css`；`LICENSE` 保留在仓库根目录，`provenance.json` 与 `SHA256SUMS.txt` 是核验材料，不作为安装附件上传。
 
 ## 校验与边界
 

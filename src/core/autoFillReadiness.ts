@@ -515,7 +515,7 @@ export class AutoFillReadinessCoordinator {
 				const snap = createBoundedFrontmatterSnapshot(rawFm);
 				assessment = assessNoteAutoFillReadiness(
 					file,
-					{ frontmatter: rawFm } as CachedMetadata,
+					{ frontmatter: rawFm },
 					settings,
 				);
 				canonical =
@@ -676,7 +676,7 @@ export class AutoFillReadinessCoordinator {
 				const latestSnap = createBoundedFrontmatterSnapshot(latestRawFm);
 				latestAssessment = assessNoteAutoFillReadiness(
 					entry.file,
-					{ frontmatter: latestRawFm } as CachedMetadata,
+					{ frontmatter: latestRawFm },
 					settings,
 				);
 				latestSnapOk =

@@ -108,17 +108,10 @@ export function parseRetryAfter(value: string | undefined, now: number): number 
 function defaultScheduler(): Scheduler {
 	return {
 		setTimeout(fn, ms) {
-			if (typeof window !== "undefined" && typeof window.setTimeout === "function") {
-				return window.setTimeout(fn, ms);
-			}
-			return setTimeout(fn, ms);
+			return window.setTimeout(fn, ms);
 		},
 		clearTimeout(handle) {
-			if (typeof window !== "undefined" && typeof window.clearTimeout === "function") {
-				window.clearTimeout(handle as number);
-				return;
-			}
-			clearTimeout(handle as ReturnType<typeof setTimeout>);
+			window.clearTimeout(handle as number);
 		},
 		now() {
 			// 测试使用 FakeClock 替换 window.moment；生产环境为真实时间。
@@ -362,7 +355,7 @@ export class RequestQueue {
 			job = {
 				key,
 				epoch: this.stateEpoch,
-				createAttempt: createAttempt as () => Attempt<unknown>,
+				createAttempt,
 				classify: options.classify ?? (() => ({ retry: false })),
 				annotateFailure: options.annotateFailure,
 				waiters: [],
@@ -766,7 +759,7 @@ export class RequestQueue {
 			expiresAt: this.now() + this.options.cacheTtlMs,
 		});
 		while (this.cache.size > this.options.cacheMaxEntries) {
-			const oldest = this.cache.keys().next().value as string | undefined;
+			const oldest = this.cache.keys().next().value;
 			if (oldest === undefined) {
 				break;
 			}

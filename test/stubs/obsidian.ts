@@ -124,11 +124,24 @@ export class PluginSettingTab {
 }
 
 export class Setting {
-	setName(): this {
+	static headings: string[] = [];
+	private name = "";
+
+	setName(name: string): this {
+		this.name = name;
+		return this;
+	}
+
+	setHeading(): this {
+		Setting.headings.push(this.name);
 		return this;
 	}
 
 	setDesc(): this {
+		return this;
+	}
+
+	setDisabled(): this {
 		return this;
 	}
 

@@ -5,6 +5,8 @@ import { FakeClock, installWindow } from "./harness/clock";
 import { deferred } from "./harness/deferred";
 import { TestRequests, airQualityResponse, startDateOf, weatherResponse } from "./harness/fixtures";
 import DiaryWeatherPlugin from "../src/main";
+import { DiaryWeatherSettingTab } from "../src/settings";
+import { Setting, SyntheticElement } from "./stubs/obsidian";
 import { CitySearchModal } from "../src/ui/citySearchModal";
 import type { GeoCandidate } from "../src/types";
 import { SyntheticVault } from "./harness/syntheticVault";
@@ -13,6 +15,25 @@ interface PluginInternals {
 	loadData(): Promise<unknown>;
 	saveData(data: unknown): Promise<void>;
 }
+
+test("settings page renders all sections as Obsidian Setting headings", async () => {
+	const vault = new SyntheticVault();
+	const app = vault.createApp();
+	const plugin = new DiaryWeatherPlugin(app, {} as never);
+	await plugin.onload();
+	const tab = new DiaryWeatherSettingTab(app, plugin);
+	(tab as unknown as { containerEl: SyntheticElement }).containerEl = new SyntheticElement();
+	Setting.headings = [];
+	tab.display();
+	assert.deepEqual(Setting.headings, [
+		"Diary Weather with China AQI",
+		"Frontmatter 属性名",
+		"输出模板",
+		"来源记录（Provenance）",
+		"自动填充",
+		"已缓存的城市",
+	]);
+});
 
 async function createPlugin(
 	loaded: unknown,
