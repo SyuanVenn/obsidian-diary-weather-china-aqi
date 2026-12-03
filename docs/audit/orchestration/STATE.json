@@ -640,7 +640,7 @@
       "stage": "COMPLETED"
     },
     "G6": {
-      "status": "BLOCKED",
+      "status": "RUNNING",
       "depends_on": [
         "P6.2"
       ],
@@ -670,7 +670,7 @@
       ],
       "technical_status": "PASS",
       "overall_verdict": "BLOCKED",
-      "remote_ci_status": "NOT_EXECUTED"
+      "remote_ci_status": "AUTHORIZED_PENDING_PUSH"
     },
     "G7": {
       "status": "PENDING",
@@ -959,12 +959,23 @@
     }
   },
   "human_gate": {
-    "active": true,
+    "active": false,
     "id": "G6-REMOTE-CI-AUTHORIZATION",
     "reason": "Original Phase6 acceptance requires actual CI execution; user instructions prohibit push/workflow_dispatch, candidate not on GitHub.",
     "required_action": "Authorize pushing exact reviewed SHA5d459ef to new non-main branch audit/g6-ci-candidate and creating a draft PR to main to run CI; no merge/tag/release/publish. Remote release-build/attestation only if available without default-branch changes.",
     "scope": "G6 actualremoteCI only; G7 remainsPENDING, finalreleaseunauthorized.",
     "evidence": "docs/audit/reports/g6-remote-ci-gate.md",
-    "requested_at": "2026-12-03T06:40:41.326Z"
+    "requested_at": "2026-12-03T06:40:41.326Z",
+    "resolved_by": "User approved bounded new branch push in response to draft PR/CI proposal: 可以，推送到新建分支。",
+    "resolved_on": "2026-12-03T06:44:25.309Z"
+  },
+  "remote_ci_authorization": {
+    "status": "APPROVED",
+    "user_reply": "可以，推送到新建分支。",
+    "source_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "branch": "audit/g6-ci-candidate",
+    "scope": "New non-main branch push and draft PR/CI as proposed; no merge/main update/force/tag/release/publish/default-branch changes.",
+    "approved_at": "2026-12-03T06:44:25.309Z",
+    "evidence": "docs/audit/evidence/g6/remote-authorization.md"
   }
 }
