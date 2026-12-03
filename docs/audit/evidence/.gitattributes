@@ -1,0 +1,2 @@
+# Keep audit evidence tracked, but omit it from git archive build/source exports.
+** export-ignore
