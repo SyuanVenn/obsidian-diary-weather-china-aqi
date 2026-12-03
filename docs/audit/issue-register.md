@@ -26,7 +26,7 @@
 | A12 | Phase 5 | 固定延迟 + 缓存存在检查不能证明模板完成；批量无 dry run | PASS (G5) |
 | A13 | Phase 2/5 | 结果状态过粗，无 partial/conflict/cancelled/per-field | PASS (G02) |
 | A14 | Phase 6 | 隐私文档未覆盖连接元数据、批量风险、缓存清除 | PASS (P6.1 technical QA2 + integration; G6 recheck pending) |
-| A15 | Phase 6 | manifest 作者为空、无 LICENSE、无上游署名/条款说明 | BLOCKED (HD-1 LICENSE / HD-2 author; attribution docs technical PASS) |
+| A15 | Phase 6 | manifest 作者为空、无 LICENSE、无上游署名/条款说明 | PASS (P6.1 metadata QA + verified integration; G6 recheck pending) |
 | A16 | Phase 6 | 无 CI、无依赖扫描流程 | OPEN |
 | A17 | Phase 6 | 无干净构建/产物哈希/发布清单；移动端未实机验证 | OPEN |
 
@@ -280,3 +280,5 @@ G5 independent originalPhase5 **PASS** atdeb8975; A10/A12 closed.393tests2TZ,6ne
 IndependentQA1 technicalFAIL atd1c38e2: P61-QA-B1/B2 medium attribution/license precision, B3 high invented approval/publication policy restrictions, B4 medium privacy logging/timezone/serialization accuracy, B5 medium requestparam inventory, B6 medium AQI rounding/2012 O3 fallback wording. [Verdict](evidence/p6-1/qa/verdict.json). Runtimeunchanged/393tests pass; candidate docsNOTintegrated. Scoped docs-only rework1/2 AGY418450 dispatched. Genuine license/author decisions remainpending; finish authorizedcorrections/review first, no P6.2dependencybypass or extra policy approvals.
 
 P6.1 QA2 technical **PASS**, all P61-QA-B1..B6 closed atdfa9c3e; overall **BLOCKED** solely onHD-1 rootLICENSE/copyright andHD-2 exactpublicauthor. Reviewedpartialdocs safely integratedf2e46f7, product/doc tree identical toreviewedcandidate, cleaninstall/typecheck/393tests/build/hash pass. [QA2 verdict](evidence/p6-1/attempt-2/qa/verdict.json), [integration](evidence/p6-1/integration/reviewed-tree-comparison.json). Humanblock doesnotconsume secondrework; P6.2dependency remainsunmet, G6/G7PENDING. Existingversion/minApp preserved; postREADYpublish permission neitherrequested norprerequisite.
+
+P6.1 full **PASS** afteruserapprovedMIT/2026SyuanVenn/authorSyuanVenn. [IndependentmetadataQA](evidence/p6-1/metadata/qa/verdict.json) PASS270cb70, allHD1/HD2resolved. Integrated13b6b02 withidenticalproducttree and clean npmci/typecheck393tests/buildmatchinghash. A14/A15P61scopeclosed; G6recheckpending. P6.2unlocked; noCI/device/publication claim.

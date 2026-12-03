@@ -16,3 +16,5 @@ P6.1 总状态 BLOCKED，不是 PASS。依据 docs/audit/orchestration/TASKS.md 
 目前保留已有版本0.1.0、minAppVersion1.5.0，无需新增版本政策决定。不要请求最终发布授权：自动化最终止于READY_FOR_RELEASE。实机平台签字与真实CI由后续原始门禁验收。P6.2/G6/G7保持PENDING，不能绕过P6.1依赖。
 
 收到明确决定后：在新隔离工作树应用批准的LICENSE/author与常规description更正；独立审查、完整检查及安全集成后才将P6.1置PASS并继续P6.2。当前仅用掉1/2代码/文档返工，人工阻塞不消耗另一轮。所有真实Vault、用户脏主工作区均未操作，未推送、发布或打Tag。
+
+Resolved: userexplicitlyacceptedMIT/2026SyuanVenn/authorSyuanVenn; applicationreview270cb70PASS, integration13b6b02cleanchecks/hashPASS. P6.1fullPASS, no furtherlicense/authorconfirmationneeded.

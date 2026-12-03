@@ -468,14 +468,14 @@
       ]
     },
     "P6.1": {
-      "status": "VERIFYING",
+      "status": "PASS",
       "depends_on": [
         "G5"
       ],
       "attempts": 3,
       "base_sha": "07de908770b3d5ee586c2566e20c4983c15facca",
       "candidate_sha": "270cb7000c885ae9f43dc800cf699848a6a39df3",
-      "integrated_sha": null,
+      "integrated_sha": "13b6b02dbdd4ff68f4fd39fe84de015392580377",
       "evidence": [
         "docs/audit/evidence/p6-1/contract.md",
         "docs/audit/evidence/p6-1/launch.json",
@@ -500,7 +500,11 @@
         "docs/audit/evidence/p6-1/metadata/contract.md",
         "docs/audit/evidence/p6-1/metadata/worker/result.json",
         "docs/audit/evidence/p6-1/metadata/worker/report.md",
-        "docs/audit/evidence/p6-1/metadata/qa/contract.md"
+        "docs/audit/evidence/p6-1/metadata/qa/contract.md",
+        "docs/audit/evidence/p6-1/metadata/qa/verdict.json",
+        "docs/audit/evidence/p6-1/metadata/qa/report.md",
+        "docs/audit/evidence/p6-1/metadata/integration/checks.json",
+        "docs/audit/evidence/p6-1/metadata/integration/reviewed-tree-comparison.json"
       ],
       "blockers": [],
       "rework_round": 1,
@@ -517,7 +521,8 @@
         "Rework1 delivereddfa9c3e, six scoped docchanges/clean/diffcheck0; protectedsource/tests/metadata unchanged. Author393tests/buildhash retained and sixfindings fixed; fresh independent QA435179 will distinguish technicalPASS vs unresolvedhumanBLOCKED. No integration/taskPASS/P6.2yet.",
         "IndependentQA2 technicalPASS/overallhumanBLOCKED; six findings closed. Reviewed partial docs integratedf2e46f7 with identical product/doc tree and full clean integration checks/hash match. NOT full P6.1PASS: mandatoryLICENSE/author pending, P6.2/G6/G7 remainPENDING. Humanblock doesnotconsume rework round1/2. Existingversion0.1.0/min1.5.0 preserved; no extra approval sought for routinecleanup; postREADYpublish approval not requested.",
         "UserexplicitlyapprovedMIT/Copyright(c)2026SyuanVenn/publicauthorSyuanVenn. HD1/HD2resolved; approvedmetadataapplicationstageattempt3, priorcode/doc reworkround1 unchanged. AGY447771 isolatedworker, no finaltaskPASSuntilfreshreview/integration. Existing0.1.0/min1.5.0/platform retained.",
-        "Approvedmetadata candidate270cb70 verifiedclean/sevenallowlistedpaths/diffcheck0; exactapprovedMIT/2026SyuanVenn/authorSyuanVenn applied, runtime/version/platform/lock unchanged. Worker393tests/buildhashPASS. FreshQA451874 fullP61closure pending; workerreceipt attempt2 isclerical, STATEstageattempt3 authoritative, reworkround1 unchanged."
+        "Approvedmetadata candidate270cb70 verifiedclean/sevenallowlistedpaths/diffcheck0; exactapprovedMIT/2026SyuanVenn/authorSyuanVenn applied, runtime/version/platform/lock unchanged. Worker393tests/buildhashPASS. FreshQA451874 fullP61closure pending; workerreceipt attempt2 isclerical, STATEstageattempt3 authoritative, reworkround1 unchanged.",
+        "Approvedmetadata independentQA PASS270cb70: rootMIT canonical, exactapprovedcopyright/author, 56links/393tests/buildhashPASS, priorP61findingsclosed. Integrated13b6b02 reviewedproducttreeequal, clean npmci/typecheck/393tests/build/hashPASS. FullP6.1PASS nowunlocksP6.2; CI/device/finalrelease gatesunwaived."
       ],
       "worker_conversation_id": "1116f6a0-a09b-47bc-b18d-175dcaa71648",
       "qa_provider": "agy",
@@ -526,13 +531,13 @@
       "qa_evidence_dir": "/tmp/diary-p61-metadata-qa-evidence",
       "qa_conversation_id": "9a722836-3cb6-4417-a0ba-8adda0a94f56",
       "phase_base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
-      "last_reviewed_sha": "dfa9c3ec8c539b7dd9ed410339979ec54c7a2028",
+      "last_reviewed_sha": "270cb7000c885ae9f43dc800cf699848a6a39df3",
       "resume_plan_id": null,
       "resume_not_before": null,
       "wait_reason": null,
       "technical_status": "PASS",
       "documentation_integrated_sha": "f2e46f745266708e8d44cadd682cb9033b7d86b8",
-      "metadata_status": "CANDIDATE_READY_PENDING_INDEPENDENT_REVIEW",
+      "metadata_status": "PASS",
       "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
