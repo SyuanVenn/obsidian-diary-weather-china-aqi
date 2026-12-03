@@ -1,0 +1,4 @@
+docs/release-provenance.md
+scripts/build-release.mjs
+scripts/verify-release.mjs
+test/release-tooling.test.mjs

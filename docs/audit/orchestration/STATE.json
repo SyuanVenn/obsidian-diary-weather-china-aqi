@@ -541,13 +541,13 @@
       "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
-      "status": "REWORK",
+      "status": "VERIFYING",
       "depends_on": [
         "P6.1"
       ],
       "attempts": 3,
       "base_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
-      "candidate_sha": null,
+      "candidate_sha": "f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p6-2/contract.md",
@@ -563,7 +563,10 @@
         "docs/audit/evidence/p6-2/attempt-2/qa/contract.md",
         "docs/audit/evidence/p6-2/attempt-2/qa/verdict.json",
         "docs/audit/evidence/p6-2/attempt-2/qa/report.md",
-        "docs/audit/evidence/p6-2/attempt-3/contract.md"
+        "docs/audit/evidence/p6-2/attempt-3/contract.md",
+        "docs/audit/evidence/p6-2/attempt-3/worker/result.json",
+        "docs/audit/evidence/p6-2/attempt-3/worker/report.md",
+        "docs/audit/evidence/p6-2/attempt-3/qa/contract.md"
       ],
       "blockers": [
         "P62-QA2-F1 high: literal null/non-object JSON bypasses metadata/schema validation",
@@ -582,13 +585,14 @@
         "Worker0ca03d4 clean/11allowedpaths/diffcheck0; reportsonlineaudit0vulnerabilities,393TS+5toolingtests2TZ, cleanarchiveartifacts/hashsame. FreshQA463489 checksdestructiveoutDirsafety/provenancetamper/workflowpermissions/officialpins/Node22vsworkerNode26. RemoteCI/attestationnotexecuted; never equivalentlocalPASS. Sourceunintegrated.",
         "IndependentQA1FAIL confirmed4localtoolingdefects, inclP1criticalunsafedeletion ondisposablefixtures only. Actualworkflows/pins/audit0/393+5baseline/buildhashPASS but not sufficient. Rework1/2 scopedtoscripts/toolingtests/necessarydocsworkflowsecurity. FailedcandidateNOTintegrated, Node22/remoteCIunexecutedgap separatefromdefects.",
         "Rework1candidate81104df clean/nineallowedpaths/diffcheck0. Author22semanticprobesPASS,393TS+9tooling2TZ/Node22actualtemporaryofficialbinary verification+quotedglobcompatfix; buildhashsame/audit0. FreshQA499549 reviewsall4blockers/newcounterexamples; criticalP1 remainsOPENuntilindependentclosure; failedcandidateNOTintegrated.",
-        "IndependentQA2FAIL: original22semanticprobes+Node22runtimeclosed,4newboundarydefectsremain. FINALrework2/2 narrowlyscripts/toolingtests/necessarylimitsdoc. No thirdround/renaming; failedcandidatesNOTintegrated. OriginalP1dangerouspathcasesclosedbutdata-protectionresidualF3stillblocksacceptance."
+        "IndependentQA2FAIL: original22semanticprobes+Node22runtimeclosed,4newboundarydefectsremain. FINALrework2/2 narrowlyscripts/toolingtests/necessarylimitsdoc. No thirdround/renaming; failedcandidatesNOTintegrated. OriginalP1dangerouspathcasesclosedbutdata-protectionresidualF3stillblocksacceptance.",
+        "FINALrework2candidatef3fb5d0 clean/fourallowlistedpaths/diffcheck0, protectedruntime/lock/metadata/workflowsunchanged. Author22orig+9newprobes/393TS+13toolingNode22&26/fullcleanSHAhash/audit0PASS; freshQA563728requiredforallblockers. Max2reworksexhausted, realFAIL=>BLOCKED notthirdround; sourceunintegrated."
       ],
       "qa_provider": "agy",
-      "qa_session": "agy:499549",
-      "qa_worktree": "/tmp/diary-p62-qa2",
-      "qa_evidence_dir": "/tmp/diary-p62-qa2-evidence",
-      "qa_conversation_id": "a38b8c1e-1739-431e-a852-952ea0c72060",
+      "qa_session": "agy:563728",
+      "qa_worktree": "/tmp/diary-p62-qa3",
+      "qa_evidence_dir": "/tmp/diary-p62-qa3-evidence",
+      "qa_conversation_id": null,
       "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
       "last_reviewed_sha": "81104dfa61706a0fd6bf639307d189547165fc1d"
     },
@@ -856,12 +860,12 @@
       "daemon_pid": 447813,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P6.2-worker-agy-1796272865303",
+      "watch_id": "P6.2-reviewer-agy-1796274044777",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 520090
+      "agy_exit_watch_pid": 563729
     },
     "provider_reset": {
       "status": "COMPLETED",
