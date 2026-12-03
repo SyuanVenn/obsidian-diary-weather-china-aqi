@@ -1,0 +1,285 @@
+{
+  "task_id": "P6.2",
+  "attempt": 1,
+  "role": "Independent QA + Reviewer",
+  "checkout": "/tmp/diary-p62-qa",
+  "evidence_dir": "/tmp/diary-p62-qa-evidence",
+  "base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
+  "reviewed_sha": "0ca03d442090f601199f121b03b396b3017b4583",
+  "tree_sha": "603a10f9086c7e315906f9f651cc1ab1765b8ea0",
+  "technical_verdict": "FAIL",
+  "overall_verdict": "FAIL",
+  "verdict": "FAIL",
+  "verdict_rationale": "While the workflow YAMLs (.github/workflows/ci.yml and .github/workflows/release-build.yml), pinned 40-hex official GitHub Action SHAs, online npm audit (0 vulnerabilities across all 44 locked entries and 0 prod dependencies), existing 393 TS tests + 5 tooling tests, production build hash reproducibility (16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6), and doc links all pass independent verification, independent adversarial probing on disposable temp fixtures uncovered 4 concrete, reproducible local code defects in scripts/build-release.mjs and scripts/verify-release.mjs: (1) P62-QA-B1: buildCleanRelease performs an unguarded rmSync(outDir, {recursive:true, force:true}), destroying repo root/ancestor/.git/src/arbitrary user data/symlinks when given unsafe outDir inputs; (2) P62-QA-B2: --skip-workflows writes a false PASS exitCode=0 record for verifyWorkflowsInRepo into provenance.json, and --skip-tests leaves no explicit unverified/skipped marker; (3) P62-QA-B3: verifyReleaseDir accepts duplicate SHA256SUMS.txt lines, spoofed/deleted provenance.json fields (6/6), and malformed/mismatched staged assets (4/4); (4) P62-QA-B4: verifyWorkflowSecurity fails to reject YAML array trigger syntax `on: [push, pull_request_target]` and bracket `secrets['TOKEN']` access. Remote GitHub Actions CI (G6) and Node 22 runtime execution remain NOT_EXECUTED/NOT_VERIFIED and are tracked separately from the local FAIL defects.",
+  "changed_files_verified": {
+    "vs_base_93d72232": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release-build.yml",
+      ".gitignore",
+      "README.md",
+      "docs/ci.md",
+      "docs/release-checklist.md",
+      "docs/release-provenance.md",
+      "package.json",
+      "scripts/build-release.mjs",
+      "scripts/verify-release.mjs",
+      "test/release-tooling.test.mjs"
+    ],
+    "protected_paths_changed": []
+  },
+  "checks": [
+    {
+      "command": "git rev-parse HEAD && git status --short --untracked-files=all && git diff --stat 93d72232f961d9441c7ba59f50c548e0227625a3..0ca03d442090f601199f121b03b396b3017b4583 && git diff --check 93d72232f961d9441c7ba59f50c548e0227625a3..0ca03d442090f601199f121b03b396b3017b4583",
+      "exit_code": 0,
+      "result": "PASS: clean workspace at 0ca03d442090f601199f121b03b396b3017b4583 (verified before and after QA checks); 11 allowed paths changed, 0 protected paths modified, 0 whitespace/EOF errors.",
+      "evidence": [
+        "/tmp/diary-p62-qa-evidence/checks/reviewed-sha.txt",
+        "/tmp/diary-p62-qa-evidence/checks/git-status.txt",
+        "/tmp/diary-p62-qa-evidence/checks/git-diff-stat.txt",
+        "/tmp/diary-p62-qa-evidence/checks/git-diff-check.txt"
+      ]
+    },
+    {
+      "command": "git ls-remote --tags (actions/checkout, actions/setup-node, actions/upload-artifact, actions/attest) + raw action.yml & Obsidian docs fetch",
+      "exit_code": 0,
+      "result": "PASS (retrieved 2026-12-03T04:01:47Z UTC): all 4 pinned 40-hex SHAs match official upstream tags (checkout v7.0.1/v7=3d3c42e5aac5ba805825da76410c181273ba90b1, setup-node v7.2.0/v7=8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce, upload-artifact v7.0.2/v7=cf430e030ddbb5b0abf93d22962f4752f3646cd9, attest v4.2.2/v4=1e69f48acb82d1966a394da916b4c1698aa569d6); all action inputs exist in action.yml (runs.using: node24).",
+      "evidence": [
+        "/tmp/diary-p62-qa-evidence/sources/action_tags_ls_remote.txt",
+        "/tmp/diary-p62-qa-evidence/sources/fetch_summary.json",
+        "/tmp/diary-p62-qa-evidence/sources/checkout_action.yml",
+        "/tmp/diary-p62-qa-evidence/sources/setup_node_action.yml",
+        "/tmp/diary-p62-qa-evidence/sources/setup_node_readme.md",
+        "/tmp/diary-p62-qa-evidence/sources/upload_artifact_action.yml",
+        "/tmp/diary-p62-qa-evidence/sources/attest_action.yml",
+        "/tmp/diary-p62-qa-evidence/sources/obsidian_submit_plugin.md"
+      ]
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS: clean install from package-lock.json in sandbox (added 19 packages; unchanged esbuild allowScripts warning).",
+      "evidence": "/tmp/diary-p62-qa-evidence/checks/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit -skipLibCheck exited 0.",
+      "evidence": "/tmp/diary-p62-qa-evidence/checks/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 393/393 TS tests + 5/5 release-tooling tests pass (0 fail, 0 skipped) in default timezone.",
+      "evidence": "/tmp/diary-p62-qa-evidence/checks/test-default.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS: 393/393 TS tests + 5/5 release-tooling tests pass (0 fail, 0 skipped) in America/Los_Angeles timezone.",
+      "evidence": "/tmp/diary-p62-qa-evidence/checks/test-la.txt"
+    },
+    {
+      "command": "npm run build && sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS: main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes), exact match with P6.1 baseline.",
+      "evidence": [
+        "/tmp/diary-p62-qa-evidence/checks/build.txt",
+        "/tmp/diary-p62-qa-evidence/checks/main.js.sha256"
+      ]
+    },
+    {
+      "command": "npm run verify:release",
+      "exit_code": 0,
+      "result": "PASS: verified diary-weather-china-aqi@0.1.0, main.js requires=[\"obsidian\"].",
+      "evidence": "/tmp/diary-p62-qa-evidence/checks/verify-release.txt"
+    },
+    {
+      "command": "node scripts/build-release.mjs --out-dir /tmp/diary-p62-qa-evidence/clean-release --expected-sha 0ca03d442090f601199f121b03b396b3017b4583 && node scripts/verify-release.mjs --release-dir /tmp/diary-p62-qa-evidence/clean-release --json",
+      "exit_code": 0,
+      "result": "PASS: clean archive build from 0ca03d442090f601199f121b03b396b3017b4583 into fresh QA evidence directory succeeded and matched main.js baseline sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6.",
+      "evidence": [
+        "/tmp/diary-p62-qa-evidence/checks/build-clean-release.txt",
+        "/tmp/diary-p62-qa-evidence/checks/verify-release-dir.json",
+        "/tmp/diary-p62-qa-evidence/clean-release/provenance.json",
+        "/tmp/diary-p62-qa-evidence/clean-release/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "command": "npm audit --omit=dev --json && npm audit --json && npm ls --all",
+      "exit_code": 0,
+      "result": "PASS (online at 2026-12-03T04:03:35Z UTC, Node v26.13.1 / npm 12.2.3): 0 vulnerabilities in --omit=dev (0 runtime deps) and 0 vulnerabilities across all 44 locked entries.",
+      "evidence": [
+        "/tmp/diary-p62-qa-evidence/audit/audit-timestamp.txt",
+        "/tmp/diary-p62-qa-evidence/audit/npm-audit-prod.json",
+        "/tmp/diary-p62-qa-evidence/audit/npm-audit-all.json",
+        "/tmp/diary-p62-qa-evidence/audit/npm-ls.txt"
+      ]
+    },
+    {
+      "command": "uv run python (internal doc link & sensitive-path scan across 12 markdown docs)",
+      "exit_code": 0,
+      "result": "PASS: 12 docs, 63 internal links, 0 broken links, 0 sensitive path/token hits.",
+      "evidence": "/tmp/diary-p62-qa-evidence/checks/doc-links.json"
+    },
+    {
+      "command": "NODE_PATH=/tmp/diary-p62-qa/node_modules node /tmp/diary-p62-qa-evidence/adversarial/run_probes.mjs",
+      "exit_code": 0,
+      "result": "FAIL (script exited 0 after recording probe results): 10 PASS, 12 FAIL/FAIL_DESTRUCTIVE across outDir safety (7 destructive failures), skip-flag provenance truthfulness (1 failure), verifyReleaseDir spoofing/tampering/duplicates (3 failures), and verifyWorkflowSecurity bypasses (2 failures).",
+      "evidence": [
+        "/tmp/diary-p62-qa-evidence/adversarial/run_probes.mjs",
+        "/tmp/diary-p62-qa-evidence/adversarial/probes.log",
+        "/tmp/diary-p62-qa-evidence/adversarial/probe_results.json"
+      ]
+    },
+    {
+      "command": "Node 22 local runtime execution (npm exec --package=node@22 --yes -- node -v)",
+      "exit_code": null,
+      "result": "NOT_VERIFIED (npm exec resolved /usr/bin/node v26.13.1; no local Node 22 binary installed and system installation is prohibited).",
+      "evidence": null
+    },
+    {
+      "command": "Remote GitHub Actions CI run (.github/workflows/ci.yml & .github/workflows/release-build.yml) and actions/attest",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (no push/remote CI dispatch authorized; G6 remote CI acceptance gap remains open).",
+      "evidence": null
+    },
+    {
+      "command": "Real Obsidian desktop/iOS/Android device testing, real Vault I/O, Obsidian Sync, and live Open-Meteo API calls",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (out of P6.2 scope; deferred to Phase 7 / G7).",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": {
+    "TASKS-P6-3_workflows_and_audit": "PARTIAL_LOCAL_PASS_WITH_G6_AND_VERIFIER_GAP: .github/workflows/ci.yml and .github/workflows/release-build.yml themselves satisfy minimal permissions (contents: read in CI; contents: read + id-token: write + attestations: write only in manual release-build), full 40-hex verified official action SHAs, env-quoted inputs.expected_sha, no secrets/pull_request_target/auto-publish, 6-file artifact allowlist, and online npm audit passed with 0 vulnerabilities. However, verifyWorkflowSecurity in scripts/verify-release.mjs fails to reject YAML array `on: [push, pull_request_target]` and bracket `secrets['TOKEN']` (P62-QA-B4), Node 22 execution was not locally runnable, and actual remote CI (G6) is NOT_EXECUTED.",
+    "TASKS-P6-4_clean_build_and_provenance": "FAIL: Clean archive extraction and baseline main.js SHA-256 (16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6) succeed on happy path, and verifyBundleContent passes on main.js without false positives; however, scripts/build-release.mjs has unguarded destructive rmSync(outDir) vulnerabilities (P62-QA-B1), untruthful provenance under --skip-workflows/--skip-tests (P62-QA-B2), and scripts/verify-release.mjs verifyReleaseDir allows duplicate checksums, spoofed provenance JSON, and malformed/tampered staged assets (P62-QA-B3).",
+    "TASKS-P6-5_release_assets_and_checklist": "PASS_LOCAL_DOCS_GATED_ON_G6_G7: docs/release-checklist.md, docs/ci.md, docs/release-provenance.md, and README.md accurately reflect P6.1 PASS, P6.2 local deliverables, 6-file asset scope, no-v tag rule (0.1.0), G6 remote CI NOT_EXECUTED status, and G7 real-device/Sync/Vault/live-API NOT_EXECUTED gates (minor NB1 audit timestamp mismatch 03:46:18Z vs 03:56:18Z)."
+  },
+  "blocking_findings": [
+    {
+      "id": "P62-QA-B1",
+      "severity": "critical",
+      "owned_paths": [
+        "scripts/build-release.mjs",
+        "test/release-tooling.test.mjs"
+      ],
+      "source": "scripts/build-release.mjs:94-96,187-188,278-293",
+      "repro": "Run adversarial probes P1A-OUTDIR-REPO-ROOT through P1G-OUTDIR-SYMLINK in /tmp/diary-p62-qa-evidence/adversarial/run_probes.mjs on disposable temp fixtures with sentinels (e.g., buildCleanRelease({ repoDir, outDir: repoDir }), CLI `--out-dir \"\"`, `outDir: parentOfRepo`, `outDir: join(repoDir, '.git')`, `outDir: join(repoDir, 'src')`, `outDir: preexistingUserDir`, `outDir: symlink` / `join(symlink, 'nested')`).",
+      "actual": "buildCleanRelease unconditionally executes `rmSync(outDir, { recursive: true, force: true })` before staging. All 7 probes destroyed repo root/.git/src/ancestor sentinel/arbitrary preexisting user files/symlink or nested symlink target directory contents.",
+      "expected": "Validate and guard `outDir` fail-closed before any destructive operation: reject empty `--out-dir` or flag-like values, reject `repoDir` itself, any ancestor of `repoDir`, filesystem root, `os.homedir()`, `.git` or paths inside `.git`, tracked repo subdirectories, symlinks or paths resolving through symlinks (`lstatSync` + `realpathSync`), and non-empty preexisting directories containing non-release user files; stage and verify in a temporary directory before replacing a valid prior staging directory so failures cannot delete existing data."
+    },
+    {
+      "id": "P62-QA-B2",
+      "severity": "high",
+      "owned_paths": [
+        "scripts/build-release.mjs",
+        "scripts/verify-release.mjs",
+        "test/release-tooling.test.mjs"
+      ],
+      "source": "scripts/build-release.mjs:155-185,212-260; scripts/verify-release.mjs:499-535",
+      "repro": "Run probe P2C-SKIP-TRUTHFULNESS in /tmp/diary-p62-qa-evidence/adversarial/run_probes.mjs invoking buildCleanRelease with `{ skipTests: true, skipWorkflows: true }` on a disposable git repo, then inspect provenance.json and run verifyReleaseDir(outDir).",
+      "actual": "When `skipWorkflows: true`, `buildCleanRelease` skips `verifyWorkflowsInRepo(tmpBuildDir)` yet still records `{\"command\": \"verifyRepoRelease + verifyWorkflowsInRepo\", \"exitCode\": 0, \"status\": \"PASS\"}` in `provenance.json`. When `skipTests: true`, `npm test` is silently omitted without any explicit skip/partial/unverified marker, and `verifyReleaseDir` returns `ok: true`.",
+      "expected": "Record exact executed vs skipped steps truthfully in `provenance.json` (e.g. `status: \"SKIPPED\"`, `exitCode: null`, separate `verifyRepoRelease` vs `verifyWorkflowsInRepo` records, and explicit `verificationComplete: false` / `skippedSteps` markers when `--skip-tests` or `--skip-workflows` is passed), and have `verifyReleaseDir` enforce complete-verification consistency (or reject incomplete/skipped release provenance unless explicitly allowed)."
+    },
+    {
+      "id": "P62-QA-B3",
+      "severity": "high",
+      "owned_paths": [
+        "scripts/verify-release.mjs",
+        "test/release-tooling.test.mjs"
+      ],
+      "source": "scripts/verify-release.mjs:465-545",
+      "repro": "Run probes P3C-DUPLICATE-CHECKSUM-LINE, P3E-PROVENANCE-JSON-SPOOFING, and P3F-TAMPERED-STAGE-ASSETS in /tmp/diary-p62-qa-evidence/adversarial/run_probes.mjs against disposable staged release directories.",
+      "actual": "`verifyReleaseDir` returned `ok: true` for: (1) duplicate asset lines in `SHA256SUMS.txt`; (2) 6/6 `provenance.json` spoofing mutations (invalid `source.treeSha`, spoofed `attestationType: \"sigstore-verified\"`, mismatched `pluginMetadata.version`, deleted `environment`, `commands` with `exitCode: 1 / status: \"FAIL\"`, and extra `artifacts[\"secret.key\"]`); and (3) 4/4 tampered staged assets with updated hashes (malformed JSON `manifest.json`, mismatched `manifest.json` id/version vs `provenance.json`, empty `styles.css`, and non-MIT `LICENSE`).",
+      "expected": "`verifyReleaseDir` must reject duplicate lines in `SHA256SUMS.txt`, enforce full `provenance.json` schema/field invariants (`schemaVersion === 1`, `attestationType === \"local-build-metadata-only\"`, 40-hex `source.treeSha`, valid `environment` & `lockfile`, passing `commands` without failures, exact `EXPECTED_RELEASE_ASSETS` keys in `artifacts`), validate staged `manifest.json` / `LICENSE` / non-empty `styles.css`, and cross-check staged `manifest.json` & `LICENSE` against `provenance.json.pluginMetadata`."
+    },
+    {
+      "id": "P62-QA-B4",
+      "severity": "medium",
+      "owned_paths": [
+        "scripts/verify-release.mjs",
+        "test/release-tooling.test.mjs"
+      ],
+      "source": "scripts/verify-release.mjs:312-345,395-400",
+      "repro": "Run probes P4A-YAML-ARRAY-PULL-REQUEST-TARGET and P4B-SECRETS-BRACKET in /tmp/diary-p62-qa-evidence/adversarial/run_probes.mjs passing `on: [push, pull_request_target]` and `secrets['TOKEN']` to `verifyWorkflowSecurity(..., \"ci\")`.",
+      "actual": "`verifyWorkflowSecurity` returned `ok: true` for `on: [push, pull_request_target]` (because `typeof [] === \"object\"` and `hasOwnProperty(arr, \"pull_request_target\")` is false) and `ok: true` for `${{ secrets['TOKEN'] }}`.",
+      "expected": "Handle YAML `on` triggers whether mapping, array, or scalar string (rejecting `pull_request_target` in array or mapping form for `ci` and enforcing mapping/scalar `workflow_dispatch` cleanly), and detect bracketed `secrets[...]` as well as untrusted GitHub context interpolations (`github.event.*`, `github.head_ref`) in `run:` steps."
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "P62-QA-NB1",
+      "severity": "info",
+      "owned_paths": [
+        "docs/ci.md",
+        "docs/release-checklist.md"
+      ],
+      "location": "docs/ci.md:38,42; docs/release-checklist.md:44",
+      "description": "Docs record the worker's initial pre-commit online npm audit timestamp (2026-12-03T03:46:18Z) while the worker's post-commit final audit ran at 2026-12-03T03:56:18Z (both 0 vulnerabilities; QA independently verified 0 vulnerabilities at 2026-12-03T04:03:35Z)."
+    },
+    {
+      "id": "P62-QA-NB2",
+      "severity": "info",
+      "owned_paths": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-build.yml"
+      ],
+      "location": ".github/workflows/ci.yml:29-30; .github/workflows/release-build.yml:33-34",
+      "description": "Both workflows set `cache: \"npm\"` together with `package-manager-cache: false` on `actions/setup-node@v7.2.0`; per setup-node docs `package-manager-cache: false` only disables automatic detection when `cache` is unset, so `cache: \"npm\"` remains active (redundant setting; in elevated-permission `release-build.yml`, setup-node docs note disabling caching altogether is an option)."
+    },
+    {
+      "id": "P62-QA-NB3",
+      "severity": "info",
+      "owned_paths": [
+        "scripts/verify-release.mjs"
+      ],
+      "location": "scripts/verify-release.mjs:54-107",
+      "description": "`verifyBundleContent` relies on static regex patterns; it produces zero false positives on the real `main.js` bundle and catches direct `require()`/`import()`/`process.*` leaks, but regex scanning cannot prove absence of arbitrary obfuscated/computed runtime expressions (documented limitation)."
+    },
+    {
+      "id": "P62-QA-NB4",
+      "severity": "info",
+      "owned_paths": [],
+      "description": "Local Node 22 runtime verification is `NOT_VERIFIED` (`npm exec --package=node@22` resolved `/usr/bin/node` v26.13.1; system installation prohibited). Static API review matches Node 22 compatibility, and all 4 pinned GitHub Actions use `runs.using: node24` (supported on GitHub-hosted runner `>= v2.327.1`)."
+    },
+    {
+      "id": "P62-QA-NB5",
+      "severity": "info",
+      "owned_paths": [
+        "scripts/build-release.mjs"
+      ],
+      "location": "scripts/build-release.mjs:94,287-305",
+      "description": "`parseCliArgs` does not reject missing flag values where the next token starts with `--` (e.g. `--out-dir --skip-tests`), and `buildCleanRelease` does not assert `git rev-parse --show-toplevel` equals `realpathSync(repoDir)`."
+    }
+  ],
+  "remote_ci_gap": {
+    "gate": "G6",
+    "status": "NOT_EXECUTED",
+    "reason": "No remote push, branch upload, or workflow_dispatch was authorized or executed during P6.2 worker or QA review. Local workflow/YAML checks and clean builds are not equivalent to actual GitHub Actions execution or Sigstore actions/attest.",
+    "required_for_closure": "After targeted rework of B1-B4, fresh QA PASS, and safe integration, push to GitHub and verify actual ci.yml and release-build.yml runs with CI run URL, head commit SHA, and status."
+  },
+  "future_gates": [
+    {
+      "gate": "P6.2 Targeted Rework & Fresh QA (max 2 rework rounds)",
+      "scope": "Fix P62-QA-B1..B4 in scripts/build-release.mjs, scripts/verify-release.mjs, and test/release-tooling.test.mjs; re-run full QA & adversarial probes; safely integrate before G6."
+    },
+    {
+      "gate": "G6 Remote CI Gate",
+      "scope": "Execute ci.yml and manual release-build.yml on GitHub Actions (Node 22, runner >= v2.327.1, actions/attest Sigstore provenance) and record actual CI URL/SHA/status."
+    },
+    {
+      "gate": "Phase 7 / G7",
+      "scope": "Independent A01-A17 final audit, synthetic Vault upgrade/cancel/rollback/downgrade drills, and D-P6-4 Desktop (mandatory) + iOS/Android real-device sign-offs; stops at READY_FOR_RELEASE."
+    },
+    {
+      "gate": "Post-READY Release (D-P6-5)",
+      "scope": "Explicit maintainer authorization prior to git tag 0.1.0 (no v prefix), GitHub Release upload (main.js, manifest.json, styles.css), and community.obsidian.md submission."
+    }
+  ],
+  "limits": [
+    "All local tests and adversarial probes ran on Node v26.13.1 / npm 12.2.3; Node 22 execution was not locally available (`NOT_VERIFIED`).",
+    "Remote GitHub Actions execution (ci.yml, release-build.yml, actions/attest) was NOT_EXECUTED due to no-push/no-dispatch restriction.",
+    "Real Obsidian Desktop/iOS/Android devices, real Vault I/O, Obsidian Sync, and live Open-Meteo API calls were NOT_EXECUTED (out of P6.2 scope; deferred to Phase 7 / G7).",
+    "All destructive outDir and tampering probes ran exclusively against disposable mkdtempSync fixtures with sentinel files; /tmp/diary-p62-qa tracked files remained untouched and clean."
+  ]
+}
