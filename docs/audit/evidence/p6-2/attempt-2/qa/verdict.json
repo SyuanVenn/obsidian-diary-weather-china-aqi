@@ -1,0 +1,307 @@
+{
+  "task_id": "P6.2",
+  "attempt": 2,
+  "rework_round": 1,
+  "max_reworks": 2,
+  "remaining_rework_rounds": 1,
+  "role": "Fresh Independent QA + Reviewer",
+  "checkout": "/tmp/diary-p62-qa2",
+  "evidence_dir": "/tmp/diary-p62-qa2-evidence",
+  "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
+  "rework_base_sha": "0ca03d442090f601199f121b03b396b3017b4583",
+  "reviewed_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
+  "tree_sha": "7120e0b67dcd448e4c95edc101146e3ad32d965e",
+  "technical_verdict": "FAIL",
+  "overall_verdict": "FAIL",
+  "verdict": "FAIL",
+  "verdict_rationale": "All 22 original semantic probes (P1A-P5) now PASS on candidate 81104dfa61706a0fd6bf639307d189547165fc1d, Node v22.23.5 / npm 10.9.9 runtime compatibility is now independently verified and passes all 393 TS + 9 tooling tests + clean-archive build (matching baseline main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6), online npm audit passes with 0 vulnerabilities (2026-12-03T04:33:14Z), and workflows/docs pass inspection. However, new independent adversarial probing on changed boundaries (run_new_probes.mjs) uncovered 4 concrete new blocking defects on B1-B4 edge boundaries: (1) P62-QA2-F1 (High): readJson() returning null on literal JSON `null` causes verifyReleaseDir and verifyRepoRelease to silently skip schema/metadata validation and return ok:true for `provenance.json`, staged `manifest.json`, and repo `manifest.json`/`package.json`; (2) P62-QA2-F2 (High): validateProvenanceSchemaAndCommands accepts forged unknown commands (`status: PASS`), conflicting duplicate step records (`npm ci` + `npm ci --offline`, or combined PASS + skipped workflow), and contradictory allowIncomplete skip metadata (`skippedSteps`/`skips.tests` claiming skipped while command claims `PASS`); (3) P62-QA2-F3 (Medium): stageAndVerifyReleaseDir does not revalidate outDir (symlink ancestors or non-empty non-release files) immediately before backing up and deleting outDir, allowing concurrent/TOCTOU files created during build to be deleted; (4) P62-QA2-F4 (Medium): verifyWorkflowSecurity fails to detect `${{ toJSON(secrets) }}` (or `${{ secrets }}`) expression access because SECRETS_CONTEXT_RE requires `.` or `[`. One final rework round (rework 2 of max 2) remains.",
+  "changed_files_verified": {
+    "vs_phase_base_93d72232": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release-build.yml",
+      ".gitignore",
+      "README.md",
+      "docs/ci.md",
+      "docs/release-checklist.md",
+      "docs/release-provenance.md",
+      "package.json",
+      "scripts/build-release.mjs",
+      "scripts/verify-release.mjs",
+      "test/release-tooling.test.mjs"
+    ],
+    "vs_rework_base_0ca03d44": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release-build.yml",
+      "docs/ci.md",
+      "docs/release-checklist.md",
+      "docs/release-provenance.md",
+      "package.json",
+      "scripts/build-release.mjs",
+      "scripts/verify-release.mjs",
+      "test/release-tooling.test.mjs"
+    ],
+    "protected_paths_changed": []
+  },
+  "per_finding_closure": {
+    "P62-QA-B1": {
+      "status": "CLOSED_ORIGINAL_PROBES_WITH_NEW_BOUNDARY_DEFECT",
+      "original_probes": "8/8 PASS (P1A-P1H)",
+      "new_boundary_probes": "3/4 PASS (N1A-N1C PASS, N1D-TOCTOU-OUTDIR-RACE FAIL -> see P62-QA2-F3)"
+    },
+    "P62-QA-B2": {
+      "status": "PARTIAL_CLOSURE_WITH_NEW_BOUNDARY_DEFECT",
+      "original_probes": "1/1 PASS (P2C-SKIP-TRUTHFULNESS)",
+      "new_boundary_probes": "N2A-INDIVIDUAL-SKIPS PASS; N2B-COMMANDS-AND-PARTIAL-CONSISTENCY FAIL -> see P62-QA2-F2"
+    },
+    "P62-QA-B3": {
+      "status": "PARTIAL_CLOSURE_WITH_NEW_BOUNDARY_DEFECT",
+      "original_probes": "6/6 PASS (P3A-P3F)",
+      "new_boundary_probes": "N3B-DEEP-SCHEMA-AND-ASSETS PASS; N3A-NULL-JSON-BYPASS FAIL -> see P62-QA2-F1; N2B FAIL -> see P62-QA2-F2"
+    },
+    "P62-QA-B4": {
+      "status": "CLOSED_ORIGINAL_PROBES_WITH_NEW_EXPRESSION_BYPASS",
+      "original_probes": "4/4 PASS (P4A-P4D)",
+      "new_boundary_probes": "N4-WORKFLOW-SECURITY-BOUNDARIES failed 1/19 subcase (missedRejects=[\"ci-tojson-secrets\"] -> see P62-QA2-F4)"
+    },
+    "Node22_runtime_and_glob": {
+      "status": "CLOSED_VERIFIED",
+      "result": "PASS on official SHA-256 verified Node v22.23.5 / npm 10.9.9 (child node v22.23.5 verified): 393/393 TS + 9/9 tooling tests pass in default & LA timezones, typecheck, build, verify:release, and clean-archive build all pass."
+    },
+    "P62-QA-NB1_NB2_NB3_NB5": {
+      "status": "CLOSED",
+      "result": "Audit timestamp updated to worker audit 2026-12-03T04:18:46Z; redundant setup-node cache settings cleaned up in ci.yml and release-build.yml; regex and unsigned-JSON limits documented in docs/release-provenance.md; flag-like CLI values & canonical git toplevel checks added."
+    }
+  },
+  "checks": [
+    {
+      "command": "git rev-parse HEAD && git rev-parse HEAD^{tree} && git status --short --untracked-files=all && git diff --stat 93d72232..81104dfa && git diff --stat 0ca03d44..81104dfa && git diff --check 93d72232..81104dfa",
+      "exit_code": 0,
+      "result": "PASS: clean workspace at 81104dfa61706a0fd6bf639307d189547165fc1d (tree 7120e0b67dcd448e4c95edc101146e3ad32d965e); 9 files changed vs 0ca03d44 (11 vs 93d72232), 0 protected paths modified, 0 whitespace/EOF errors.",
+      "evidence": [
+        "/tmp/diary-p62-qa2-evidence/checks/reviewed-sha.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/tree-sha.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/git-status.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/git-diff-stat-phase.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/git-diff-stat-rework.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/git-diff-check.txt"
+      ]
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS (Node v26.13.1 / npm 12.2.3): added 19 packages cleanly in sandbox; unchanged esbuild allowScripts warning.",
+      "evidence": "/tmp/diary-p62-qa2-evidence/checks/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS (Node v26.13.1): tsc -noEmit -skipLibCheck exited 0.",
+      "evidence": "/tmp/diary-p62-qa2-evidence/checks/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS (Node v26.13.1, default TZ): 393/393 TS tests + 9/9 release-tooling tests pass (0 fail, 0 skipped).",
+      "evidence": "/tmp/diary-p62-qa2-evidence/checks/test-default.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS (Node v26.13.1, TZ=America/Los_Angeles): 393/393 TS tests + 9/9 release-tooling tests pass (0 fail, 0 skipped).",
+      "evidence": "/tmp/diary-p62-qa2-evidence/checks/test-la.txt"
+    },
+    {
+      "command": "npm run build && sha256sum main.js && npm run verify:release",
+      "exit_code": 0,
+      "result": "PASS (Node v26.13.1): main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes, exact match with P6.1 baseline); requires=[\"obsidian\"].",
+      "evidence": [
+        "/tmp/diary-p62-qa2-evidence/checks/build.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/main.js.sha256",
+        "/tmp/diary-p62-qa2-evidence/checks/verify-release.txt"
+      ]
+    },
+    {
+      "command": "node scripts/build-release.mjs --out-dir /tmp/diary-p62-qa2-evidence/clean-release --expected-sha 81104dfa61706a0fd6bf639307d189547165fc1d && node scripts/verify-release.mjs --release-dir /tmp/diary-p62-qa2-evidence/clean-release --json",
+      "exit_code": 0,
+      "result": "PASS (Node v26.13.1): clean archive build from exact candidate 81104dfa61706a0fd6bf639307d189547165fc1d succeeded; exact 6 staged files, main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6.",
+      "evidence": [
+        "/tmp/diary-p62-qa2-evidence/checks/build-clean-release.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/verify-release-dir.json",
+        "/tmp/diary-p62-qa2-evidence/clean-release/provenance.json",
+        "/tmp/diary-p62-qa2-evidence/clean-release/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "command": "Official Node v22.23.5 / npm 10.9.9 (SHASUMS256.txt verified): typecheck, npm test (default & LA TZ), build, verify:release, clean-archive build-release.mjs --offline",
+      "exit_code": 0,
+      "result": "PASS: child node process.version=v22.23.5 verified; 393/393 TS + 9/9 tooling tests pass in both TZs; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6; clean archive build provenance records nodeVersion=v22.23.5 / npmVersion=10.9.9 and passes verify-release.mjs.",
+      "evidence": [
+        "/tmp/diary-p62-qa2-evidence/node22-tmp/SHASUMS256.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/node22-run.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/build-clean-release-node22.txt",
+        "/tmp/diary-p62-qa2-evidence/checks/verify-release-dir-node22.json",
+        "/tmp/diary-p62-qa2-evidence/clean-release-node22/provenance.json"
+      ]
+    },
+    {
+      "command": "npm audit --omit=dev --json && npm audit --json && npm ls --all",
+      "exit_code": 0,
+      "result": "PASS (online at 2026-12-03T04:33:14Z UTC): 0 vulnerabilities in --omit=dev (0 runtime deps) and 0 vulnerabilities across all 44 locked entries.",
+      "evidence": [
+        "/tmp/diary-p62-qa2-evidence/audit/audit-timestamp.txt",
+        "/tmp/diary-p62-qa2-evidence/audit/npm-audit-prod.json",
+        "/tmp/diary-p62-qa2-evidence/audit/npm-audit-all.json",
+        "/tmp/diary-p62-qa2-evidence/audit/npm-ls.txt"
+      ]
+    },
+    {
+      "command": "uv run python doc link & sensitive-path scan (13 product/release docs)",
+      "exit_code": 0,
+      "result": "PASS: 13 docs, 72 internal links, 0 broken links, 0 sensitive path/token hits.",
+      "evidence": "/tmp/diary-p62-qa2-evidence/checks/doc-links.json"
+    },
+    {
+      "command": "NODE_PATH=/tmp/diary-p62-qa2/node_modules node /tmp/diary-p62-qa2-evidence/adversarial/run_orig_probes.mjs",
+      "exit_code": 0,
+      "result": "PASS: all 22/22 adapted original semantic probes passed (0 failed); exact path-only diff preserved.",
+      "evidence": [
+        "/tmp/diary-p62-qa2-evidence/adversarial/run_orig_probes.mjs",
+        "/tmp/diary-p62-qa2-evidence/adversarial/orig_probes.diff",
+        "/tmp/diary-p62-qa2-evidence/adversarial/orig_probes.log",
+        "/tmp/diary-p62-qa2-evidence/adversarial/orig_probe_results.json"
+      ]
+    },
+    {
+      "command": "NODE_PATH=/tmp/diary-p62-qa2/node_modules node /tmp/diary-p62-qa2-evidence/adversarial/run_new_probes.mjs",
+      "exit_code": 0,
+      "result": "FAIL (script exited 0 after recording semantic results): 5 PASS, 4 FAIL across TOCTOU outDir race (N1D), forged/conflicting provenance commands & skips (N2B), null JSON bypasses (N3A), and toJSON(secrets) expression bypass (N4).",
+      "evidence": [
+        "/tmp/diary-p62-qa2-evidence/adversarial/run_new_probes.mjs",
+        "/tmp/diary-p62-qa2-evidence/adversarial/new_probes.log",
+        "/tmp/diary-p62-qa2-evidence/adversarial/new_probe_results.json"
+      ]
+    },
+    {
+      "command": "Remote GitHub Actions CI run (.github/workflows/ci.yml & .github/workflows/release-build.yml) and actions/attest",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (no push or workflow_dispatch authorized; G6 remote CI acceptance gap remains open).",
+      "evidence": null
+    },
+    {
+      "command": "Real Obsidian desktop/iOS/Android device testing, real Vault I/O, Obsidian Sync, and live Open-Meteo API calls",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (deferred to Phase 7 / G7).",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": {
+    "TASKS-P6-3_workflows_and_audit": "PARTIAL_LOCAL_PASS_WITH_G6_AND_VERIFIER_GAP: ci.yml and release-build.yml themselves satisfy minimal permissions, verified 40-hex official SHAs (unchanged since attempt 1, cache lines cleaned per setup-node docs), env-quoted inputs.expected_sha, no pull_request_target/secrets/auto-publish, 6-file artifact allowlist, Node 22.23.5 runtime compatibility verified, and online npm audit passed with 0 vulnerabilities (2026-12-03T04:33:14Z). However, verifyWorkflowSecurity in scripts/verify-release.mjs still misses `${{ toJSON(secrets) }}` (P62-QA2-F4), and actual remote CI (G6) is NOT_EXECUTED.",
+    "TASKS-P6-4_clean_build_and_provenance": "FAIL: Clean archive extraction and baseline main.js SHA-256 (16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6) succeed on both Node 26 and Node 22, and all 22 original probes pass. However, new boundary probes exposed 3 new defects in scripts/verify-release.mjs and scripts/build-release.mjs: JSON `null` bypasses (P62-QA2-F1), forged/conflicting command & skip records (P62-QA2-F2), and missing outDir TOCTOU revalidation before swap/delete (P62-QA2-F3).",
+    "TASKS-P6-5_release_assets_and_checklist": "PASS_LOCAL_DOCS_GATED_ON_G6_G7: docs/ci.md, docs/release-checklist.md, docs/release-provenance.md, and README.md accurately describe P6.1 PASS, P6.2 local deliverables, regex/unsigned-JSON limits, G6 NOT_EXECUTED, and G7 NOT_EXECUTED with 0 broken internal links and 0 sensitive leaks."
+  },
+  "blocking_findings": [
+    {
+      "id": "P62-QA2-F1",
+      "kind": "new",
+      "severity": "high",
+      "owned_paths": [
+        "scripts/verify-release.mjs",
+        "test/release-tooling.test.mjs"
+      ],
+      "source": "scripts/verify-release.mjs:40-51,198-264,879-899",
+      "repro": "Run probe N3A-NULL-JSON-BYPASS in /tmp/diary-p62-qa2-evidence/adversarial/run_new_probes.mjs: write `null` to provenance.json, or write `null` to staged manifest.json (with updated SHA256SUMS.txt/provenance artifacts), or write `null` to repo manifest.json / package.json.",
+      "actual": "readJson() returns `null` for both parse errors and literal JSON `null` without recording an error. verifyReleaseDir checks `if (prov !== null)` and `if (stagedManifest)`, and verifyRepoRelease checks `if (manifest)` / `if (pkg)` / `if (pkgLock)` / `if (versions && manifest)`, so literal `null` completely bypasses schema/metadata/cross-check validation and returns `{ ok: true, errors: [] }`.",
+      "expected": "readJson() (or callers) must distinguish missing/parse-error from parsed JSON values, and verifyReleaseDir / verifyRepoRelease must fail closed if provenance.json, manifest.json, package.json, package-lock.json, or versions.json parses to `null` or any non-plain-object value."
+    },
+    {
+      "id": "P62-QA2-F2",
+      "kind": "new",
+      "severity": "high",
+      "owned_paths": [
+        "scripts/verify-release.mjs",
+        "test/release-tooling.test.mjs"
+      ],
+      "source": "scripts/verify-release.mjs:653-752",
+      "repro": "Run probe N2B-COMMANDS-AND-PARTIAL-CONSISTENCY in /tmp/diary-p62-qa2-evidence/adversarial/run_new_probes.mjs testing: (1) forged unknown command `{ command: 'forged-unknown-check', exitCode: 0, durationMs: 1, status: 'PASS' }`; (2) conflicting duplicate `npm ci` + `npm ci --offline`; (3) under `allowIncomplete: true`, combined `verifyRepoRelease + verifyWorkflowsInRepo` PASS alongside `verifyWorkflowsInRepo` SKIPPED; (4) under `allowIncomplete: true`, `verificationComplete: false, skippedSteps: ['npm test'], skips: { tests: true }` while `npm test` command entry claims `status: 'PASS', exitCode: 0`.",
+      "actual": "verifyReleaseDir returned `ok: true` for all 4 forged/conflicting cases.",
+      "expected": "Allowlist only recognized provenance command names, reject conflicting duplicate step entries (`npm ci` vs `npm ci --offline`, combined `verifyRepoRelease + verifyWorkflowsInRepo` alongside split entries), and enforce bidirectional consistency between `commands` statuses, `skippedSteps`, `skips`, and `verificationComplete` under both strict and `allowIncomplete: true` modes."
+    },
+    {
+      "id": "P62-QA2-F3",
+      "kind": "new",
+      "severity": "medium",
+      "owned_paths": [
+        "scripts/build-release.mjs",
+        "test/release-tooling.test.mjs"
+      ],
+      "source": "scripts/build-release.mjs:259-281",
+      "repro": "Run probe N1D-TOCTOU-OUTDIR-RACE in /tmp/diary-p62-qa2-evidence/adversarial/run_new_probes.mjs where a user file is written into an initially-nonexistent `outDir` during the `npm ci` phase of buildCleanRelease.",
+      "actual": "stageAndVerifyReleaseDir only checks `existingStat.isSymbolicLink() || !existingStat.isDirectory()` before renaming `outDir` to `backupDir` and executing `rmSync(backupDir, { recursive: true, force: true })`, deleting the concurrently created `user-created-during-build.txt` and exiting 0.",
+      "expected": "Re-validate `outDir` (assertNoSymlinkInPath plus non-empty `verifyReleaseDir(outDir, { allowIncomplete: true })` check) immediately before moving/backing up `outDir` for swap, failing closed without deleting unvalidated user files; also use collision-free temp backup naming."
+    },
+    {
+      "id": "P62-QA2-F4",
+      "kind": "new",
+      "severity": "medium",
+      "owned_paths": [
+        "scripts/verify-release.mjs",
+        "test/release-tooling.test.mjs"
+      ],
+      "source": "scripts/verify-release.mjs:14-16,370-377,503-512",
+      "repro": "Run probe N4-WORKFLOW-SECURITY-BOUNDARIES (`ci-tojson-secrets` subcase) in /tmp/diary-p62-qa2-evidence/adversarial/run_new_probes.mjs passing `run: echo \"${{ toJSON(secrets) }}\"` to `verifyWorkflowSecurity(..., 'ci')`.",
+      "actual": "`verifyWorkflowSecurity` returned `ok: true` because `SECRETS_CONTEXT_RE` (`/\\bsecrets\\s*(?:\\.|\\[)/`) only matches `secrets.` or `secrets[`, missing `toJSON(secrets)` and `${{ secrets }}`.",
+      "expected": "Inside `${{ ... }}` workflow expressions (and across `run`/`env`/`with`/`if`), reject any reference to the `secrets` context identifier (`\\bsecrets\\b` inside `${{ ... }}`) while avoiding false positives on plain English text like step names."
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "P62-QA2-NB1",
+      "severity": "info",
+      "owned_paths": [
+        "scripts/verify-release.mjs"
+      ],
+      "location": "scripts/verify-release.mjs:953-965",
+      "description": "When invoking `verify-release.mjs --release-dir <dir>` via CLI, `verifyReleaseDir(opts.releaseDir)` validates internal consistency of the release dir without cross-checking `opts.root` manifest/version/author against the staged release dir unless `expectedCommitSha`/`expectedTreeSha` or metadata options are supplied."
+    },
+    {
+      "id": "P62-QA2-NB2",
+      "severity": "info",
+      "owned_paths": [
+        "scripts/verify-release.mjs"
+      ],
+      "location": "scripts/verify-release.mjs:620",
+      "description": "`typeof prov.lockfile.lockfileVersion !== \"number\" || prov.lockfile.lockfileVersion < 2` does not check `Number.isInteger(...)`, though JSON parsing prevents `NaN`/`Infinity` from disk."
+    }
+  ],
+  "remote_ci_gap": {
+    "gate": "G6",
+    "status": "NOT_EXECUTED",
+    "reason": "No remote push, branch upload, or workflow_dispatch was authorized or executed. Local Node 22/Node 26 runs and YAML checks do not substitute for actual GitHub Actions execution and Sigstore actions/attest.",
+    "required_for_closure": "After final rework round (2 of max 2), fresh QA PASS, and safe integration, push to GitHub and verify actual ci.yml and release-build.yml runs with CI run URL, head commit SHA, and status."
+  },
+  "future_gates": [
+    {
+      "gate": "P6.2 Final Rework Round (2 of max 2) & Fresh QA",
+      "scope": "Fix P62-QA2-F1..F4 in scripts/verify-release.mjs, scripts/build-release.mjs, and test/release-tooling.test.mjs; re-run full QA & adversarial probes before safe integration."
+    },
+    {
+      "gate": "G6 Remote CI Gate",
+      "scope": "Execute ci.yml and manual release-build.yml on GitHub Actions (Node 22, runner >= v2.327.1, actions/attest Sigstore provenance) and record actual CI URL/SHA/status."
+    },
+    {
+      "gate": "Phase 7 / G7",
+      "scope": "Independent A01-A17 final audit, synthetic Vault upgrade/cancel/rollback/downgrade drills, and D-P6-4 Desktop (mandatory) + iOS/Android real-device sign-offs; stops at READY_FOR_RELEASE."
+    },
+    {
+      "gate": "Post-READY Release (D-P6-5)",
+      "scope": "Explicit maintainer authorization prior to git tag 0.1.0 (no v prefix), GitHub Release upload (main.js, manifest.json, styles.css), and community.obsidian.md submission."
+    }
+  ],
+  "limits": [
+    "All local tests and clean builds were verified on both Node v26.13.1 / npm 12.2.3 and official SHA-256-verified Node v22.23.5 / npm 10.9.9 (extracted under /tmp/diary-p62-qa2-evidence/node22-tmp with no system install).",
+    "verifyBundleContent uses static regex scanning; cannot prove absence of arbitrary obfuscated or dynamically computed runtime expressions (documented in docs/release-provenance.md).",
+    "Local provenance.json is unsigned metadata (cryptographicAttestation: false); cannot prove authenticity against an attacker rewriting an entire unsigned directory (documented in docs/release-provenance.md).",
+    "Remote GitHub Actions execution (G6) and real Obsidian Desktop/iOS/Android devices, real Vault I/O, Obsidian Sync, and live Open-Meteo API calls (G7) were NOT_EXECUTED.",
+    "All destructive outDir, TOCTOU, and tampering probes ran exclusively against disposable mkdtempSync fixtures; /tmp/diary-p62-qa2 tracked files remained untouched and clean."
+  ]
+}

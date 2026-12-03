@@ -541,13 +541,13 @@
       "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
-      "status": "VERIFYING",
+      "status": "REWORK",
       "depends_on": [
         "P6.1"
       ],
-      "attempts": 2,
-      "base_sha": "0ca03d442090f601199f121b03b396b3017b4583",
-      "candidate_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
+      "attempts": 3,
+      "base_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
+      "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p6-2/contract.md",
@@ -560,25 +560,29 @@
         "docs/audit/evidence/p6-2/attempt-2/contract.md",
         "docs/audit/evidence/p6-2/attempt-2/worker/result.json",
         "docs/audit/evidence/p6-2/attempt-2/worker/report.md",
-        "docs/audit/evidence/p6-2/attempt-2/qa/contract.md"
+        "docs/audit/evidence/p6-2/attempt-2/qa/contract.md",
+        "docs/audit/evidence/p6-2/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/p6-2/attempt-2/qa/report.md",
+        "docs/audit/evidence/p6-2/attempt-3/contract.md"
       ],
       "blockers": [
-        "P62-QA-B1 critical/P1 candidate-only: unsafe outDir rmSync may delete arbitrary existing data",
-        "P62-QA-B2 high: skipped checks falsely recorded PASS/incomplete verification accepted",
-        "P62-QA-B3 high: staged provenance/assets/checksums tampering accepted",
-        "P62-QA-B4 medium: workflow security trigger/secrets syntax bypass"
+        "P62-QA2-F1 high: literal null/non-object JSON bypasses metadata/schema validation",
+        "P62-QA2-F2 high: unknown/conflicting command records and skip consistency accepted",
+        "P62-QA2-F3 medium: concurrent output files may be deleted before swap revalidation",
+        "P62-QA2-F4 medium: bare/function secrets context workflow expression bypass"
       ],
-      "rework_round": 1,
+      "rework_round": 2,
       "worker_provider": "agy",
-      "worker_session": "agy:470786",
-      "worker_conversation_id": "1c977396-bcc2-42f1-b4de-2f9212dba024",
-      "worktree": "/tmp/diary-p62-r1",
-      "worker_evidence_dir": "/tmp/diary-p62-r1-evidence",
+      "worker_session": "agy:520089",
+      "worker_conversation_id": null,
+      "worktree": "/tmp/diary-p62-r2",
+      "worker_evidence_dir": "/tmp/diary-p62-r2-evidence",
       "notes": [
         "P6.1FULLPASS prerequisite met. ScopeCI/nonpublishingreleasebuild/workflowsecurity/actualonlineaudit/cleanartifactprovenance; no push/tag/publish/workflowdispatch. ActualremoteCI notclaimedlocal, preserveG6gate; finishreviewableworkbeforeanypermissionquestion.",
         "Worker0ca03d4 clean/11allowedpaths/diffcheck0; reportsonlineaudit0vulnerabilities,393TS+5toolingtests2TZ, cleanarchiveartifacts/hashsame. FreshQA463489 checksdestructiveoutDirsafety/provenancetamper/workflowpermissions/officialpins/Node22vsworkerNode26. RemoteCI/attestationnotexecuted; never equivalentlocalPASS. Sourceunintegrated.",
         "IndependentQA1FAIL confirmed4localtoolingdefects, inclP1criticalunsafedeletion ondisposablefixtures only. Actualworkflows/pins/audit0/393+5baseline/buildhashPASS but not sufficient. Rework1/2 scopedtoscripts/toolingtests/necessarydocsworkflowsecurity. FailedcandidateNOTintegrated, Node22/remoteCIunexecutedgap separatefromdefects.",
-        "Rework1candidate81104df clean/nineallowedpaths/diffcheck0. Author22semanticprobesPASS,393TS+9tooling2TZ/Node22actualtemporaryofficialbinary verification+quotedglobcompatfix; buildhashsame/audit0. FreshQA499549 reviewsall4blockers/newcounterexamples; criticalP1 remainsOPENuntilindependentclosure; failedcandidateNOTintegrated."
+        "Rework1candidate81104df clean/nineallowedpaths/diffcheck0. Author22semanticprobesPASS,393TS+9tooling2TZ/Node22actualtemporaryofficialbinary verification+quotedglobcompatfix; buildhashsame/audit0. FreshQA499549 reviewsall4blockers/newcounterexamples; criticalP1 remainsOPENuntilindependentclosure; failedcandidateNOTintegrated.",
+        "IndependentQA2FAIL: original22semanticprobes+Node22runtimeclosed,4newboundarydefectsremain. FINALrework2/2 narrowlyscripts/toolingtests/necessarylimitsdoc. No thirdround/renaming; failedcandidatesNOTintegrated. OriginalP1dangerouspathcasesclosedbutdata-protectionresidualF3stillblocksacceptance."
       ],
       "qa_provider": "agy",
       "qa_session": "agy:499549",
@@ -586,7 +590,7 @@
       "qa_evidence_dir": "/tmp/diary-p62-qa2-evidence",
       "qa_conversation_id": "a38b8c1e-1739-431e-a852-952ea0c72060",
       "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
-      "last_reviewed_sha": "0ca03d442090f601199f121b03b396b3017b4583"
+      "last_reviewed_sha": "81104dfa61706a0fd6bf639307d189547165fc1d"
     },
     "G6": {
       "status": "PENDING",
@@ -852,12 +856,12 @@
       "daemon_pid": 447813,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P6.2-reviewer-agy-1796272111998",
+      "watch_id": "P6.2-worker-agy-1796272865303",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 499550
+      "agy_exit_watch_pid": 520090
     },
     "provider_reset": {
       "status": "COMPLETED",
