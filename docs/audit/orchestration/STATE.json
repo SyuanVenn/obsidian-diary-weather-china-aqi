@@ -640,16 +640,27 @@
       "stage": "COMPLETED"
     },
     "G6": {
-      "status": "PENDING",
+      "status": "RUNNING",
       "depends_on": [
         "P6.2"
       ],
-      "attempts": 0,
-      "base_sha": null,
-      "candidate_sha": null,
+      "attempts": 1,
+      "base_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+      "candidate_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
       "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "docs/audit/evidence/g6/contract.md",
+        "docs/audit/evidence/g6/launch.txt"
+      ],
+      "blockers": [],
+      "qa_provider": "claude-code",
+      "qa_session": "aebafec8",
+      "qa_conversation_id": "aebafec8-df97-41f2-a961-ed80ba6c3e94",
+      "qa_worktree": "/tmp/diary-g6-qa",
+      "qa_evidence_dir": "/tmp/diary-g6-evidence",
+      "notes": [
+        "OriginalPhase6fullgate afterP61/P62PASS; actualremoteCI/Sigstore notclaimed, read-only existingrun lookup only/no pushdispatch. Must finishalllocalgateworkbeforeconcretehumanrequest; absentactualCI=>G6BLOCKED eventechnicalPASS."
+      ]
     },
     "G7": {
       "status": "PENDING",
@@ -916,7 +927,7 @@
       "daemon_pid": 623946,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "e251a93b",
+      "watch_id": "aebafec8",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",

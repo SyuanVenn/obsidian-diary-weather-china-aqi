@@ -72,6 +72,7 @@
     "/tmp/diary-p62-exception-1-evidence": "docs/audit/evidence/p6-2/exception-1/worker",
     "/tmp/diary-p62-exception-1-qa-evidence": "docs/audit/evidence/p6-2/exception-1/qa",
     "/tmp/diary-p62-integration-evidence": "docs/audit/evidence/p6-2/integration",
-    "/tmp/diary-p62-integrated-clean-release": "docs/audit/evidence/p6-2/integration (provenance/checksums archived; ignored binaries regenerable)"
+    "/tmp/diary-p62-integrated-clean-release": "docs/audit/evidence/p6-2/integration (provenance/checksums archived; ignored binaries regenerable)",
+    "/tmp/diary-g6-evidence": "docs/audit/evidence/g6"
   }
 }
