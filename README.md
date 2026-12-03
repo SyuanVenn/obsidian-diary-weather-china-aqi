@@ -2,13 +2,13 @@
 
 为 Obsidian 日记填充天气与中国国标 AQI，无需 API Key。支持中文属性、自定义模板、历史日期查询和批量补全。
 
-**当前版本：[0.1.0](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.1.0)** · Obsidian **1.5.0+** · MIT
+**当前版本：[0.2.0](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.0)** · Obsidian **1.5.0+** · MIT
 
-维护者已回传 Linux、Android、iOS 实机验证通过；Windows、macOS 及具体系统版本未单独验证。
+0.1.0 已回传 Linux、Android、iOS 实机验证通过；0.2.0 新增的行政区选择与搜索改动尚未做实机 UI 验证。Windows、macOS 及具体系统版本未单独验证。
 
 ## 安装
 
-1. 从 [0.1.0 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.1.0) 下载 `main.js`、`manifest.json`、`styles.css`。
+1. 从 [0.2.0 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.0) 下载 `main.js`、`manifest.json`、`styles.css`。
 2. 在 Vault 中创建 `.obsidian/plugins/diary-weather-china-aqi/`，把三个文件直接放进去。
 3. 重启 Obsidian，在 **设置 → 第三方插件** 中关闭受限模式并启用 **Diary Weather & China AQI**。
 

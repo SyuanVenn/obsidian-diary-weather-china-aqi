@@ -109,6 +109,7 @@ function createCompleteValidStage(dir) {
 		sumLines.push(`${hash}  ${name}`);
 	}
 	writeFileSync(join(dir, "SHA256SUMS.txt"), `${sumLines.join("\n")}\n`, "utf8");
+	const manifest = JSON.parse(assets["manifest.json"]);
 	const baseProv = {
 		schemaVersion: 1,
 		attestationType: "local-build-metadata-only",
@@ -136,13 +137,13 @@ function createCompleteValidStage(dir) {
 		pluginMetadata: {
 			id: "diary-weather-china-aqi",
 			name: "Diary Weather & China AQI",
-			version: "0.1.0",
+			version: manifest.version,
 			minAppVersion: "1.5.0",
 			author: "SyuanVenn",
 			license: "MIT",
 			isDesktopOnly: false,
 			provenanceWriter: "diary-weather-china-aqi",
-			provenanceWriterVersion: "0.1.0",
+			provenanceWriterVersion: manifest.version,
 		},
 		verificationComplete: true,
 		skippedSteps: [],
@@ -197,7 +198,7 @@ test("verifyRepoRelease fails closed on missing styles.css, metadata mismatch, r
 
 		// Manifest version mismatch vs versions.json / package.json / PROVENANCE_WRITER_VERSION
 		const manifest = JSON.parse(readFileSync(join(tmp, "manifest.json"), "utf8"));
-		manifest.version = "0.2.0";
+		manifest.version = "9.9.9";
 		writeFileSync(join(tmp, "manifest.json"), JSON.stringify(manifest, null, 2));
 		assert.equal(verifyRepoRelease(tmp).ok, false);
 		cpSync(join(REPO_ROOT, "manifest.json"), join(tmp, "manifest.json"));
@@ -213,7 +214,7 @@ test("verifyRepoRelease fails closed on missing styles.css, metadata mismatch, r
 		const typesSrc = readFileSync(join(tmp, "src", "types.ts"), "utf8");
 		writeFileSync(
 			join(tmp, "src", "types.ts"),
-			typesSrc.replace('PROVENANCE_WRITER_VERSION = "0.1.0"', 'PROVENANCE_WRITER_VERSION = "0.0.9"'),
+			typesSrc.replace(/PROVENANCE_WRITER_VERSION = "[^"]+"/, 'PROVENANCE_WRITER_VERSION = "0.0.9"'),
 		);
 		assert.equal(verifyRepoRelease(tmp).ok, false);
 	} finally {
