@@ -14,7 +14,7 @@
 
 | 用途 | 固定 HTTPS 端点 | 实际发送的查询参数 | 不发送的内容 |
 | --- | --- | --- | --- |
-| 城市地理编码 | `https://geocoding-api.open-meteo.com/v1/search` | `name`（搜索词或城市别名）、`count=5`、`language=zh`、`format=json` | 笔记正文、坐标、日期、Vault 路径 |
+| 城市地理编码 | `https://geocoding-api.open-meteo.com/v1/search` | `name`（仅本地行政区索引未命中时的搜索词或城市别名）、`count=5`、`language=zh`、`format=json` | 笔记正文、坐标、日期、Vault 路径；内置行政区选择不触发该请求 |
 | 天气预报 | `https://api.open-meteo.com/v1/forecast` | `latitude`、`longitude`、`timezone`、`start_date`、`end_date`、`daily=weather_code,temperature_2m_max,temperature_2m_min`、`temperature_unit=celsius` | 用户城市名称/别名文本、笔记正文、Vault 路径（注：会发送已解析城市的 IANA 时区标识 `timezone`，如 `Asia/Shanghai`，可能间接反映地区或代表城市） |
 | 历史天气归档 | `https://archive-api.open-meteo.com/v1/archive` | 同天气预报（当目标日期早于地点当地今天 5 天时路由至此端点） | 同天气预报（不发送用户城市名称/别名文本，但会发送 IANA 时区标识 `timezone`） |
 | 空气质量（AQI 输入） | `https://air-quality-api.open-meteo.com/v1/air-quality` | `latitude`、`longitude`、`timezone`、`start_date`、`end_date`、`hourly=pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,carbon_monoxide,ozone` | 用户城市名称/别名文本、笔记正文、Vault 路径（注：会发送已解析城市的 IANA 时区标识 `timezone`，如 `Asia/Shanghai`） |
@@ -29,7 +29,7 @@
 
 | 入口 / 命令 | 触发条件 | 地理编码请求 | 天气 / AQI 请求 | 本地写入副作用 |
 | --- | --- | --- | --- | --- |
-| 城市搜索弹窗 | 输入防抖 `450ms`、按回车或点击「搜索」 | 是（`name` 为输入词） | 无 | 仅用户点选候选并保存时写入 `data.json` |
+| 城市搜索弹窗 | 省/市/区县选择；或输入防抖 `450ms`、按回车、点击「搜索」 | 先查内置行政区索引（零网络）；仅在本地未命中时发送（`name` 为输入词） | 无 | 仅用户点选候选并保存时写入 `data.json` |
 | 填充 / 强制刷新当前笔记 | 用户执行对应命令 | 仅当城市未命中缓存，且日期未超出全部网关外边界（`1940-01-01` 至 UTC 今天 `+15` 天）时 | 按缺失/强制状态请求对应端点 | 通过 `processFrontMatter` 写入目标字段；地点为空时补全默认城市；唯一候选自动缓存到 `data.json`；多候选或零结果直接跳过且不写缓存 |
 | 新建日记自动填充 | 开启 `autoFillOnCreate` 且设置非空 `diaryFolder` | 就绪观察期**零请求**；静默窗口结束后才按单篇填充执行 | 同单篇填充 | 仅观察元数据变化，超时或含未解析模板直接跳过（零网络、零写入） |
 | 批量补全预览（干跑） | 执行 `fill-diary-folder` | **零请求** | **零请求** | **零写入**（不写笔记、不写 `data.json`、不读正文），仅估算请求数与副作用 |
@@ -40,7 +40,7 @@
 
 ### 3.1 批量补全风险与取消边界
 
-- **多请求与重试风险**：批量执行可能为每篇笔记发起地理编码（若未缓存）、天气与 AQI 请求；`RequestQueue`（`src/api/requestQueue.ts`）全局限制默认最大并发 `2`、单次请求逻辑超时 `15` 秒、遇到 HTTP `429`/5xx/网络错误时最多尝试 `4` 次（含首次），连续 `5` 次传输失败会触发 `30` 秒熔断。Open-Meteo 免费接口存在速率上限，大批量补全或高频调用可能触发 HTTP 429 限流。
+- **多请求与重试风险**：批量执行可能为每篇笔记发起地理编码（若未缓存且本地行政区索引未命中）、天气与 AQI 请求；`RequestQueue`（`src/api/requestQueue.ts`）全局限制默认最大并发 `2`、单次请求逻辑超时 `15` 秒、遇到 HTTP `429`/5xx/网络错误时最多尝试 `4` 次（含首次），连续 `5` 次传输失败会触发 `30` 秒熔断。Open-Meteo 免费接口存在速率上限，大批量补全或高频调用可能触发 HTTP 429 限流。
 - **物理请求无法中止**：Obsidian `requestUrl` 不支持 `AbortController`。取消任务或卸载插件时，插件会立即向调用方返回取消状态、清理定时器并阻止后续写入或缓存写入，但**已派发的底层网络请求仍会运行至自然结束**并持续占用并发槽位。
 - **已提交写入不回滚**：批量任务或手动任务在取消时，无法撤销已经提交成功的 `processFrontMatter` 写入或已经落盘的城市缓存/默认城市补全；进度界面会如实报告实际已提交的文件数与字段数。
 
@@ -57,6 +57,7 @@
 
 - **插件设置**：`diaryFolder`、`dateFormat`、`defaultCity`、各 Frontmatter 属性名、输出模板、自动填充开关与延迟、来源与归档更新开关、`settingsSchemaVersion` 及保留的未知顶层键。
 - **城市缓存与迁移备份**：
+  - 插件内置的 `src/data/chinaDivisions.json` 是 GeoNames 衍生的中国大陆省/市/区县索引（名称、坐标、时区与 GeoNames ID），随插件打包发布，不包含用户数据，也不会在运行时上传或更新。
   - `savedLocations`：城市别名到 `{ name, lat, lon, timezone }` 的兼容镜像。
   - `cityRecords`：规范化城市记录，键为 `provider|providerId|admin1|country|lat|lon`，包含 `provider`（如 `open-meteo-geocoding`）、GeoNames `providerId`、`name`、经纬度 `lat`/`lon`、`timezone` 及地区/国家信息。
   - `cityAliases`：用户输入城市别名到 `cityRecords` 键的映射。

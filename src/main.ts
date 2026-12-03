@@ -137,6 +137,7 @@ function mergeSettingsData(data: unknown): PluginSettings {
 }
 
 interface CitySettingsChange {
+	/** 缓存别名（savedLocations/cityAliases 的键），可与 location.name 不同。 */
 	name: string;
 	location: CityLocation;
 	setAsDefault: boolean;
@@ -2067,7 +2068,11 @@ export default class DiaryWeatherPlugin extends Plugin {
 		}
 	}
 
-	async saveCityChoice(location: CityLocation, setAsDefault: boolean): Promise<boolean> {
+	async saveCityChoice(
+		location: CityLocation,
+		setAsDefault: boolean,
+		alias = location.name,
+	): Promise<boolean> {
 		// 结构损坏时必须保持原版本（与既有语义一致），因此先做纯同步结构检查。
 		if (
 			!isPlainObject(this.settings.savedLocations) ||
@@ -2076,12 +2081,16 @@ export default class DiaryWeatherPlugin extends Plugin {
 		) {
 			return false;
 		}
+		const trimmedAlias = alias.trim();
+		if (!trimmedAlias) {
+			return false;
+		}
 		this.settingsVersion++;
 		this.autoFillCoordinator?.invalidatePending("settings-changed");
 		// 同步入口冻结嵌套地点对象；调用方之后修改原对象不得改变 payload。
 		const frozenLocation = cloneSettingValue(location);
 		const change: CitySettingsChange = {
-			name: frozenLocation.name,
+			name: trimmedAlias,
 			location: frozenLocation,
 			setAsDefault,
 		};

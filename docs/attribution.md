@@ -22,6 +22,7 @@
 | Copernicus ADS 全球 CAMS 数据集 | https://ads.atmosphere.copernicus.eu/datasets/cams-global-atmospheric-composition-forecasts?tab=overview | 2026-12-02T17:38:52Z | 200 | 标注 **CC-BY licence**、DOI `10.24381/04a0b097`，说明其为基于物理与化学方程及排放边界条件的全球大气模式预报，非地面站点直接实测。 |
 | ECMWF CAMS 区域空气质量文档 | https://confluence.ecmwf.int/display/CKB/CAMS+Regional%3A+European+air+quality+analysis+and+forecast+data+documentation | 2026-12-02T17:38:48Z | 200 | 要求按 Copernicus 产品许可给出清晰可见署名并引用具体数据集，且说明多模式集合/再分析特性与适用边界。 |
 | GeoNames 官网 | https://www.geonames.org/ | 2026-12-02T17:38:56Z | 200 | 地理地名数据库主页，供 Open-Meteo Geocoding API 索引并赋予唯一数字 ID。 |
+| GeoNames 国家数据导出 | https://download.geonames.org/export/dump/ | 2026-12-03 | 200 | 按国家提供地名 dump；插件内置索引从 `CN.zip` 的 `CN.txt` 生成。GeoNames 数据按 **CC BY 4.0** 提供，须署名；衍生索引的生成脚本、快照哈希与裁剪规则见 [城市与行政区搜索](city-search.md)。 |
 
 ## 3. “免 API Key”与商业使用限制
 
@@ -45,4 +46,4 @@
 > - 天气预报、历史天气、空气质量与地理编码接口由 [Open-Meteo.com](https://open-meteo.com/) 提供（数据基于 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可；免费公开接口仅限非商业用途）。
 > - 空气质量数据包含 **Copernicus Atmosphere Monitoring Service (CAMS)** 信息（CAMS ENSEMBLE data provider / [Copernicus ADS](https://ads.atmosphere.copernicus.eu/)，CC BY，DOI: `10.24381/04a0b097`）；本插件在本地依据中国国家标准（HJ 633-2026 / HJ 633-2012）将 CAMS 模式逐小时结果聚合计算为日 AQI，已对原始数据作单位换算与统计加工，非官方地面监测站实测值。
 > - 历史天气数据包含 **Copernicus Climate Change Service (C3S)** 信息（ERA5 / ERA5-Land / ECMWF IFS）。
-> - 城市搜索地名数据基于 [GeoNames](https://www.geonames.org/)（CC BY）。
+> - 城市搜索与内置省/市/区县行政区索引使用 [GeoNames](https://www.geonames.org/) 数据（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）；内置索引由 GeoNames CN dump 生成，仅保留省级至县级的名称、坐标、时区与 GeoNames ID，并作行政区后缀归一化与名称裁剪。

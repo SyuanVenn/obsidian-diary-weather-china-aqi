@@ -123,6 +123,39 @@ test("same-name cities are cached by provider identity while one alias can be re
 	});
 });
 
+test("a cached alias can differ from the record display name", async () => {
+	const { plugin } = await createPlugin(null);
+	const location: CityLocation = {
+		name: "黄浦",
+		lat: 31.224,
+		lon: 121.47923,
+		timezone: "Asia/Shanghai",
+		provider: CITY_PROVIDER,
+		providerId: 1807293,
+		admin1: "上海市",
+		country: "中国",
+	};
+
+	assert.equal(await plugin.saveCityChoice(location, false, "黄浦区"), true);
+	assert.equal(plugin.settings.defaultCity, "");
+	assert.deepEqual(plugin.settings.savedLocations["黄浦区"], {
+		name: "黄浦",
+		lat: 31.224,
+		lon: 121.47923,
+		timezone: "Asia/Shanghai",
+	});
+	const aliasKey = plugin.settings.cityAliases["黄浦区"];
+	assert.equal(typeof aliasKey, "string");
+	const record = plugin.settings.cityRecords[aliasKey];
+	assert.equal(record.name, "黄浦");
+	assert.equal(record.providerId, 1807293);
+	assert.equal(record.admin1, "上海市");
+	assert.equal(resolveCachedCity(plugin.settings, "黄浦区")?.name, "黄浦");
+
+	assert.equal(await plugin.saveCityChoice(location, false, "   "), false);
+	assert.equal(plugin.settings.cityAliases["   "], undefined);
+});
+
 interface FillHarness {
 	requests: TestRequests;
 	vault: SyntheticVault;

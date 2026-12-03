@@ -113,7 +113,6 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 			.setDesc("批量补全与新建日记自动填充的目标文件夹，留空则仅允许手动命令。")
 			.addText((text) => {
 				text
-					.setPlaceholder("例如：20_Areas/日记")
 					.setValue(asDisplayText(this.plugin.settings.diaryFolder))
 					.onChange(async (value) => {
 						this.plugin.settings.diaryFolder = value;
@@ -129,10 +128,10 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName("默认城市")
-			.setDesc("笔记没有地点属性时使用；未收录的城市会在首次使用时自动查询并缓存。")
+			.setDesc("笔记没有地点属性时使用；可按省/市/区县选择或搜索名称，未收录的地点会回退到联网查询。")
 			.addText((text) => {
 				text
-					.setPlaceholder("例如：上海")
+					.setPlaceholder("例如：上海 / Shanghai")
 					.setValue(asDisplayText(this.plugin.settings.defaultCity))
 					.onChange(async (value) => {
 						this.plugin.settings.defaultCity = value;
@@ -140,7 +139,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 					});
 			})
 			.addButton((button) => {
-				button.setButtonText("搜索城市").onClick(() => {
+				button.setButtonText("选择城市").onClick(() => {
 					new CitySearchModal(this.app, this.plugin, {
 						setAsDefault: true,
 						onChanged: () => this.display(),
@@ -296,7 +295,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 		if (entries.length === 0) {
 			containerEl.createEl("p", {
 				cls: "diary-weather-locations-empty",
-				text: "暂无缓存。点击上方「搜索城市」添加。",
+				text: "暂无缓存。点击上方「选择城市」添加。",
 			});
 			return;
 		}

@@ -6,6 +6,7 @@
     "noImplicitAny": true,
     "strict": true,
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "importHelpers": true,
     "isolatedModules": true,
     "allowSyntheticDefaultImports": true,

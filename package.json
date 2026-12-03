@@ -8,6 +8,7 @@
     "typecheck": "tsc -noEmit -skipLibCheck",
     "test": "node scripts/build-tests.mjs && node --test \".test-dist/**/*.cjs\" && node --test test/release-tooling.test.mjs",
     "build": "npm run typecheck && node esbuild.config.mjs production",
+    "build:data": "node scripts/build-china-divisions.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "build:release": "node scripts/build-release.mjs"
   },
@@ -21,6 +22,7 @@
   "devDependencies": {
     "@types/node": "22.20.7",
     "builtin-modules": "^4.0.0",
+    "chinese-s2t": "^1.0.0",
     "esbuild": "^0.25.0",
     "moment": "2.31.0",
     "obsidian": "latest",

@@ -61,7 +61,7 @@ test("rejects unsafe or absolute diary folders", () => {
 		issues({ diaryFolder: "日记/../其他" }).includes("diaryFolder"),
 	);
 	assert.ok(issues({ diaryFolder: "." }).includes("diaryFolder"));
-	assert.deepEqual(issues({ diaryFolder: "20_Areas/日记" }), []);
+	assert.deepEqual(issues({ diaryFolder: "日记/每日" }), []);
 	assert.deepEqual(issues({ diaryFolder: "" }), []);
 	assert.deepEqual(issues({ diaryFolder: "/" }), []);
 });
@@ -146,7 +146,7 @@ test("accepts custom valid values and coordinate boundaries", () => {
 			aqiKey: "空气质量",
 			weatherTemplate: "{{condition}} | {{tmin}}~{{tmax}}℃",
 			aqiTemplate: "AQI {{aqi}} / {{category}} / {{primary}}",
-			diaryFolder: "20_Areas/日记",
+			diaryFolder: "日记/每日",
 			defaultCity: "上海",
 			autoFillOnCreate: true,
 			autoFillDelayMs: 5000,

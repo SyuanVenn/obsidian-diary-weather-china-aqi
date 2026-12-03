@@ -16,11 +16,23 @@
 
 ## 2. 核心数据源与算法规范
 
-### 2.1 城市地理编码（Geocoding）
+### 2.1 城市与行政区选择
 
-* **接口：** `[https://geocoding-api.open-meteo.com/v1/search](https://geocoding-api.open-meteo.com/v1/search)`
+**内置行政区索引（默认路径）**
+
+* **范围：** 中国大陆省级、地级、县级行政区（GeoNames `ADM1`/`ADM2`/`ADM3`），不含乡镇/村；港澳台与海外地点走名称搜索回退。
+* **数据：** `src/data/chinaDivisions.json` 由 `scripts/build-china-divisions.mjs` 从 GeoNames CN dump 生成，包含中文名、全名、拼音/英文别名、坐标、时区、GeoNames ID 与父级关系。生成与许可说明见 [城市与行政区搜索](docs/city-search.md)。
+* **搜索：** 弹窗提供「按行政区选择」的省→地级→区县三级选择，以及「按名称搜索」；中文名、全名、别名和拼音在本地匹配，`上海`/`上海市` 视为同一名称，省级行只作为路径上下文，不作为可选地点。
+* **写入：** 用户确认后写入规范化城市身份记录（`cityRecords`，含 `provider`、`providerId`、`name`、`lat`、`lon`、`timezone`、`admin1`、`country`）、别名索引（`cityAliases`）与兼容镜像（`savedLocations`）。缓存名称可编辑，默认使用所选行政区短名；记录显示名不因别名变化。
+* **坐标：** 优先使用同一行政区匹配到的城市/县城驻地（`PPLA`/`PPLA2`/`PPLA3`）坐标；没有匹配驻地时使用行政区记录坐标。
+
+**名称搜索回退（本地未命中时）**
+
+* **接口：** `https://geocoding-api.open-meteo.com/v1/search`
 * **参数：** `name={城市名}&count=5&language=zh&format=json`
-* **逻辑：** 用户在设置页搜索城市时，弹窗展示候选列表（格式：`城市名, 省/州, 国家` 及 `(lat, lon) [时区]`），用户点选后写入规范化城市身份记录（`cityRecords`，含 `provider`、`providerId`、`name`、`lat`、`lon`、`timezone`、`admin1`、`country`）、别名索引（`cityAliases`）与兼容镜像（`savedLocations`）保存到本地配置（`data.json`）。后续匹配优先读缓存，减少无谓请求。
+* **逻辑：** 本地索引没有结果时联网，弹窗展示候选列表（格式：`城市名, 省/州, 国家` 及 `(lat, lon) [时区]`），用户点选后走同一套缓存写入。该回退用于海外城市、港澳台和内置数据未覆盖的地点。
+
+后续地点匹配优先读缓存，减少无谓请求。
 
 ### 2.2 天气数据获取与映射
 
@@ -128,7 +140,7 @@ $$IAQI = \left\lceil \frac{I_{hi} - I_{lo}}{BP_{hi} - BP_{lo}} \times (C - BP_{l
 | --- | --- | --- | --- |
 | `diaryFolder` | 文本输入框（带文件夹路径自动补全 `AbstractInputSuggest`） | `""` | 留空时仅允许手动命令，不启用自动填充与批量扫描 |
 | `dateFormat` | 文本输入框 | `"YYYY-MM-DD"` | Moment.js 格式，用于解析文件名 |
-| `defaultCity` | 文本输入框 + 「搜索城市」按钮 | `""` | 点击按钮打开城市搜索 Modal，选中后自动存入缓存并设为默认 |
+| `defaultCity` | 文本输入框 + 「选择城市」按钮 | `""` | 点击按钮打开城市选择 Modal；可按省/市/区县选择或按名称搜索，选中后自动存入缓存并设为默认 |
 | `savedLocations` | 列表展示（支持删除/新增） | `{}` | 兼容别名缓存镜像，与规范化记录配合支持离线复用 |
 | `cityRecords` | 内部结构 | `{}` | 规范化城市身份记录（`provider`、`providerId`、地区/国家、坐标、时区） |
 | `cityAliases` | 内部结构 | `{}` | 用户输入城市别名到 `cityRecords` 键的映射 |
@@ -184,6 +196,7 @@ src/
 │   ├── batchPlanner.ts            # 批量只读干跑规划与行前条件快照
 │   ├── batchRunner.ts             # 有界批量执行器与逐篇复验
 │   ├── boundedSnapshot.ts         # 有界 Frontmatter 序列化与摘要
+│   ├── chinaDivisions.ts          # 内置省/市/区县索引、本地搜索、路径与地点转换
 │   ├── cityCache.ts               # 城市身份记录、别名索引与缓存迁移/回滚
 │   ├── noteProcessor.ts           # 日期/地点解析、模板渲染、processFrontMatter 写入
 │   ├── provenance.ts              # 每字段来源校验与所有权判定
@@ -193,12 +206,17 @@ src/
 │   ├── settingsValidation.ts      # 设置与危险键运行时校验
 │   ├── taskLifecycle.ts           # 世代令牌、取消信号与 TFile 对象锁
 │   └── weatherCodes.ts            # WMO 天气码中文映射表
+├── data/
+│   └── chinaDivisions.json        # GeoNames ADM1–ADM3 生成的行政区索引（构建时打包）
 └── ui/
     ├── batchPreviewModal.ts       # 批量干跑分页预览弹窗
     ├── batchProgressModal.ts      # 批量实时进度与取消弹窗
-    ├── citySearchModal.ts         # 城市搜索与候选点选弹窗
+    ├── citySearchModal.ts         # 省-市-区县级联与名称搜索弹窗
     ├── folderSuggest.ts           # 文件夹路径自动补全组件
     └── provenancePreviewModal.ts  # 采用/回滚/移除确认弹窗
 ```
+
+开发脚本位于 `scripts/`，其中 `build-china-divisions.mjs` 从 GeoNames CN dump 生成
+`src/data/chinaDivisions.json`；生成步骤与数据许可见 [城市与行政区搜索](docs/city-search.md)。
 
 ---

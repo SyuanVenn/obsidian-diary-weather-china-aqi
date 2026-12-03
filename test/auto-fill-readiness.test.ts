@@ -53,7 +53,7 @@ test("directory normalization and path eligibility enforce folder/extension boun
 	assert.equal(normalizeDiaryFolderPath("   "), null);
 	assert.equal(normalizeDiaryFolderPath("/"), "/");
 	assert.equal(normalizeDiaryFolderPath("日记/"), "日记");
-	assert.equal(normalizeDiaryFolderPath("20_Areas//日记/"), "20_Areas/日记");
+	assert.equal(normalizeDiaryFolderPath("日记//每日/"), "日记/每日");
 
 	assert.equal(isEligibleAutoFillPath("日记/2024-01-01.md", "md", null), false);
 	assert.equal(isEligibleAutoFillPath("日记/2024-01-01.md", "md", "日记"), true);
