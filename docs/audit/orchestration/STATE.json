@@ -1033,7 +1033,9 @@
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
       "agy_exit_watch_pid": null,
       "provider": "claude-code",
-      "native_status_watch": true
+      "native_status_watch": true,
+      "daemon_running": false,
+      "stop_reason": "explicit_human_gate"
     },
     "provider_reset": {
       "status": "CANCELLED_PRIMARY_RESTORED",
@@ -1045,7 +1047,9 @@
       "actual_wake_observed": false,
       "cancelled_at": "2026-12-03T05:16:46.475Z",
       "scheduler_stopped": true
-    }
+    },
+    "daemon_running": false,
+    "stop_reason": "explicit_human_gate"
   },
   "human_gate": {
     "active": true,
