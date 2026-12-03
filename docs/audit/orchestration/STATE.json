@@ -584,7 +584,7 @@
       "qa_session": "agy:499549",
       "qa_worktree": "/tmp/diary-p62-qa2",
       "qa_evidence_dir": "/tmp/diary-p62-qa2-evidence",
-      "qa_conversation_id": null,
+      "qa_conversation_id": "a38b8c1e-1739-431e-a852-952ea0c72060",
       "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
       "last_reviewed_sha": "0ca03d442090f601199f121b03b396b3017b4583"
     },
