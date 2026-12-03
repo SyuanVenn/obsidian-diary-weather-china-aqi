@@ -76,6 +76,7 @@
     "/tmp/diary-g6-evidence": "docs/audit/evidence/g6",
     "/tmp/diary-g6-remote-evidence": "docs/audit/evidence/g6/remote-continuation",
     "/tmp/diary-g7-evidence": "docs/audit/evidence/g7/attempt-1",
-    "/tmp/diary-g7-docs-qa-evidence": "docs/audit/evidence/g7/docs-followup/qa1"
+    "/tmp/diary-g7-docs-qa-evidence": "docs/audit/evidence/g7/docs-followup/qa1",
+    "/tmp/diary-g7-docs-qa2-evidence": "docs/audit/evidence/g7/docs-followup/qa2"
   }
 }

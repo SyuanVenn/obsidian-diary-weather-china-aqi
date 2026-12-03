@@ -1,0 +1,45 @@
+reviewed_sha=f4f8da61d134abc76242e1e2d18076fe35871239
+reviewed_tree=e89973e1d030d52abde089e9c0e217fd9ebb1650
+parent_sha=cff170b141d58b2685ce6c383e2b69658acb1a9e
+original_candidate_parent=ee3b4f7b221bef7aef928f9959c1699bb29b10de
+full_diff_base=ee3b4f7b221bef7aef928f9959c1699bb29b10de
+rework_diff_base=cff170b141d58b2685ce6c383e2b69658acb1a9e
+g6_reviewed_sha=5d459ef31a10af62d3ec6f19d3823dc2911dc17b
+g6_reviewed_tree=abee9256c8a22b6e9ebc09820b1bba5cac38125d
+worktree_status:
+(end status)
+
+=== git diff --name-status ee3b4f7 f4f8da6 ===
+M	README.md
+M	docs/audit/issue-register.md
+M	docs/ci.md
+M	docs/maintainer-decisions.md
+A	docs/manual-validation-kit.md
+A	docs/platform-signoff.json
+M	docs/release-checklist.md
+A	docs/rollback-runbook.md
+
+=== git diff --stat ee3b4f7 f4f8da6 ===
+ README.md                     |   4 +-
+ docs/audit/issue-register.md  |  12 ++--
+ docs/ci.md                    |   2 +-
+ docs/maintainer-decisions.md  |  12 ++--
+ docs/manual-validation-kit.md | 100 ++++++++++++++++++++++++++++++++
+ docs/platform-signoff.json    |  98 ++++++++++++++++++++++++++++++++
+ docs/release-checklist.md     |  20 ++++---
+ docs/rollback-runbook.md      | 129 ++++++++++++++++++++++++++++++++++++++++++
+ 8 files changed, 354 insertions(+), 23 deletions(-)
+
+=== git diff --name-status cff170b f4f8da6 (rework) ===
+M	docs/audit/issue-register.md
+M	docs/maintainer-decisions.md
+M	docs/manual-validation-kit.md
+
+=== runtime/metadata paths changed ee3b4f7..f4f8da6 (expect none) ===
+(end)
+
+=== product paths changed 5d459ef..f4f8da6 excluding docs and README (expect none) ===
+(end)
+
+=== product paths changed 5d459ef..ee3b4f7 excluding docs/audit (expect none) ===
+(end)

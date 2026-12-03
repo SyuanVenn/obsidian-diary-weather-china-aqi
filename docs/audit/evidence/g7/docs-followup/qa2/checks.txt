@@ -1,0 +1,13 @@
+=== git diff --check ee3b4f7 f4f8da6 ===
+exit=0
+
+=== JSON parse docs/platform-signoff.json ===
+VALID JSON; overall_status=BLOCKED; release_status=NOT_READY
+desktop: status=UNSIGNED_BLOCKED; all_scenarios_NOT_EXECUTED=true
+ios: status=UNSIGNED_BLOCKED; all_scenarios_NOT_EXECUTED=true
+android: status=UNSIGNED_BLOCKED; all_scenarios_NOT_EXECUTED=true
+exit=0
+
+=== local link check ===
+checked=87 unresolved=0
+exit=0

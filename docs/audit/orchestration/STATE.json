@@ -888,10 +888,10 @@
       "depends_on": [
         "G6"
       ],
-      "attempts": 2,
-      "rework_round": 1,
+      "attempts": 3,
+      "rework_round": 2,
       "base_sha": "ee3b4f7b221bef7aef928f9959c1699bb29b10de",
-      "candidate_sha": "f4f8da61d134abc76242e1e2d18076fe35871239",
+      "candidate_sha": "5677baa6fa3ac97bc91ab52a24d76906d23f4f41",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/g7/docs-followup/contract.md",
@@ -899,20 +899,25 @@
         "docs/audit/evidence/g7/docs-followup/qa1/verdict.json",
         "docs/audit/evidence/g7/docs-followup/qa1/report.md",
         "docs/audit/evidence/g7/docs-followup/attempt-2/contract.md",
-        "docs/audit/evidence/g7/docs-followup/attempt-2/launch.txt"
+        "docs/audit/evidence/g7/docs-followup/attempt-2/launch.txt",
+        "docs/audit/evidence/g7/docs-followup/qa2/verdict.json",
+        "docs/audit/evidence/g7/docs-followup/qa2/report.md",
+        "docs/audit/evidence/g7/docs-followup/attempt-3/contract.md",
+        "docs/audit/evidence/g7/docs-followup/attempt-3/launch.txt"
       ],
       "blockers": [
-        "G7-DOCS-F1 command visibility instructions must be independently verified after correction"
+        "G7-DOCS-R1 date-formatted batch filename prerequisite and R2 ordered archive/provenance test require final independent closure"
       ],
       "objective": "Reconcile factual CI status and independently validate unsigned device test kit; no runtime changes",
-      "qa_session": "cec6af77",
-      "qa_conversation_id": "cec6af77-b5dd-464a-8867-67a37478adf5",
-      "qa_worktree": "/tmp/diary-g7-docs-qa2",
-      "qa_evidence_dir": "/tmp/diary-g7-docs-qa2-evidence",
+      "qa_session": "0434aaaf",
+      "qa_conversation_id": "0434aaaf-b067-4368-8ba1-735e97349a8c",
+      "qa_worktree": "/tmp/diary-g7-docs-qa3",
+      "qa_evidence_dir": "/tmp/diary-g7-docs-qa3-evidence",
       "qa_provider": "claude-code",
       "notes": [
         "QA1 FAIL on manual-kit executability only; no product defect. Root rework1/2 corrects all F1-F7 and related scope consistency in three docs; eight total documentation paths remain. Original source/tests/lock/manifest/workflows untouched.",
-        "QA1 check log recorded direct python3 stdlib JSON parsing contrary to user uv-only rule; no packages installed. Raw evidence retained; QA2 explicitly requires Node checks or uv run for every Python command."
+        "QA1 check log recorded direct python3 stdlib JSON parsing contrary to user uv-only rule; no packages installed. Raw evidence retained; QA2 explicitly requires Node checks or uv run for every Python command.",
+        "QA2 FAIL on R1 batch filename gate/R2 prerequisite+checkorder; R3/R4 minor kit/signoff consistency. Final doc rework2/2 changes only kit+unsigned JSON, full eight-doc scope unchanged. If actual final FAIL: BLOCKED, no third automatic rework."
       ]
     }
   },
@@ -1000,7 +1005,7 @@
       "daemon_pid": 716973,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "cec6af77",
+      "watch_id": "0434aaaf",
       "tests": "11/11 PASS after overall_verdict precedence correction",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",

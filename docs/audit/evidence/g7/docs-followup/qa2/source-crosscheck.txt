@@ -1,0 +1,129 @@
+=== R1: batch planner requires date-formatted basename (docs/manual-validation-kit.md:43) ===
+   382	
+   383		// 1. 严格保留现有日期文件名过滤语义，不擅自扩大到非日记笔记。
+   384		const filenameDate = resolveFilenameDate(file.basename, settings.dateFormat);
+   385		if (!filenameDate) {
+   386			return makeNonEligibleRow({
+   387				rowId,
+   388				file,
+   389				disposition: "skip",
+   390				reasonCode: "non-date-filename",
+   391				reasonText: `文件名不符合日期格式 ${settings.dateFormat}`,
+   392			});
+   393		}
+existing test: test/batch-planner.test.ts:137-138
+   137		assert.equal(byPath.get(nonDateRow.path)?.eligible, false);
+   138		assert.equal(byPath.get(nonDateRow.path)?.reasonCode, "non-date-filename");
+resolveFilenameDate: src/core/noteProcessor.ts:1090-1097
+  1090	/** 按文件名格式严格解析日期，返回 YYYY-MM-DD；无效则返回 null。 */
+  1091	export function resolveFilenameDate(
+  1092		basename: string,
+  1093		dateFormat: string,
+  1094	): string | null {
+  1095		const fromFilename = window.moment(basename, dateFormat, true);
+  1096		return fromFilename.isValid() ? fromFilename.format("YYYY-MM-DD") : null;
+  1097	}
+
+=== R2a: archive command requires autoUpdateWeatherArchive (docs/manual-validation-kit.md:62) ===
+  1354		if (!settings.provenanceEnabled) {
+  1355			return autoResult("skipped", "未开启来源记录，未执行天气归档更新");
+  1356		}
+  1357		if (!settings.autoUpdateWeatherArchive) {
+  1358			return autoResult("skipped", "天气自动归档更新未开启");
+  1359		}
+settings label and coupling: src/settings.ts:208-220
+   208			new Setting(containerEl)
+   209				.setName("天气归档自动更新")
+   210				.setDesc(
+   211					"默认关闭。开启后，仅更新确属插件、当前值/日期/地点/模板仍匹配的天气记录；需要先开启「记录字段来源」。",
+   212				)
+   213				.addToggle((toggle) => {
+   214					toggle
+   215						.setValue(this.plugin.settings.autoUpdateWeatherArchive === true)
+   216						.onChange(async (value) => {
+   217							this.plugin.settings.autoUpdateWeatherArchive = value;
+   218							if (value) {
+   219								this.plugin.settings.provenanceEnabled = true;
+   220							}
+
+=== R2b: ordinary fill only writes blank fields; existing text is skipped (new note needed for provenance) ===
+   948	function shouldFetchTarget(field: FieldState, force: boolean): boolean {
+   949		if (field.kind === "blank") {
+   950			return true;
+   951		}
+   952		if (!force) {
+   953			return false;
+   954		}
+   955		return field.kind === "text";
+   956	}
+   210		force: boolean,
+   211	): boolean {
+   212		return (
+   213			(current.kind === "blank" || (force && current.kind === "text")) &&
+   214			sameFieldState(current, original)
+   215		);
+   216	}
+   217	
+   218	class NoteWriteConflict extends Error {}
+
+=== R2c: order of checks: user-edit check precedes date eligibility ===
+  1458		if (normalizeDateOnly(record.date) !== dateISO) {
+  1459			return autoResult("skipped", "日期与来源记录不一致，不自动更新");
+  1460		}
+  1461		if (!matchesOwnedValue(record, weatherField.raw)) {
+  1462			return autoResult("skipped", "当前天气值已改变，归用户所有");
+  1463		}
+  1524		let localToday: string;
+  1525		try {
+  1526			localToday = localTodayISO(cached.location);
+  1527		} catch {
+  1528			return autoResult("skipped", "地点时区无法核实，不自动更新");
+  1529		}
+  1530		if (!isWeatherArchiveEligible(dateISO, localToday)) {
+  1531			return autoResult("skipped", "尚未达到天气归档资格");
+  1532		}
+
+=== D1 command callbacks (F1 fix) ===
+2:   447				id: "fill-current-note",
+4:   449				checkCallback: (checking: boolean) => this.handleCommand(checking, false),
+8:   453				id: "force-refresh-current-note",
+10:   455				checkCallback: (checking: boolean) => this.handleCommand(checking, true),
+14:   459				id: "fill-diary-folder",
+16:   461				callback: () => void this.openBatchPreview(),
+20:   465				id: "cancel-running-tasks",
+22:   467				checkCallback: (checking: boolean) => this.handleCancelCommand(checking),
+28:   473				id: "update-current-note-archived-weather",
+30:   475				checkCallback: (checking: boolean) => this.handleArchiveCommand(checking),
+36:   481				id: "adopt-legacy-provenance-current-note",
+38:   483				checkCallback: (checking: boolean) =>
+42:   487				id: "rollback-provenance-current-note",
+44:   489				checkCallback: (checking: boolean) =>
+48:   493				id: "remove-provenance-current-note",
+50:   495				checkCallback: (checking: boolean) =>
+
+=== D4 cache clearing on unload (F3 fix) ===
+   565		onunload(): void {
+   566			this.cleanupLifecycle();
+   567		}
+   568	
+   569		/** 严格先使 generation 失效，再清理任务/定时器/等待器/监听器/弹窗/请求缓存；完全幂等。 */
+   570		private cleanupLifecycle(): void {
+   571			this.lifecycle.invalidateAndUnload();
+   572			this.autoFillCoordinator?.reset("plugin-unloaded");
+   573			this.autoFillCoordinator = null;
+   574			for (const modal of Array.from(this.openModals)) {
+   575				modal.close();
+   576			}
+   577			this.openModals.clear();
+   578	
+   579			for (const detach of this.eventDetachers.splice(0)) {
+   580				try {
+   581					detach();
+   582				} catch {
+   583					// 卸载清理必须尽力完成全部监听器注销。
+   584				}
+   585			}
+   586			this.batchRunning = false;
+   587			this.batchPreviewOpen = false;
+   588			clearRequestQueueCache();
+   589		}

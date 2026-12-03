@@ -1,0 +1,384 @@
+{
+  "task_id": "G7-DOCS",
+  "attempt": 2,
+  "rework_attempt": 1,
+  "role": "independent QA + reviewer (not root, not the implementer; read-only worktree)",
+  "generated_at": "2026-12-03T07:23:47Z",
+  "repository": "/tmp/diary-g7-docs-qa2",
+  "worktree": "detached exact candidate f4f8da6; no branch; no tracked changes; read-only review",
+  "reviewed_sha": "f4f8da61d134abc76242e1e2d18076fe35871239",
+  "reviewed_tree_sha": "e89973e1d030d52abde089e9c0e217fd9ebb1650",
+  "reviewed_parent_sha": "cff170b141d58b2685ce6c383e2b69658acb1a9e",
+  "original_candidate_parent_sha": "ee3b4f7b221bef7aef928f9959c1699bb29b10de",
+  "rework_diff_base_sha": "cff170b141d58b2685ce6c383e2b69658acb1a9e",
+  "full_candidate_diff_base_sha": "ee3b4f7b221bef7aef928f9959c1699bb29b10de",
+  "g6_reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "g6_reviewed_tree_sha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+  "overall_verdict": "FAIL",
+  "overall_verdict_reason": "Documentation-only failure. R1: step 5 suggests batch filenames such as 测试1.md, but the batch planner strictly requires a date-formatted basename and rejects all such notes as non-date-filename before preview. R2: D9 omits the 天气归档自动更新 prerequisite, does not ensure a fresh provenance-writing fill, and runs the archive command after the hand edit, where the user-edit check fires before the date-eligibility check; the stated date-ineligible result is not observable as written.",
+  "g7_technical_verdict": "PASS",
+  "g7_technical_scope": "Original independent G7 local technical review on 5d459ef/tree abee9256: 268 independent checks (AQI 102, synthetic-Vault drills 149, adversarial 17), 0 failures, no new P1. This PASS is limited to local/synthetic evidence.",
+  "g7_overall_verdict": "BLOCKED",
+  "g7_overall_reason": "Original Phase 7 gate mandates signed real-device desktop/iOS/Android tests. No signature exists; platform-signoff.json remains an unsigned template. This gate is separate from the G7-DOCS documentation review.",
+  "g6_verdict": "PASS",
+  "g6_scope": "Actual remote ci.yml run 47052895744 on head 5d459ef; PR merge checkout 4b31607 tree abee9256 equals the reviewed tree; 393 TypeScript + 15 tooling tests in two timezones, 0 failures; npm audit 0; six-file artifact digest and file hashes verified.",
+  "release_status": "NOT_READY",
+  "changed_paths": [
+    { "status": "M", "path": "README.md" },
+    { "status": "M", "path": "docs/audit/issue-register.md" },
+    { "status": "M", "path": "docs/ci.md" },
+    { "status": "M", "path": "docs/maintainer-decisions.md" },
+    { "status": "A", "path": "docs/manual-validation-kit.md" },
+    { "status": "A", "path": "docs/platform-signoff.json" },
+    { "status": "M", "path": "docs/release-checklist.md" },
+    { "status": "A", "path": "docs/rollback-runbook.md" }
+  ],
+  "changed_paths_count": 8,
+  "rework_changed_paths": [
+    "docs/audit/issue-register.md",
+    "docs/maintainer-decisions.md",
+    "docs/manual-validation-kit.md"
+  ],
+  "acceptance": {
+    "diff_scope_exact_eight_paths": {
+      "status": "PASS",
+      "evidence": "git diff --name-status ee3b4f7..f4f8da6 returns exactly README.md, docs/audit/issue-register.md, docs/ci.md, docs/maintainer-decisions.md, docs/manual-validation-kit.md, docs/platform-signoff.json, docs/release-checklist.md, docs/rollback-runbook.md."
+    },
+    "rework_scope_only_three_docs": {
+      "status": "PASS",
+      "evidence": "git diff --name-status cff170b..f4f8da6 returns only docs/audit/issue-register.md, docs/maintainer-decisions.md, docs/manual-validation-kit.md."
+    },
+    "no_runtime_test_lock_manifest_workflow_metadata_changes": {
+      "status": "PASS",
+      "evidence": "git diff --name-only ee3b4f7..f4f8da6 -- src test scripts .github manifest.json package.json package-lock.json versions.json styles.css LICENSE returns zero paths."
+    },
+    "parent_product_equals_g6_reviewed_tree": {
+      "status": "PASS",
+      "evidence": "git diff --name-only 5d459ef..ee3b4f7 -- . ':(exclude)docs/audit/**' and git diff --name-only 5d459ef..f4f8da6 -- . ':(exclude)docs/**' ':(exclude)README.md' both return zero paths."
+    },
+    "diff_check_clean": {
+      "status": "PASS",
+      "evidence": "git diff --check ee3b4f7..f4f8da6 exits 0 with no output."
+    },
+    "platform_signoff_json_valid": {
+      "status": "PASS",
+      "evidence": "Node JSON.parse succeeds. overall_status=BLOCKED; release_status=NOT_READY; desktop/ios/android=UNSIGNED_BLOCKED; every scenario=NOT_EXECUTED."
+    },
+    "local_links_resolve": {
+      "status": "PASS",
+      "evidence": "linkcheck.mjs checked 87 relative Markdown links in the eight changed documents; 0 unresolved."
+    },
+    "g6_remote_ci_evidence": {
+      "status": "PASS",
+      "evidence": "Archived run 47052895744 evidence: head 5d459ef, event pull_request, conclusion success; checkout 4b31607 tree abee9256 equals reviewed tree; 393+15 tests both timezones; audit 0; zip sha256 2f8814e7...7ad8; six extracted files match SHA256SUMS."
+    },
+    "g7_original_local_evidence": {
+      "status": "PASS",
+      "evidence": "/tmp/diary-g7-evidence/verdict.json: technical PASS, overall BLOCKED, 268 checks, 0 failures, no P1; blocking gates are unsigned desktop/iOS/Android."
+    },
+    "status_no_fabricated_pass_or_signatures": {
+      "status": "PASS",
+      "evidence": "No document claims G7 overall PASS, device signatures, or Sigstore execution. release-build.yml/actions/attest remain NOT_EXECUTED and unclaimed. Historic G6 BLOCKED evidence is preserved."
+    },
+    "historical_audit_entries_preserved": {
+      "status": "PASS",
+      "evidence": "docs/audit/evidence/g6/verdict.json remains overall_verdict=BLOCKED; remote-continuation verdict is PASS; issue-register.md:296 labels them distinctly."
+    },
+    "F1_D1_command_visibility": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:54 opens the example Markdown note first and defers cancel to a running task; src/main.ts:446-496 and 615-623 match."
+    },
+    "F2_D9_archive_user_edit": {
+      "status": "FAIL",
+      "evidence": "See G7-DOCS-R2. The stated date-ineligible skip is not observable with the written prerequisites and order."
+    },
+    "F3_D4_offline_semantics": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:57 requires full disconnection or all four Open-Meteo hosts and documents the one-sided partial write; src/api/openMeteo.ts:8-11; src/main.ts:565-589 clears the request cache on unload."
+    },
+    "F4_batch_folder_prerequisite": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:43 now marks 日记文件夹 = 日记 as required for D7/D8/M5 and optional only for single-note scenarios. The same line's new 测试1.md guidance is a separate blocking defect (G7-DOCS-R1), not a failure of the original F4 requirement."
+    },
+    "new_R1_batch_filenames": {
+      "status": "FAIL",
+      "evidence": "manual-validation-kit.md:43 suggests 测试1.md, but src/core/batchPlanner.ts:383-392 rejects non-date basenames before reading Frontmatter; D7/D8/M5 cannot produce eligible rows as written. See G7-DOCS-R1."
+    },
+    "F5_D5_conditional_valid_data": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:58 limits force overwrite to fields with valid data and records missing AQI per D2; src/core/noteProcessor.ts:507-528."
+    },
+    "F6_maintainer_decisions_phase7": {
+      "status": "PASS",
+      "evidence": "docs/maintainer-decisions.md:33 states G7 local technical PASS (268 checks, no new P1), D-P6-4 device sign-offs remain, Phase 7 overall BLOCKED."
+    },
+    "F7_issue_register_historical_label": {
+      "status": "PASS",
+      "evidence": "docs/audit/issue-register.md:296 labels evidence/g6/verdict.json as historical BLOCKED/G6-RCI-1 and remote-continuation/verdict.json as PASS."
+    },
+    "D3_restore_defaults_before_D4_D9": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:56 says to restore default property names and templates before D4-D9."
+    },
+    "M1_missing_AQI_conditional": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:71 writes valid data and records missing AQI per D2."
+    },
+    "M4_offline_and_cold_cache": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:74 requires airplane mode with Wi-Fi off and plugin disable/enable to clear the session request cache."
+    },
+    "kit_dates_current_target_local_day": {
+      "status": "PASS",
+      "evidence": "Example date 2026-12-03 is the current Asia/Shanghai calendar day at review time; the kit instructs replacement with the actual local day; filename and 日期 match."
+    },
+    "kit_artifact_hashes_and_download": {
+      "status": "PASS",
+      "evidence": "Zip sha256 matches API digest; extracted main.js/manifest.json/styles.css/LICENSE sizes and SHA-256 values match the kit table and SHA256SUMS.txt."
+    },
+    "kit_force_no_confirmation": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:58; src/main.ts:453-455 registers force-refresh as a direct checkCallback with no confirmation modal."
+    },
+    "kit_background_and_cancel_realism": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:76 does not assume backgrounding cancels; no visibility/background handler exists in source; explicit cancel uses the batch progress cancel button and task tokens."
+    },
+    "kit_network_authorization_bounded": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md:3 and platform-signoff.json:25-30 require maintainer authorization for the bounded [NET] plan and keep unexecuted steps NOT_EXECUTED; no per-request approval loop is mandated."
+    },
+    "kit_isDesktopOnly_false_unchanged": {
+      "status": "PASS",
+      "evidence": "manifest.json isDesktopOnly=false; platform-signoff.json is_desktop_only=false; no platform waiver is claimed."
+    },
+    "kit_private_vault_forbidden": {
+      "status": "PASS",
+      "evidence": "manual-validation-kit.md uses only a new synthetic Vault; platform-signoff.json authorization.real_user_vault_use=FORBIDDEN."
+    },
+    "rollback_runbook_truthful": {
+      "status": "PASS",
+      "evidence": "Runbook matches settings migration, city-cache backup/no UI/session suppression, conditional one-layer rollback, no automatic downgrade, no telemetry, and requestUrl abort limitation."
+    },
+    "no_approvals_for_real_vault_merge_publish": {
+      "status": "PASS",
+      "evidence": "platform-signoff.json authorization: live_open_meteo_requests=NOT_GRANTED, real_user_vault_use=FORBIDDEN, release_tag_or_publish=NOT_AUTHORIZED. No merge/tag/publish request is made."
+    },
+    "platform_gates_unchanged": {
+      "status": "PASS",
+      "evidence": "All three platforms remain UNSIGNED_BLOCKED; G7 overall BLOCKED; release NOT_READY."
+    }
+  },
+  "evidence": {
+    "directory": "/tmp/diary-g7-docs-qa2-evidence",
+    "report": "/tmp/diary-g7-docs-qa2-evidence/report.md",
+    "verdict": "/tmp/diary-g7-docs-qa2-evidence/verdict.json",
+    "diff_scope_log": "/tmp/diary-g7-docs-qa2-evidence/git-diff-scope.txt",
+    "checks_log": "/tmp/diary-g7-docs-qa2-evidence/checks.txt",
+    "artifact_hash_log": "/tmp/diary-g7-docs-qa2-evidence/artifact-sha256.txt",
+    "extracted_artifact": "/tmp/diary-g7-docs-qa2-evidence/artifact-extract/",
+    "source_crosscheck_log": "/tmp/diary-g7-docs-qa2-evidence/source-crosscheck.txt",
+    "prior_evidence_summary": "/tmp/diary-g7-docs-qa2-evidence/prior-evidence-summary.json",
+    "linkcheck_script": "/tmp/diary-g7-docs-qa2-evidence/linkcheck.mjs",
+    "linkcheck_output": "/tmp/diary-g7-docs-qa2-evidence/linkcheck.txt",
+    "prior_qa1_verdict": "/tmp/diary-g7-docs-qa-evidence/verdict.json",
+    "g7_original_evidence": "/tmp/diary-g7-evidence/verdict.json",
+    "g6_remote_evidence": "docs/audit/evidence/g6/remote-continuation/"
+  },
+  "checks": [
+    {
+      "command": "git rev-parse HEAD; git rev-parse HEAD^{tree}; git rev-parse HEAD^",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "HEAD=f4f8da61d134abc76242e1e2d18076fe35871239; tree=e89973e1d030d52abde089e9c0e217fd9ebb1650; parent=cff170b141d58b2685ce6c383e2b69658acb1a9e."
+    },
+    {
+      "command": "git status --porcelain=v1",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "No output; worktree clean; no tracked edits or commits made by this review."
+    },
+    {
+      "command": "git diff --name-status ee3b4f7 f4f8da6",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "Exactly the eight expected documentation paths; no runtime/test/workflow/metadata path."
+    },
+    {
+      "command": "git diff --name-status cff170b f4f8da6",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "Rework touches only docs/audit/issue-register.md, docs/maintainer-decisions.md, docs/manual-validation-kit.md."
+    },
+    {
+      "command": "git diff --check ee3b4f7 f4f8da6",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "No whitespace/conflict-marker errors."
+    },
+    {
+      "command": "node -e 'JSON.parse(fs.readFileSync(\"docs/platform-signoff.json\"))'",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "Valid JSON; overall BLOCKED; release NOT_READY; all platforms UNSIGNED_BLOCKED; all scenarios NOT_EXECUTED."
+    },
+    {
+      "command": "node /tmp/diary-g7-docs-qa2-evidence/linkcheck.mjs",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "checked=87 unresolved=0 for relative links in the eight changed documents."
+    },
+    {
+      "command": "sha256sum and stat over archived artifact zip and extracted six files",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "zip=2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8 (80,116 bytes); main.js=16cf06b4...56b6 (367,137); manifest.json=32395b50...4df (314); styles.css=7b6e4779...e1 (2,507); LICENSE=20879a24...88 (1,066); SHA256SUMS.txt matches."
+    },
+    {
+      "command": "node read of prior G7 and G6 verdicts",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "G7 original technical PASS/overall BLOCKED, 268/0/no P1; G6 remote continuation PASS on run 47052895744; G6 original verdict BLOCKED preserved."
+    },
+    {
+      "command": "read-only source cross-check (nl/grep) for command callbacks, batch filename filter, archive preconditions, cache clearing",
+      "exit_code": 0,
+      "result": "FAIL_FOR_DOCS",
+      "evidence": "Source matches the kit for D1/D4 but contradicts the step 5 batch filename guidance and the D9 prerequisites/order; see findings R1 and R2."
+    },
+    {
+      "command": "full npm ci / typecheck / 393+15 test rerun / device tests / live API",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence": "Documentation-only change and unchanged product tree; no benchmark rerun was required. No device, real Vault, Obsidian instance, or live network call was used."
+    }
+  ],
+  "findings": [
+    {
+      "id": "G7-DOCS-R1",
+      "severity": "major",
+      "blocking": true,
+      "category": "manual-kit-executability",
+      "file": "docs/manual-validation-kit.md",
+      "line": 43,
+      "summary": "Step 5 suggests batch filenames such as 测试1.md, but the batch planner strictly requires a date-formatted basename and rejects non-date names before reading Frontmatter. D7/D8/M5 would have zero eligible rows and cannot be executed as written.",
+      "repro": "Create 日记/测试1.md ... 测试10.md with 日期 set to the current day and 地点 上海, then run 批量补全. src/core/batchPlanner.ts:383-392 calls resolveFilenameDate(file.basename, settings.dateFormat) at step 1 and returns reasonCode non-date-filename when it does not parse; src/core/noteProcessor.ts:1090-1097 uses strict moment(basename, dateFormat, true) under default YYYY-MM-DD. test/batch-planner.test.ts:137-138 confirms a note named 周总结.md with a valid location is excluded as non-date-filename. The preview therefore lists every 测试N.md as skipped and the confirm/cancel steps cannot be exercised.",
+      "source_evidence": [
+        "src/core/batchPlanner.ts:383-392",
+        "src/core/noteProcessor.ts:1090-1097",
+        "test/batch-planner.test.ts:137-138"
+      ],
+      "proposed_fix": "Replace the 测试1.md sentence with date-conforming filenames under the configured dateFormat, e.g. 2026-12-01.md through 2026-12-10.md (distinct valid dates), and state that each note's Frontmatter 日期 must be explicitly set to the same current local day. The Frontmatter date supplies the effective date; the filename is only the required format gate. Do not suggest non-date names."
+    },
+    {
+      "id": "G7-DOCS-R2",
+      "severity": "major",
+      "blocking": true,
+      "category": "manual-kit-executability",
+      "file": "docs/manual-validation-kit.md",
+      "line": 62,
+      "summary": "D9 omits the 天气归档自动更新 prerequisite, does not guarantee a provenance-writing fill, and runs the archive command after the hand edit. The stated date-ineligible skip (尚未达到天气归档资格) is not observable as written.",
+      "repro": "Follow D9 literally. (1) Enable only 记录字段来源: the archive command returns 天气自动归档更新未开启 at src/core/noteProcessor.ts:1354-1358 before any date check; src/settings.ts:208-220 shows provenance alone does not enable autoUpdateWeatherArchive. (2) If the D2 example note is reused, its 天气/AQI are already text, so a normal fill skips them (src/core/noteProcessor.ts:948-956 and 210-215) and no diary_weather_meta is written. (3) With a fresh note and the archive toggle enabled, the written order runs 更新当前笔记的归档天气来源 after the hand edit; matchesOwnedValue fails first at src/core/noteProcessor.ts:1461-1462 and returns 当前天气值已改变，归用户所有, before the date-eligibility check at src/core/noteProcessor.ts:1530-1531. The observed reason is the user-edit skip, not the stated date-ineligible skip.",
+      "source_evidence": [
+        "src/core/noteProcessor.ts:1354-1358",
+        "src/settings.ts:208-220",
+        "src/core/noteProcessor.ts:948-956",
+        "src/core/noteProcessor.ts:210-215",
+        "src/core/noteProcessor.ts:1461-1462",
+        "src/core/noteProcessor.ts:1530-1531"
+      ],
+      "proposed_fix": "Rewrite D9: (1) enable 天气归档自动更新 (which also enables 记录字段来源); (2) create a fresh note with a current-day 日期, a 地点, and empty 天气/AQI, fill it, and verify the diary_weather_meta shape and absence of plaintext coordinates; (3) run 更新当前笔记的归档天气来源 before hand-editing and expect 尚未达到天气归档资格 with no previous; (4) then hand-edit 天气 and run the rollback preview, expecting 没有可回滚的一层 previous and no overwrite; (5) document that running the archive command after the edit instead yields 当前天气值已改变，归用户所有 because the user-edit check precedes the date check; (6) keep the statement that these skips do not prove the archive user-edit write-path protection and that the archived 149 synthetic drills cover it."
+    },
+    {
+      "id": "G7-DOCS-R3",
+      "severity": "minor",
+      "blocking": false,
+      "category": "manual-kit-clarity",
+      "file": "docs/manual-validation-kit.md",
+      "line": 58,
+      "summary": "D5 says the new note already has 天气: 用户手写, but does not state that the note must also have a parseable current-day 日期 and a 地点. A note with only the weather field cannot be filled.",
+      "repro": "Create a new note containing only 天气: 用户手写 and run 填充当前笔记. resolveNoteDate returns null without a 日期 property or date-formatted filename (src/core/noteProcessor.ts:1100-1110), and city resolution has no location to resolve; the fill cannot reach the D5 overwrite check.",
+      "source_evidence": [
+        "src/core/noteProcessor.ts:1100-1110"
+      ],
+      "proposed_fix": "Specify a new note containing 日期, 地点, 心情, and 天气: 用户手写 (or say to reuse the example note structure with the date/location fields)."
+    },
+    {
+      "id": "G7-DOCS-R4",
+      "severity": "minor",
+      "blocking": false,
+      "category": "signoff-template-consistency",
+      "file": "docs/platform-signoff.json",
+      "line": 53,
+      "summary": "The signoff scenario key D9_provenance_user_protection no longer matches the corrected D9, which explicitly says it does not prove user-edit protection. A signer could read the key as certifying that protection.",
+      "repro": "Compare docs/manual-validation-kit.md:62 (D9 titled 来源记录与回滚不覆盖; says 这些跳过不能证明归档用户编辑保护) with docs/platform-signoff.json:53 (D9_provenance_user_protection).",
+      "source_evidence": [
+        "docs/manual-validation-kit.md:62",
+        "docs/platform-signoff.json:53"
+      ],
+      "proposed_fix": "Rename the key to a neutral label such as D9_provenance_shape_rollback_no_overwrite (keep NOT_EXECUTED)."
+    }
+  ],
+  "prior_findings_status": {
+    "G7-DOCS-F1_D1_command_visibility": "PASS",
+    "G7-DOCS-F2_D9_archive_user_edit": "FAIL_NOT_FULLY_FIXED (see R2)",
+    "G7-DOCS-F3_D4_offline_semantics": "PASS",
+    "G7-DOCS-F4_batch_folder_prerequisite": "PASS (folder prerequisite fixed; the same line introduced new blocking defect R1)",
+    "G7-DOCS-F5_D5_valid_data_conditional": "PASS",
+    "G7-DOCS-F6_maintainer_decisions_phase7": "PASS",
+    "G7-DOCS-F7_issue_register_historical_label": "PASS"
+  },
+  "kit_executability": {
+    "dates_current_target_local_day": "PASS: example 2026-12-03 is the current Asia/Shanghai day at review time; kit instructs replacement with the actual local day; filename and 日期 match.",
+    "literal_dates_not_templates": "PASS: no date placeholder tokens in the example note; the D3 {{condition}}/{{tmin}}/{{tmax}}/{{aqi}}/{{category}}/{{primary}} strings are the correct source template keys, not date templates.",
+    "missing_aqi_no_fake_zero": "PASS: D2, D3, D5, M1 all record missing AQI rather than writing 0.",
+    "force_no_extra_confirmation": "PASS: D5; source registers force-refresh without a confirmation modal.",
+    "one_sided_vs_total_offline": "PASS: D4/M4 distinguish total offline from one-sided partial write.",
+    "background_does_not_imply_cancel": "PASS: M6 records actual behavior; no background handler exists.",
+    "explicit_cancel_unload_realistic": "PASS: batch progress cancel button and task tokens; committed writes are not rolled back.",
+    "no_net_until_authorization": "PASS: [NET] steps require maintainer authorization; unexecuted stays NOT_EXECUTED.",
+    "hashes_and_artifact_download": "PASS: zip and six file hashes match; optional Sigstore is distinct and unclaimed.",
+    "isDesktopOnly_false_unchanged": "PASS: manifest and signoff remain false; no platform waiver.",
+    "private_vault_forbidden": "PASS: synthetic Vault only; real user Vault FORBIDDEN.",
+    "bounded_network_authorization": "PASS: one authorization for the bounded [NET] plan; no per-request approval loop.",
+    "batch_filenames": "FAIL: step 5 测试1.md guidance conflicts with the strict date-formatted basename gate (R1).",
+    "d9_sequence": "FAIL: missing archive toggle, no guaranteed provenance write, and wrong check order for the stated date-ineligible result (R2)."
+  },
+  "rollback_runbook": {
+    "verdict": "PASS",
+    "checks": [
+      "Settings schema migration to 1, unknown top-level key preservation, and higher-version fail-closed behavior match source.",
+      "City-cache migration backup and rollbackCityCacheMigration() with no UI entry; suppression is session-scoped.",
+      "No batch note migration; migration writes data.json only.",
+      "Field rollback is single-note, single-field, one-layer previous, exact current value including whitespace and SHA-256, date/location/template identity, city identity digest, namespace canonical recheck, and rollbackSuppressedAt.",
+      "Ordinary force refresh does not save history; cancel/unload does not undo committed processFrontMatter writes; no automatic downgrade; main.js untracked; no telemetry/cloud backup.",
+      "requestUrl cannot be aborted; cancellation affects logical waiters only.",
+      "No one-click city rollback and session-scoped suppression are documented truthfully."
+    ]
+  },
+  "status_authorization_audit": {
+    "g6_recorded_as_actual_remote_ci_pass": "PASS (run 47052895744; head 5d459ef; tree abee9256; 393+15 tests in two timezones; audit 0; artifact hashes verified)",
+    "release_build_and_sigstore": "NOT_EXECUTED and unclaimed; not turned into a hard gate",
+    "g7_technical_vs_overall": "technical PASS; overall BLOCKED; release NOT_READY",
+    "device_signatures": "none; all platforms UNSIGNED_BLOCKED; no fabricated signatures",
+    "historical_g6_blocker": "preserved in docs/audit/evidence/g6/verdict.json and clearly labeled in issue-register.md",
+    "real_vault": "FORBIDDEN; no real Vault used",
+    "merge_tag_publish_login_workflow_dispatch": "not requested, not authorized, not performed",
+    "network_authorization": "bounded plan authorization only; no per-request repeated approval",
+    "missing_device_signatures": "intentionally remain the original G7 BLOCKED gate; not a G7-DOCS code failure"
+  },
+  "g7_docs_failure_scope": "Documentation-only. No runtime, source, test, lockfile, manifest, workflow, or metadata change is requested. This is not extra P6.2 code rework.",
+  "original_g7_blocking_gates": [
+    { "id": "G7-PLAT-1", "platform": "desktop", "status": "BLOCKED", "reason": "No signed real-device desktop execution (D0-D9)." },
+    { "id": "G7-PLAT-2", "platform": "ios", "status": "BLOCKED", "reason": "No signed real-device iOS execution (M0-M7)." },
+    { "id": "G7-PLAT-3", "platform": "android", "status": "BLOCKED", "reason": "No signed real-device Android execution (M0-M7)." }
+  ],
+  "proposed_rework": [
+    "R1: In docs/manual-validation-kit.md:43, remove the 测试1.md guidance; require date-conforming filenames under dateFormat and state that each note's Frontmatter 日期 is explicitly the same current local day.",
+    "R2: In docs/manual-validation-kit.md:62, enable 天气归档自动更新, use a fresh or force-filled note to create provenance, run the archive update before the hand edit for the date-ineligible skip, document the alternate user-edit skip order, and keep the 149-drill protection caveat.",
+    "R3: In docs/manual-validation-kit.md:58, require 日期 and 地点 on the D5 new note.",
+    "R4: In docs/platform-signoff.json:53, rename the stale D9_provenance_user_protection key to a neutral rollback-no-overwrite label."
+  ],
+  "state_actions": "none. Reviewer did not edit tracked files, commit, push, tag, publish, update STATE, dispatch downstream work, or perform self-repair.",
+  "limits": "No npm ci/typecheck/test rerun: documentation-only change with the product tree unchanged from G6-reviewed 5d459ef. No real device, Obsidian instance, real Vault, Sync, live Open-Meteo request, merge, tag, release, publish, login, or workflow dispatch was used. Python was not used; all checks were Node/shell/uv-free."
+}

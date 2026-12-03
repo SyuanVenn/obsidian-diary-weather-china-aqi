@@ -1,0 +1,73 @@
+{
+  "g7_original": {
+    "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "reviewed_tree_sha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "technical_verdict": "PASS",
+    "overall_verdict": "BLOCKED",
+    "probe_totals": {
+      "aqi_checks": 102,
+      "synthetic_vault_drill_checks": 149,
+      "adversarial_checks": 17,
+      "total": 268,
+      "failures": 0
+    },
+    "blocking_gates": [
+      {
+        "id": "G7-PLAT-1",
+        "platform": "desktop",
+        "status": "BLOCKED",
+        "reason": "No signed real-device desktop execution (D0-D9).",
+        "owning_task": "device holder + maintainer",
+        "new_vs_repeat": "expected original gate"
+      },
+      {
+        "id": "G7-PLAT-2",
+        "platform": "ios",
+        "status": "BLOCKED",
+        "reason": "No signed real-device iOS execution (M0-M7).",
+        "owning_task": "device holder + maintainer",
+        "new_vs_repeat": "expected original gate"
+      },
+      {
+        "id": "G7-PLAT-3",
+        "platform": "android",
+        "status": "BLOCKED",
+        "reason": "No signed real-device Android execution (M0-M7).",
+        "owning_task": "device holder + maintainer",
+        "new_vs_repeat": "expected original gate"
+      }
+    ]
+  },
+  "g6_remote_continuation": {
+    "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "reviewed_tree_sha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "technical_verdict": "PASS",
+    "overall_verdict": "PASS",
+    "remote_ci_gap": {
+      "previous_status": "NOT_EXECUTED",
+      "status": "PASS",
+      "conclusion": "success",
+      "required_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+      "run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744",
+      "run_id": 47052895744,
+      "run_attempt": 1,
+      "event": "pull_request",
+      "head_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+      "head_branch": "audit/g6-ci-candidate",
+      "checkout_ref": "refs/pull/1/merge",
+      "checkout_commit": "4b3160704b54f42746dae2437f8bd9e57b2d4004",
+      "checkout_tree": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+      "checkout_tree_equals_reviewed_tree": true,
+      "workflows": {
+        "ci.yml": "PASS (run 47052895744)",
+        "release-build.yml": "NOT_EXECUTED",
+        "actions/attest": "NOT_EXECUTED"
+      },
+      "closed_finding": "G6-RCI-1"
+    }
+  },
+  "g6_original": {
+    "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "overall_verdict": "BLOCKED"
+  }
+}
