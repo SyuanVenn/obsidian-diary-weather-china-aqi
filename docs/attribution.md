@@ -1,12 +1,12 @@
 # 上游数据源、署名与服务条款说明
 
-本文档区分**上游数据许可/署名/服务条款**与**本插件自身代码许可证**，并记录对 Open-Meteo、CAMS 与 GeoNames 一手官方页面核验的事实。本插件当前默认不需填写 API Key 即可使用，但这**不代表**无限制使用或已获商业 API 授权；本插件自身的代码许可证与作者署名仍待维护者正式确认（见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
+本文档区分**上游数据许可/署名/服务条款**与**本插件自身代码许可证**，并记录对 Open-Meteo、CAMS 与 GeoNames 一手官方页面核验的事实。本插件当前默认不需填写 API Key 即可使用，但这**不代表**无限制使用或已获商业 API 授权；本插件自身代码已按维护者批准采用 **MIT** 许可证（见根目录 [LICENSE](../LICENSE)，`Copyright (c) 2026 SyuanVenn`，公开作者 `SyuanVenn`），但该代码许可仅适用于本插件客户端源码，不改变任何上游 API 数据许可与服务条款（见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
 
 ## 1. 三个不同层面的法律与许可边界
 
 1. **上游 API 数据许可与署名要求（CC BY 4.0 等）**：由 Open-Meteo、Copernicus（CAMS / C3S）及 GeoNames 等数据提供方规定，约束插件及用户对所获取气象、空气质量与地名数据的使用与署名。
 2. **Open-Meteo 服务端源码许可（AGPLv3+）**：约束 Open-Meteo 服务端软件本身的修改、分发，以及通过计算机网络向用户提供修改版服务端远程交互服务时的对应源码提供义务（见 GNU AGPLv3 第 13 条）；该服务端许可独立于 API 数据的 CC BY 4.0 许可，也不决定本插件客户端源码的许可证。
-3. **本插件源码许可证（待维护者决定）**：当前仓库根目录尚无 `LICENSE` 文件；依据本项目发布治理门禁，在存在维护者书面选定记录与根目录 `LICENSE` 文件前，不将 `package.json` 中的历史 `"license": "MIT"` 字段视作维护者已确认的发布授权（这属于项目治理约束，而非对历史元数据法律效力的裁定；详见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
+3. **本插件源码许可证（已批准 MIT）**：维护者已正式批准采用 **MIT** 许可证（`Copyright (c) 2026 SyuanVenn`，公开作者 `SyuanVenn`），仓库根目录已补齐标准 [LICENSE](../LICENSE) 全文并与 `package.json`（`"license": "MIT"`）及 `manifest.json` 保持一致（历史未立卷前不视作授权的治理门禁记录见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。该 MIT 许可仅覆盖本插件客户端源码，不取代或放宽上游 Open-Meteo API 数据的 CC BY 4.0 许可、免费端点的非商业使用限制，也不影响 Open-Meteo 服务端的 AGPLv3+ 许可边界。
 
 ## 2. 官方一手来源核验记录
 
@@ -37,9 +37,9 @@
 - **空气质量（AQI）数据**：来自 **Copernicus Atmosphere Monitoring Service (CAMS)** 数值模式（中国及亚洲区域通常使用约 45 km 网格、原始 3 小时步长的 CAMS 全球大气成分模式输出），经 Open-Meteo 对齐为逐小时序列后，由本插件在本地按中国 HJ 633-2026 / HJ 633-2012 规则进行修约、滑动窗口与 IAQI 聚合。
 - 因此，插件生成的 AQI 为**基于 CAMS 模式瞬时值的本地计算估算值**，**不是**中国生态环境部 / 中国环境监测总站地面监测站点的实测小时均值或官方空气质量日报。
 
-## 5. 建议署名文本草案（供维护者确认并展示于发布页）
+## 5. 建议署名文本（供展示于 README 与发布页）
 
-根据 CC BY 4.0 及 Open-Meteo / CAMS / C3S / GeoNames 一手文档要求，建议在 [README.md](../README.md) 及插件发布说明中保留以下规范署名（在维护者确认根目录 `LICENSE` 与公开作者署名后随发布准备一并生效）：
+根据 CC BY 4.0 及 Open-Meteo / CAMS / C3S / GeoNames 一手文档要求，应在 [README.md](../README.md) 及插件发布说明中保留以下规范署名（本插件代码许可证为 [MIT](../LICENSE)，与下列上游数据署名与服务条款边界相互独立、同时适用）：
 
 > **数据来源与署名（Attribution）**
 > - 天气预报、历史天气、空气质量与地理编码接口由 [Open-Meteo.com](https://open-meteo.com/) 提供（数据基于 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可；免费公开接口仅限非商业用途）。

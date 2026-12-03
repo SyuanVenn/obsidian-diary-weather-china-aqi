@@ -44,7 +44,7 @@ npm run build
 
 构建产物为项目根目录的 `main.js`。`npm run build` 会先执行 `npm run typecheck`（`tsc -noEmit -skipLibCheck`），再由 esbuild 打包；`npm test` 执行纯离线合成测试。开发时可运行 `npm run dev` 进入 watch 模式。
 
-最低 Obsidian 版本：`1.5.0`（当前 `manifest.json` 声明值；发布前版本与最低版本确认见 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
+最低 Obsidian 版本：`1.5.0`（与当前 `manifest.json` 及 `versions.json` 中的 `0.1.0` 映射一致；仅在未来变更版本时另行确认，见 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
 
 ## 配置
 
@@ -238,6 +238,7 @@ Python 维护策略：插件本体与测试均不使用 Python，早期 `weather
 
 ## 许可与发布门禁
 
-- **插件代码许可证（待定）**：当前仓库根目录**尚无 `LICENSE` 文件**；依据本项目发布治理门禁，在维护者书面选定许可证并补齐根目录 `LICENSE` 前，不将 `package.json` 中的历史 `"license": "MIT"` 字段视作维护者已确认的发布授权。代码许可证、作者署名与版本确认均在 [docs/maintainer-decisions.md](docs/maintainer-decisions.md) 待决，当前不可正式发布。
+- **插件代码许可证与作者**：本插件源码依据 [MIT 许可证](LICENSE)（`Copyright (c) 2026 SyuanVenn`）发布，公开作者署名为 `SyuanVenn`（见 `manifest.json` 与 `package.json`）。
+- **发布门禁状态**：代码许可证与作者署名（D-P6-1 / D-P6-2）已获维护者批准并落地，但当前仍**不可正式发布**——尚待 P6.1 独立验收、P6.2 远端 CI 与构建追溯，以及 Phase 7 独立终审与桌面/移动端实机签字（见 [docs/release-checklist.md](docs/release-checklist.md) 与 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
 - **上游数据许可**：天气、空气质量与地名数据依赖 Open-Meteo（CC BY 4.0，免费端点限非商业用途）、Copernicus CAMS/C3S 与 GeoNames，详见 [docs/attribution.md](docs/attribution.md)。
 - **发布检查清单**：见 [docs/release-checklist.md](docs/release-checklist.md)。

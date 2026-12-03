@@ -3,7 +3,7 @@
   "name": "Diary Weather & China AQI",
   "version": "0.1.0",
   "minAppVersion": "1.5.0",
-  "description": "Fill diary notes with daily weather and China AQI (HJ 633-2012) from Open-Meteo. No API key required.",
-  "author": "",
+  "description": "Fill diary notes with daily weather and China AQI (HJ 633-2026 / HJ 633-2012) from Open-Meteo. No API key required.",
+  "author": "SyuanVenn",
   "isDesktopOnly": false
 }
