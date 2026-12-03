@@ -22,3 +22,17 @@ TASKS.md Phase7：桌面和 iOS/Android 实机测试由有设备人员签字；�
 请安排至少一个目标桌面系统、iOS、Android设备持有人按手册实测并回传实际结果。需要明确允许手册[NET]步骤后才执行联网：仅公开城市上海、执行当天日期；桌面批量10篇、移动端3–5篇新建合成笔记；使用既有队列/重试边界，持续失败即停止；不读取私密位置、旧笔记或真实Vault，不改账户/模型/系统包。可选两请求独立烟雾测试另按同一批准范围明确勾选，不将该可选项发明成硬门禁。
 
 收到真实签字后需复核证据与对应产物哈希。全部原始G7条件满足才可 READY_FOR_RELEASE；到达后停止，另需最终发布授权。当前不请求发布，也不合并、继续推送、打Tag或创建Release。远端仍为草稿PR#1，候选分支5d459ef、main0721ae9均未改变。
+
+## 构建命令补充：其他克隆须先 fetch
+
+用户报告直接 checkout5d459ef 时出现“无法读取树”；远端已再次核实 audit/g6-ci-candidate=5d459ef、main=0721ae9。当前克隆若未取回候选分支，不能直接 checkout 该 SHA。原手册示例省略了 fetch 前提。请在对应仓库运行以下命令（目标目录须尚不存在），使用独立 worktree 保留原工作区：
+
+```sh
+git fetch origin refs/heads/audit/g6-ci-candidate &&
+git worktree add --detach ../diary-g7-build 5d459ef31a10af62d3ec6f19d3823dc2911dc17b &&
+cd ../diary-g7-build &&
+npm ci &&
+npm run build:release
+```
+
+产物在新 worktree 的 release/。以上是给设备持有人的操作补充，未在其克隆执行，不改变 G7 实机签字状态或授权范围。
