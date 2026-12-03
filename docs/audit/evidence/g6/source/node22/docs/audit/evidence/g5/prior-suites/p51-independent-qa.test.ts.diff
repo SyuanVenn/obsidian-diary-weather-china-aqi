@@ -1,0 +1,78 @@
+--- /tmp/diary-p53-qa3-evidence/prior-suites/p51-independent-qa.test.ts	2026-12-03 01:11:37.955316655 +0800
++++ /tmp/diary-g5-evidence/prior-suites/p51-independent-qa.test.ts	2026-12-03 01:23:00.808354172 +0800
+@@ -9,14 +9,14 @@
+ import * as assert from "node:assert/strict";
+ import { Modal, Notice, TFile } from "obsidian";
+ 
+-import DiaryWeatherPlugin from "/tmp/diary-p53-qa3/src/main";
+-import { CURRENT_SETTINGS_SCHEMA, DEFAULT_SETTINGS } from "/tmp/diary-p53-qa3/src/settings";
+-import type { PluginSettings } from "/tmp/diary-p53-qa3/src/settings";
++import DiaryWeatherPlugin from "/tmp/diary-g5-qa/src/main";
++import { CURRENT_SETTINGS_SCHEMA, DEFAULT_SETTINGS } from "/tmp/diary-g5-qa/src/settings";
++import type { PluginSettings } from "/tmp/diary-g5-qa/src/settings";
+ import {
+ 	fillNote,
+ 	autoUpdateWeatherNote,
+ 	type FillDeps,
+-} from "/tmp/diary-p53-qa3/src/core/noteProcessor";
++} from "/tmp/diary-g5-qa/src/core/noteProcessor";
+ import {
+ 	adoptLegacyFields,
+ 	migrateNoteProvenance,
+@@ -26,34 +26,34 @@
+ 	removeProvenanceFields,
+ 	rollbackProvenanceFields,
+ 	writeMigrationTransaction,
+-} from "/tmp/diary-p53-qa3/src/core/provenanceActions";
++} from "/tmp/diary-g5-qa/src/core/provenanceActions";
+ import {
+ 	TaskCancelledError,
+ 	TaskLifecycleManager,
+ 	createTaskToken,
+ 	isCancelledError,
+-} from "/tmp/diary-p53-qa3/src/core/taskLifecycle";
++} from "/tmp/diary-g5-qa/src/core/taskLifecycle";
+ import {
+ 	RequestQueue,
+ 	RequestQueueError,
+ 	configureRequestQueue,
+ 	defaultRequestQueue,
+ 	resetRequestQueue,
+-} from "/tmp/diary-p53-qa3/src/api/requestQueue";
++} from "/tmp/diary-g5-qa/src/api/requestQueue";
+ import {
+ 	OpenMeteoError,
+ 	fetchAirQuality,
+ 	fetchWeather,
+ 	geocodeCity,
+-} from "/tmp/diary-p53-qa3/src/api/openMeteo";
+-import { ProvenancePreviewModal, type ProvenancePreviewOptions } from "/tmp/diary-p53-qa3/src/ui/provenancePreviewModal";
+-import { sha256Hex } from "/tmp/diary-p53-qa3/src/core/provenanceHash";
+-import { cityIdentityDigest } from "/tmp/diary-p53-qa3/src/core/provenance";
+-import { cityIdentityKey, cityRecordFromLocation } from "/tmp/diary-p53-qa3/src/core/cityCache";
+-import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER, type CityLocation, type ProvenanceNamespace } from "/tmp/diary-p53-qa3/src/types";
++} from "/tmp/diary-g5-qa/src/api/openMeteo";
++import { ProvenancePreviewModal, type ProvenancePreviewOptions } from "/tmp/diary-g5-qa/src/ui/provenancePreviewModal";
++import { sha256Hex } from "/tmp/diary-g5-qa/src/core/provenanceHash";
++import { cityIdentityDigest } from "/tmp/diary-g5-qa/src/core/provenance";
++import { cityIdentityKey, cityRecordFromLocation } from "/tmp/diary-g5-qa/src/core/cityCache";
++import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER, type CityLocation, type ProvenanceNamespace } from "/tmp/diary-g5-qa/src/types";
+ 
+-import { FakeClock, installWindow } from "/tmp/diary-p53-qa3/test/harness/clock";
+-import { deferred, type Deferred } from "/tmp/diary-p53-qa3/test/harness/deferred";
++import { FakeClock, installWindow } from "/tmp/diary-g5-qa/test/harness/clock";
++import { deferred, type Deferred } from "/tmp/diary-g5-qa/test/harness/deferred";
+ import {
+ 	SHANGHAI,
+ 	TestRequests,
+@@ -61,8 +61,8 @@
+ 	startDateOf,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-p53-qa3/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p53-qa3/test/harness/syntheticVault";
++} from "/tmp/diary-g5-qa/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-g5-qa/test/harness/syntheticVault";
+ 
+ const META = DEFAULT_SETTINGS.provenanceKey;
+ 

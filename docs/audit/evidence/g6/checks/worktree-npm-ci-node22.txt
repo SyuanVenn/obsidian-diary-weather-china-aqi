@@ -1,0 +1,9 @@
+node=v22.23.5 npm=10.9.9
+
+added 19 packages, and audited 20 packages in 2s
+
+2 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+worktree_npm_ci_exit=0

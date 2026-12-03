@@ -1,0 +1,135 @@
+{
+  "task_id": "P5.1",
+  "attempt": 1,
+  "role": "Worker",
+  "base_sha": "646fde0a4dc3f90d933c52d7be00a47228364a90",
+  "candidate_sha": "929951d2b6b5bca399fd2f25afe8635ed77efca4",
+  "branch": "audit/p5-1",
+  "worktree": "/tmp/diary-p51-worker",
+  "status": "CANDIDATE_READY",
+  "changed_files": [
+    "docs/task-lifecycle.md",
+    "src/api/openMeteo.ts",
+    "src/api/requestQueue.ts",
+    "src/core/noteProcessor.ts",
+    "src/core/provenanceActions.ts",
+    "src/core/taskLifecycle.ts",
+    "src/main.ts",
+    "src/ui/provenancePreviewModal.ts",
+    "test/harness/syntheticVault.ts",
+    "test/main-lifecycle.test.ts",
+    "test/note-cancellation.test.ts",
+    "test/provenance-cancellation.test.ts",
+    "test/request-queue.test.ts",
+    "test/stubs/obsidian.ts",
+    "test/task-lifecycle.test.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm test (pre-fix baseline)",
+      "exit_code": 0,
+      "result": "316/316 pass",
+      "evidence": "/tmp/diary-p51-evidence/tests-before.txt"
+    },
+    {
+      "command": "npm test (pre-fix behavioral regressions)",
+      "exit_code": 1,
+      "result": "316 baseline pass, 7 new P5.1 regressions fail before code fix",
+      "evidence": "/tmp/diary-p51-evidence/tests-before-repro.txt"
+    },
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS (19 packages)",
+      "evidence": "/tmp/diary-p51-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p51-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 348/348 tests pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p51-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS: 348/348 tests pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p51-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS (tsc -noEmit + production main.js)",
+      "evidence": "/tmp/diary-p51-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "0c0527d09b2a9e356379fc537f1f1dc9dd57bfd8bd5696ad5b6cb98e26c097db  main.js",
+      "evidence": "/tmp/diary-p51-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p51-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:|from \"crypto\"|require\\(\"crypto\"\\)|require\\(\"fs\"\\)|require\\(\"path\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: exit 1 (0 Node runtime API matches)",
+      "evidence": "/tmp/diary-p51-evidence/bundle-node-scan.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p51-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault I/O, live Open-Meteo APIs, Obsidian Sync",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance": [
+    {
+      "clause": "1. Central task lifetime, generation/cancellation checks, TFile lock ownership across generations",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/core/taskLifecycle.ts, src/core/noteProcessor.ts, src/core/provenanceActions.ts, src/main.ts; verified by test/task-lifecycle.test.ts, test/note-cancellation.test.ts, test/main-lifecycle.test.ts, test/provenance-cancellation.test.ts"
+    },
+    {
+      "clause": "2. Minimal cancel command/token, logical RequestQueue cancellation, cache-hit abort, stateEpoch isolation",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/main.ts (cancel-running-tasks), src/api/requestQueue.ts, src/api/openMeteo.ts; verified by test/request-queue.test.ts, test/open-meteo-requests.test.ts, test/main-lifecycle.test.ts"
+    },
+    {
+      "clause": "3. onunload invalidates generation before cleanup, idempotent unload, modal/cacheLocation isolation, Phase 4 settings intents intact, post-commit reporting",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/main.ts, src/ui/provenancePreviewModal.ts, docs/task-lifecycle.md; verified by test/main-lifecycle.test.ts, test/provenance-cancellation.test.ts, test/note-cancellation.test.ts"
+    },
+    {
+      "clause": "4. Normal commands/defaults preserved; batch stop & accurate completed/failed/cancelled/notStarted stats",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/main.ts (runBatch -> BatchResult); 316 baseline tests + batch cancellation tests pass in both timezones"
+    },
+    {
+      "clause": "5. Owned timers/listeners, reload isolation, bounded cleanup",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/main.ts, src/core/taskLifecycle.ts; verified by test/main-lifecycle.test.ts, test/task-lifecycle.test.ts"
+    }
+  ],
+  "remaining_limits": [
+    "Obsidian requestUrl does not support AbortController; physical requests retain their RequestQueue slot until settled.",
+    "P5.2 template-completion readiness and P5.3 dry-run/progress UI/1000-task bounds remain out of scope.",
+    "Real Obsidian desktop/mobile UI, real Vault file I/O, Obsidian Sync, and live Open-Meteo APIs were not executed."
+  ],
+  "decisions_required": [],
+  "rollback": "Revert commit 929951d2b6b5bca399fd2f25afe8635ed77efca4 on branch audit/p5-1 to base_sha 646fde0a4dc3f90d933c52d7be00a47228364a90; no settings schema or vault migration changes were made."
+}

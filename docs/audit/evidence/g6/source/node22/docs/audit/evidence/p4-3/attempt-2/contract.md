@@ -1,0 +1,97 @@
+# P4.3 attempt2 / targeted rework1 of max2 / Worker
+base_sha=ef02bb4918caf546e4ea978ad3fd127475f2e3f3; branch=audit/p4-3-r1; worktree=/tmp/diary-p43-r1; evidence=/tmp/diary-p43-r1-evidence. These override original base/worktree/branch/evidence only. Same allowed paths/safety/product choices, no STATE/QUEUE/audit evidence edits in tracked repo, no downstream dispatch or selfPASS. Inherit default AGY model.
+Read original independent verdict/report and source /tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.test.ts and p43-independent.txt. Preserve originals. First adapt imports ONLY to this checkout, reproduce all six failures against initialbase, then fix and add permanent regression assertions; don't weaken independent tests.
+
+Blocking findings:
+[
+  {
+    "id": "P4.3-QA-B1",
+    "severity": "major",
+    "rootcause": "src/main.ts projectPendingIntents() (lines 175-193) projects an in-flight explicit-city (setAsDefault: true) intent onto baseline.defaultCity while this.settings.defaultCity has not yet been updated (publishCityChange runs only after saveData succeeds). Any concurrent saveSettings() or saveCityChoice(..., false) (lines 1261, 1321) computes computeSettingsPatch(this.settings, baseline), sees this.settings.defaultCity !== baseline.defaultCity, and falsely emits patch.defaultCity = <old defaultCity>, overwriting the explicit setAsDefault=true selection on disk and in lastCommittedSettings.",
+    "repro": "Start with defaultCity='上海'. Call C1 = plugin.saveCityChoice(BEIJING, true) and block at saveData. While C1 is pending, edit diaryFolder='日记' and call S2 = plugin.saveSettings() (PROBE 2d) OR call C2 = plugin.saveCityChoice(GUANGZHOU, false) (PROBE 2g). Release saveData gates.",
+    "actual": "Final persisted data.json has defaultCity === '上海' (C1's setAsDefault: true is reverted).",
+    "expected": "Final persisted data.json has defaultCity === '北京'; unrelated saveSettings() or saveCityChoice(..., false) must not write defaultCity or revert an in-flight explicit setAsDefault=true city choice.",
+    "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.txt (PROBE 2d, PROBE 2g)"
+  },
+  {
+    "id": "P4.3-QA-B2",
+    "severity": "major",
+    "rootcause": "src/main.ts rollbackCityCacheMigration() (lines 1139-1176) captures non-cache keys via computeSettingsPatch(this.settings, baseline) and applies/validates/persists them outside CITY_SYSTEM_KEYS without registering an entry in this.pendingIntents.",
+    "repro": "(1) Set unsaved live diaryFolder='Draft1', call rollbackCityCacheMigration() and block at saveData; while blocked, revert live diaryFolder='' and call saveSettings() (PROBE 2e-1). (2) Set invalid live weatherKey='' (saveSettings() returns false), then call rollbackCityCacheMigration() (PROBE 2e-2).",
+    "actual": "(1) saveSettings() computes empty patch {} because rollback was absent from pendingIntents, leaving diaryFolder='Draft1' on disk instead of ''. (2) rollbackCityCacheMigration() validates next with live's invalid weatherKey='' and returns false, blocking city cache rollback.",
+    "expected": "Rollback barrier owns only CITY_SYSTEM_KEYS per 4.7.4(c)/T1-4 (or, if baseline test settings-rollback-race.test.ts:396-406 requires preserving pre-rollback edits, any captured non-cache patch must be registered in pendingIntents and must not block rollback on unrelated invalid keys).",
+    "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.txt (PROBE 2e-1, PROBE 2e-2)"
+  },
+  {
+    "id": "P4.3-QA-B3",
+    "severity": "major",
+    "rootcause": "src/core/provenanceActions.ts previewLegacyAdoption() (lines 272-440) snapshots frontmatter/date/location/cached city before await buildProvenanceLocation (hash) and await fetchWeather/fetchAirQuality, but reads settings.weatherTemplate, settings.aqiTemplate, and deps.getSettingsVersion() (line 426) after all awaits, and verifyAdoptionSnapshot() (lines 442-485) never checks settings.provenanceEnabled.",
+    "repro": "Start previewLegacyAdoption() with provenanceEnabled=true, settingsVersion=1, savedLocations['上海'].lat=31.2222. While fetchWeather is awaiting, set provenanceEnabled=false, change savedLocations['上海'].lat=35.0, and bump settingsVersion=2 (PROBE 3d). Resolve fetchWeather and call adoptLegacyFields() with the returned preview.",
+    "actual": "previewLegacyAdoption() returns status='ready' carrying post-await settingsVersion=2 alongside stale pre-await location identity; adoptLegacyFields() sees getSettingsVersion() === preview.settingsVersion (2 === 2) and writes adopted-match (status='adopted') despite provenanceEnabled=false and city/settings changes during fetch.",
+    "expected": "Snapshot settingsVersion, provenanceEnabled, and templates synchronously before the first await in previewLegacyAdoption() (and re-check provenanceEnabled in verifyAdoptionSnapshot()); changes during hash/fetch/modal must block with conflict and zero writes.",
+    "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.txt (PROBE 3d)"
+  },
+  {
+    "id": "P4.3-QA-B4",
+    "severity": "major",
+    "rootcause": "src/core/provenanceActions.ts previewProvenanceRollback(), rollbackPlans(), verifyNamespaceSnapshot(), and rollbackProvenanceFields() (lines 659-851) never validate the note's current date or location/identity against the provenance record or across the preview->confirm modal window.",
+    "repro": "Seed a note (日期: 2024-01-01, 地点: 上海) with archived weather and one-layer previous. Call previewProvenanceRollback(). Mutate frontmatter 日期='2024-01-09' and 地点='北京' without editing 天气 or diary_weather_meta. Call rollbackProvenanceFields() (and subsequently previewProvenanceRollback()) (PROBE 4c).",
+    "actual": "rollbackProvenanceFields() returns status='applied' and overwrites 天气 with 2024-01-01/上海's previous value despite the note's date and location having changed.",
+    "expected": "Guard current date and location/identity in both previewProvenanceRollback() and rollbackProvenanceFields(); reject date/location changes before preview or between preview and confirm (status='conflict', zero writes).",
+    "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.txt (PROBE 4c)"
+  }
+]
+
+Minor findings to address within same owned paths:
+[
+  {
+    "id": "P4.3-QA-NB1",
+    "severity": "minor",
+    "detail": "In src/main.ts runExplicitSettings() (lines 1360-1371), when saveData fails without a newer live edit during the failure window, recoverSystemKeys() only reverts SETTINGS_SYSTEM_KEYS and leaves user draft values in live this.settings (while keeping lastCommittedSettings and disk unchanged). Note: test/settings-migration.test.ts:374 intentionally asserts user drafts stay in live so retry via saveSettings() works, whereas design 4.7.4(e)/T2 wording literally mentions restoring owned keys matching staged values when no newer edit occurred."
+  },
+  {
+    "id": "P4.3-QA-NB2",
+    "severity": "minor",
+    "detail": "In src/main.ts cacheLocation() (lines 1582-1587), fallback to cachedLocation(this.lastCommittedSettings, name) returns the cached CityLocation object directly rather than cloning via cloneSettingValue()."
+  }
+]
+
+Requirements/refinement:
+B1: pending explicit-city default choice must not masquerade as a user revert when live has not yet reflected it. Preserve actual later explicit reverts as real intent too. Test saving unrelated settings and selecting another city without setAsDefault while first default city save pending, including failedfirstsave and neweruseredit.
+B2: rollback barrier itself owns CITY_SYSTEM_KEYS ONLY. Preserve original190baseline regression assertions (including pre-rollback edits). If compatibility requires saving already-valid pre-rollback noncache drafts, represent that as its own registered immutable explicit intent with proper pending projection/ownedKeys rather than invisible patch inside barrier; unrelated invalid live draft must not block cache rollback or be silently persisted. Later user reverts during pending barrier must survive. Keep synchronous generation invalidation/epoch reservation.
+NB1: follow approved4.7.4(e) for recovering owned staged keys when no newer live edit exists, retain newer edits; use explicit pending retry intent if needed for retry semantics. A NEW P4.3 author test that deliberately encoded behavior contrary to the approved design may be corrected with justification and regression evidence; never relax pre-existing190baseline or independent intended assertions. Do not preserve a contract violation merely because a new author test expected it.
+B3: freeze ALL settings version, enabled flag, templates, file/date/location/identity and namespace snapshots before FIRST await; reject changes during hash/fetch/modal. Verify provenanceEnabled remains enabled at commit. Ensure callbacks sync and zero writes on conflict.
+B4: rollback preview and confirmation revalidate actual current date/location/identity against storedrecord and frozenpreview; include namespace+values/template/settings/file. Cover already-mismatched date/location beforepreview and modal changes, same-name cache identity mutation, YAMLDate/default-city fixation, no new geocoding.
+NB2: no mutable references to lastCommitted cache objects returned; deep clone the fallback and test mutations cannot affect baseline.
+
+Run all305existingtests + new regressions, typecheck/build/npmci and prior13+7+18 valid-fixture independent suites plus all19 new P4.3 independent cases againstTHIScheckout (adapt absoluteimports, preserve known NB1 fixture justification). Save actual exitlogs and main.js SHA. Report every blocker separately resolved/unresolved and scope. statusCANDIDATE_READY|FAILED|BLOCKED, no finalPASS. Commit allowed implementation/test/docs paths then deliver result.json/report.md to evidence andSTOP.
+
+Inherited original contract:
+# P4.3 / attempt 1 / Worker
+- base_sha: 05f8f96e6d8e0c4b5c64e7dd876e8e35b957980a; branch: audit/p4-3; worktree: /tmp/diary-p43-worker; evidence: /tmp/diary-p43-evidence.
+- Prerequisites: P4.2 exact reviewed candidate 7b7117fe8b31b984bc3c0e1db6bb314ba11f2573 independently PASS and safely integrated. See docs/audit/orchestration/STATE.json + docs/audit/evidence/p4-2. REPAIR-004 PASS preserved.
+- Read ORCHESTRATOR.md, TASK-CONTRACT.md, TASKS.md Phase4, AGENTS-remediation.md, approved phase-4-provenance-draft.md and phase-4-decision-brief.md, product-approval.md. Scope ONLY P4.3. Do not self-dispatch next task or self-PASS.
+
+## Permissions
+Allowed existing: src/main.ts, src/settings.ts, src/types.ts, src/core/{noteProcessor,provenance,settingsValidation,cityCache}.ts (cache only minimal integration preserving existing format, rollback/reload policy), test/{main-settings,settings-rollback-race,settings-version-race,main-provenance,note-provenance,provenance,provenance-lifecycle,city-cache,settings-validation}.test.ts, test/stubs/obsidian.ts and test/harness/{deferred,clock,fixtures,syntheticVault}.ts. Allowed new: src/core/settingsMigration.ts, src/core/provenanceActions.ts, src/ui/provenancePreviewModal.ts, test/settings-migration.test.ts, test/provenance-actions.test.ts, test/provenance-migration.test.ts, docs/provenance.md. README.md/PRD.md allowed only lifecycle/source/defaults/compatibility documentation, no license/public-release claims.
+Forbidden: AQI algorithm or fetch/date capability/retry/cache semantics changes, Phase5 scheduler/template/batch work, all original audit tasks/design/state/queue/reports, package/lock/dependencies/manifest/version, other user files. No Node runtime dependency, no real Vault/real endpoints/credentials, no push/publish/license choice. Python only uv. If necessary path absent/extra needed report exact change first.
+
+## Objective and approved decisions
+Implement approved design4.6/4.7/4.8/4.9 P4.3 + matrix E1-E11 and F3-F5/F8-F14, plus entire Phase4 original obligations. Product D1-D9 APPROVED. D9 explicitly PRESERVES EXISTING session-scoped cache rollback/reload, no durable suppression flag; correct design historical pending wording via documentation context, not rewriting approved design. Defaults provenance and weather auto update OFF, AQI archive unavailable/OFF; old field strings never changed by loading/migration. No provenance old-schema producer exists: do not invent one or coerce foreign/damaged/newer namespaces.
+
+1. settingsSchemaVersion independent from cityCacheVersion, default0 current1. Pure plan migration, idempotent no unnecessary second save; preserve unknown top-level/deep values and safe dangerous keys. Failed save restores only transaction-owned staged values still matching live; preserves newer user drafts and last disk/committed baseline. No whole-object rollback. Do not silently downgrade future/invalid schemas; explain fail-safe behavior. Migration changes config ONLY, never scans/rewrites notes.
+2. Implement exact approved4.7.4 serialized persistence protocol across EVERY saveData path: lastCommittedSettings distinct from live drafts, immutable explicit intent/payload, seq, synchronously reserved barrier epoch, projected pending intent baseline so edits reverted to committed value remain explicit, exact ownedKeys. FIFO applies operations to committed baseline; explicit settings/city never discarded for old version/epoch, pure stale auto-cache only may skip. Explicit city owns payload alias/city and defaultCity only when setAsDefault. Other settings own dirty non-cache keys only. Migration/rollback fields reserved to barriers. Save success only after actual disk save; failures cannot erase unrelated/newer live edits; compensating failure no recursion. Migration conflict notices only after actual committed success. Version invalidation before first await remains. Preserve approved D9 reload behavior and current REPAIR-004 guard guarantees. Read original sequence examples T1/T2; don't reduce contract to a version check.
+3. Explicit single active-file legacy adoption command with preview and user confirm. Only user-triggered fetch for same date/cache city, exact matching rendered nonempty TEXT old values eligible. No default/batch adoption. Preview clearly describes new fetched match, old original author/source UNKNOWN, optional per-field choices. Cancel -> zero writes. Confirm revalidates file identity/settings/date/location/value/namespace/template; writes only adopted-match record(s) with adoptedAt+matchedAgainst, never modifies existing user field/location/date. Inconsistent/nonmatching/foreign/damaged/newer record -> refuse/skip accurately. If namespace exists preserve valid other records/unknown keys. Hash/fetch awaits outside processFrontMatter. Handle other-device mutation and process failure atomically. Adopted markers must pass strict P4.2 validation. No actual user adoption is requested by root; only implement UI/test with synthetic fixtures.
+4. Single-note guarded rollback and provenance removal commands with preview+confirm and same existing file lock. Rollback only exact current new value+hash/current namespace unchanged+valid one-layer previous. Restore previous.value+record atomically, remove previous/pending, set valid rollbackSuppressedAt or equivalent APPROVED note-local suppression already recognized; subsequent auto-update must skip. Reject user edits/date/location/settings/file/namespace races. Removal never changes/deletes weather/AQI values by default; preserve other field record and unknown namespace keys, do not silently delete foreign data. No bulk action. Normal force still no rollback-history guarantee.
+5. Pure migrateProvenanceNamespace current valid schema1 -> unchanged, future/foreign/damaged -> refuse, unknown keys preserved. No migration for bare old fields. Synthetic transaction failure -> original unchanged and explicit failure. Do not introduce unneeded schema2.
+6. User docs: provenance off default, manual command behavior and default ownership, exact value edits block auto update, T-6 WEATHER policy not promise of archive availability, failure pending keeps old value, AQI not auto archived; CAMS model instantaneous estimates/non-official monitoring station AQI, route/model=null honest attribution, adopted match does NOT establish original source, one-level rollback/force limits, rename/key changes collision fail-safe, sync known-snapshot protection only, config unknown-key persistence and session-scoped cache rollback can re-migrate on reload. No desktop/mobile or live endpoint validation claims.
+
+## Required evidence
+Before fixing confirmed defects, meaningful failing behavioral regressions; new API absence can be separately marked, never substitute for a failing business regression. Synthetic Vault/deferred/fake clocks only. Cover migration load/retry/reload/idempotence/future schema/unknown and dangerous keys, both migrations interleaving, pending barrier explicit edits+city choice (before/during/after), same-key edit revert while previous pending, failure + newer edits + retry, auto-cache stale vs explicit replay, per-owned-key recovery, no v1 without backup unless existing D9-specific accepted behavior documented (no scope change).
+Adoption matching/nonmatching/cancel/confirm/multi-field partial match/user edits/unknown origin/missing marker/changed snapshot/process throw. Rollback value/metadata race suppression; removal unknown keys/user values retained. Existing 254+ P4.2 tests and independent P4.2 acceptance/adversarial must stay passing; never relax assertions.
+Commands npm ci, npm run typecheck, npm test, npm run build. Save actual exit codes/logs tests-before.txt, npm-ci.txt,typecheck.txt,tests.txt,build.txt,main.js.sha256,bundle-requires.txt,report.md,result.json. Check no new runtime imports, only obsidian. No fabricated real device/CI/live-network validation. Include exact candidate SHA, changed paths, acceptance mapping E/F, unexecuted limits, rollback, remaining human gates. status CANDIDATE_READY|FAILED|BLOCKED, never final PASS. Commit only allowed paths and STOP after report; do not amend delivered SHA.
+
+## Carried-forward independent review finding P4.2-QA2-NB1
+Read docs/audit/evidence/p4-2/attempt-2/qa/verdict.json and independent/semantic-coherence-probe.test.ts/txt. Fix source endpoint vs state semantics for weather (archive=>historical-model, forecast=>forecast/provisional), and adopted-match matchedAgainst value/date/identity/endpoint/fetched facts consistent with its own record; observed records must not retain adoptedAt/matchedAgainst. Test both malformed inputs and actual produced records, including adopted-match→archive update where old adoption markers must not leak into a new observed record while previous retains prior truth. Do not manufacture markers for missing adopted-match fields; remain untrusted. Default legacy fill behavior untouched. Existing source/state coherence observation tests may assert acceptance to demonstrate gap: add new expected fail-closed regressions; clearly distinguish those evidence probes from authoritative assertions. Close NB1 as part of P4.3, not by weakening data validation.
+
+D9 explicit interpretation: preserve already-accepted session-only cache rollback and reload behavior, including any documented prior city-selection version edge; do not invent persistent suppression or automatically select a different product choice to satisfy stale recommended design sentences. Regression-check current behavior and report exact boundary.

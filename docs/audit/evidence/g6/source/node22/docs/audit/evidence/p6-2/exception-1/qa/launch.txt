@@ -1,0 +1,5 @@
+backgrounded · e251a93b
+  claude agents             list sessions
+  claude attach e251a93b    open in this terminal
+  claude logs e251a93b      show recent output
+  claude stop e251a93b      stop this session

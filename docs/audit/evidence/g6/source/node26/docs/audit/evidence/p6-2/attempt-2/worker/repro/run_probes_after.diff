@@ -1,0 +1,32 @@
+--- /tmp/diary-p62-r1-evidence/repro/run_probes.orig.mjs	2026-12-03 12:11:30.541446351 +0800
++++ /tmp/diary-p62-r1-evidence/repro/run_probes_after.mjs	2026-12-03 12:21:22.092191645 +0800
+@@ -14,7 +14,7 @@
+ } from "node:fs";
+ import os from "node:os";
+ import { join, resolve } from "node:path";
+-import { buildCleanRelease } from "/tmp/diary-p62-qa/scripts/build-release.mjs";
++import { buildCleanRelease } from "/tmp/diary-p62-r1/scripts/build-release.mjs";
+ import {
+ 	sha256Buffer,
+ 	sha256File,
+@@ -22,9 +22,9 @@
+ 	verifyReleaseDir,
+ 	verifyRepoRelease,
+ 	verifyWorkflowSecurity,
+-} from "/tmp/diary-p62-qa/scripts/verify-release.mjs";
++} from "/tmp/diary-p62-r1/scripts/verify-release.mjs";
+ 
+-const QA_REPO = "/tmp/diary-p62-qa";
++const QA_REPO = "/tmp/diary-p62-r1";
+ const RESULTS = [];
+ 
+ function record(id, category, expectation, actual, detail) {
+@@ -676,7 +676,7 @@
+ }
+ 
+ writeFileSync(
+-	"/tmp/diary-p62-qa-evidence/adversarial/probe_results.json",
++	"/tmp/diary-p62-r1-evidence/repro/probe_results_after.json",
+ 	`${JSON.stringify({ ran_at_utc: new Date().toISOString(), node: process.version, results: RESULTS }, null, 2)}\n`,
+ 	"utf8",
+ );

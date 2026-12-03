@@ -1,0 +1,57 @@
+{
+  "reviewed_sha": "1503719cdca0d2d42608e3e2c616489eb4beeb00",
+  "measurement_notes": {
+    "planRowsBytes": "Actual UTF-8 byte length (Buffer.byteLength(JSON.stringify(...), \"utf8\")) of 1000 BatchPlanRow entries with TFile normalized to file.path.",
+    "avgRowBytes": "Math.round(planRowsBytes / 1000).",
+    "peakActiveTasks": "lifecycle.activeTaskCount() sampled across batch execution (batchToken + at most 1 active rowToken per worker; note concurrency=2 has 1 batchToken + up to 2 rowTokens, sampled at tick boundaries).",
+    "peakPendingTimers": "FakeClock.pendingTimers() across execution.",
+    "peakQueueConcurrency": "TestRequests.maxActive physical in-flight HTTP calls.",
+    "peakPreviewDomNodes": "SyntheticElement.countNodes() across paginated BatchPreviewModal (pageSize=25).",
+    "peakProgressDomNodes": "SyntheticElement.countNodes() of BatchProgressModal."
+  },
+  "concurrency1": {
+    "concurrency": 1,
+    "syntheticNotes": 1000,
+    "committedFiles": 1000,
+    "committedFields": 2000,
+    "planDurationMs": 236,
+    "executionDurationMs": 2323,
+    "planRowsBytes": 1632891,
+    "avgRowBytes": 1633,
+    "peakActiveTasks": 1,
+    "peakPendingTimers": 1,
+    "peakQueueConcurrency": 1,
+    "peakPreviewDomNodes": 175,
+    "peakProgressDomNodes": 11,
+    "peakOpenModals": 1,
+    "httpRequestsExecuted": 2000,
+    "finalActiveTasks": 0,
+    "finalPendingTimers": 0,
+    "finalOpenModals": 0
+  },
+  "concurrency2": {
+    "concurrency": 2,
+    "syntheticNotes": 1000,
+    "committedFiles": 1000,
+    "committedFields": 2000,
+    "planDurationMs": 203,
+    "executionDurationMs": 2277,
+    "planRowsBytes": 1632891,
+    "avgRowBytes": 1633,
+    "peakActiveTasks": 1,
+    "peakPendingTimers": 2,
+    "peakQueueConcurrency": 2,
+    "peakPreviewDomNodes": 175,
+    "peakProgressDomNodes": 11,
+    "peakOpenModals": 1,
+    "httpRequestsExecuted": 2000,
+    "finalActiveTasks": 0,
+    "finalPendingTimers": 0,
+    "finalOpenModals": 0
+  },
+  "midBatchCancel1000": {
+    "committedFiles": 10,
+    "processed": 10,
+    "notStarted": 990
+  }
+}

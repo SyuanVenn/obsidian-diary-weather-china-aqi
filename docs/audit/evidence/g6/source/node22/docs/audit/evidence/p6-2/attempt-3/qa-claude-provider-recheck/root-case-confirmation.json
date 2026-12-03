@@ -1,0 +1,20 @@
+{
+  "reviewed_sha": "f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea",
+  "baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "lowercase": {
+    "ok": false,
+    "errors": [
+      "ci must not reference repository secrets.",
+      "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+    ]
+  },
+  "uppercase": {
+    "ok": true,
+    "errors": []
+  },
+  "scope": "read-only synthetic YAML with placeholder TOKEN, no real secrets, no workflow execution",
+  "root_confirmation": "case-variant acceptance reproduced; no code changes"
+}

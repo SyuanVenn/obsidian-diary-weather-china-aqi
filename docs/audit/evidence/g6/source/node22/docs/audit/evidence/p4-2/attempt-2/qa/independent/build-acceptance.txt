@@ -1,0 +1,5 @@
+
+  ../diary-p42-qa2-evidence/independent/dist/acceptance.test.cjs  298.7kb
+
+⚡ Done in 10ms
+EXIT=0

@@ -1,0 +1,11 @@
+--- rework-verification.test.ts	2026-12-02 15:48:33.340178026 +0800
++++ rework-verification-nb1-fixed.test.ts	2026-12-02 15:49:00.494136484 +0800
+@@ -632,7 +632,7 @@
+ 			endpoint: "forecast",
+ 			fetchedAt: "2024-01-02T04:00:00.000Z",
+ 			date: DATE,
+-			identity: IDENTITY,
++			identity: (record.location as AnyRecord).identity,
+ 			value: record.value,
+ 		},
+ 	};

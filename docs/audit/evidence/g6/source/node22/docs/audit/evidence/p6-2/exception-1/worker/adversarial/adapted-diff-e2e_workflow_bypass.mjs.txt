@@ -1,0 +1,13 @@
+--- /tmp/diary-p62-qa3-claude-evidence/adversarial/e2e_workflow_bypass.mjs	2026-12-03 13:32:49.815716735 +0800
++++ /tmp/diary-p62-exception-1-evidence/adversarial/e2e_workflow_bypass.mjs	2026-12-03 13:53:43.450870260 +0800
+@@ -1,8 +1,8 @@
+ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+ import os from "node:os";
+ import { join } from "node:path";
+-import { verifyWorkflowsInRepo } from "/tmp/diary-p62-qa3/scripts/verify-release.mjs";
+-const REPO = "/tmp/diary-p62-qa3";
++import { verifyWorkflowsInRepo } from "/tmp/diary-p62-exception-1/scripts/verify-release.mjs";
++const REPO = "/tmp/diary-p62-exception-1";
+ const tmp = mkdtempSync(join(os.tmpdir(), "p62-e2e-wf-"));
+ try {
+   cpSync(join(REPO, ".github"), join(tmp, ".github"), { recursive: true });

@@ -1,0 +1,6 @@
+Source tests: /tmp/diary-p42-qa-evidence/independent/*.test.ts
+Adapted copies: /tmp/diary-p42-r1-evidence/independent/*.test.ts
+Adaptation: sed 's#/tmp/diary-p42-qa/#/tmp/diary-p42-r1/#g' (absolute worktree path only)
+Verification (adapt back and diff):
+  acceptance.test.ts: identical after path normalization
+  adversarial.test.ts: identical after path normalization

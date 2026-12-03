@@ -1,0 +1,8 @@
+Read-only remote evidence (recorded 2026-12-03T06:35Z)
+- git ls-remote origin 'refs/*': only refs/heads/main = 0721ae91332eb3cc5d62cd08d3c635298497ff7a. No other branch, tag, or refs/pull/* ref.
+- Remote main commit 0721ae9 (2026-12-02) has no .github files, therefore no CI workflows on the default branch.
+- Public releases.atom: 0 <entry>; tags.atom: 0 <entry>; so no remote tags or GitHub Releases.
+- Public commits/main.atom: latest commit 0721ae9; default branch has not advanced.
+- Public actions page: 0 workflow links.
+- GitHub REST API was HTTP 403 (unauthenticated rate limit for this egress IP); gh CLI absent; no GH/GITHUB_TOKEN.
+Conclusion: the reviewed SHA 5d459ef31a10af62d3ec6f19d3823dc2911dc17b has never been pushed to this repository. No GitHub Actions run can exist for it. Remote CI is NOT_EXECUTED, not failed.

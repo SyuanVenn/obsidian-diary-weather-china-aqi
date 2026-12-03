@@ -1,0 +1,53 @@
+[Diary Weather] 日记/2024-01-05.md: 冲突：城市身份与预览快照不一致，禁止静默重定位
+PROBE_G1 calls=0 urls=[] conflict=1 committed=0
+✔ PROBE-G1: same-name city cache coordinate/timezone mutation via getter before fillNote read triggers unplanned network coordinates (19.440698ms)
+[Diary Weather] 日记/2024-01-05.md: 冲突：天气字段自预览后已变化，未写入
+PROBE_G2 geo=1 weather=1 air=1 conflict=1 committed=0
+✖ PROBE-G2: unknown city requires-lookup edited during geocodeCity await still fires weather/AQI requests before processFrontMatter (8.924212ms)
+✖ PROBE-G3: validateBatchCityResolution rejects conflicting identity overwrite on requires-lookup alias (0.199814ms)
+✔ PROBE-G4: UI XSS & privacy safety across BatchPreviewModal and BatchProgressModal (28.159405ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.077918
+
+✖ failing tests:
+
+test at ../diary-p53-r1-evidence/independent-repro/.build/p53-guard-probes.cjs:15331:27
+✖ PROBE-G2: unknown city requires-lookup edited during geocodeCity await still fires weather/AQI requests before processFrontMatter (8.924212ms)
+  AssertionError [ERR_ASSERTION]: must NOT fire weather request after note edited during geocode
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/tmp/diary-p53-r1-evidence/independent-repro/.build/p53-guard-probes.cjs:15388:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-p53-r1-evidence/independent-repro/.build/p53-guard-probes.cjs:15391:27
+✖ PROBE-G3: validateBatchCityResolution rejects conflicting identity overwrite on requires-lookup alias (0.199814ms)
+  AssertionError [ERR_ASSERTION]: must reject overwriting already-resolved city identity for same alias
+      at TestContext.<anonymous> (/tmp/diary-p53-r1-evidence/independent-repro/.build/p53-guard-probes.cjs:15417:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: null,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,9 @@
+PROBE_RESULT baseline4025c84 I1-saveSettings-during-slow-rollback FAIL :: version not bumped synchronously: before=1 afterCall=1 | stale 地点 written: "上海" | stale 天气 written: "晴（1~10℃）" | stale fill status=success | final note has 地点="上海" | final note has 天气="晴（1~10℃）" [status=success version=1->1]
+PROBE_RESULT baseline4025c84 I1b-weather-resolved-first-then-save FAIL :: version not bumped synchronously: 1->1 | stale 地点 written: "上海" | stale 天气 written: "晴（1~10℃）" | status=success [status=success version=1->1]
+PROBE_RESULT baseline4025c84 I2-saveCityChoice-during-slow-rollback FAIL :: version not bumped synchronously: 1->1 | stale 地点 written: "上海" | stale 天气 written: "晴（1~10℃）" | status=success [status=success version=1->1]
+PROBE_RESULT baseline4025c84 I3-save-then-rollback-same-turn PASS :: ok
+PROBE_RESULT baseline4025c84 I4-rollback-then-save-same-turn PASS :: ok
+PROBE_RESULT baseline4025c84 I5-failed-rollback-save-retry PASS :: ok
+PROBE_RESULT baseline4025c84 I6-unknown-keys-and-edits PASS :: ok
+PROBE_RESULT baseline4025c84 I7-consecutive-concurrent-rollback PASS :: ok
+NODE_EXIT=0

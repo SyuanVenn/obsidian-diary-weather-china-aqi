@@ -1,0 +1,6 @@
+docs/auto-fill-readiness.md
+src/core/autoFillReadiness.ts
+src/core/batchPlanner.ts
+src/core/boundedSnapshot.ts
+test/auto-fill-readiness.test.ts
+test/batch-planner.test.ts

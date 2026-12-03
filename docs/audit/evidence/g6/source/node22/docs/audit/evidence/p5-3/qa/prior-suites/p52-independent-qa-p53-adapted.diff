@@ -1,0 +1,23 @@
+--- p52-independent-qa.test.ts	2026-12-02 21:47:36.322771392 +0800
++++ p52-independent-qa-p53-adapted.test.ts	2026-12-03 00:31:46.457287570 +0800
+@@ -722,8 +722,9 @@
+ 	arr.push(arr);
+ 	circular.arr = arr;
+ 
++	// P5.3 (P52-NB1 closure): cycles must fail closed (null), never emit a matching "__circular__" sentinel string.
+ 	const snap = canonicalFrontmatterSnapshot(circular);
+-	assert.ok(typeof snap === "string" && snap.includes("__circular__"));
++	assert.equal(snap, null);
+ 
+ 	const pollutedFm = JSON.parse('{"__proto__":{"polluted":true},"日期":"2026-03-10","地点":"上海"}') as Record<string, unknown>;
+ 	assert.equal(typeof canonicalFrontmatterSnapshot(pollutedFm), "string");
+@@ -734,7 +735,8 @@
+ 		{ frontmatter: circular } as CachedMetadata,
+ 		testSettings({ defaultCity: "上海", provenanceEnabled: true }),
+ 	);
+-	assert.equal(readinessWithCircular.status, "ready");
++	assert.equal(readinessWithCircular.status, "not-ready");
++	assert.equal(readinessWithCircular.reason, "unsafe-frontmatter");
+ 
+ 	// 2) In-place provenance namespace mutation detected between events/wake
+ 	const clock = new FakeClock(Date.UTC(2026, 2, 10, 4, 0, 0));

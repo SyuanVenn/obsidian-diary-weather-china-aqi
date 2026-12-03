@@ -1,0 +1,240 @@
+{
+  "task_id": "P6.2",
+  "attempt": 1,
+  "base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
+  "candidate_sha": "0ca03d442090f601199f121b03b396b3017b4583",
+  "branch": "audit/p6-2",
+  "worktree": "/tmp/diary-p62-worker",
+  "evidence_dir": "/tmp/diary-p62-evidence",
+  "status": "CANDIDATE_READY",
+  "technical_status": "LOCAL_WORKFLOWS_SCRIPTS_AUDIT_AND_CLEAN_BUILD_VERIFIED_REMOTE_CI_NOT_EXECUTED",
+  "acceptance_gaps": [
+    "G6 remote GitHub Actions CI execution (ci.yml and release-build.yml with actions/attest Sigstore attestation) has NOT been executed because no push/workflow_dispatch to GitHub remote is permitted in this worker task; local clean builds and YAML checks do not substitute for actual remote CI.",
+    "Independent QA review and safe integration of candidate 0ca03d442090f601199f121b03b396b3017b4583 have not yet been performed by root/reviewer (worker does not self-accept PASS).",
+    "Phase 7 / G7 independent final audit, synthetic Vault upgrade/cancel/rollback/downgrade drills, and D-P6-4 real-device sign-offs (Obsidian Desktop mandatory, iOS, Android unless isDesktopOnly: true is later chosen), real Vault, Obsidian Sync, and live Open-Meteo API tests remain NOT_EXECUTED.",
+    "Post-READY release execution (D-P6-5: git tag 0.1.0 without v prefix, GitHub Release asset upload, community.obsidian.md submission) remains gated behind G6, G7 READY_FOR_RELEASE, and explicit maintainer authorization."
+  ],
+  "changed_files": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/release-build.yml",
+    ".gitignore",
+    "README.md",
+    "docs/ci.md",
+    "docs/release-checklist.md",
+    "docs/release-provenance.md",
+    "package.json",
+    "scripts/build-release.mjs",
+    "scripts/verify-release.mjs",
+    "test/release-tooling.test.mjs"
+  ],
+  "protected_paths_changed": [],
+  "checks": [
+    {
+      "command": "git status --short && git rev-parse HEAD && git diff --stat 93d72232f961d9441c7ba59f50c548e0227625a3..HEAD && git diff --check 93d72232f961d9441c7ba59f50c548e0227625a3..HEAD",
+      "exit_code": 0,
+      "result": "PASS: clean working tree at committed candidate 0ca03d442090f601199f121b03b396b3017b4583; 11 allowed files added/modified, 0 protected paths modified, 0 whitespace/EOF errors.",
+      "evidence": [
+        "/tmp/diary-p62-evidence/checks/git-diff-stat.txt",
+        "/tmp/diary-p62-evidence/checks/git-diff-check.txt",
+        "/tmp/diary-p62-evidence/checks/protected-paths-diff.txt"
+      ]
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS: clean install from package-lock.json in sandbox (added 19 packages, esbuild allowScripts warning unchanged).",
+      "evidence": "/tmp/diary-p62-evidence/checks/final-npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit -skipLibCheck exited 0.",
+      "evidence": "/tmp/diary-p62-evidence/checks/final-typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 393/393 existing TS tests + 5/5 release-tooling tests pass (0 fail, 0 cancelled, 0 skipped) in default timezone.",
+      "evidence": "/tmp/diary-p62-evidence/checks/final-test.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS: 393/393 existing TS tests + 5/5 release-tooling tests pass (0 fail, 0 cancelled, 0 skipped) in America/Los_Angeles.",
+      "evidence": "/tmp/diary-p62-evidence/checks/final-test-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: production build succeeded; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes), matching P6.1 baseline.",
+      "evidence": "/tmp/diary-p62-evidence/checks/final-build.txt"
+    },
+    {
+      "command": "npm run verify:release",
+      "exit_code": 0,
+      "result": "PASS: LICENSE, manifest.json, package.json, package-lock.json, versions.json, src/types.ts PROVENANCE_WRITER/PROVENANCE_WRITER_VERSION, styles.css, README.md, main.js (requires=[\"obsidian\"]), and both .github/workflows/*.yml verified.",
+      "evidence": "/tmp/diary-p62-evidence/checks/final-verify-release.txt"
+    },
+    {
+      "command": "node scripts/build-release.mjs --out-dir /tmp/diary-p62-evidence/clean-release --expected-sha 0ca03d442090f601199f121b03b396b3017b4583",
+      "exit_code": 0,
+      "result": "PASS: extracted tracked git archive of 0ca03d442090f601199f121b03b396b3017b4583 into fresh temp dir, ran clean npm ci + typecheck + test + build + verify, staged 6 files only, and matched baseline main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6.",
+      "evidence": [
+        "/tmp/diary-p62-evidence/checks/clean-build-release.txt",
+        "/tmp/diary-p62-evidence/clean-release/provenance.json",
+        "/tmp/diary-p62-evidence/clean-release/SHA256SUMS.txt",
+        "/tmp/diary-p62-evidence/checks/final-verify-release-dir.json"
+      ]
+    },
+    {
+      "command": "npm audit --omit=dev --json && npm audit --json && npm ls --all",
+      "exit_code": 0,
+      "result": "PASS (online at 2026-12-03T03:56:18Z): 0 vulnerabilities in --omit=dev and 0 vulnerabilities across all 44 dependency entries; 0 runtime dependencies in package.json.",
+      "evidence": [
+        "/tmp/diary-p62-evidence/audit/final-audit-timestamp.txt",
+        "/tmp/diary-p62-evidence/audit/npm-audit-prod-final.json",
+        "/tmp/diary-p62-evidence/audit/npm-audit-all-final.json",
+        "/tmp/diary-p62-evidence/audit/npm-ls-final.txt"
+      ]
+    },
+    {
+      "command": "uv run check_docs.py (internal link & sensitive-path scan across 8 docs)",
+      "exit_code": 0,
+      "result": "PASS: 8 docs, 58 internal links, 0 broken links, 0 sensitive path/token hits.",
+      "evidence": "/tmp/diary-p62-evidence/checks/doc-links.txt"
+    },
+    {
+      "command": "Remote GitHub Actions CI run (.github/workflows/ci.yml & .github/workflows/release-build.yml) and actions/attest",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (no push/remote CI dispatch permitted; G6 remote gate remains open)",
+      "evidence": null
+    },
+    {
+      "command": "Real Obsidian desktop/iOS/Android device testing, real Vault I/O, Obsidian Sync, and live Open-Meteo API calls",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (out of P6.2 scope; deferred to Phase 7 / G7)",
+      "evidence": null
+    }
+  ],
+  "official_action_pins": [
+    {
+      "action": "actions/checkout",
+      "tag": "v7.0.1",
+      "major_tag": "v7",
+      "commit_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "retrieved_at_utc": "2026-12-03T03:47:56Z",
+      "source_url": "https://github.com/actions/checkout/releases/tag/v7.0.1",
+      "evidence": "/tmp/diary-p62-evidence/sources/github_actions_pins.json"
+    },
+    {
+      "action": "actions/setup-node",
+      "tag": "v7.2.0",
+      "major_tag": "v7",
+      "commit_sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "retrieved_at_utc": "2026-12-03T03:47:56Z",
+      "source_url": "https://github.com/actions/setup-node/releases/tag/v7.2.0",
+      "evidence": "/tmp/diary-p62-evidence/sources/github_actions_pins.json"
+    },
+    {
+      "action": "actions/upload-artifact",
+      "tag": "v7.0.2",
+      "major_tag": "v7",
+      "commit_sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "retrieved_at_utc": "2026-12-03T03:47:56Z",
+      "source_url": "https://github.com/actions/upload-artifact/releases/tag/v7.0.2",
+      "evidence": "/tmp/diary-p62-evidence/sources/github_actions_pins.json"
+    },
+    {
+      "action": "actions/attest",
+      "tag": "v4.2.2",
+      "major_tag": "v4",
+      "commit_sha": "1e69f48acb82d1966a394da916b4c1698aa569d6",
+      "retrieved_at_utc": "2026-12-03T03:47:56Z",
+      "source_url": "https://github.com/actions/attest/releases/tag/v4.2.2",
+      "evidence": "/tmp/diary-p62-evidence/sources/github_actions_pins.json"
+    }
+  ],
+  "dependency_audit": {
+    "audited_at_utc": "2026-12-03T03:56:18Z",
+    "node_version": "v26.13.1",
+    "npm_version": "12.2.3",
+    "lockfile_sha256": "381963374cc8a3de72f0f180b30778ab321eb344ef9fdde64a75dea6a239b8b6",
+    "runtime_dependencies_count": 0,
+    "dev_dependencies_direct_count": 8,
+    "locked_total_entries": 44,
+    "audit_omit_dev_exit_code": 0,
+    "audit_omit_dev_vulnerabilities": 0,
+    "audit_all_exit_code": 0,
+    "audit_all_vulnerabilities": 0,
+    "lockfile_modified": false
+  },
+  "clean_build_provenance": {
+    "source_commit_sha": "0ca03d442090f601199f121b03b396b3017b4583",
+    "source_tree_sha": "603a10f9086c7e315906f9f651cc1ab1765b8ea0",
+    "cryptographic_attestation": false,
+    "baseline_main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+    "matches_baseline": true,
+    "artifacts": {
+      "LICENSE": {
+        "sha256": "20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788",
+        "bytes": 1066
+      },
+      "main.js": {
+        "sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+        "bytes": 367137
+      },
+      "manifest.json": {
+        "sha256": "32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df",
+        "bytes": 314
+      },
+      "styles.css": {
+        "sha256": "7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1",
+        "bytes": 2507
+      }
+    }
+  },
+  "acceptance": [
+    {
+      "id": "TASKS-P6-3",
+      "clause": "Non-publishing CI, minimal permissions, pinned action SHAs, online npm audit",
+      "technical_status": "CANDIDATE_READY_LOCAL_GATED_ON_REMOTE_CI_G6",
+      "evidence": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-build.yml",
+        "docs/ci.md",
+        "/tmp/diary-p62-evidence/sources/github_actions_pins.json",
+        "/tmp/diary-p62-evidence/audit/npm-audit-all-final.json",
+        "/tmp/diary-p62-evidence/audit/npm-audit-prod-final.json"
+      ]
+    },
+    {
+      "id": "TASKS-P6-4",
+      "clause": "Clean directory build from tracked git tree + lockfile, SHA256 provenance, bundle purity",
+      "technical_status": "CANDIDATE_READY",
+      "evidence": [
+        "scripts/verify-release.mjs",
+        "scripts/build-release.mjs",
+        "test/release-tooling.test.mjs",
+        "docs/release-provenance.md",
+        "/tmp/diary-p62-evidence/clean-release/provenance.json",
+        "/tmp/diary-p62-evidence/clean-release/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "id": "TASKS-P6-5",
+      "clause": "Obsidian release assets & checklist alignment",
+      "technical_status": "CANDIDATE_READY_GATED_ON_G6_AND_G7",
+      "evidence": [
+        "docs/release-checklist.md",
+        "README.md",
+        "/tmp/diary-p62-evidence/sources/obsidian_docs_fetch.json"
+      ]
+    }
+  ],
+  "findings": [],
+  "decisions_required": [
+    "G6 remote execution: maintainer/root push & actual GitHub Actions execution of ci.yml and release-build.yml.",
+    "Phase 7 / G7 real-device sign-offs (D-P6-4) and Post-READY release authorization (D-P6-5) remain downstream gates."
+  ],
+  "rollback": "git revert 0ca03d442090f601199f121b03b396b3017b4583 (or discard isolated branch audit/p6-2 before integration; base 93d72232f961d9441c7ba59f50c548e0227625a3 is unaffected)."
+}

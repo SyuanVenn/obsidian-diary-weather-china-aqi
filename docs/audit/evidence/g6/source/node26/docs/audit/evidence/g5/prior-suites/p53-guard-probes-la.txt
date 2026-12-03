@@ -1,0 +1,16 @@
+[Diary Weather] 日记/2024-01-05.md: 冲突：已知城市缓存身份自预览后已改变，禁止静默切换目标
+PROBE_G1 calls=0 urls=[] conflict=1 committed=0
+✔ PROBE-G1: same-name city cache coordinate/timezone mutation via getter before fillNote read triggers unplanned network coordinates (19.649139ms)
+PROBE_G2 geo=1 weather=0 air=0 conflict=1 committed=0
+[Diary Weather] 日记/2024-01-05.md: 冲突：天气字段自预览后已变化，未写入
+✔ PROBE-G2: unknown city requires-lookup edited during geocodeCity await still fires weather/AQI requests before processFrontMatter (3.906414ms)
+✔ PROBE-G3: validateBatchCityResolution rejects conflicting identity overwrite on requires-lookup alias (0.285355ms)
+✔ PROBE-G4: UI XSS & privacy safety across BatchPreviewModal and BatchProgressModal (26.603879ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.620893

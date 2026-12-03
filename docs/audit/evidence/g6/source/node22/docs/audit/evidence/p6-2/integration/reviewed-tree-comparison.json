@@ -1,0 +1,10 @@
+{
+  "reviewed_sha": "b538cfdef004e14542362c472239cf0c9a5cec52",
+  "integrated_sha": "c762da993d4a795a497276320c0d8aa8833b8f6d",
+  "product_tree_equal": true,
+  "excluded": "docs/audit/**",
+  "clean_build_source_sha": "c762da993d4a795a497276320c0d8aa8833b8f6d",
+  "clean_build_tree_sha": "e33711c7dbefff898c21926a9c866b55b6ae5df2",
+  "main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+  "remote_ci_not_executed": true
+}

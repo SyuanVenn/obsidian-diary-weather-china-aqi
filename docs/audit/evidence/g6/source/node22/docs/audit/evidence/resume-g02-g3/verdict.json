@@ -1,0 +1,245 @@
+{
+  "task_id": "RESUME-G02-G3",
+  "attempt": 1,
+  "role": "independent QA + Reviewer (not implementer)",
+  "verdict": "PASS",
+  "reviewed_sha": "6a311be3f62c3711257c112b1227779e17c1caf8",
+  "base_sha": "6a311be3f62c3711257c112b1227779e17c1caf8",
+  "repository_worktree": "/tmp/diary-resume-g02-g3-qa",
+  "branch_state": {
+    "worktree": "detached HEAD at 6a311be3f62c3711257c112b1227779e17c1caf8",
+    "tracked_status_at_start": "clean",
+    "tracked_status_after_checks": "clean",
+    "note": "The orchestration branch audit/phase-3-7 tips at c913158ab82c078c55586838fe862f1f96b8e648, which is one commit AFTER the contracted base SHA and only changes docs/audit/evidence/resume-g02-g3/* and docs/audit/orchestration/STATE.json. Source/test/package trees are identical between 6a311be and c913158, so this review applies to both."
+  },
+  "environment": {
+    "node": "v26.13.1",
+    "npm": "12.2.3",
+    "os": "Linux 7.3.6-zen1-1-zen",
+    "npm_ci_note": "npm 12 blocked esbuild@0.25.12 postinstall via allowScripts; the linux-x64 platform binary was present, and test/build both succeeded."
+  },
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-resume-g02-g3-evidence/npm-ci.txt",
+      "detail": "added 19 packages, audited 20, 0 vulnerabilities"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-resume-g02-g3-evidence/typecheck.txt",
+      "detail": "tsc -noEmit -skipLibCheck clean"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-resume-g02-g3-evidence/tests.txt",
+      "detail": "tests 165 / pass 165 / fail 0 / cancelled 0 / skipped 0 / todo 0"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-resume-g02-g3-evidence/build.txt",
+      "detail": "typecheck + esbuild production succeeded"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-resume-g02-g3-evidence/main.js.sha256",
+      "detail": "4a7c110bf42d9bf28468e537d2d4265a62b537eb92edb559662d5687250cd39d, 121256 bytes; matches the REPAIR-003 integration/QA recorded hash"
+    },
+    {
+      "command": "git diff --check HEAD",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-resume-g02-g3-evidence/diff-check.txt",
+      "detail": "no whitespace errors"
+    },
+    {
+      "command": "independent G3 counterexamples, groups 1-7 (rebundled from docs/audit/evidence/g3/repro/repro.ts against reviewed SHA), TZ=America/Los_Angeles and TZ=Asia/Shanghai",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-resume-g02-g3-evidence/repro-g3/repro-output.txt; /tmp/diary-resume-g02-g3-evidence/repro-g3/repro-output-tz-shanghai.txt; /tmp/diary-resume-g02-g3-evidence/repro-g3/tz-diff.txt",
+      "detail": "SUMMARY pass=29 fail=0 observations=0 in both timezones; the only diff between runs is the TZ header line. Group 8 was intentionally not run because it asserts the pre-REPAIR-003 buggy state; its post-fix behavior is covered by the REPAIR-003 suite below."
+    },
+    {
+      "command": "independent REPAIR-003 counterexamples (13 reviewer-authored tests rebundled against reviewed SHA)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-resume-g02-g3-evidence/repro-repair003/counterexamples.txt",
+      "detail": "tests 13 / pass 13 / fail 0. Covers deferred-migration backup/version invariant, rollback, conflicts, queued/stale writes, unknown-key preservation."
+    }
+  ],
+  "task_book_consistency": {
+    "docs/audit/TASKS.md": "3b50cfba8b2c6ffeac15f5b5203005071b63b2381b53d07fef2f4f7b57702f64",
+    "docs/audit/orchestration/TASKS.md": "3b50cfba8b2c6ffeac15f5b5203005071b63b2381b53d07fef2f4f7b57702f64",
+    "docs/audit/AGENTS-remediation.md": "3e6adae8e62f46780162a13f03d2f7f1c49f0e7f50c69373c295869c8db8d512",
+    "docs/audit/orchestration/AGENTS-remediation.md": "3e6adae8e62f46780162a13f03d2f7f1c49f0e7f50c69373c295869c8db8d512",
+    "result": "identical (diff exit 0 for both pairs)"
+  },
+  "evidence_inventory": {
+    "state_evidence_paths_checked": 129,
+    "state_evidence_paths_missing": 0,
+    "cited_tmp_paths_present_at_review": true,
+    "temporary_path_dependencies": [
+      "/tmp/diary-p31-qa2-evidence (P3.1 QA logs; verdict.json is tracked)",
+      "/tmp/diary-p31-qa2-repro (P3.1 QA repro/sweep sources)",
+      "/tmp/diary-p32-qa-evidence (P3.2 QA logs)",
+      "/tmp/diary-p33-qa-evidence (P3.3 QA logs; repro/types plus run logs are also tracked under docs/audit/evidence/p3-3/qa)",
+      "/tmp/diary-g3-resume-evidence (G3 logs/repro; tracked copies exist under docs/audit/evidence/g3)",
+      "/tmp/diary-repair003-evidence and /tmp/diary-repair003-qa-evidence (REPAIR-003 worker/QA logs; reviewer sources and verdict are tracked under docs/audit/evidence/repair-003/qa)",
+      "/tmp/diary-repair003-integration-evidence (REPAIR-003 integration logs; integration/checks.json and main.js.sha256 are tracked)",
+      "/tmp/diary-p41-design-evidence/result.json (DESIGN-PREP-P4; also listed in STATE and currently present)"
+    ]
+  },
+  "prerequisites": [
+    {
+      "id": "G02",
+      "claimed_status": "PASS",
+      "evidence_exists": true,
+      "base_sha": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
+      "reviewed_sha": "804140c2545eb2d8e1b30d175a8087b7d50db21a",
+      "integrated_sha": "804140c2545eb2d8e1b30d175a8087b7d50db21a",
+      "ancestry": "base and integrated SHAs are ancestors of the reviewed HEAD",
+      "acceptance": "PASS. docs/audit/reports/g02.md records the second acceptance at 804140c with 102/102 tests, typecheck and build exit 0. The current tree retains the Phase 2 protections: snapshot/config-version checks before and inside processFrontMatter, date/location source-field revalidation, file path/basename/object identity check, force limited to unchanged text targets (src/core/noteProcessor.ts:132-151,367-473). REPAIR-001 and REPAIR-002 owned source/test files are byte-identical between their reviewed candidates and 804140c. All owned paths are unchanged from 804140c to HEAD except later Phase 3 additions."
+    },
+    {
+      "id": "P3.1",
+      "claimed_status": "PASS",
+      "evidence_exists": true,
+      "base_sha": "a68356c5ef258d7b447cada50920690ac8998967",
+      "reviewed_sha": "bf845ee68e096cc528724f0862e7f7f4076d5914",
+      "integrated_sha": "298d20f551f304a32fff1e4d832b65ed2caa9aed",
+      "ancestry": "candidate and integrated SHAs are ancestors of HEAD; src/test/package trees are identical between candidate and integrated",
+      "acceptance": "PASS. attempt-3/qa2/verdict.json records independent PASS at bf845ee with npm ci/typecheck/test/build exit 0 (122 tests), diff scope and independent reproduction including a 1,726-case DST transition sweep. Current src/api/openMeteo.ts retains WEATHER_FORECAST_DAYS=16, AIR_QUALITY_FORECAST_DAYS=7, FIRST_ARCHIVE_DATE=1940-01-01, FIRST_AIR_QUALITY_DATE=2013-01-01 and the local-day/DST rejection."
+    },
+    {
+      "id": "P3.2",
+      "claimed_status": "PASS",
+      "evidence_exists": true,
+      "base_sha": "9a7ce045d65b1d696185bb1dc4ad5d09f53b6e0f",
+      "reviewed_sha": "8cb38c77b6aa6d3395a139f842de39d4c621a179",
+      "integrated_sha": "89f080b0d849e6b3912f5b9c2adaec1a715e8554",
+      "ancestry": "candidate is an ancestor of integrated and of HEAD; candidate vs integrated tree diff is empty",
+      "acceptance": "PASS. qa/verdict.json records independent PASS at 8cb38c7 with npm ci/typecheck/test/build exit 0 (146 tests), scope check and 15/15 independent queue/retry checks. Current src/api/requestQueue.ts retains maxConcurrency default 2, 429 Retry-After priority, bounded retry/backoff, logical-only cancellation, timeout slot retention, TTL/LRU and circuit breaker."
+    },
+    {
+      "id": "P3.3",
+      "claimed_status": "PASS",
+      "evidence_exists": true,
+      "base_sha": "800d3371d8211aa48f2d5bcfd61c0ea4673aeb5b",
+      "reviewed_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "integrated_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "ancestry": "reviewed SHA equals integrated SHA and is an ancestor of HEAD",
+      "acceptance": "PASS. p3-3/qa/verdict.json records independent PASS at d8a5ee0 with 157 tests and independent city-identity checks (provider identity key, same-name cities, alias re-point, migration idempotence/backup/conflict, background ambiguity skip, location timezone from provider record). Its non-blocking NB-1 deferred-migration gap was subsequently fixed by REPAIR-003."
+    },
+    {
+      "id": "G3",
+      "claimed_status": "PASS",
+      "evidence_exists": true,
+      "base_sha": "800d3371d8211aa48f2d5bcfd61c0ea4673aeb5b",
+      "reviewed_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "integrated_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "ancestry": "reviewed SHA is an ancestor of HEAD; P3.3 integration is a fast-forward",
+      "acceptance": "PASS. docs/audit/evidence/g3/verdict.json and report.md record 157/157 tests, build exit 0, main.js caa343029dca05d73152c0c3ea8554128de9b0e4475bcf05a9ff347b054715ce, and 30 independent checks with 0 failures across two device timezones. Re-executed groups 1-7 of the same counterexample source at the reviewed HEAD: 29/29 pass in both TZ=America/Los_Angeles and TZ=Asia/Shanghai. All eight G3 non-blocking observations are dispositioned; NB-1 was repaired by REPAIR-003."
+    },
+    {
+      "id": "REPAIR-001",
+      "claimed_status": "PASS",
+      "evidence_exists": true,
+      "base_sha": "3b0a8eb58a83a729634a72134b661bd83e4a68e3",
+      "reviewed_sha": "ea4efb331a3263e58f36ecd5e181e3c3a9659ba6",
+      "integrated_sha": "804140c2545eb2d8e1b30d175a8087b7d50db21a",
+      "ancestry": "base/candidate are worker-branch commits and are not ancestors of HEAD; the integrated SHA is an ancestor of HEAD. This is expected for a reworked branch.",
+      "acceptance": "PASS. review.md records independent review at ea4efb3 with targeted tests 50/50, clean-archive npm ci/typecheck/test/build exit 0 (96 tests), and main.js 2e79fe30...; the worker/candidate was rebuilt into integrated 804140c. Every REPAIR-001-owned source/test path is byte-identical between ea4efb3 and 804140c, and unchanged from 804140c to HEAD. Current code retains the transaction-internal identity/source-value checks and force semantics."
+    },
+    {
+      "id": "REPAIR-002",
+      "claimed_status": "PASS",
+      "evidence_exists": true,
+      "base_sha": "3bdb861b7c6da12f825ebea84a6bfc1f01281dd5",
+      "reviewed_sha": "b577f656ca924a6a328602626c23515eefa5290f",
+      "integrated_sha": "797399fe1447576be7d1f6ba272b454b7e11bac9",
+      "ancestry": "candidate is a worker-branch commit and is not an ancestor of HEAD; the integrated SHA is an ancestor of HEAD. Candidate vs integrated src/test tree diff is empty.",
+      "acceptance": "PASS. review.md records independent review at b577f65 with 31/31 AQI tests, independent unit/timestamp/half-value samples, and clean-archive npm ci/typecheck/test/build exit 0 (79 tests). Current src/core/aqi.ts retains strict CO/non-CO unit parsing (mg/m2 and xmg/miles rejected), zero-fractional-second hour acceptance, GB/T 8170 half-even rounding with a scale-aware epsilon, 2026-03-01 standard switch, legacy O3 1-hour breakpoints, and the documented over-table cap policy."
+    },
+    {
+      "id": "REPAIR-003",
+      "claimed_status": "PASS",
+      "evidence_exists": true,
+      "base_sha": "f0cda85869c6ca1e249f947b93a61122d3f4f6b0",
+      "reviewed_sha": "b665a3044e9ee55bb210437599bda4581ada2afe",
+      "integrated_sha": "ca031272394d01b0a0f10cd06ea95fd0cf617bcc",
+      "ancestry": "candidate is an ancestor of integrated and of HEAD; candidate vs integrated src/test tree diff is empty",
+      "acceptance": "PASS. qa/verdict.json records independent PASS at b665a30 with npm ci/typecheck/test/build exit 0, 165/165 tests, main.js 4a7c110b... and 13/13 reviewer counterexamples against the candidate (12/13 fail on baseline f0cda85, as expected). Re-executed the same 13 counterexamples against reviewed HEAD: 13/13 pass. The current tree builds to the identical main.js SHA256 and passes 165/165 tests. NB-1 is fixed; QA-NB-1..4 remain documented Phase 4 inputs."
+    }
+  ],
+  "blocking_findings": [],
+  "nonblocking_findings": [
+    {
+      "id": "RESUME-NB-1",
+      "severity": "P4 (documentation)",
+      "summary": "docs/audit/issue-register.md still marks A01/A02/A03/A04/A05/A08/A13 as 'IMPLEMENTED (pending review)' and its G02 addendum does not record REPAIR-001's PASS, even though G02 and both repairs are PASS in STATE and reports.",
+      "impact": "Traceability is preserved through STATE.json, reports/g02.md and the repair review files; the issue register alone understates completion. No code or security impact.",
+      "minimal_remediation": "Update the A01-A05/A08/A13 status cells and the G02 addendum to PASS with links to reports/g02.md and repair-001/review.md, repair-002/review.md."
+    },
+    {
+      "id": "RESUME-NB-2",
+      "severity": "P4 (evidence durability)",
+      "summary": "Several prerequisite QA logs and repro bundles live only under /tmp (P3.1, P3.2, P3.3, G3, REPAIR-003), while the tracked artifacts are verdicts and, for G3/P3.3, copies of repro sources/outputs. All cited /tmp paths were present at review time.",
+      "impact": "Temporary-directory cleanup would break some cited log paths, though the tracked verdicts and current re-execution evidence remain. No current missing evidence.",
+      "minimal_remediation": "Archive the relevant /tmp logs under docs/audit/evidence/{p3-1,p3-2,p3-3,g3,repair-003}/ in a follow-up audit commit, or record a durable-evidence retention policy."
+    },
+    {
+      "id": "RESUME-NB-3",
+      "severity": "P4 (documentation)",
+      "summary": "STATE.json P3.3 notes still end with 'G3 verdict remains pending until prerequisite integration checks pass', although G3 is PASS and P3.3 is PASS at the reviewed SHA.",
+      "impact": "Stale note only; statuses, SHA fields and evidence agree with PASS.",
+      "minimal_remediation": "Replace the stale note with the G3 PASS reference when the orchestrator next updates STATE.json."
+    },
+    {
+      "id": "RESUME-NB-4",
+      "severity": "P4 (documentation)",
+      "summary": "STATE.json evidence arrays under-list files that actually exist (e.g. P3.3 lists 3 paths although worker/QA logs and repro are tracked; G3 lists 2 paths although build/tests/repro are tracked).",
+      "impact": "No missing evidence; the arrays are a non-exhaustive index.",
+      "minimal_remediation": "Optionally expand the evidence arrays or add a directory-level evidence pointer."
+    },
+    {
+      "id": "RESUME-NB-5",
+      "severity": "P3 (residual, carried forward)",
+      "summary": "The known non-blocking residuals recorded in prerequisite verdicts remain open and are Phase 4+ inputs: REPAIR-003 QA-NB-1 (rollback bypasses the settings write queue), QA-NB-2/3 (session-scoped rollback suppression), QA-NB-4 (conflicts reported before a failing write commits), and G3 NB-2..NB-8 (migration UI wiring, conservative DST policy, hung-request slots, cache-hit abort semantics, queue tuning exposure, test-only resetState, note-path logging).",
+      "impact": "None are new regressions or P1 issues; they are explicitly deferred to Phase 4-6 tasks.",
+      "minimal_remediation": "Keep them as inputs to P4.1/P4.2 schemaVersion and later UX/queue tasks; do not treat as G02-G3 blockers."
+    }
+  ],
+  "missing_evidence": [],
+  "product_decision_gate": {
+    "phase4_status_at_reviewed_sha": "AWAITING_USER",
+    "proposal": "docs/audit/designs/phase-4-provenance-draft.md",
+    "statement": "Phase 4 product semantics (D1-D8) are NOT approved. This review only confirms prerequisites and does not authorize Phase 4 implementation or any downstream dispatch. The later audit/phase-3-7 commit c913158 records renewed orchestration authorization but leaves product_decisions.phase4 at AWAITING_USER."
+  },
+  "not_executed": [
+    "No live Open-Meteo weather/archive/air-quality/geocoding calls; all independent counterexamples use synthetic responses.",
+    "No real Obsidian instance, real Vault, or mobile device testing.",
+    "No npm audit / dependency risk scan (Phase 6 scope).",
+    "No modification of tracked source, tests, docs or orchestration state; no commit, merge, push, publish or release.",
+    "No downstream (Phase 4-7) task was started."
+  ],
+  "evidence_files": {
+    "npm_ci": "/tmp/diary-resume-g02-g3-evidence/npm-ci.txt",
+    "typecheck": "/tmp/diary-resume-g02-g3-evidence/typecheck.txt",
+    "tests": "/tmp/diary-resume-g02-g3-evidence/tests.txt",
+    "build": "/tmp/diary-resume-g02-g3-evidence/build.txt",
+    "main_js_sha256": "/tmp/diary-resume-g02-g3-evidence/main.js.sha256",
+    "diff_check": "/tmp/diary-resume-g02-g3-evidence/diff-check.txt",
+    "g3_counterexamples": "/tmp/diary-resume-g02-g3-evidence/repro-g3/",
+    "repair003_counterexamples": "/tmp/diary-resume-g02-g3-evidence/repro-repair003/",
+    "report": "/tmp/diary-resume-g02-g3-evidence/report.md"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "status": "QUEUED",
+  "planId": "P5.3-AGY-429-1796219440547",
+  "attempts": 1,
+  "attemptedAt": "2026-12-02T16:29:37.982Z",
+  "command": {
+    "exit_code": 0,
+    "stdout": "Queued message 01a23797-156d-78d3-9540-a4d00b13cec3 for thread 01a234b4-cb09-7460-abaa-0b4e059389d8.\n",
+    "stderr": "",
+    "error": null
+  }
+}

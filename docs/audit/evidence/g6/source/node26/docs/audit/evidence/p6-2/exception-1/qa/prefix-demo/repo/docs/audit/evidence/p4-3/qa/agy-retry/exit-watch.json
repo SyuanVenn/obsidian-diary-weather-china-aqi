@@ -1,0 +1,5 @@
+{
+  "pid": 311855,
+  "watched_pid": 311186,
+  "artifact_semantics": "If AGY dies without QA verdict, typed supervisor_failure_receipt wakes root; never final QA or PASS"
+}

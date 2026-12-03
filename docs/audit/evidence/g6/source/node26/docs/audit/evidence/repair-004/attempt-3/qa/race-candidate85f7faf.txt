@@ -1,0 +1,15 @@
+✔ saveSettings invalidates a cached-city fill while a rollback is writing (22.325818ms)
+✔ saveCityChoice invalidates a cached-city fill while a rollback is writing (3.715035ms)
+✔ saveSettings without a rollback still invalidates a cached-city fill (3.393482ms)
+✔ geocoding fills stay protected by the settings queue during a rollback (1.652138ms)
+✔ a save registered during a blocked rollback still lands after the rollback (0.86388ms)
+✔ a save waiting on a failed rollback still lands before a successful retry (0.806031ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.965914
+NODE_EXIT=0

@@ -1,0 +1,222 @@
+{
+  "task_id": "P5.3",
+  "attempt": 3,
+  "rework_round": 2,
+  "status": "CANDIDATE_READY",
+  "branch": "audit/p5-3-r2",
+  "worktree": "/tmp/diary-p53-r2",
+  "evidence_dir": "/tmp/diary-p53-r2-evidence",
+  "base_sha": "1503719cdca0d2d42608e3e2c616489eb4beeb00",
+  "original_base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
+  "candidate_sha": "0c1f6339ca522d4d26bb801330896e783f167e03",
+  "changed_paths": [
+    "docs/auto-fill-readiness.md",
+    "src/core/autoFillReadiness.ts",
+    "src/core/batchPlanner.ts",
+    "src/core/boundedSnapshot.ts",
+    "test/auto-fill-readiness.test.ts",
+    "test/batch-planner.test.ts"
+  ],
+  "full_phase_changed_paths": [
+    "PRD.md",
+    "README.md",
+    "docs/auto-fill-readiness.md",
+    "docs/batch-fill.md",
+    "docs/task-lifecycle.md",
+    "src/core/autoFillReadiness.ts",
+    "src/core/batchPlanner.ts",
+    "src/core/batchRunner.ts",
+    "src/core/boundedSnapshot.ts",
+    "src/core/noteProcessor.ts",
+    "src/core/taskLifecycle.ts",
+    "src/main.ts",
+    "src/ui/batchPreviewModal.ts",
+    "src/ui/batchProgressModal.ts",
+    "styles.css",
+    "test/auto-fill-readiness.test.ts",
+    "test/batch-planner.test.ts",
+    "test/batch-resources.test.ts",
+    "test/batch-runner.test.ts",
+    "test/main-batch.test.ts",
+    "test/stubs/obsidian.ts"
+  ],
+  "before_reproduction": {
+    "p53_rework1_adversarial_default_tz": {
+      "command": "node --test /tmp/diary-p53-r2-evidence/independent/.build/p53-rework1-adversarial.cjs",
+      "exit_code": 1,
+      "result": "5/10 pass, 5 fail (ADV-NB2b, ADV-NB2c, ADV-NB2d, ADV-NB2f, ADV-NB2g)",
+      "evidence": "/tmp/diary-p53-r2-evidence/before/p53-rework1-adversarial.txt"
+    },
+    "p53_rework1_adversarial_la_tz": {
+      "command": "TZ=America/Los_Angeles node --test /tmp/diary-p53-r2-evidence/independent/.build/p53-rework1-adversarial.cjs",
+      "exit_code": 1,
+      "result": "5/10 pass, 5 fail (ADV-NB2b, ADV-NB2c, ADV-NB2d, ADV-NB2f, ADV-NB2g)",
+      "evidence": "/tmp/diary-p53-r2-evidence/before/p53-rework1-adversarial-la.txt"
+    },
+    "permanent_regressions_before_fix": {
+      "command": "npm test",
+      "exit_code": 1,
+      "result": "390/393 pass, 3 new regressions fail as expected before src fix",
+      "evidence": "/tmp/diary-p53-r2-evidence/before/tests-before.txt"
+    }
+  },
+  "checks": [
+    {
+      "command": "git diff --check 91db16189ac0ca4852619522a15c25f8da4433fd",
+      "exit_code": 0,
+      "result": "PASS (0 whitespace errors)",
+      "evidence": "/tmp/diary-p53-r2-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p53-r2-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p53-r2-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "393/393 pass (0 fail, 0 skipped; 390 prior assertions + 3 rework2 regressions)",
+      "evidence": "/tmp/diary-p53-r2-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "393/393 pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p53-r2-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS; main.js sha256 16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+      "evidence": "/tmp/diary-p53-r2-evidence/build.txt"
+    },
+    {
+      "command": "Bundle requires / Node runtime scan / npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "Only require(\"obsidian\"), 0 Node runtime/Buffer matches in src/, 0 runtime dependencies",
+      "evidence": "/tmp/diary-p53-r2-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-r2-evidence/independent/.build/p53-independent-qa.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "4/4 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-r2-evidence/independent/p53-independent-qa.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-r2-evidence/independent/.build/p53-guard-probes.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "4/4 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-r2-evidence/independent/p53-guard-probes.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-r2-evidence/independent/.build/p53-rework1-adversarial.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "10/10 pass in both default TZ and America/Los_Angeles (ADV-NB2b/c/d/f/g now pass)",
+      "evidence": "/tmp/diary-p53-r2-evidence/independent/p53-rework1-adversarial.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-r2-evidence/independent/.build/p53-resources-and-stress.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "2/2 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-r2-evidence/independent/p53-resources-and-stress.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-r2-evidence/prior-suites/.build/g4-e2e-corrected.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "8/8 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-r2-evidence/prior-suites/g4-e2e-corrected.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-r2-evidence/prior-suites/.build/p51-independent-qa.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "8/8 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-r2-evidence/prior-suites/p51-independent-qa.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-r2-evidence/prior-suites/.build/p52-independent-qa-p53-adapted.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "6/6 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-r2-evidence/prior-suites/p52-independent-qa-p53-adapted.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-r2-evidence/prior-suites/.build/p52-edge-probes-p53-adapted.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "4/4 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-r2-evidence/prior-suites/p52-edge-probes-p53-adapted.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and live Open-Meteo APIs",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "per_issue_closure": {
+    "P53-R1-B1": "FIXED_IN_CANDIDATE — Guarded cache/frontmatter access, removed unguarded isPlainObject calls before bounded snapshot, added createBoundedFrontmatterSnapshotWithFields / captureBoundedValue / readVerifiedFrontmatterField in src/core/boundedSnapshot.ts to verify 2nd-read field extraction against top-level canonicals with detached plain JS clones (eliminating reread-after-validation mutable-object gaps), guarded AutoFillReadinessCoordinator.handleMetadataChanged and onTimerWake (preserving valid-event recovery, deadline skip with unsafe-frontmatter, and cancel/unload cleanup), guarded assessBatchRow (multi-row continuation with affected row conflict/unsafe-frontmatter and zero network/write side effects), and guarded compactFieldSnapshot and revalidateBatchRowFrontmatter.",
+    "P53-NB2": "FIXED_IN_CANDIDATE — Covered by P53-R1-B1 closure across boundedSnapshot.ts, autoFillReadiness.ts, and batchPlanner.ts; verified by ADV-NB2a..g and new permanent regressions.",
+    "P53-B1": "RETAINED_PASS — QA-M3, PROBE-G1, PROBE-G2, and ADV-B1 pass in default + LA TZ.",
+    "P53-B2": "RETAINED_PASS — PROBE-G3 and ADV-B2 pass in default + LA TZ.",
+    "P53-NB1": "RETAINED_PASS — QA-R2 and ADV-NB1 pass in default + LA TZ.",
+    "P53-NB3": "RETAINED_PASS — git diff --check exits 0."
+  },
+  "resource_measurements": {
+    "source": "/tmp/diary-p53-r2-evidence/independent/p53-resources-and-stress.txt",
+    "concurrency1": {
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 236,
+      "executionDurationMs": 2498,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 1,
+      "peakQueueConcurrency": 1,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "concurrency2": {
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 218,
+      "executionDurationMs": 2257,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 2,
+      "peakQueueConcurrency": 2,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "midBatchCancel1000": {
+      "committedFiles": 10,
+      "processed": 10,
+      "notStarted": 990
+    },
+    "boundedSnapshotStress": {
+      "sparse10MMs": 0.11,
+      "wide200kMs": 30.42,
+      "long20MMs": 0.03,
+      "proxyUncaught": "none"
+    }
+  },
+  "limits": [
+    "Offline synthetic verification only (SyntheticVault, FakeClock, TestRequests, test/stubs/obsidian.ts). Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and live Open-Meteo APIs were not executed.",
+    "Mid-batch cancellation preserves and reports already-committed processFrontMatter transactions rather than rolling them back.",
+    "Worker self-reports CANDIDATE_READY only; independent QA must review and issue final verdict."
+  ]
+}

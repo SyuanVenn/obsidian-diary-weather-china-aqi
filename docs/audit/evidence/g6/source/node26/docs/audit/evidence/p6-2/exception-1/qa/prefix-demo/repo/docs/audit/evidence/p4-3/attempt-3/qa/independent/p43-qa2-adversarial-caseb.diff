@@ -1,0 +1,12 @@
+--- p43-qa2-adversarial.test.ts	2026-12-02 16:37:10.853464822 +0800
++++ p43-qa2-adversarial-caseb-explicit.test.ts	2026-12-02 16:37:19.259478734 +0800
+@@ -324,7 +324,8 @@
+ 		const s2 = plugin.saveSettings();
+ 		await gate2.started.promise;
+ 
+-		// User explicitly saves keeping live.dateKey === "日期" while retry s2 (staging D1) is pending
++		// Explicit revert assignment while retry s2 (staging D1 into live) is pending
++		plugin.settings.dateKey = "日期";
+ 		const s3 = plugin.saveSettings();
+ 		gate2.release.resolve();
+ 		assert.deepEqual(await Promise.all([s2, s3]), [true, true]);

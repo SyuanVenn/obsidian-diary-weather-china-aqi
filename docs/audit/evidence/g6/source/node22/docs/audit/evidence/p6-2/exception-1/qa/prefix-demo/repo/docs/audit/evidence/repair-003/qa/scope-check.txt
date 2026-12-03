@@ -1,0 +1,11 @@
+reviewed_sha=b665a3044e9ee55bb210437599bda4581ada2afe
+base_sha=f0cda85869c6ca1e249f947b93a61122d3f4f6b0
+node=v26.13.1
+npm=12.2.3
+changed_files:
+src/main.ts
+test/city-cache.test.ts
+test/main-settings.test.ts
+git_status_porcelain:
+ancestor_exit=0
+diff_check_exit=0

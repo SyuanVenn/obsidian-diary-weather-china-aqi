@@ -1,0 +1,5 @@
+npm notice run diary-weather-china-aqi@0.1.0 typecheck
+npm notice run tsc -noEmit -skipLibCheck
+test/main-provenance.test.ts(114,48): error TS2353: Object literal may only specify known properties, and 'activeFile' does not exist in type '{ note?: { path: string; frontmatter: Record<string, unknown>; } | undefined; clock?: number | undefined; }'.
+test/main-provenance.test.ts(146,5): error TS2353: Object literal may only specify known properties, and 'activeFile' does not exist in type '{ note?: { path: string; frontmatter: Record<string, unknown>; } | undefined; clock?: number | undefined; }'.
+test/main-provenance.test.ts(237,5): error TS2353: Object literal may only specify known properties, and 'activeFile' does not exist in type '{ note?: { path: string; frontmatter: Record<string, unknown>; } | undefined; clock?: number | undefined; }'.

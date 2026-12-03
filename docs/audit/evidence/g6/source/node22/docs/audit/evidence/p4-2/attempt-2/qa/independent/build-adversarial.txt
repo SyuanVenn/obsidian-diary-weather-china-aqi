@@ -1,0 +1,5 @@
+
+  ../diary-p42-qa2-evidence/independent/dist/adversarial.test.cjs  288.0kb
+
+⚡ Done in 9ms
+EXIT=0

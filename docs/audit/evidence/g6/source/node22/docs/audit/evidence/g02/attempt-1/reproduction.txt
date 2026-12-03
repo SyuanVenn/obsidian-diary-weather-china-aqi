@@ -1,0 +1,25 @@
+Candidate commit: 3bdb861b7c6da12f825ebea84a6bfc1f01281dd5
+Candidate tree: f88768b7431429d9f887629e517921d4786a9bee
+Phase 2 recorded base: 0721ae91332eb3cc5d62cd08d3c635298497ff7a
+Runtime: Node v26.13.1, npm 12.2.3
+
+Snapshot type: independent local clone at the recorded base with the candidate staged.
+The source tree hash matched the isolated integration candidate before and after testing.
+
+npm ci: exit 0
+npm run typecheck: exit 0
+npm test: exit 0 (73 pass, 0 fail)
+npm run build: exit 0
+main.js: 69382 bytes
+main.js SHA256: d7180dc4bab9556ae55deb51a499535ab24272ff9ea777dcf203f0a91b65bc33
+git diff --cached --check: exit 0
+Claude Code review attempt: exited 1 with application error `Not logged in`; no review result.
+
+Clean archives from historical commits:
+Phase 0 cfd9038ca762ee6e62fb3a2556ebc84fd224e364
+npm ci / typecheck / test / build: exit 0, 11 tests passed
+main.js: 35276 bytes, SHA256 6f9f4450eba44d6f4469d9c48105018a79154204b5de7e094650e70edc907f8b
+
+Phase 1 0721ae91332eb3cc5d62cd08d3c635298497ff7a
+npm ci / typecheck / test / build: exit 0, 38 tests passed
+main.js: 48590 bytes, SHA256 7c2395c70dd7033438d0e89f04e775ff55a508d779d50b44942acddaf644982e

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "root-build-latest",
+    "exit_code": 0,
+    "error": null,
+    "tz": "default"
+  },
+  {
+    "name": "root-resources-latest",
+    "exit_code": 0,
+    "error": null,
+    "tz": "default"
+  },
+  {
+    "name": "root-resources-latest-la",
+    "exit_code": 0,
+    "error": null,
+    "tz": "America/Los_Angeles"
+  }
+]

@@ -1,0 +1,183 @@
+{
+  "task_id": "P4.3",
+  "attempt": 3,
+  "verdict": "PASS",
+  "reviewed_sha": "a91af30181cbe5406c5f228cf083cd79d1bb3593",
+  "rework_base_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
+  "base_sha": "05f8f96e6d8e0c4b5c64e7dd876e8e35b957980a",
+  "checkout": "/tmp/diary-p43-qa3",
+  "finding_status": {
+    "P4.3-QA-B1": "RESOLVED",
+    "P4.3-QA-B2": "RESOLVED",
+    "P4.3-QA-B3": "RESOLVED",
+    "P4.3-QA-B4": "RESOLVED",
+    "P4.3-QA-NB1_and_2b": "RESOLVED (contract-conformant per 4.7.4(e)/T2)",
+    "P4.3-QA-NB2": "RESOLVED",
+    "P4.2-QA2-NB1": "RESOLVED",
+    "P4.3-QA2-B1": "RESOLVED"
+  },
+  "independent_fixture_adjudication": [
+    {
+      "suite": "rework-verification.test.ts (P4.2 independent 18)",
+      "status": "EXPECTED_PRE_NB1_FAILURE_CONFIRMED",
+      "detail": "Unmodified P4.2 suite fails 1/18 (exit 1) solely on a pre-NB1 fixture whose matchedAgainst.identity !== record.location.identity; NB1-corrected copy passes 18/18 (exit 0) in both default TZ and TZ=America/Los_Angeles."
+    },
+    {
+      "suite": "p43-independent.test.ts (P4.3 Attempt-1 19)",
+      "status": "CONTRACT_CORRECTION_CONFIRMED",
+      "detail": "Unmodified Attempt-1 suite fails 1/19 (exit 1) solely on 2b line 433 ('日期' !== 'D2') because 4.7.4(e)/T2 requires owned staged keys without a newer edit in s2's window to revert to pre-tx baseline while preserving retry intent; contract-corrected copy (p43-independent-2b.diff) passes 19/19 (exit 0) in both default TZ and TZ=America/Los_Angeles."
+    },
+    {
+      "suite": "p43-qa2-adversarial.test.ts (P4.3 Attempt-2 9)",
+      "status": "CONTRACT_FIXTURE_NUANCE_CONFIRMED",
+      "detail": "Unmodified QA2 suite passes 8/9 (QA2-9 now passes, exit 1 on QA2-2 Case B). In Case B, s2 synchronously stages pendingRetryPatch.dateKey='D1' into live upon validation and queueing (consistent with 4.7.4 projected intents and avoiding any dirty-key-count heuristic), so calling s3 = saveSettings() with no intervening assignment to dateKey is a no-op save rather than an explicit revert. Adding the explicit revert assignment (plugin.settings.dateKey = '日期', p43-qa2-adversarial-caseb.diff) passes 9/9 (exit 0) in both default TZ and TZ=America/Los_Angeles, while QA3-1..QA3-4 independently prove invalid drafts do not stage prematurely, real explicit reverts win and never resurrect retried values, and unrelated/no-op saves retain retries."
+    }
+  ],
+  "checks": [
+    {
+      "command": "git rev-parse HEAD; git status --short --branch; git diff --numstat 05f8f96..HEAD; git diff --numstat c647871..HEAD; git diff --name-only 05f8f96..HEAD -- <forbidden>; git diff --check 05f8f96..HEAD",
+      "exit_code": 0,
+      "result": "PASS: detached HEAD at a91af30181cbe5406c5f228cf083cd79d1bb3593, clean working tree, 14 paths total (05f8f96..a91af30) and 2 paths in rework2 (c647871..a91af30: src/main.ts, test/settings-migration.test.ts), zero forbidden paths, zero whitespace errors",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/repo-state.txt, /tmp/diary-p43-qa3-agy-evidence/diff-scope.txt, /tmp/diary-p43-qa3-agy-evidence/r2-diff-scope.txt, /tmp/diary-p43-qa3-agy-evidence/forbidden-paths.txt, /tmp/diary-p43-qa3-agy-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS: 19 dev packages installed (esbuild postinstall script blocked by sandbox allowScripts; production bundle succeeds)",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 316 tests, 316 pass, 0 fail, 0 skipped",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS: 316 tests, 316 pass, 0 fail, 0 skipped",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit + esbuild production main.js",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "a97d441bc6f568a569ff317b6aa6edc3a23c148ec2df5bbc432a70c793381997  main.js",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:crypto|from \"crypto\"|require\\(\"crypto\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: no matches (zero Node crypto runtime imports)",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/node-crypto-check.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/acceptance.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 13/13 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/acceptance.txt, /tmp/diary-p43-qa3-agy-evidence/independent/acceptance-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/adversarial.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 7/7 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/adversarial.txt, /tmp/diary-p43-qa3-agy-evidence/independent/adversarial-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/rework-verification.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 1,
+      "result": "17/18 pass; 1 expected pre-NB1 fixture failure (matchedAgainst.identity mismatch)",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/rework-verification.txt, /tmp/diary-p43-qa3-agy-evidence/independent/rework-verification-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/rework-verification-nb1-fixed.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 18/18 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/rework-verification-nb1-fixed.txt, /tmp/diary-p43-qa3-agy-evidence/independent/rework-verification-nb1-fixed-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/semantic-coherence-probe.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: NB1 coherence checks verified in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/semantic-coherence-probe.txt, /tmp/diary-p43-qa3-agy-evidence/independent/semantic-coherence-probe-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/p43-independent.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 1,
+      "result": "18/19 pass; only 2b line 433 fails due to 4.7.4(e)/T2 baseline restoration without newer edit in s2 window",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/p43-independent.txt, /tmp/diary-p43-qa3-agy-evidence/independent/p43-independent-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/p43-independent-corrected.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 19/19 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/p43-independent-corrected.txt, /tmp/diary-p43-qa3-agy-evidence/independent/p43-independent-corrected-la.txt, /tmp/diary-p43-qa3-agy-evidence/independent/p43-independent-2b.diff"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/p43-qa2-adversarial.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 1,
+      "result": "8/9 pass; QA2-9 PASS; only QA2-2 Case B fails because s3 calls saveSettings() with no intervening assignment after s2 stages retry into live",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/p43-qa2-adversarial.txt, /tmp/diary-p43-qa3-agy-evidence/independent/p43-qa2-adversarial-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/p43-qa2-adversarial-caseb-explicit.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 9/9 pass in both default TZ and TZ=America/Los_Angeles with explicit Case B revert assignment",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/p43-qa2-adversarial-caseb-explicit.txt, /tmp/diary-p43-qa3-agy-evidence/independent/p43-qa2-adversarial-caseb-explicit-la.txt, /tmp/diary-p43-qa3-agy-evidence/independent/p43-qa2-adversarial-caseb.diff"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/p43-qa3-adversarial.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 5/5 new QA3 adversarial probes pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-p43-qa3-agy-evidence/independent/p43-qa3-adversarial.txt, /tmp/diary-p43-qa3-agy-evidence/independent/p43-qa3-adversarial-la.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault, live Open-Meteo APIs, Obsidian Sync, npm audit",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": {
+    "1_settings_schema_migration": "PASS (synthetic): settingsSchemaVersion 0->1 independent of cityCacheVersion, pure planning, idempotent reload, unknown/deep/dangerous keys preserved, simultaneous settings+city migration single-write, future/invalid fail closed, deferred failure safe.",
+    "2_serialized_4_7_4_queue_protocol": "PASS (synthetic): lastCommittedSettings/live/pendingIntents separated, synchronous seq & barrier epoch reservation, B1/B2/NB2/QA2-B1 resolved; invalid drafts do not prematurely stage pendingRetryPatch; unrelated saves/no-op/saveCityChoice(false/true) preserve retries; explicit reverts win and stay synchronized across disk/lastCommitted/live without resurrection; D9 session-scoped rollback/reload preserved.",
+    "3_legacy_adoption": "PASS (synthetic): zero implicit adoption, real registered command & Modal preview/cancel/confirm verified (QA3-5 + p43-independent), unknown original source notices, partial selection, missing markers untrusted, B3 pre-await freeze + revalidation, processFrontMatter throw safety.",
+    "4_rollback_and_removal": "PASS (synthetic): real registered command & Modal preview/cancel/confirm verified (QA3-5 + p43-independent), B4 date (YAMLDate/custom dateFormat)/location/default-city/cache-identity/template/file guards without geocoding, whitespace refusal, rollbackSuppressedAt auto-update skip, removal preserving values/other records/unknown keys, processing file-object lock across adoption/archive/rollback.",
+    "5_provenance_migration_and_nb1": "PASS (synthetic): migrateProvenanceNamespace schema1 no-op/idempotent, unknown keys preserved, future/foreign/damaged/v0 fail closed, bare legacy untouched, writeMigrationTransaction throw atomic, NB1 semantic coherence closed.",
+    "6_documentation_alignment": "PASS (source review): docs/provenance.md, README.md, PRD.md accurately align with implemented behavior (defaults OFF, per-field ownership, T-6 weather policy, CAMS instantaneous model estimates, adopted-match original UNKNOWN, guarded single-level rollback + force limits, D9 session-scoped rollback, Sync known-snapshot boundary) without unwitnessed desktop/mobile/CI/live claims.",
+    "matrix_E1_to_E11": "PASS (synthetic): E1-E11 verified.",
+    "matrix_F3_to_F5_F8_to_F14": "PASS (synthetic): F3-F5 and F8-F14 verified including multi-failure recovery, concurrent saves, barriers, and explicit revert vs retry semantics."
+  },
+  "blocking_findings": [],
+  "non_blocking_findings": [],
+  "limits": [
+    "Real Obsidian desktop/mobile UI, property panel rendering, and real Vault file IO were not executed.",
+    "Live Open-Meteo weather, archive, air-quality, and geocoding endpoints were not called; all network responses are synthetic.",
+    "Obsidian Sync conflict behavior, YAML byte-level formatting preservation, and real processFrontMatter atomicity were not executed.",
+    "AQI archive availability/finalization policy remains unverified and disabled.",
+    "Remote CI and npm audit were not executed."
+  ]
+}

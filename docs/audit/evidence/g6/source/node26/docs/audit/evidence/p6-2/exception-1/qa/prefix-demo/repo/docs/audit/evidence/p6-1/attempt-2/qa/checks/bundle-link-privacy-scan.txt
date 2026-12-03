@@ -1,0 +1,2 @@
+main.js requires: ['obsidian']
+checked_docs=7 internal_links=34 broken=0 sensitive=0 pejorative=0

@@ -1,0 +1,43 @@
+--- /tmp/diary-p53-qa2-evidence/independent/p53-resources-and-stress.test.ts
++++ /tmp/diary-p53-qa3-evidence/independent/p53-resources-and-stress.test.ts
+@@ -3,29 +3,29 @@
+ import { Modal } from "obsidian";
+ import type { CachedMetadata, TFile } from "obsidian";
+ 
+-import DiaryWeatherPlugin from "/tmp/diary-p53-qa2/src/main";
+-import { configureRequestQueue } from "/tmp/diary-p53-qa2/src/api/requestQueue";
++import DiaryWeatherPlugin from "/tmp/diary-p53-qa3/src/main";
++import { configureRequestQueue } from "/tmp/diary-p53-qa3/src/api/requestQueue";
+ import {
+ 	AutoFillReadinessCoordinator,
+ 	canonicalFrontmatterSnapshot,
+-} from "/tmp/diary-p53-qa2/src/core/autoFillReadiness";
++} from "/tmp/diary-p53-qa3/src/core/autoFillReadiness";
+ import {
+ 	boundedValueDigest,
+ 	createBoundedFrontmatterSnapshot,
+-} from "/tmp/diary-p53-qa2/src/core/boundedSnapshot";
+-import { TaskLifecycleManager } from "/tmp/diary-p53-qa2/src/core/taskLifecycle";
+-import { BatchPreviewModal } from "/tmp/diary-p53-qa2/src/ui/batchPreviewModal";
+-import { BatchProgressModal } from "/tmp/diary-p53-qa2/src/ui/batchProgressModal";
+-import { FakeClock, installWindow } from "/tmp/diary-p53-qa2/test/harness/clock";
++} from "/tmp/diary-p53-qa3/src/core/boundedSnapshot";
++import { TaskLifecycleManager } from "/tmp/diary-p53-qa3/src/core/taskLifecycle";
++import { BatchPreviewModal } from "/tmp/diary-p53-qa3/src/ui/batchPreviewModal";
++import { BatchProgressModal } from "/tmp/diary-p53-qa3/src/ui/batchProgressModal";
++import { FakeClock, installWindow } from "/tmp/diary-p53-qa3/test/harness/clock";
+ import {
+ 	TestRequests,
+ 	airQualityResponse,
+ 	startDateOf,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-p53-qa2/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p53-qa2/test/harness/syntheticVault";
+-import { SyntheticElement, createSyntheticElement } from "/tmp/diary-p53-qa2/test/stubs/obsidian";
++} from "/tmp/diary-p53-qa3/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-p53-qa3/test/harness/syntheticVault";
++import { SyntheticElement, createSyntheticElement } from "/tmp/diary-p53-qa3/test/stubs/obsidian";
+ 
+ const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
+ 

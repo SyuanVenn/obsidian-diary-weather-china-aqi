@@ -1,0 +1,211 @@
+{
+  "task_id": "REPAIR-003",
+  "review_type": "independent_qa",
+  "reviewer_is_implementer": false,
+  "verdict": "PASS",
+  "reviewed_sha": "b665a3044e9ee55bb210437599bda4581ada2afe",
+  "base_sha": "f0cda85869c6ca1e249f947b93a61122d3f4f6b0",
+  "worktree": "/tmp/diary-repair003-qa",
+  "environment": {
+    "node": "v26.13.1",
+    "npm": "12.2.3",
+    "platform": "Linux 7.3.6-zen1-1-zen",
+    "worktree_state": "detached HEAD, tracked tree clean before and after review"
+  },
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "added 19 packages, audited 20, 0 vulnerabilities; esbuild postinstall blocked by npm allowScripts, does not affect test/build",
+      "evidence": "/tmp/diary-repair003-qa-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "tsc -noEmit -skipLibCheck clean",
+      "evidence": "/tmp/diary-repair003-qa-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "tests 165 / pass 165 / fail 0 / cancelled 0 / skipped 0 / todo 0",
+      "evidence": "/tmp/diary-repair003-qa-evidence/tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "typecheck + esbuild production success; main.js 121256 bytes",
+      "evidence": "/tmp/diary-repair003-qa-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "4a7c110bf42d9bf28468e537d2d4265a62b537eb92edb559662d5687250cd39d",
+      "evidence": "/tmp/diary-repair003-qa-evidence/main.js.sha256",
+      "note": "matches the worker-reported hash; build is reproducible"
+    },
+    {
+      "command": "git diff --check f0cda85..HEAD",
+      "exit_code": 0,
+      "result": "no whitespace errors",
+      "evidence": "/tmp/diary-repair003-qa-evidence/scope-check.txt"
+    },
+    {
+      "command": "node --test dist/qa-candidate.test.cjs (reviewer-authored independent counterexamples)",
+      "exit_code": 0,
+      "result": "tests 13 / pass 13 / fail 0",
+      "evidence": "/tmp/diary-repair003-qa-evidence/qa-counterexamples-candidate.txt",
+      "source": "/tmp/diary-repair003-qa-evidence/qa-suite.ts, qa-candidate.test.ts",
+      "note": "synthetic fixtures only; no repo test imported"
+    },
+    {
+      "command": "node --test dist/qa-baseline.test.cjs (same counterexamples vs f0cda85)",
+      "exit_code": 1,
+      "result": "tests 13 / pass 1 / fail 12 (expected: defect must be detectable before the fix)",
+      "evidence": "/tmp/diary-repair003-qa-evidence/qa-counterexamples-baseline.txt",
+      "note": "the single baseline pass is 'rollback then save' which passes because baseline never migrates on saveSettings, not because suppression exists"
+    },
+    {
+      "command": "node dist/qa-probe.cjs / node dist/qa-probe-baseline.cjs",
+      "exit_code": 0,
+      "result": "exploratory edge-case probes recorded for classification",
+      "evidence": "/tmp/diary-repair003-qa-evidence/qa-probe-output.txt, /tmp/diary-repair003-qa-evidence/qa-probe-baseline-output.txt"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "A1",
+      "requirement": "Reproduce invalid-load (dateKey=\"\") with legacy 上海; fix config and saveSettings; then saveCityChoice 北京.",
+      "status": "PASS",
+      "evidence": "qa-counterexamples-candidate.txt test 1 and 2; tests.txt NB-1 tests"
+    },
+    {
+      "id": "A2",
+      "requirement": "Legacy 上海 appears in cityAliases after the deferred migration.",
+      "status": "PASS",
+      "evidence": "test 1: persisted cityAliases[\"上海\"] -> legacy-cache record; resolveCachedCity returns 31.2222"
+    },
+    {
+      "id": "A3",
+      "requirement": "cityCacheBackup is the pre-migration old data (savedLocations mirror, empty records/aliases, version 0).",
+      "status": "PASS",
+      "evidence": "test 1: backup.savedLocations deep-equals raw.savedLocations; backup.cityRecords/{}; backup.cityAliases/{}; backup.cityCacheVersion 0"
+    },
+    {
+      "id": "A4",
+      "requirement": "Persisted cityCacheVersion is 1 and every migration write carries the backup.",
+      "status": "PASS",
+      "evidence": "tests 1-6, 10-12: every write with applied migration has version 1 + backup; no backup-less version 1 in non-rollback flows"
+    },
+    {
+      "id": "A5",
+      "requirement": "Reload is idempotent (no rewrite, backup unchanged).",
+      "status": "PASS",
+      "evidence": "tests 1 and 2: reloaded plugin writes 0 times; second save keeps identical backup/aliases/records"
+    },
+    {
+      "id": "A6",
+      "requirement": "Explicit rollback works and restores the pre-migration snapshot.",
+      "status": "PASS",
+      "evidence": "test 1: rollback returns true, disk version 0, backup null, savedLocations restored, records/aliases empty"
+    },
+    {
+      "id": "A7",
+      "requirement": "A conflicting existing mapping is preserved and reported, not silently overwritten.",
+      "status": "PASS",
+      "evidence": "test 6: existing alias/record kept; Beijing migrated; conflict surfaced via getCityCacheMigrationConflicts"
+    },
+    {
+      "id": "A8",
+      "requirement": "Interleaved saveSettings / saveCityChoice / automatic cache writes with deferred or failing saveData keep committed memory and disk consistent, lose no new setting and perform no stale write-back.",
+      "status": "PASS",
+      "evidence": "tests 3-5, 7, 10-12: blocked/failed writes, retry, stale version skip, queued newer edit; memory city fields equal final disk snapshot in all cases (non-rollback flows)"
+    },
+    {
+      "id": "A9",
+      "requirement": "A save after an explicit rollback does not immediately re-migrate in the same session.",
+      "status": "PASS",
+      "evidence": "test 7: rollback -> diaryFolder edit -> saveSettings persists version 0, backup null, no aliases/records"
+    },
+    {
+      "id": "A10",
+      "requirement": "Unknown top-level settings keys, including dangerous names, are preserved safely without prototype pollution.",
+      "status": "PASS",
+      "evidence": "tests 8 and 13: own __proto__/constructor/prototype/futureSchema round-trip through save; Object.getPrototypeOf unchanged; ({}).polluted undefined; also preserved on migration-failure compensation write"
+    },
+    {
+      "id": "A11",
+      "requirement": "Same-session retry after a failed deferred migration succeeds with backup/version invariants intact.",
+      "status": "PASS",
+      "evidence": "test 3: failed save leaves live/disk at version 0, retry via selection then save persists once with backup"
+    },
+    {
+      "id": "A12",
+      "requirement": "Existing normal load migration and explicit rollback behavior is not regressed.",
+      "status": "PASS",
+      "evidence": "tests.txt 165/165 incl. pre-existing migration/rollback tests; test 1 reload/rollback"
+    }
+  ],
+  "blocking_findings": [],
+  "scope_violations": [],
+  "scope_review": {
+    "changed_files": [
+      "src/main.ts",
+      "test/city-cache.test.ts",
+      "test/main-settings.test.ts"
+    ],
+    "allowed": true,
+    "notes": "139 lines in src/main.ts are confined to load/save migration wiring, rollback suppression, publish merge and unknown-key preservation; src/core/cityCache.ts unchanged; no docs/audit, notes, AQI, queue, template or scheduling changes. QA itself modified no tracked file."
+  },
+  "non_blocking_findings": [
+    {
+      "id": "QA-NB-1",
+      "severity": "P3 / pre-existing",
+      "summary": "rollbackCityCacheMigration() writes directly (outside the settings write queue); if a queued saveSettings/saveCityChoice write is already in flight, the queued snapshot can land after the rollback and restore version 1 + backup on disk while memory stays version 0 (save case) or diverge in the other direction (selection case).",
+      "minimal_repro": "Load valid legacy 上海 (load migration writes v1+backup); block the next saveData; call saveSettings(); while blocked call rollbackCityCacheMigration() (returns true, writes v0); release the queue. Final: memory version 0/backup null, last disk write version 1 with backup and 上海 alias. Probe output in qa-probe-output.txt; identical on f0cda85 (qa-probe-baseline-output.txt), so not introduced by this candidate.",
+      "recommendation": "Queue rollback through settingsWrites and reject/skip snapshots created before the rollback (generation token), or re-apply suppression/rollback state to pending snapshots."
+    },
+    {
+      "id": "QA-NB-2",
+      "severity": "P3 / by design after explicit rollback",
+      "summary": "After an explicit rollback, a later city selection or automatic cache write still sets cityCacheVersion=1 with cityCacheBackup=null and does not re-migrate legacy aliases. Legacy savedLocations remains readable via the fallback, and not re-migrating is the intended suppression; but the resulting version-1 snapshot no longer auto-migrates other legacy aliases.",
+      "minimal_repro": "Load legacy 上海 -> rollback true -> saveCityChoice 北京 -> disk version 1, backup null, aliases only 北京, savedLocations.上海 retained, resolveCachedCity('上海') works. qa-probe-output.txt rollbackThenAutoCache/rollback test.",
+      "recommendation": "Phase 4 durable rollback marker/schemaVersion decision; consider keeping version 0 when a selection is written under suppression."
+    },
+    {
+      "id": "QA-NB-3",
+      "severity": "P3 / pre-existing, matches worker OBS-3",
+      "summary": "Rollback suppression is session-scoped; after reload the deferred/rolled-back legacy cache migrates again (one write).",
+      "minimal_repro": "qa-probe-output.txt rollbackAcrossReload: disk after rollback+save is v0; reload writes 1 and memory is v1 with backup.",
+      "recommendation": "Phase 4 schemaVersion/durable rollback decision."
+    },
+    {
+      "id": "QA-NB-4",
+      "severity": "P3 / reporting only",
+      "summary": "saveSettings records migration conflicts before the disk write; if the write fails, conflicts are visible even though nothing was persisted (writes=0, memory unchanged). Deduped on retry; no data corruption.",
+      "minimal_repro": "qa-probe-output.txt failedSaveConflictReporting.",
+      "recommendation": "Record conflicts only after a successful write, or expose them as 'pending'."
+    },
+    {
+      "id": "QA-NB-5",
+      "severity": "P3 / evidence hygiene",
+      "summary": "Worker tests-repeat-1..3.txt contain 164 tests and were produced before the final 165th test (timestamps 11:50:09 vs tests.txt 11:50:37), so the 'repeated three times' claim does not cover the final suite exactly. The final suite was independently re-run 165/165 here.",
+      "minimal_repro": "grep counts in /tmp/diary-repair003-evidence/tests-repeat-*.txt vs tests.txt.",
+      "recommendation": "Re-run repeats after the final test addition when reusing those logs."
+    },
+    {
+      "id": "QA-NB-6",
+      "severity": "P3 / acknowledged OBS-2",
+      "summary": "Unknown top-level key preservation broadens the save wiring slightly beyond the migration itself; it stays inside the allowed src/main.ts save path, passes all checks, and is needed to avoid dropping newer-schema fields on the migrate-save write.",
+      "minimal_repro": null,
+      "recommendation": "Formalize unknown-key policy in Phase 4 schemaVersion."
+    }
+  ],
+  "notes": [
+    "All tests/probes used synthetic data; no real Obsidian/Vault, no live Open-Meteo/geocoding API, no mobile device, no git push/merge/release.",
+    "The reviewer authored the counterexample suite in /tmp/diary-repair003-qa-evidence/ and imported no repository test; the same suite is bundled against the candidate and against an archived f0cda85 tree.",
+    "Baseline run exit 1 is intentionally the expected outcome proving the counterexamples detect the pre-fix defect; it is not a candidate failure.",
+    "Tracked worktree stayed clean; only ignored artifacts (node_modules/, .test-dist/, main.js in the candidate worktree) were produced.",
+    "The reviewed candidate and the worker evidence agree on the build hash and final test count; the only evidence discrepancy is the stale 164-test repeat logs (QA-NB-5)."
+  ]
+}

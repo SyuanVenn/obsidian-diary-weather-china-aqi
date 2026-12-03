@@ -1,0 +1,350 @@
+{
+  "task_id": "P4.1",
+  "attempt": 3,
+  "role": "independent technical reviewer / design QA (not the design author)",
+  "technical_verdict": "PASS",
+  "reviewed_sha": "8d3bf78d2990772f3e4dfa09e2f1312395041b74",
+  "base_sha": "1a3acdd40112f15b1aab69a03b1703a7a10b7493",
+  "candidate_sha": "8d3bf78d2990772f3e4dfa09e2f1312395041b74",
+  "design_path": "docs/audit/designs/phase-4-provenance-draft.md",
+  "candidate_diff": {
+    "changed_files": [
+      "docs/audit/designs/phase-4-provenance-draft.md"
+    ],
+    "insertions": 97,
+    "deletions": 25,
+    "tracked_tree_clean": true,
+    "other_tracked_changes": false,
+    "note": "The design content at the reviewed SHA differs from /tmp/diary-p41-design-w3 (d4bcb1d) by one ownedKeys line in 4.7.4(c); the reviewed version is the more specific one. Source code is unchanged; this review reran every command at 8d3bf78."
+  },
+  "approval_gate": "AWAITING_USER",
+  "approval_scope": "D1-D9 remain AWAITING_USER (STATE.json product_decisions.phase4.status = AWAITING_USER). This technical PASS covers only the P4.1-B2-R1 design contract and document consistency; it is not product approval and does not close P4.1. REPAIR-004 is still RUNNING and not integrated; P4.2/P4.3 must re-verify against its final integrated SHA.",
+  "environment": {
+    "node": "v26.13.1",
+    "npm": "12.2.3",
+    "platform": "Linux 7.3.6-zen1-1-zen",
+    "worktree": "/tmp/diary-p41-design-qa3",
+    "worktree_state": "detached HEAD at reviewed SHA; tracked tree clean before and after checks; main.js and .test-dist are ignored artifacts"
+  },
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-review3-evidence/npm-ci.txt",
+      "detail": "added 19 packages, audited 20, 0 vulnerabilities; esbuild postinstall script blocked by npm allowScripts, but the existing linux-x64 binary was usable and typecheck/test/build all succeeded."
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-review3-evidence/typecheck.txt",
+      "detail": "tsc -noEmit -skipLibCheck clean."
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-review3-evidence/tests.txt",
+      "detail": "tests 165 / pass 165 / fail 0 / cancelled 0 / skipped 0 / todo 0."
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-review3-evidence/build.txt",
+      "detail": "typecheck + esbuild production succeeded; main.js 121256 bytes, SHA256 4a7c110bf42d9bf28468e537d2d4265a62b537eb92edb559662d5687250cd39d (same as prior review)."
+    },
+    {
+      "command": "git status --porcelain; git diff --check 1a3acdd..HEAD; git diff --name-only 1a3acdd..HEAD; git merge-base --is-ancestor ca031272 HEAD; sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-review3-evidence/repo-state.txt",
+      "detail": "HEAD 8d3bf78; only the design document changed from the baseline; no whitespace errors; tracked tree clean; ca031272 (REPAIR-003) is an ancestor of HEAD."
+    }
+  ],
+  "original_blocking_findings": [
+    {
+      "id": "P4.1-B2-R1",
+      "status": "RESOLVED",
+      "severity_before": "blocking",
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:484-566 (4.7.4), :867-873 (F8/F12-F14), :936-942 (D9), :998-1009 (attempt 3 change note)",
+      "resolution_checks": [
+        {
+          "minimal_correction": "Reserve the barrier's new epoch/sequence synchronously at barrier enqueue and tag later calls with that epoch, or exempt post-barrier calls by queue position; do not rely on incrementing generation after commit.",
+          "design_ref": "4.7.4(b), lines 496-506",
+          "status": "ADDRESSED",
+          "evidence": "Every public settings-changing call reserves seq and epochAtCall synchronously before any await. The barrier increments barrierEpochIssued before enqueue in the same synchronous call. committedBarrierEpoch advances only after a successful barrier saveData. A write issued after the barrier has epochAtCall equal to the barrier epoch, so after commit it satisfies epochAtCall >= committedBarrierEpoch and executes normally; a write issued before the barrier has a lower seq and executes before it, or is explicitly replayed if the stale branch is somehow reached."
+        },
+        {
+          "minimal_correction": "Define changedUserKeys/dirtyUserKeys against the last successfully persisted settings, or require an explicit dirty-key set and pre-write baseline, not a diff against live settings at enqueue.",
+          "design_ref": "4.7.4(a)(c), lines 488-514",
+          "status": "ADDRESSED",
+          "evidence": "lastCommittedSettings is the only diff baseline; liveSettings is input-only and never a baseline; intent patches store frozen values and deletion markers; an unexecuted explicit intent is projected for a later call so a revert can still form an intent. The specific original failure (the edit is already in live, so the diff is empty) is closed."
+        },
+        {
+          "minimal_correction": "Carry the operation payload (saveCityChoice's change) in the queue entry and replay it during rebase so a city selection is not lost.",
+          "design_ref": "4.7.4(c)(d), lines 508-523; F13 line 872",
+          "status": "ADDRESSED",
+          "evidence": "explicit-city entries carry alias/location/setAsDefault (and name for cacheLocation); execution applies the payload to lastCommittedSettings plus prior successful effects, not to a call-time snapshot. explicit-city's version is diagnostic only and is never a drop reason; only auto-cache may skip for expired eligibility."
+        },
+        {
+          "minimal_correction": "Apply the same per-write baseline to failure restore instead of restoring the whole in-memory settings object.",
+          "design_ref": "4.7.4(e), lines 525-531; F14 line 873; T2 lines 557-566",
+          "status": "ADDRESSED",
+          "evidence": "On saveData failure, only T.ownedKeys whose live value still equals T's staged value are restored to the pre-T authority; newer edits are kept and marked for retry; keys outside ownedKeys are untouched; Object.assign of a whole old settings object is explicitly forbidden; the original call returns false/typed error; retry recomputes dirty keys against lastCommittedSettings."
+        },
+        {
+          "minimal_correction": "Add matrix cases for (a) a saveSettings edit enqueued while a barrier is pending, (b) a saveCityChoice selection in that window, and (c) a failed write with a concurrent edit.",
+          "design_ref": "F12-F14, lines 871-873; T1/T2, lines 543-566",
+          "status": "ADDRESSED",
+          "evidence": "F12 covers the pending-window saveSettings; F13 covers the pending-window saveCityChoice; F14 covers failed write + concurrent edit + retry. T1/T2 give concrete state tables for issued/committed epoch, live draft, lastDisk/lastCommitted, queue/intent, and results, including the success-only-after-write assertion."
+        }
+      ],
+      "timeline_walkthrough": [
+        {
+          "timeline": "Rollback barrier pending, non-cache edit + saveSettings",
+          "status": "PASS",
+          "evidence": "T1-1..T1-5: barrier issues epoch 1 synchronously; saveSettings reserves seq2/epoch1 and gets a non-empty intent {dateKey:D1} against lastCommitted D0; after barrier commit committed=1, saveSettings executes normally, writes D1, updates lastCommitted, and returns true only after saveData succeeds. The auxiliary model reproduces the old attempt-2 silent drop and shows the candidate preserving D1 in this timeline."
+        },
+        {
+          "timeline": "Rollback barrier pending, saveCityChoice payload",
+          "status": "PASS",
+          "evidence": "T1-3/T1-6: the entry carries the frozen {alias:B, location:B, setAsDefault:true} payload; after the barrier it replays the payload against the current base, writes alias/city records/defaultCity, keeps v0 under suppression, and returns true only after success. The old snapshot-content and stale-generation loss path is closed."
+        },
+        {
+          "timeline": "Failed saveSettings write with a concurrent edit",
+          "status": "PASS",
+          "evidence": "T2: failure restore only touches ownedKeys still equal to the staged value; a newer dateKey D2 and non-owned theme T1 are preserved; the original call returns false; the retry computes {dateKey:D2, theme:T1} against lastCommitted and persists both. Whole-object restore is explicitly forbidden."
+        }
+      ],
+      "caller_success_semantics": "Explicit entries return true only after saveData success; failures return false/typed error; only auto-cache with expired eligibility may be skipped (returns null). This closes the original 'resolve successfully while the edit is absent' symptom in the specified timelines. A residual projection/empty-patch edge is recorded as OBS-1 (non-blocking).",
+      "paper_state_tables": "T1 (barrier window) and T2 (failure/retry) list issued/committed epoch, live draft, lastDisk=lastCommitted, queue/intent, and the result of each step; they are concrete and consistent with 4.7.4(a)-(e)."
+    }
+  ],
+  "b_findings": [
+    {
+      "id": "P4.1-B1",
+      "status": "RESOLVED",
+      "kept": true,
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:170-193 (4.2.1), :322 (4.4.2 condition 6), :806-807 (B9/B10)",
+      "evidence": "The candidate diff does not modify B1's sections. The request-time resolvedFrom rule, the non-blank fixed-pin rule, and the default-city/archive matrix cases remain as verified in attempt 2."
+    },
+    {
+      "id": "P4.1-B2",
+      "status": "RESOLVED",
+      "kept": true,
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:484-566 (4.7.4), :867-873 (F8/F12-F14)",
+      "evidence": "The prior residual B2-R1 is resolved by the explicit-intent/epoch protocol. The concrete settingsWrites queue contract, version/backup invariants, conflict-after-success rule, cross-reload boundary, and QA-NB-1..4 cases are retained; F12-F14 and T1/T2 close the pending-window and failure-restore loss paths."
+    },
+    {
+      "id": "P4.1-B3",
+      "status": "RESOLVED",
+      "kept": true,
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:23, :106-115 (3.6), :457-465 (4.7.2), :659-673 (4.9.3), :955 (7.1 item 6)",
+      "source_ref": "src/main.ts:87-99; ca031272 ancestry verified",
+      "evidence": "The candidate diff changes only queue wording in 4.7.2 and 4.9.3, not the unknown-key facts. ca031272 (REPAIR-003) is an ancestor of the reviewed SHA; the current baseline still preserves unknown top-level keys."
+    },
+    {
+      "id": "P4.1-B4",
+      "status": "RESOLVED",
+      "kept": true,
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:246-257 (4.2.4), :186-192 (4.2.1), :791-792 (A6/A7), :918-923 (D5)",
+      "evidence": "The candidate diff does not modify the native WebCrypto preference, the pure TypeScript SHA-256 fallback, the timezone-inclusive identity summary, or the no-plaintext-coordinate rule."
+    },
+    {
+      "id": "P4.1-B5",
+      "status": "RESOLVED",
+      "kept": true,
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:164-166, :467-482 (4.7.3), :331 (4.4.2 condition 13), :849-854 (E6/E7/E10/E11), :930-935 (D8)",
+      "evidence": "The candidate diff does not modify the adopted-match marking, adoptedAt/matchedAgainst facts, the unknown-original-source statement, or the no-default-batch-adoption rule."
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "ACC-01",
+      "requirement": "Per-field provenance contains value snapshot/hash, date, location identity, source/model, standard, fetchedAt, state and coverage; stored in a configurable namespaced property with collision detection.",
+      "status": "PASS",
+      "evidence": "Design 4.1-4.2, 4.5; types 4.9.1. Unchanged by the candidate."
+    },
+    {
+      "id": "ACC-02",
+      "requirement": "Source/model/coverage facts are obtainable from the current API and result model; unknown models are not invented.",
+      "status": "PASS",
+      "evidence": "Design 3.2-3.3, 4.2.2-4.2.3; model remains null. Unchanged by the candidate."
+    },
+    {
+      "id": "ACC-03",
+      "requirement": "Forecast, provisional, historical-model and manual/legacy-unknown are distinguished; historical model is not described as official observation.",
+      "status": "PASS",
+      "evidence": "Design 4.3 and 4.3.3; weather routing and AQI limits remain explicit. Unchanged by the candidate."
+    },
+    {
+      "id": "ACC-04",
+      "requirement": "Ownership can be re-verified after date, location, template or manual edits, and under sync/conflict.",
+      "status": "PASS",
+      "evidence": "B1 correction retained in 4.2.1 and 4.4.2 condition 6; B9/B10 retained."
+    },
+    {
+      "id": "ACC-05",
+      "requirement": "Exact value matching is primary; hash downgrade must not lose identity.",
+      "status": "PASS",
+      "evidence": "4.2/4.2.1/4.2.4 retained; pure TS SHA-256 fallback and no plaintext-coordinate degradation; A6/A7 retained."
+    },
+    {
+      "id": "ACC-06",
+      "requirement": "Metadata collision, future schema and unknown keys are protected.",
+      "status": "PASS",
+      "evidence": "4.5, 4.7.1, 5-D/E retained; current settings unknown-key preservation matches src/main.ts:87-99 and ca031272."
+    },
+    {
+      "id": "ACC-07",
+      "requirement": "Auto-update is default-off, weather and AQI archive semantics are separate, old fields are untouched, and archive failure preserves the old value with pending state.",
+      "status": "PASS",
+      "evidence": "4.3.1-4.3.3, 4.4.2-4.4.4, 4.8, 5-C retained; the queue candidate does not change product defaults."
+    },
+    {
+      "id": "ACC-08",
+      "requirement": "One-layer rollback must not overwrite later user edits.",
+      "status": "PASS",
+      "evidence": "4.6.4 and matrix F3/F4 retain the current-value and namespace-record match requirement before restoring previous."
+    },
+    {
+      "id": "ACC-09",
+      "requirement": "Settings migration is idempotent, preserves unknown keys, and restores the old configuration on failure.",
+      "status": "PASS",
+      "evidence": "4.7.2 retains idempotent settingsSchemaVersion migration, unknown-key preservation, and failure restore; the queue sentence now points to the persistent-baseline/intent protocol."
+    },
+    {
+      "id": "ACC-10",
+      "requirement": "Queue and persistent rollback risks have a concrete handling contract.",
+      "status": "PASS",
+      "evidence": "4.7.4(a)-(h) now defines single-writer state separation, synchronous seq/epoch reservation, immutable entries, replay/classification, per-owned-key failure restore, persistent invariants, cross-reload boundaries, and synthetic cases. F12-F14 and T1/T2 close P4.1-B2-R1. OBS-1/OBS-2 record residual non-blocking caller/ABA edges for P4.2/P4.3."
+    },
+    {
+      "id": "ACC-11",
+      "requirement": "Old notes are not batch-rewritten and old field sources are not inferred; adoption requires explicit authorization, preview and target-file scope.",
+      "status": "PASS",
+      "evidence": "4.7.3, D8, E5-E7 retained; adopted-match does not assert the original source."
+    },
+    {
+      "id": "ACC-12",
+      "requirement": "CAMS/model-estimate documentation and source/log privacy are addressed.",
+      "status": "PASS",
+      "evidence": "4.3.2, 4.4.3 redaction, 7.1 and P4.3 documentation retained."
+    },
+    {
+      "id": "ACC-13",
+      "requirement": "Design baseline and factual claims are consistent with the current source.",
+      "status": "PASS",
+      "evidence": "Baseline header and section 8 updated to 1a3acdd for attempt 3; queue references match src/main.ts:628-687 and :709-766; ca031272 is an ancestor of HEAD; B1/B3/B4/B5 sections unchanged."
+    },
+    {
+      "id": "ACC-14",
+      "requirement": "Required validation commands run with real exit codes and logs.",
+      "status": "PASS",
+      "evidence": "npm ci, npm run typecheck, npm test and npm run build all exit 0 in this review; logs are in /tmp/diary-p41-review3-evidence/; npm test is 165/165; build hash matches prior records."
+    },
+    {
+      "id": "ACC-15",
+      "requirement": "Synthetic acceptance matrix covers the Phase 4 acceptance list.",
+      "status": "PASS",
+      "evidence": "Matrix retains B9/B10, A6/A7, E6/E7/E10/E11, F8-F11 and now adds F12-F14 covering the three required B2-R1 timelines, with T1/T2 paper state tables. OBS-1 notes a duplicate-save/projected-empty-patch case not separately listed; it is outside the three required timelines and recorded as non-blocking."
+    }
+  ],
+  "phase4_task_items": [
+    {
+      "item": 1,
+      "requirement": "Per-field provenance design without changing existing field formats; collision detection.",
+      "status": "PASS",
+      "evidence": "Design 3.1, 4.1-4.2, 4.5; existing templates and strings preserved."
+    },
+    {
+      "item": 2,
+      "requirement": "Distinguish forecast/provisional/historical-model/manual/legacy-unknown; historical model is not official observation.",
+      "status": "PASS",
+      "evidence": "4.3, 4.3.3; source.model stays null."
+    },
+    {
+      "item": 3,
+      "requirement": "Auto-update default off; only plugin-written, value-matching, archive-eligible temporary values; API failure keeps old value and marks pending.",
+      "status": "PASS",
+      "evidence": "4.3-4.4.4, 4.8; pending on failure; exact-value and template/location/date checks."
+    },
+    {
+      "item": 4,
+      "requirement": "Old notes are not batch-rewritten or source-inferred; explicit user authorization, preview, target-file scope.",
+      "status": "PASS",
+      "evidence": "4.7.3, D8; adopted-match marking; no default batch adoption."
+    },
+    {
+      "item": 5,
+      "requirement": "Separate weather/AQI availability; source/log privacy; idempotent schemaVersion migration preserving unknown keys.",
+      "status": "PASS",
+      "evidence": "4.3.1-4.3.2, 4.4.3, 4.7.1-4.7.4; unknown-key behavior matches current source; the queue/rollback caveat is now addressed by 4.7.4 and F12-F14."
+    },
+    {
+      "item": 6,
+      "requirement": "Document CAMS model estimates, not official station AQI.",
+      "status": "PASS",
+      "evidence": "4.3.2 and 7.1; P4.3 documentation task retains this."
+    }
+  ],
+  "blocking_findings": [],
+  "non_blocking_observations": [
+    {
+      "id": "OBS-1",
+      "summary": "An explicit entry with an empty patch can rely on a projected pending intent; if that source intent fails, the empty entry may still resolve true without the requested value ever reaching disk.",
+      "design_ref": "4.7.4(c) projection, 4.7.4(d) execution, F12/T1 (does not exercise a duplicate save)",
+      "minimal_counterexample": "lastCommitted dateKey=D0. S1 saveSettings(D1) is queued and its saveData will fail. Before S1 executes, S2 saveSettings is called with live dateKey still D1 (a duplicate save, or a save-all that includes D1); the projection baseline is D1, so S2's dirty patch is empty. S1 fails and 4.7.4(e) restores live dateKey to D0. S2 executes with an empty intent and may return true without writing D1; D1 is never on disk.",
+      "why_non_blocking": "The original single-call loss is fixed by F12/T1; this needs a duplicate save of the same value while the source intent is pending and then fails. The source intent's own caller receives false, and the final live/disk state remains consistent because the failure handler restores live to the authority value. The requested value's loss is therefore reported by the intent owner, not silent in the original sense.",
+      "recommended_clarification": "At execution, an explicit entry whose patch is empty because it relied on a projected intent must confirm the projected value is now in lastCommittedSettings; if the source failed, recompute from live and write, or return explicit failure. Add a duplicate-save + source-failure matrix case in P4.2/P4.3."
+    },
+    {
+      "id": "OBS-2",
+      "summary": "Failure restore uses value equality to detect a newer edit; an ABA re-edit to the staged value during failure is indistinguishable from no edit and is restored to the pre-write authority.",
+      "design_ref": "4.7.4(e)",
+      "minimal_counterexample": "T commits staged dateKey=D1 and its saveData fails. During failure handling the user edits D1 to D2 and back to D1. live.dateKey equals the staged D1, so 4.7.4(e) restores live to the pre-T authority D0, discarding the user's final D1 action. The failure is reported and live/disk remain consistent.",
+      "why_non_blocking": "This is a value-equality limitation of the chosen per-key restore rule, not the original whole-object overwrite; the failure is explicitly reported and no persisted state diverges.",
+      "recommended_clarification": "If strict preservation of every edit is required, add per-key revision/dirty markers; otherwise state in P4.2 that ABA is not distinguished."
+    },
+    {
+      "id": "OBS-3",
+      "summary": "4.7.4(c)'s ownedKeys enumeration does not explicitly classify savedLocations (legacy mirror) or settingsSchemaVersion, so a literal implementation could omit the legacy mirror or let saveSettings dirty-key computation include system/migration keys.",
+      "design_ref": "4.7.4(c); current withCitySelection in src/core/cityCache.ts:360-388 writes savedLocations and cityCacheVersion; F9 requires old alias data preservation.",
+      "why_non_blocking": "Explicit-city already owns alias/city records and F9 retains the old alias data; the omission is a clarity gap in the key enumeration, not a new loss path in the three required timelines.",
+      "recommended_clarification": "Name savedLocations explicitly as owned by explicit-city/rollback/migration; classify settingsSchemaVersion as barrier-migration-owned and exclude system/migration keys from explicit-settings dirty keys."
+    },
+    {
+      "id": "OBS-4",
+      "summary": "Under synchronous reservation and FIFO-by-seq, epochAtCall < committedBarrierEpoch is unreachable at execution; the branch is a defensive safety net rather than a normal path.",
+      "design_ref": "4.7.4(d) stale branch",
+      "why_non_blocking": "The auxiliary model recorded zero executions of this branch across 20,000 randomized schedules, and no assertion that committed exceeded epochAtCall. The branch does not cause a defect.",
+      "recommended_clarification": "Label the branch as unreachable-by-construction/defensive in P4.2 so it is not treated as the expected rebase path."
+    },
+    {
+      "id": "OBS-5",
+      "summary": "4.7.4(e)'s live-versus-staged comparison is generic across kinds, while the paper table T1 assumes an explicit-city selection is visible in live; the current saveCityChoice applies the selection inside the queued callback.",
+      "design_ref": "4.7.4(e), T1-3/T1-6; src/main.ts:644-669, :709-766",
+      "why_non_blocking": "F13 covers the successful replay path; the original failure-restore timeline is saveSettings/F14. The ambiguity is about when explicit-city publishes to live and how a failed explicit-city retries by payload.",
+      "recommended_clarification": "In P4.3, specify the explicit-city live-publication point and require failure retry from the immutable payload rather than comparing old live values."
+    }
+  ],
+  "evidence_boundaries": {
+    "real_vault_accessed": false,
+    "live_api_calls": false,
+    "push_merge_release": false,
+    "tracked_files_modified": false,
+    "synthetic_only": true,
+    "source_test_state_files_modified": false,
+    "python_package_install": false,
+    "setup": "All checks ran in /tmp/diary-p41-design-qa3 at reviewed SHA 8d3bf78. npm/build wrote only ignored node_modules, .test-dist and main.js. The auxiliary state-machine script is a model of the design text, not an implementation or real Obsidian evidence."
+  },
+  "notes": [
+    "The candidate diff touches only docs/audit/designs/phase-4-provenance-draft.md (+97/-25). B1/B3/B4/B5 sections are unchanged and their prior PASS status is retained.",
+    "The three required timelines pass by the paper tables T1/T2 and F12-F14: (1) saveSettings during a pending rollback barrier keeps a non-empty intent against lastCommitted and executes normally after commit; (2) saveCityChoice carries and replays its payload; (3) failure restore only touches owned keys still matching the staged value and preserves concurrent edits.",
+    "The auxiliary attempt-2 model reproduces the original silent drop (both explicit entries skipped; D1 and B absent), while the attempt-3 model produces v0/backup null with D1 and B persisted and success-only-after-write. The candidate's randomized trial had zero explicit drops, zero successful non-empty writes missing from disk, and zero executions of the stale branch.",
+    "The residual projection/empty-patch caller-semantics edge (OBS-1) and the ABA restore edge (OBS-2) are recorded as non-blocking P4.2/P4.3 clarifications; they do not reproduce the single-call loss specified in P4.1-B2-R1.",
+    "D1-D9 remain AWAITING_USER. The technical PASS is narrow: it does not approve product semantics, does not implement 4.7.4, and does not review REPAIR-004 (still RUNNING, not integrated)."
+  ]
+}

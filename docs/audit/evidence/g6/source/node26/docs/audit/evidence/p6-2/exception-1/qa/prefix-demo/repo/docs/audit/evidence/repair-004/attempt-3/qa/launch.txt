@@ -1,0 +1,5 @@
+backgrounded · fb53604b
+  claude agents             list sessions
+  claude attach fb53604b    open in this terminal
+  claude logs fb53604b      show recent output
+  claude stop fb53604b      stop this session

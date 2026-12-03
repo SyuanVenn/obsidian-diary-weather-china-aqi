@@ -1,0 +1,2 @@
+Preparing worktree (detached HEAD 05f8f96)
+HEAD is now at 05f8f96 audit(p4.2): mark PASS after identical-source integration verification

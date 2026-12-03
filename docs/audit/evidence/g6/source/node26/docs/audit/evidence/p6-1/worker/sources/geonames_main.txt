@@ -1,0 +1,143 @@
+
+GeoNames — the world, as it is right now
+ About 
+GeoNames.org
+Blog
+Press
+Terms and conditions
+Data
+Main sources
+Ontology
+Want to help?
+Learn how to contribute
+ Browse 
+Wiki demo
+Capitals
+Wikipedia links
+Browse data
+Countries
+Geotree
+Maptree
+Metropolitan areas
+Timezones
+Postal codes
+Oceans and seas
+Day and night
+Postal code atlas
+Recent activity
+Latest updates
+Statistics
+ Download 
+Readme
+Free gazetteer data
+Free postal codes
+Premium data
+ API 
+Web services
+Overview
+Documentation
+Client libraries
+Premium API
+ Help 
+Support
+Forum
+FAQ
+User manual
+Consulting
+Subscribe
+Blog
+Forum
+Google group
+Recent changes
+Follow
+Facebook
+Twitter
+Search
+ Account 
+Sign in
+Reset password
+Create an account
+The world, as it is right now.
+13 million places, one open gazetteer. Find any of them — or just watch the sun go round.
+17:38 UTC
+Wednesday, 2 December 2026
+Search
+Try
+Matterhorn
+8001
+Mediterranean Sea
+Mount Fuji
+Lagos
+sunrise line
+sunset line
+moon: last quarter, 34% lit
+Day and night map ›
+Build with GeoNames
+The whole gazetteer is yours to use — as a file or through our web services.
+Download the data
+Free · Creative Commons Attribution 4.0 · updated daily
+ The complete gazetteer as one worldwide text file, plus a file for every country. Postal codes come as a separate download. 
+allCountries.zip
+Download the free data
+Postal codes
+Premium data
+Use the web services
+JSON and XML · free with an account
+ Search, geocoding, timezones, elevation, postal codes, oceans and more — one call away. A premium service runs on faster servers with failover for applications that cannot go down. 
+https://api.geonames.org/searchJSON
+  ?q=zurich&maxRows=1&username=
+YOUR_USERNAME
+Read the documentation
+All services
+Client libraries
+Premium API
+Explore the maps
+Every one of them live, interactive and built on our own data.
+Day and night
+new
+Where the sun rises and sets right now, with the twilight in between.
+Oceans and seas
+new
+132 oceans and seas, each in a colour of its own.
+Timezones
+The world by its offset from UTC, with daylight saving hatched.
+Wikipedia links
+Articles around you, on the map.
+Postal code atlas
+new
+Every postal code as a shape - Switzerland, the Netherlands, Finland and more.
+8001   3011   SW1A
+Postal code search
+Millions of postal codes, searched by code or place.
+Statistics
+Features by country, class and code - and where they are densest.
+● ● ●
+Latest updates
+What the community changed lately.
+Surprise me
+Jump to a random place — a village in Peru, a lake in Finland, a peak in Nepal.
+Take me somewhere
+Or browse by hierarchy
+Africa
+Asia
+Europe
+North America
+South America
+Oceania
+Antarctica
+ Sponsors: 
+CasinoFeber.se
+info@geonames.org
+ by 
+unxos gmbh
+GeoNames Home
+•
+Postal Codes
+•
+Download / Webservice
+•
+Forum
+•
+Blog
+•
+Sitemap

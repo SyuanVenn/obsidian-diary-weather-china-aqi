@@ -1,0 +1,135 @@
+✔ 1. settingsSchemaVersion 0->1 is independent of cityCacheVersion, pure, idempotent, preserves deep/dangerous keys (4.883265ms)
+✔ 1b. deferred load migration failure keeps disk/lastCommitted/drafts intact and no premature conflict notices (11.676942ms)
+✔ 1c. future and invalid settingsSchemaVersion fail safe without downgrade (0.969137ms)
+✔ 2a. lastCommittedSettings distinct from live; no shared refs with nested objects or city selection (2.251782ms)
+✔ 2b. failure of 1st and 2nd queue entries + newer same-key draft + retry writes latest (1.362384ms)
+✔ 2c. D9 session-scoped city-cache rollback + reload + post-rollback saveCityChoice boundary (2.908613ms)
+✖ PROBE 2d [ADVERSARIAL]: saveSettings() during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (2.792065ms)
+✖ PROBE 2g [ADVERSARIAL]: saveCityChoice(GUANGZHOU, false) during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (2.889617ms)
+✖ PROBE 2e-1 [ADVERSARIAL]: rollbackCityCacheMigration() with unsaved draft + revert in live (1.556017ms)
+✖ PROBE 2e-2 [ADVERSARIAL]: invalid non-cache draft in live must not block city cache rollback (1.00827ms)
+✔ 3a. zero implicit adoption at load, normal fill, autoUpdateWeatherNote, and runBatch (5.528595ms)
+✔ 3b. adoption via real registered command & Modal UI: cancel zero writes, confirm writes adopted-match, repeat confirm conflicts (80.372998ms)
+✔ 3c. adoption blocks on modal-window changes (date/location/template/settings/file/field/namespace) and processFrontMatter throw (11.647037ms)
+✖ PROBE 3d [ADVERSARIAL]: settingsVersion/provenanceEnabled/template change DURING fetch/hash in previewLegacyAdoption (18.302985ms)
+✔ 4a. rollback & removal via real registered commands, Modal cancel/confirm, lock serialization (90.824874ms)
+✔ 4b. rollback & removal refuse whitespace edits and foreign/corrupt/newer namespaces (5.232621ms)
+✖ PROBE 4c [ADVERSARIAL]: rollback MUST reject date/location/identity changes before or after preview (4.411852ms)
+✔ 5a. provenance migration schema1 unchanged/unknown preserved; foreign/future/damaged fail closed; bare legacy untouched (3.691942ms)
+✔ 5b. NB1 coherence: malformed fails closed, adopted->archive & adopted->force emit clean observed, YAML & no-WebCrypto valid (18.717022ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 13
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 346.904217
+
+✖ failing tests:
+
+test at .build/p43-independent.cjs:18821:27
+✖ PROBE 2d [ADVERSARIAL]: saveSettings() during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (2.792065ms)
+  AssertionError [ERR_ASSERTION]: unrelated saveSettings() must NOT revert in-flight saveCityChoice(setAsDefault=true)
+  
+  '上海' !== '北京'
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-qa-agy-retry-evidence/independent/.build/p43-independent.cjs:18836:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '上海',
+    expected: '北京',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .build/p43-independent.cjs:18843:27
+✖ PROBE 2g [ADVERSARIAL]: saveCityChoice(GUANGZHOU, false) during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (2.889617ms)
+  AssertionError [ERR_ASSERTION]: saveCityChoice(setAsDefault=false) must NOT revert earlier in-flight saveCityChoice(setAsDefault=true)
+  
+  '上海' !== '北京'
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-qa-agy-retry-evidence/independent/.build/p43-independent.cjs:18862:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '上海',
+    expected: '北京',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .build/p43-independent.cjs:18868:27
+✖ PROBE 2e-1 [ADVERSARIAL]: rollbackCityCacheMigration() with unsaved draft + revert in live (1.556017ms)
+  AssertionError [ERR_ASSERTION]: explicit revert to committed value must win over pre-rollback unsaved draft
+  
+  'Draft1' !== ''
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-qa-agy-retry-evidence/independent/.build/p43-independent.cjs:18879:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Draft1',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .build/p43-independent.cjs:18885:27
+✖ PROBE 2e-2 [ADVERSARIAL]: invalid non-cache draft in live must not block city cache rollback (1.00827ms)
+  AssertionError [ERR_ASSERTION]: cache rollback owns only city cache keys and should succeed despite unrelated invalid draft
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-qa-agy-retry-evidence/independent/.build/p43-independent.cjs:18890:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .build/p43-independent.cjs:19054:27
+✖ PROBE 3d [ADVERSARIAL]: settingsVersion/provenanceEnabled/template change DURING fetch/hash in previewLegacyAdoption (18.302985ms)
+  AssertionError [ERR_ASSERTION]: adoption must NOT succeed after provenanceEnabled=false & settingsVersion changed during fetch (got adopted)
+  + actual - expected
+  
+  + 'adopted'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-qa-agy-retry-evidence/independent/.build/p43-independent.cjs:19086:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'adopted',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .build/p43-independent.cjs:19214:27
+✖ PROBE 4c [ADVERSARIAL]: rollback MUST reject date/location/identity changes before or after preview (4.411852ms)
+  AssertionError [ERR_ASSERTION]: rollback must reject date/location changes between preview and confirm (got applied)
+  + actual - expected
+  
+  + 'applied'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-qa-agy-retry-evidence/independent/.build/p43-independent.cjs:19247:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'applied',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

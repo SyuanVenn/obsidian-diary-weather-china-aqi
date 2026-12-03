@@ -1,0 +1,283 @@
+[
+  {
+    "id": "outdir_is_repo",
+    "expected": "reject_and_preserve",
+    "actual": "reject_and_preserve",
+    "pass": true,
+    "detail": {
+      "threw": "Refusing unsafe outDir targeting repoDir or its ancestor: /tmp/diary-g6-evidence/probes/fixture-outdir_is_repo-L57W8r/repo",
+      "sentinel": true
+    }
+  },
+  {
+    "id": "outdir_is_dotgit",
+    "expected": "reject_and_preserve",
+    "actual": "reject_and_preserve",
+    "pass": true,
+    "detail": {
+      "threw": "Refusing unsafe outDir inside .git directory: /tmp/diary-g6-evidence/probes/fixture-outdir_is_dotgit-GXl6n1/repo/.git",
+      "sentinel": true
+    }
+  },
+  {
+    "id": "outdir_is_tracked_src",
+    "expected": "reject_and_preserve",
+    "actual": "reject_and_preserve",
+    "pass": true,
+    "detail": {
+      "threw": "Refusing unsafe outDir overlapping tracked repository file 'src/sentinel-src.txt': /tmp/diary-g6-evidence/probes/fixture-outdir_is_tracked_src-1Ej4MK/repo/src",
+      "sentinel": true
+    }
+  },
+  {
+    "id": "outdir_is_symlink",
+    "expected": "reject_and_preserve",
+    "actual": "reject_and_preserve",
+    "pass": true,
+    "detail": {
+      "threw": "Refusing outDir with symlink component: /tmp/diary-g6-evidence/probes/fixture-outdir_symlink-EBUML3/link",
+      "sentinel": true
+    }
+  },
+  {
+    "id": "outdir_preexisting_userdir",
+    "expected": "reject_and_preserve",
+    "actual": "reject_and_preserve",
+    "pass": true,
+    "detail": {
+      "threw": "Refusing non-empty outDir containing non-release or unvalidated files (/tmp/diary-g6-evidence/probes/fixture-outdir_userdir-NpA9fG/user-dir): Disallowed extra file in release directory: 2026-12-03.md",
+      "sentinel": true
+    }
+  },
+  {
+    "id": "verify_dir_duplicate_checksum",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Duplicate entry 'LICENSE' in SHA256SUMS.txt."
+    ]
+  },
+  {
+    "id": "verify_dir_spoof_attestation",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "provenance.json attestationType must be 'local-build-metadata-only', found 'sigstore-verified'."
+    ]
+  },
+  {
+    "id": "verify_dir_extra_file",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Disallowed extra file in release directory: secret.key"
+    ]
+  },
+  {
+    "id": "verify_dir_manifest_provenance_mismatch",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "staged manifest.json version ('9.9.9') does not match provenance.json pluginMetadata.version ('0.1.0')."
+    ]
+  },
+  {
+    "id": "verify_dir_non_mit_license",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "staged LICENSE must contain 'MIT License' header.",
+      "staged LICENSE is missing standard MIT permission clause.",
+      "staged LICENSE is missing canonical MIT warranty disclaimer.",
+      "staged LICENSE must contain a valid 'Copyright (c) <year> <holder>' notice."
+    ]
+  },
+  {
+    "id": "verify_dir_nonregular_asset",
+    "expected": "fail-closed",
+    "actual": "fail-closed",
+    "pass": true,
+    "detail": {
+      "outcome": "fail-closed-throw"
+    }
+  },
+  {
+    "id": "wf_ci_safe",
+    "expected": "accept",
+    "actual": "accept",
+    "pass": true,
+    "detail": []
+  },
+  {
+    "id": "wf_array_pull_request_target",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "ci.yml must not use pull_request_target.",
+      "ci.yml trigger 'pull_request_target' is outside the allowed CI contract [push, pull_request, workflow_dispatch]."
+    ]
+  },
+  {
+    "id": "wf_bracket_secret",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "ci must not reference repository secrets."
+    ]
+  },
+  {
+    "id": "wf_uppercase_secret",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "ci must not reference repository secrets.",
+      "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+    ]
+  },
+  {
+    "id": "wf_uppercase_github_event",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+    ]
+  },
+  {
+    "id": "wf_inputs_interpolation",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+    ]
+  },
+  {
+    "id": "wf_continue_on_error",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "ci must not hide failures with continue-on-error: true.",
+      "Step in ci/ci must not set continue-on-error: true."
+    ]
+  },
+  {
+    "id": "wf_unpinned_action",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Action 'actions/checkout@v7' in ci/ci must be pinned to a full 40-hex commit SHA."
+    ]
+  },
+  {
+    "id": "wf_ci_attest_forbidden",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "ci.yml must not run actions/attest."
+    ]
+  },
+  {
+    "id": "wf_safe_env_mapping",
+    "expected": "accept",
+    "actual": "accept",
+    "pass": true,
+    "detail": []
+  },
+  {
+    "id": "wf_prose_secrets",
+    "expected": "accept",
+    "actual": "accept",
+    "pass": true,
+    "detail": []
+  },
+  {
+    "id": "wf_release_safe",
+    "expected": "accept",
+    "actual": "accept",
+    "pass": true,
+    "detail": []
+  },
+  {
+    "id": "wf_release_missing_attest",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "release-build.yml must invoke pinned actions/attest for release artifacts."
+    ]
+  },
+  {
+    "id": "wf_release_contents_write",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "release-build job 'prep' must not request contents: write.",
+      "release-build job 'prep' must specify contents: read."
+    ]
+  },
+  {
+    "id": "bundle_real",
+    "expected": "accept",
+    "actual": "accept",
+    "pass": true,
+    "detail": []
+  },
+  {
+    "id": "bundle_require_fs",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Disallowed runtime require(\"fs\") in main.js; only \"obsidian\" is permitted."
+    ]
+  },
+  {
+    "id": "bundle_process_env",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Disallowed Node.js process global usage detected in main.js."
+    ]
+  },
+  {
+    "id": "bundle_sourcemap",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Production main.js must not include sourceMappingURL."
+    ]
+  },
+  {
+    "id": "bundle_raw_host_path",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Production main.js contains raw local filesystem path strings."
+    ]
+  },
+  {
+    "id": "bundle_dynamic_import",
+    "expected": "reject",
+    "actual": "reject",
+    "pass": true,
+    "detail": [
+      "Disallowed dynamic import() call detected in main.js."
+    ]
+  }
+]

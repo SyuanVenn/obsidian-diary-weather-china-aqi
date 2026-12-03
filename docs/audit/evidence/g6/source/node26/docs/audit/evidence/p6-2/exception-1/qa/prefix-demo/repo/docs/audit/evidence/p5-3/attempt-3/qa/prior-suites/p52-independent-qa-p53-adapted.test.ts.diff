@@ -1,0 +1,43 @@
+--- /tmp/diary-p53-qa2-evidence/prior-suites/p52-independent-qa-p53-adapted.test.ts
++++ /tmp/diary-p53-qa3-evidence/prior-suites/p52-independent-qa-p53-adapted.test.ts
+@@ -3,9 +3,9 @@
+ import { Notice, TFile, TFolder } from "obsidian";
+ import type { CachedMetadata } from "obsidian";
+ 
+-import DiaryWeatherPlugin from "/tmp/diary-p53-qa2/src/main";
+-import { CURRENT_SETTINGS_SCHEMA, DEFAULT_SETTINGS } from "/tmp/diary-p53-qa2/src/settings";
+-import type { PluginSettings } from "/tmp/diary-p53-qa2/src/settings";
++import DiaryWeatherPlugin from "/tmp/diary-p53-qa3/src/main";
++import { CURRENT_SETTINGS_SCHEMA, DEFAULT_SETTINGS } from "/tmp/diary-p53-qa3/src/settings";
++import type { PluginSettings } from "/tmp/diary-p53-qa3/src/settings";
+ import {
+ 	AUTO_FILL_MIN_ABSOLUTE_DEADLINE_MS,
+ 	AutoFillReadinessCoordinator,
+@@ -14,11 +14,11 @@
+ 	clampAutoFillQuietWindowMs,
+ 	computeAutoFillAbsoluteDeadlineMs,
+ 	describeAutoFillSkipReason,
+-} from "/tmp/diary-p53-qa2/src/core/autoFillReadiness";
+-import { TaskLifecycleManager } from "/tmp/diary-p53-qa2/src/core/taskLifecycle";
+-import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER } from "/tmp/diary-p53-qa2/src/types";
+-import { FakeClock, installWindow } from "/tmp/diary-p53-qa2/test/harness/clock";
+-import { deferred } from "/tmp/diary-p53-qa2/test/harness/deferred";
++} from "/tmp/diary-p53-qa3/src/core/autoFillReadiness";
++import { TaskLifecycleManager } from "/tmp/diary-p53-qa3/src/core/taskLifecycle";
++import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER } from "/tmp/diary-p53-qa3/src/types";
++import { FakeClock, installWindow } from "/tmp/diary-p53-qa3/test/harness/clock";
++import { deferred } from "/tmp/diary-p53-qa3/test/harness/deferred";
+ import {
+ 	SHANGHAI,
+ 	TestRequests,
+@@ -26,8 +26,8 @@
+ 	startDateOf,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-p53-qa2/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p53-qa2/test/harness/syntheticVault";
++} from "/tmp/diary-p53-qa3/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-p53-qa3/test/harness/syntheticVault";
+ 
+ interface PluginInternals {
+ 	loadData: () => Promise<unknown>;

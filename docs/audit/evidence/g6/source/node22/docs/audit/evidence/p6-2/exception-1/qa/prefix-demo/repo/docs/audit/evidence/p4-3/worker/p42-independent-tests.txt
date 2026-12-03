@@ -1,0 +1,65 @@
+✔ independent SHA-256 vectors match node:crypto and fallback is equivalent (9.192825ms)
+✔ enabled fill writes exact values, actual route source and no coordinate plaintext (18.355864ms)
+✔ actual weather route and state follow the location-local T-5/T-6 boundary (5.057623ms)
+✔ AQI standard boundaries and states come from the actual computed result (6.597659ms)
+✔ legacy and user-edited weather are never auto-claimed (4.121737ms)
+✔ archive success writes one-layer previous, clears pending, and is not repeated (5.066389ms)
+✔ namespace collision and damaged plain-object records block before any request (1.21089ms)
+✔ unknown namespace/record keys and dangerous keys survive without prototype pollution (4.25085ms)
+✔ in-place nested namespace mutation during the hash window is a conflict (1.827085ms)
+✔ settings version change during the fill hash window writes nothing (1.526973ms)
+✔ auto-update snapshots cache identity before the first hash; a same-name cache change is a conflict (2.534512ms)
+✔ archive failure writes only sanitized pending and reports metadata-only truthfully (3.193588ms)
+✔ AQI auto-update remains inert even when its switch is on (2.353402ms)
+✔ a required fetchedAt value that is not a timestamp is not a valid record (2.459812ms)
+✔ an optional valueSha256 of the wrong type is not a valid record (0.321924ms)
+✔ malformed known optional structures (pending/previous/adopted markers) are not valid (1.2957ms)
+✔ incoherent source/coverage/standard on a weather record is not valid (0.468449ms)
+✔ normal fill / force does not silently rewrite a damaged plain-object record (12.887733ms)
+✔ auto-update does not overwrite a weather record with a CAMS/incoherent source (13.805995ms)
+✔ auto-update does not overwrite a damaged matching record (3.680431ms)
+✔ actual fill records survive a YAML round-trip and keep plugin ownership (37.075812ms)
+✔ a YAML-round-tripped note can still receive an automatic archive update (9.498379ms)
+✔ optional fields may be absent without weakening structural validity or ownership (2.6565ms)
+✔ YAML Date objects and explicit UTC offsets are accepted for known timestamps (3.56829ms)
+✔ unknown namespace/record/previous keys stay valid and merge without prototype pollution (2.516067ms)
+✔ a real archive update produces a structurally valid one-layer previous (3.926822ms)
+✔ malformed AQI known fields and cross-field incoherence are invalid (2.356207ms)
+✔ malformed weather location/coverage/previous/pending/namespace fields are invalid (3.054678ms)
+✔ a damaged optional field blocks a normal fill before any request (2.536506ms)
+✔ adopted-match without markers is valid but never trusted or automatically updated (2.931697ms)
+✖ adopted-match with explicit markers remains trusted for ownership (2.360014ms)
+✔ N2: long legacy field keys stay valid; only provenanceKey is capped (0.823123ms)
+✔ A1/D9: provenance disabled keeps baseline shape and never touches an existing namespace (4.451005ms)
+✔ A3: custom field keys and templates flow into values and records (1.731826ms)
+✔ a partial AQI result with missing pollutants still produces a valid record (1.948413ms)
+✔ C2: a disabled weather auto-update switch performs no request and leaves records (2.161202ms)
+✔ C5/C6: user weather edits and location changes skip without any request (4.361407ms)
+✔ N4: whitespace-only location behaves as blank while preserving default-city guards (4.588613ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 37
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.130968
+
+✖ failing tests:
+
+test at .p42-independent/build/rework-verification.test.js:16137:27
+✖ adopted-match with explicit markers remains trusted for ownership (2.360014ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-worker/.p42-independent/build/rework-verification.test.js:16152:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

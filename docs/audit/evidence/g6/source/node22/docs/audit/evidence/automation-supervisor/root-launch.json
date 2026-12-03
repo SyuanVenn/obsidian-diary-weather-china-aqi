@@ -1,0 +1,7 @@
+{
+  "pid": 285789,
+  "startedAt": "2026-12-02T06:36:45.818Z",
+  "launcher": "root authorized local tool",
+  "tests": "13/13 independently rerun PASS",
+  "limitations": "Actual post-quota daemon resume is not yet observed; no test continuation sent."
+}

@@ -1,0 +1,513 @@
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (7.689937ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (0.453791ms)
+✔ breakpoint boundaries are inclusive and rounded up (1.897939ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.324709ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (4.316984ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (3.202654ms)
+✔ all interior breakpoints have correct below/above values (7.741374ms)
+✔ positive lower-edge and upper-edge concentrations use the expected IAQI (3.305888ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.657472ms)
+✔ legacy IAQI is rounded up, not to nearest (0.571652ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.23968ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.199494ms)
+✔ concentrations on either side of a decimal tie keep their rounding direction (0.176701ms)
+✔ new CO is rounded to one decimal before interpolation (0.160251ms)
+✔ daily pollutants require 20 valid hours (0.4106ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.360095ms)
+✔ all pollutants missing is AQI NA, not zero (0.225282ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.475522ms)
+✔ each O3 window needs at least 6 valid hours (0.212168ms)
+✔ negative and non-finite values are excluded from coverage (0.15494ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.196448ms)
+✔ fractional seconds only count as on the hour when they are all zero (0.313398ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (0.955061ms)
+✔ CO units are converted or rejected without guessing (0.425999ms)
+✔ supported mass-per-volume aliases retain their scale (0.609022ms)
+✔ malformed or dimensionally incorrect pollutant units are rejected (0.622286ms)
+✔ missing CO units exclude CO while other missing units preserve provider defaults (0.556003ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.491502ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.493606ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.431599ms)
+✔ dates before 2016-01-01 have no applicable standard (0.265788ms)
+✔ default mode preserves existing weather/AQI and sends no requests (22.465279ms)
+✔ default mode fills only the missing field (7.77124ms)
+✔ force refresh overwrites weather/AQI and preserves location (5.586625ms)
+✔ weather failure degrades independently and still writes AQI (8.226062ms)
+✔ AQI failure degrades independently and still writes weather (2.530545ms)
+✔ both upstream failures write nothing and report both notices (1.958883ms)
+✔ custom templates render weather and AQI placeholders (3.641928ms)
+✔ filename date and default city are used, and location is completed (2.359744ms)
+✔ dates beyond both forecast windows produce no data requests or writes (0.701846ms)
+✔ a date beyond every gateway is rejected before geocoding an uncached city (0.588894ms)
+✔ a date beyond every gateway does not complete a cached default location (0.436088ms)
+✔ a date exclusive to the weather forecast still fills weather (1.473382ms)
+✔ an unparseable date aborts without requests (0.943559ms)
+✔ AQI NA does not write the AQI field but weather is still written (2.185287ms)
+✔ partial AQI is written with a missing-field notice (2.541966ms)
+✔ present non-string values are treated as user data and preserved (0.486602ms)
+✔ all entries for the same file share one mutex (25.321995ms)
+[Diary Weather] 2024-01-02.md: 冲突：笔记已被删除或重命名，未写入
+✔ renaming a file preserves its mutex and leaves the original path reusable (12.743462ms)
+✔ malformed saved settings are reported and never overwritten (12.934791ms)
+✔ non-object saved settings are reported (2.028273ms)
+✔ invalid settings edits are not persisted; fixing them re-enables saving (0.53871ms)
+✔ a settings version bump is observable even when saving fails (0.326472ms)
+✔ path validation rejects absolute input even when surrounded by spaces (0.318487ms)
+✔ late automatic geocoding preserves a manually saved city (10.835896ms)
+✔ invalid geocoding and rejected cache saves leave live settings usable (11.374516ms)
+✔ concurrent cache saves publish only persisted locations in order (5.778293ms)
+✔ invalid or unpersisted manual city selections leave existing settings intact (1.669581ms)
+✔ a started auto-cache write stays published after a later invalid draft (1.593578ms)
+✔ a started manual choice reports persisted success after a later invalid draft (0.668032ms)
+✔ a later rejected manual choice leaves an earlier persisted choice published (0.980147ms)
+✔ successive manual choices retain both cities and apply the newer explicit default (0.775924ms)
+✔ a queued general save retains the persisted city and a newer explicit default (0.969107ms)
+✔ an automatic cache that became stale before starting skips persistence (1.841132ms)
+✔ manual city selection preserves malformed loaded cache null (0.233117ms)
+✔ manual city selection preserves malformed loaded cache [] (0.086232ms)
+✔ HTTP 400 is never retried (15.924456ms)
+✖ 429 Retry-After in seconds delays the retry and the whole queue (6.692868ms)
+✖ 429 Retry-After as an HTTP date is honoured (4.854601ms)
+✖ 429 retries are bounded and keep status, Retry-After and attempt count (1.850329ms)
+✖ 5xx responses are retried with bounded backoff and no jitter surprises (3.301179ms)
+✖ network failures are retried a finite number of times and report attempts (2.263764ms)
+✖ a timed-out request keeps its slot until the late response settles (6.119173ms)
+✖ simultaneous identical requests share one network call (2.591098ms)
+✖ successful validated responses are cached for a bounded TTL (1.764508ms)
+✔ failed responses are not cached (2.279645ms)
+✖ cancellation before dispatch makes no network call and says it is logical only (1.271003ms)
+✖ cancellation in flight rejects logically while the network call keeps its slot (2.766777ms)
+✖ consecutive transport failures open the circuit and recovery is gradual (1.96773ms)
+✔ weather and air quality enforce separate date ranges before requesting data (20.31626ms)
+✔ weather archive selection follows the current calendar date at the location (1.250855ms)
+✔ forecast dates must also fit the provider's UTC gateway window (1.699586ms)
+✔ fractional offset labels cannot verify the provider's whole-hour read window (2.745047ms)
+✔ a DST transition cannot be mistaken for a fixed 24-hour local day (1.902687ms)
+✔ a 25-hour day with a repeated midnight cannot be read as fixed 24 hours (2.477776ms)
+✔ a 25-hour day with a repeated final hour cannot be read as fixed 24 hours (1.099591ms)
+✔ 24-hour days next to a 25-hour transition still validate their local boundary (3.418469ms)
+✔ 24-hour days before a skipped local midnight still validate their boundary (3.557721ms)
+✔ a 24-hour day before a skipped calendar date still validates its boundary (1.332357ms)
+✔ a local date skipped by a date-line shift has no verifiable boundary (0.888546ms)
+✔ a fixed response offset for the wrong season cannot label the target day (1.386369ms)
+✔ non-2xx HTTP status survives without exposing provider content (0.703389ms)
+✔ JSON decoding, response objects and upstream envelopes have distinct safe failures (2.861054ms)
+✔ weather distinguishes a missing daily value from malformed dates, arrays and units (4.687478ms)
+✔ air-quality accepts partial and null samples while rejecting malformed time and units (6.807032ms)
+✔ geocoding validates result containers, coordinates and optional place metadata (0.852147ms)
+✖ queue never exceeds the configured concurrency (3.320125ms)
+✖ in-flight requests with the same key are merged (1.94699ms)
+✖ cache entries expire after their TTL and then refetch (0.819587ms)
+✖ cache evicts the least recently used entry at capacity (0.352992ms)
+✖ failures are not cached (0.985788ms)
+✖ circuit breaker rejects new work, probes once, then closes (0.680415ms)
+✖ cancelling a waiter before dispatch performs no work (0.373039ms)
+✖ cancelling an in-flight waiter does not free its slot before the network settles (4.70992ms)
+✖ Retry-After accepts both delta seconds and HTTP dates (0.481924ms)
+✔ default test settings are valid (21.168979ms)
+✔ rejects empty and duplicate Frontmatter keys (1.041022ms)
+✔ rejects dangerous object property names (1.401417ms)
+✔ rejects empty templates and invalid types (1.210109ms)
+✔ rejects unsafe or absolute diary folders (0.928351ms)
+✔ rejects malformed savedLocations and dangerous location keys (0.753002ms)
+✔ rejects invalid auto-fill configuration (0.897803ms)
+✔ accepts custom valid values and coordinate boundaries (0.418245ms)
+✔ dangerous location names are rejected before geocoding or caching (20.789177ms)
+✔ invalid settings abort before any request or write (1.531221ms)
+✔ default fill reports success and per-field writes (6.913161ms)
+✔ existing text values are unchanged and preserved (0.717035ms)
+✔ force overwrites text targets and preserves location (2.519283ms)
+✔ force does not overwrite a user edit made while the request is in flight (6.713998ms)
+✔ default mode keeps a user value added while weather is in flight (3.002219ms)
+✔ changing the date field during a request aborts all writes (2.766036ms)
+✔ adding a location while default city is in use aborts all writes (2.682048ms)
+✔ settings version is snapshotted before geocoding (0.940604ms)
+✔ a settings version change during a request aborts all writes (1.695348ms)
+✔ deleting the note during a request aborts with a conflict (1.68541ms)
+✔ renaming the note during a request aborts with a conflict (2.121668ms)
+✔ renaming a note that supplies the filename date aborts all writes (2.145623ms)
+✔ false and zero values are treated as user data, not blanks (0.328986ms)
+✔ force does not overwrite non-text or complex values (0.63971ms)
+✔ both API failures produce failed status and no writes (2.116568ms)
+✔ one API failure produces partial status and writes the other field (1.576836ms)
+✔ AQI NA is reported as missing, while weather is still written (1.356843ms)
+✔ special characters and body/unrelated fields survive the write (1.25872ms)
+✔ null and empty-string targets are writable (1.158883ms)
+✔ location is completed from the default city and reported as written (1.436103ms)
+✔ force preserves an in-flight edit to undefined (2.49611ms)
+✔ force preserves an in-flight edit to "" (1.408541ms)
+✔ force preserves an in-flight edit to "  手写天气  " (1.712681ms)
+✔ blank targets are fillable only while their original value remains unchanged (2.155181ms)
+✔ a rename inside the frontmatter transaction aborts the write (1.66413ms)
+✔ a replace inside the frontmatter transaction aborts the write (1.3333ms)
+✔ two failed API requests still permit the baseline default-city write (1.080546ms)
+✔ a representative YAML round-trip preserves fields, special characters and Markdown body (8.699771ms)
+✔ a field conflict with no writable targets skips YAML serialization (4.143268ms)
+ℹ tests 144
+ℹ suites 0
+ℹ pass 124
+ℹ fail 20
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.567352
+
+✖ failing tests:
+
+test at .test-dist/open-meteo-requests.test.cjs:4751:27
+✖ 429 Retry-After in seconds delays the retry and the whole queue (6.692868ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4767:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4774:27
+✖ 429 Retry-After as an HTTP date is honoured (4.854601ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4791:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4794:27
+✖ 429 retries are bounded and keep status, Retry-After and attempt count (1.850329ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4807:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4819:27
+✖ 5xx responses are retried with bounded backoff and no jitter surprises (3.301179ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4833:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4838:27
+✖ network failures are retried a finite number of times and report attempts (2.263764ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4854:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4858:27
+✖ a timed-out request keeps its slot until the late response settles (6.119173ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4885:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4896:27
+✖ simultaneous identical requests share one network call (2.591098ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4903:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4909:27
+✖ successful validated responses are cached for a bounded TTL (1.764508ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4914:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4930:27
+✖ cancellation before dispatch makes no network call and says it is logical only (1.271003ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'network'
+  - 'cancelled'
+  
+      at Object.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4938:14)
+      at expectedException (node:assert:547:17)
+      at expectsError (node:assert:672:21)
+      at Function.rejects (node:assert:738:3)
+      at async TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4934:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'network',
+    expected: 'cancelled',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4945:27
+✖ cancellation in flight rejects logically while the network call keeps its slot (2.766777ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4970:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo-requests.test.cjs:4980:27
+✖ consecutive transport failures open the circuit and recovery is gradual (1.96773ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'http'
+  - 'circuit-open'
+  
+      at Object.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4993:12)
+      at expectedException (node:assert:547:17)
+      at expectsError (node:assert:672:21)
+      at Function.rejects (node:assert:738:3)
+      at async TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/open-meteo-requests.test.cjs:4991:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'http',
+    expected: 'circuit-open',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/request-queue.test.cjs:4327:27
+✖ queue never exceeds the configured concurrency (3.320125ms)
+  Error: RequestQueue is not implemented
+      at RequestQueue.run (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4293:11)
+      at run (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4332:32)
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4343:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at .test-dist/request-queue.test.cjs:4357:27
+✖ in-flight requests with the same key are merged (1.94699ms)
+  Error: RequestQueue is not implemented
+      at RequestQueue.run (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4293:11)
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4365:23)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at .test-dist/request-queue.test.cjs:4372:27
+✖ cache entries expire after their TTL and then refetch (0.819587ms)
+  Error: RequestQueue is not implemented
+      at RequestQueue.run (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4293:11)
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4379:28)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at .test-dist/request-queue.test.cjs:4391:27
+✖ cache evicts the least recently used entry at capacity (0.352992ms)
+  Error: RequestQueue is not implemented
+      at RequestQueue.run (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4293:11)
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4398:28)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at .test-dist/request-queue.test.cjs:4407:27
+✖ failures are not cached (0.985788ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /boom/. Input:
+  
+  'Error: RequestQueue is not implemented'
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4418:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: RequestQueue is not implemented
+        at RequestQueue.run (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4293:11)
+        at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4418:30)
+        at Test.runInAsyncScope (node:async_hooks:226:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+        at Test.postRun (node:internal/test_runner/test:1542:19)
+        at Test.run (node:internal/test_runner/test:1467:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: /boom/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at .test-dist/request-queue.test.cjs:4423:27
+✖ circuit breaker rejects new work, probes once, then closes (0.680415ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4436:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/request-queue.test.cjs:4462:27
+✖ cancelling a waiter before dispatch performs no work (0.373039ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: RequestQueue is not implemented
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4467:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: RequestQueue is not implemented
+        at RequestQueue.run (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4293:11)
+        at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4468:11)
+        at Test.runInAsyncScope (node:async_hooks:226:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+        at Test.postRun (node:internal/test_runner/test:1542:19)
+        at Test.run (node:internal/test_runner/test:1467:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at .test-dist/request-queue.test.cjs:4476:27
+✖ cancelling an in-flight waiter does not free its slot before the network settles (4.70992ms)
+  Error: RequestQueue is not implemented
+      at RequestQueue.run (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4293:11)
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4481:27)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at .test-dist/request-queue.test.cjs:4503:27
+✖ Retry-After accepts both delta seconds and HTTP dates (0.481924ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 120000
+  
+      at TestContext.<anonymous> (/tmp/diary-p32-w1.qDE3Pd/.test-dist/request-queue.test.cjs:4505:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 120000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

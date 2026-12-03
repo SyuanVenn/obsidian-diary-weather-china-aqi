@@ -1,0 +1,163 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/main-lock.test.cjs            825.7kb
+  .test-dist/write-safety.test.cjs         799.3kb
+  .test-dist/baseline.test.cjs             779.8kb
+  .test-dist/main-settings.test.cjs        286.1kb
+  .test-dist/aqi-standards.test.cjs        138.8kb
+  .test-dist/settings-validation.test.cjs   91.4kb
+
+⚡ Done in 23ms
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (7.118146ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (0.388108ms)
+✔ breakpoint boundaries are inclusive and rounded up (2.943078ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.250089ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (2.743343ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (2.802104ms)
+✔ all interior breakpoints have correct below/above values (7.047784ms)
+✔ positive lower-edge and upper-edge concentrations use the expected IAQI (3.25361ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.268474ms)
+✔ legacy IAQI is rounded up, not to nearest (0.232856ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.199173ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.185979ms)
+✖ concentrations on either side of a decimal tie keep their rounding direction (0.816801ms)
+✔ new CO is rounded to one decimal before interpolation (0.264516ms)
+✔ daily pollutants require 20 valid hours (0.506439ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.225734ms)
+✔ all pollutants missing is AQI NA, not zero (0.181671ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.328566ms)
+✔ each O3 window needs at least 6 valid hours (0.186069ms)
+✔ negative and non-finite values are excluded from coverage (0.1602ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.163957ms)
+✖ fractional seconds only count as on the hour when they are all zero (0.359564ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (0.547867ms)
+✔ CO units are converted or rejected without guessing (0.306775ms)
+✔ supported mass-per-volume aliases retain their scale (0.542197ms)
+✖ malformed or dimensionally incorrect pollutant units are rejected (0.406592ms)
+✔ missing CO units exclude CO while other missing units preserve provider defaults (0.285775ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.147887ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.167604ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.227116ms)
+✔ dates before 2016-01-01 have no applicable standard (0.212709ms)
+✔ default mode preserves existing weather/AQI and sends no requests (13.120669ms)
+✔ default mode fills only the missing field (4.328916ms)
+✔ force refresh overwrites weather/AQI and preserves location (1.970294ms)
+✔ weather failure degrades independently and still writes AQI (4.253615ms)
+✔ AQI failure degrades independently and still writes weather (0.985959ms)
+✔ both upstream failures write nothing and report both notices (0.675998ms)
+✔ custom templates render weather and AQI placeholders (1.033868ms)
+✔ filename date and default city are used, and location is completed (0.898835ms)
+✔ dates more than 15 days ahead are rejected before any request (0.950281ms)
+✔ an unparseable date aborts without requests (1.37582ms)
+✔ AQI NA does not write the AQI field but weather is still written (2.434645ms)
+✔ partial AQI is written with a missing-field notice (0.765255ms)
+✔ present non-string values are treated as user data and preserved (0.365996ms)
+✔ all entries for the same file share one mutex (16.910525ms)
+✔ malformed saved settings are reported and never overwritten (11.505231ms)
+✔ non-object saved settings are reported (0.700593ms)
+✔ invalid settings edits are not persisted; fixing them re-enables saving (3.922184ms)
+✔ a settings version bump is observable even when saving fails (0.406061ms)
+✔ default test settings are valid (16.097581ms)
+✔ rejects empty and duplicate Frontmatter keys (0.662262ms)
+✔ rejects dangerous object property names (0.270507ms)
+✔ rejects empty templates and invalid types (0.360196ms)
+✔ rejects unsafe or absolute diary folders (0.519233ms)
+✔ rejects malformed savedLocations and dangerous location keys (0.467847ms)
+✔ rejects invalid auto-fill configuration (0.685405ms)
+✔ accepts custom valid values and coordinate boundaries (0.320912ms)
+✔ dangerous location names are rejected before geocoding or caching (15.421212ms)
+✔ invalid settings abort before any request or write (1.061159ms)
+✔ default fill reports success and per-field writes (3.480255ms)
+✔ existing text values are unchanged and preserved (0.675817ms)
+✔ force overwrites text targets and preserves location (0.828413ms)
+✔ force does not overwrite a user edit made while the request is in flight (5.281532ms)
+✔ default mode keeps a user value added while weather is in flight (1.970906ms)
+✔ changing the date field during a request aborts all writes (0.913192ms)
+✔ adding a location while default city is in use aborts all writes (0.887223ms)
+✔ settings version is snapshotted before geocoding (1.238892ms)
+✔ a settings version change during a request aborts all writes (1.026194ms)
+✔ deleting the note during a request aborts with a conflict (0.83205ms)
+✔ renaming the note during a request aborts with a conflict (0.824676ms)
+✔ renaming a note that supplies the filename date aborts all writes (1.049177ms)
+✔ false and zero values are treated as user data, not blanks (0.377458ms)
+✔ force does not overwrite non-text or complex values (0.330018ms)
+✔ both API failures produce failed status and no writes (0.515307ms)
+✔ one API failure produces partial status and writes the other field (0.477785ms)
+✔ AQI NA is reported as missing, while weather is still written (0.513423ms)
+✔ special characters and body/unrelated fields survive the write (0.466204ms)
+✔ null and empty-string targets are writable (0.381796ms)
+✔ location is completed from the default city and reported as written (0.380503ms)
+ℹ tests 79
+ℹ suites 0
+ℹ pass 76
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.729412
+
+✖ failing tests:
+
+test at .test-dist/aqi-standards.test.cjs:907:27
+✖ concentrations on either side of a decimal tie keep their rounding direction (0.816801ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  62 !== 61
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-002/.test-dist/aqi-standards.test.cjs:910:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 62,
+    expected: 61,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/aqi-standards.test.cjs:1028:27
+✖ fractional seconds only count as on the hour when they are all zero (0.359564ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-002/.test-dist/aqi-standards.test.cjs:1037:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/aqi-standards.test.cjs:1115:27
+✖ malformed or dimensionally incorrect pollutant units are rejected (0.406592ms)
+  AssertionError [ERR_ASSERTION]: mg/m²
+
+  'valid' !== 'missing'
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-002/.test-dist/aqi-standards.test.cjs:1122:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'valid',
+    expected: 'missing',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

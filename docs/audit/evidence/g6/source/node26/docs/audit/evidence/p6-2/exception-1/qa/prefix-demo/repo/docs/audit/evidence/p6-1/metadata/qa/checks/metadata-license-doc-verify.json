@@ -1,0 +1,43 @@
+{
+  "license": {
+    "license_bytes": 1066,
+    "license_sha256": "20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788",
+    "spdx_sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+    "exact_spdx_body_match": true,
+    "normalized_spdx_match": true,
+    "osi_operative_clauses_match": true,
+    "copyright_line": "Copyright (c) 2026 SyuanVenn"
+  },
+  "json_and_types": {
+    "manifest_keys": [
+      "id",
+      "name",
+      "version",
+      "minAppVersion",
+      "description",
+      "author",
+      "isDesktopOnly"
+    ],
+    "description": "Fill diary notes with daily weather and China AQI (HJ 633-2026 / HJ 633-2012) from Open-Meteo. No API key required.",
+    "description_len": 115,
+    "versions": {
+      "0.1.0": "1.5.0"
+    },
+    "provenance_writer_version": "0.1.0",
+    "lockfile_root_license": "MIT"
+  },
+  "bundle": {
+    "main_js_requires": [
+      "obsidian"
+    ]
+  },
+  "docs": {
+    "docs_checked": 11,
+    "internal_links_checked": 56,
+    "broken_links": [],
+    "sensitive_hits": [],
+    "stale_hits": [],
+    "checklist_checked_count": 1,
+    "checklist_unchecked_count": 9
+  }
+}

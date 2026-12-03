@@ -1,0 +1,12 @@
+{
+  "plan": "P6.2-AGY-429-1796274392329",
+  "actual_duration_seconds": 523287,
+  "buffer_seconds": 90,
+  "before": "WAIT",
+  "at": "WAKE",
+  "timestamp_precision_difference_ms": 0.5234375,
+  "scheduler_pid": 584959,
+  "claude_primary_http_status": 402,
+  "final_qa_verdict": null,
+  "rework_round": 2
+}

@@ -1,0 +1,67 @@
+--- /tmp/diary-p53-qa-evidence/independent/p53-independent-qa.test.ts
++++ /tmp/diary-p53-qa2-evidence/independent/p53-independent-qa.test.ts
+@@ -3,22 +3,22 @@
+ import { Modal, Notice } from "obsidian";
+ import type { CachedMetadata, TFile } from "obsidian";
+ 
+-import DiaryWeatherPlugin from "/tmp/diary-p53-qa/src/main";
+-import { configureRequestQueue, defaultRequestQueue } from "/tmp/diary-p53-qa/src/api/requestQueue";
++import DiaryWeatherPlugin from "/tmp/diary-p53-qa2/src/main";
++import { configureRequestQueue, defaultRequestQueue } from "/tmp/diary-p53-qa2/src/api/requestQueue";
+ import {
+ 	assessNoteAutoFillReadiness,
+ 	AutoFillReadinessCoordinator,
+ 	canonicalFrontmatterSnapshot,
+-} from "/tmp/diary-p53-qa/src/core/autoFillReadiness";
++} from "/tmp/diary-p53-qa2/src/core/autoFillReadiness";
+ import {
+ 	computeBatchEstimateSummary,
+ 	planBatchFill,
+ 	revalidateBatchRowFrontmatter,
+ 	revalidateBatchRowPrecondition,
+ 	validateBatchCityResolution,
+-} from "/tmp/diary-p53-qa/src/core/batchPlanner";
+-import { runBatchPlan } from "/tmp/diary-p53-qa/src/core/batchRunner";
+-import type { BatchProgressSnapshot } from "/tmp/diary-p53-qa/src/core/batchRunner";
++} from "/tmp/diary-p53-qa2/src/core/batchPlanner";
++import { runBatchPlan } from "/tmp/diary-p53-qa2/src/core/batchRunner";
++import type { BatchProgressSnapshot } from "/tmp/diary-p53-qa2/src/core/batchRunner";
+ import {
+ 	SNAPSHOT_MAX_CHARS,
+ 	SNAPSHOT_MAX_DEPTH,
+@@ -26,13 +26,13 @@
+ 	boundedValueDigest,
+ 	createBoundedFrontmatterSnapshot,
+ 	createBoundedValueSnapshot,
+-} from "/tmp/diary-p53-qa/src/core/boundedSnapshot";
+-import { TaskLifecycleManager } from "/tmp/diary-p53-qa/src/core/taskLifecycle";
+-import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER } from "/tmp/diary-p53-qa/src/types";
+-import { BatchPreviewModal } from "/tmp/diary-p53-qa/src/ui/batchPreviewModal";
+-import { BatchProgressModal } from "/tmp/diary-p53-qa/src/ui/batchProgressModal";
+-import { FakeClock, installWindow } from "/tmp/diary-p53-qa/test/harness/clock";
+-import { deferred } from "/tmp/diary-p53-qa/test/harness/deferred";
++} from "/tmp/diary-p53-qa2/src/core/boundedSnapshot";
++import { TaskLifecycleManager } from "/tmp/diary-p53-qa2/src/core/taskLifecycle";
++import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER } from "/tmp/diary-p53-qa2/src/types";
++import { BatchPreviewModal } from "/tmp/diary-p53-qa2/src/ui/batchPreviewModal";
++import { BatchProgressModal } from "/tmp/diary-p53-qa2/src/ui/batchProgressModal";
++import { FakeClock, installWindow } from "/tmp/diary-p53-qa2/test/harness/clock";
++import { deferred } from "/tmp/diary-p53-qa2/test/harness/deferred";
+ import {
+ 	SHANGHAI,
+ 	TestRequests,
+@@ -40,10 +40,10 @@
+ 	startDateOf,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-p53-qa/test/harness/fixtures";
+-import type { TestRequestResponse } from "/tmp/diary-p53-qa/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p53-qa/test/harness/syntheticVault";
+-import { SyntheticElement, createSyntheticElement } from "/tmp/diary-p53-qa/test/stubs/obsidian";
++} from "/tmp/diary-p53-qa2/test/harness/fixtures";
++import type { TestRequestResponse } from "/tmp/diary-p53-qa2/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-p53-qa2/test/harness/syntheticVault";
++import { SyntheticElement, createSyntheticElement } from "/tmp/diary-p53-qa2/test/stubs/obsidian";
+ 
+ interface RegisteredCommand {
+ 	id: string;

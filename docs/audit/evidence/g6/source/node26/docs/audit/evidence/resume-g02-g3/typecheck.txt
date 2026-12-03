@@ -1,0 +1,5 @@
+command: npm run typecheck
+date: 2026-12-02T12:23:39+08:00
+npm notice run diary-weather-china-aqi@0.1.0 typecheck
+npm notice run tsc -noEmit -skipLibCheck
+EXIT_CODE=0

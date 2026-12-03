@@ -1,0 +1,23 @@
+[
+  {
+    "name": "root-build",
+    "command": "/usr/bin/node /tmp/diary-g4-evidence/independent/build.mjs g4-e2e.test.ts",
+    "tz": "default",
+    "exit_code": 0,
+    "error": null
+  },
+  {
+    "name": "root-g4-e2e",
+    "command": "/usr/bin/node --test --test-timeout=15000 /tmp/diary-g4-evidence/independent/.build/g4-e2e.cjs",
+    "tz": "default",
+    "exit_code": 1,
+    "error": null
+  },
+  {
+    "name": "root-g4-e2e-la",
+    "command": "/usr/bin/node --test --test-timeout=15000 /tmp/diary-g4-evidence/independent/.build/g4-e2e.cjs",
+    "tz": "America/Los_Angeles",
+    "exit_code": 1,
+    "error": null
+  }
+]

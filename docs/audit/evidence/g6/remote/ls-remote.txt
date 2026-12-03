@@ -1,0 +1,7 @@
+recorded_at=2026-12-03T06:24:56Z
+command=git ls-remote origin 'refs/*'
+0721ae91332eb3cc5d62cd08d3c635298497ff7a	refs/heads/main
+exit=0
+
+remote_main_tree_workflows:
+(empty above means remote main has no .github files)

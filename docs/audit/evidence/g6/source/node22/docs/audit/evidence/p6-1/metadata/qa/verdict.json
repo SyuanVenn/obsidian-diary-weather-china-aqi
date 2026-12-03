@@ -1,0 +1,239 @@
+{
+  "task_id": "P6.1",
+  "stage": "approved_metadata_application",
+  "attempt": 3,
+  "rework_round": 1,
+  "rework_round_note": "STATE stage attempt 3 (approved_metadata_application); worker receipt attempt=2 is a clerical old counter; code/doc rework count remains 1/2 (human gate completion is not a new rework).",
+  "role": "Independent QA + Reviewer",
+  "checkout": "/tmp/diary-p61-metadata-qa",
+  "evidence_dir": "/tmp/diary-p61-metadata-qa-evidence",
+  "base_sha": "07de908770b3d5ee586c2566e20c4983c15facca",
+  "phase_base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
+  "prior_docs_integrated_sha": "f2e46f745266708e8d44cadd682cb9033b7d86b8",
+  "reviewed_sha": "270cb7000c885ae9f43dc800cf699848a6a39df3",
+  "verdict": "PASS",
+  "technical_verdict": "PASS",
+  "verdict_rationale": "Exact candidate 270cb7000c885ae9f43dc800cf699848a6a39df3 cleanly applies the maintainer's explicit approvals (MIT license, Copyright (c) 2026 SyuanVenn, public author SyuanVenn, preserve 0.1.0/1.5.0/isDesktopOnly=false, omit authorUrl/fundingUrl) and syncs only the 7 authorized paths with zero protected-path edits. Root LICENSE matches official SPDX canonical MIT text and OSI MIT operative terms verbatim; manifest.json and package.json match all metadata and 115-char dual-standard description constraints; versions.json, package-lock.json, and src/types.ts PROVENANCE_WRITER_VERSION remain unchanged; all prior P61-QA-B1..B6 closures remain intact across docs and src/; fresh offline npm ci, typecheck, 393/393 tests, production build, main.js SHA-256 (16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6), 56/56 internal doc links, and Python uv checks all pass. P6.1 requirements are fulfilled; G6 remote CI, Phase 7/G7 device sign-offs, and Post-READY release remain downstream gates and are NOT claimed as PASS.",
+  "changed_files_verified": {
+    "vs_base_07de9087": [
+      "LICENSE",
+      "README.md",
+      "docs/attribution.md",
+      "docs/maintainer-decisions.md",
+      "docs/release-checklist.md",
+      "manifest.json",
+      "package.json"
+    ],
+    "protected_paths_changed": []
+  },
+  "checks": [
+    {
+      "command": "git rev-parse HEAD && git status --short && git diff --stat 07de908770b3d5ee586c2566e20c4983c15facca..HEAD && git diff --check 07de908770b3d5ee586c2566e20c4983c15facca..HEAD && git diff --name-only 07de908770b3d5ee586c2566e20c4983c15facca..HEAD -- src test scripts styles.css .github docs/audit versions.json package-lock.json PRD.md docs/privacy.md docs/python-maintenance.md",
+      "exit_code": 0,
+      "result": "PASS: clean checkout at 270cb7000c885ae9f43dc800cf699848a6a39df3 (verified before and after build/tests); exactly 7 allowed paths changed; 0 protected paths modified; 0 whitespace/EOF errors.",
+      "evidence": [
+        "/tmp/diary-p61-metadata-qa-evidence/checks/reviewed-sha.txt",
+        "/tmp/diary-p61-metadata-qa-evidence/checks/git-status.txt",
+        "/tmp/diary-p61-metadata-qa-evidence/checks/git-diff-stat.txt",
+        "/tmp/diary-p61-metadata-qa-evidence/checks/git-diff-check.txt",
+        "/tmp/diary-p61-metadata-qa-evidence/checks/protected-paths-diff.txt",
+        "/tmp/diary-p61-metadata-qa-evidence/checks/candidate.diff"
+      ]
+    },
+    {
+      "command": "curl -fsSL https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt && curl -fsSL https://opensource.org/license/mit",
+      "exit_code": 0,
+      "result": "PASS: retrieved official SPDX MIT.txt (HTTP 200, 1078 bytes, sha256=b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5) and OSI /license/mit (HTTP 200, 200205 bytes) on 2026-12-03T03:39:31Z.",
+      "evidence": [
+        "/tmp/diary-p61-metadata-qa-evidence/sources/spdx_MIT.txt",
+        "/tmp/diary-p61-metadata-qa-evidence/sources/spdx_MIT.headers.txt",
+        "/tmp/diary-p61-metadata-qa-evidence/sources/osi_mit.html",
+        "/tmp/diary-p61-metadata-qa-evidence/sources/osi_mit.headers.txt"
+      ]
+    },
+    {
+      "command": "uv run /home/primeverose/.gemini/antigravity-cli/brain/9a722836-3cb6-4417-a0ba-8adda0a94f56/scratch/verify_p61.py",
+      "exit_code": 0,
+      "result": "PASS: LICENSE (1066 bytes, sha256=20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788) matches canonical SPDX MIT exactly after <year> <copyright holders> -> '2026 SyuanVenn' and matches OSI operative MIT clauses; manifest.json & package.json have author='SyuanVenn', version='0.1.0', minAppVersion='1.5.0', isDesktopOnly=false, no authorUrl/fundingUrl, license='MIT', synced 115-char English dual-standard description ending in '.'; versions.json={'0.1.0':'1.5.0'}; package-lock root license='MIT'; PROVENANCE_WRITER_VERSION='0.1.0'; main.js requires=['obsidian']; 11 docs, 56 internal links, 0 broken, 0 sensitive path hits, 0 stale assertions; checklist 1 [x] (D-P6-1/D-P6-2 applied) and 9 [ ] (future gates).",
+      "evidence": "/tmp/diary-p61-metadata-qa-evidence/checks/metadata-license-doc-verify.json"
+    },
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS: added 19 packages, audited 20 packages in 1s, 0 vulnerabilities reported (unchanged esbuild allowScripts notice).",
+      "evidence": "/tmp/diary-p61-metadata-qa-evidence/checks/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit -skipLibCheck exited 0.",
+      "evidence": "/tmp/diary-p61-metadata-qa-evidence/checks/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 393/393 tests pass, 0 fail, 0 cancelled, 0 skipped (duration_ms 3412.161072).",
+      "evidence": "/tmp/diary-p61-metadata-qa-evidence/checks/test.txt"
+    },
+    {
+      "command": "npm run build && sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS: production build succeeded; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 matches baseline.",
+      "evidence": [
+        "/tmp/diary-p61-metadata-qa-evidence/checks/build.txt",
+        "/tmp/diary-p61-metadata-qa-evidence/checks/main.js.sha256"
+      ]
+    },
+    {
+      "command": "find . -name '*.py' -not -path './node_modules/*' && uv run docs/audit/evidence/p4-1/attempt-3/qa/protocol-walkthrough.py",
+      "exit_code": 0,
+      "result": "PASS: only archived stdlib-only docs/audit/evidence/p4-1/attempt-3/qa/protocol-walkthrough.py tracked; runs cleanly under uv.",
+      "evidence": [
+        "/tmp/diary-p61-metadata-qa-evidence/checks/python-inventory.txt",
+        "/tmp/diary-p61-metadata-qa-evidence/checks/python-walkthrough.txt"
+      ]
+    },
+    {
+      "command": "grep -rnE \"vault\\.read|cachedRead|fetch\\(|XMLHttpRequest|WebSocket|console\\.(log|warn|error)|new Notice|toErrorMessage|processFrontMatter\" src/",
+      "exit_code": 0,
+      "result": "PASS: 89 matches identical to prior baseline; 0 vault.read/cachedRead/fetch/XHR/WebSocket calls in src/.",
+      "evidence": "/tmp/diary-p61-metadata-qa-evidence/checks/src-privacy-grep.txt"
+    },
+    {
+      "command": "Online npm audit & remote GitHub Actions CI execution",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (deferred to P6.2 / G6)",
+      "evidence": null
+    },
+    {
+      "command": "Real Obsidian desktop/iOS/Android device testing, real Vault I/O, Obsidian Sync, and live Open-Meteo API calls",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (prohibited in P6.1; deferred to Phase 7 / G7)",
+      "evidence": null
+    }
+  ],
+  "approval_application_mapping": [
+    {
+      "decision": "HD-1 / D-P6-1 (MIT License & Copyright)",
+      "approval_source": [
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/orchestration/STATE.json#product_decisions.phase6"
+      ],
+      "approved_value": "MIT license, Copyright (c) 2026 SyuanVenn",
+      "verified_targets": [
+        "LICENSE (new root file, canonical SPDX MIT text with 'Copyright (c) 2026 SyuanVenn', verified vs SPDX MIT.txt and OSI /license/mit)",
+        "package.json (preserved '\"license\": \"MIT\"')",
+        "package-lock.json (unchanged root '\"license\": \"MIT\"'; all dependency entries/resolutions/integrities preserved)",
+        "README.md:241 (links LICENSE, states MIT and Copyright (c) 2026 SyuanVenn)",
+        "docs/attribution.md:3,9,42 (distinguishes plugin MIT from Open-Meteo CC BY 4.0 data & AGPLv3+ server terms)",
+        "docs/maintainer-decisions.md:6,12,28 (records D-P6-1 approved and applied pending QA, historical gate clearly framed as history)",
+        "docs/release-checklist.md:6,23,50 (records LICENSE created and D-P6-1 resolved pending QA)"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "decision": "HD-2 / D-P6-2 (Public Author Identity & Optional URLs)",
+      "approval_source": [
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/orchestration/STATE.json#product_decisions.phase6"
+      ],
+      "approved_value": "author='SyuanVenn'; authorUrl and fundingUrl omitted",
+      "verified_targets": [
+        "manifest.json:7 ('\"author\": \"SyuanVenn\"'; no authorUrl/fundingUrl)",
+        "package.json:17 ('\"author\": \"SyuanVenn\"'; no authorUrl/fundingUrl)",
+        "README.md:241, docs/attribution.md:3,9, docs/maintainer-decisions.md:6,13,29, docs/release-checklist.md:6,22,26,32,41,50"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "decision": "Version, minAppVersion & Platform Preservation",
+      "approval_source": [
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/orchestration/STATE.json#product_decisions.phase6"
+      ],
+      "approved_value": "Preserve version='0.1.0', minAppVersion='1.5.0', isDesktopOnly=false",
+      "verified_targets": [
+        "manifest.json:4-5,8 ('0.1.0', '1.5.0', false)",
+        "package.json:3 ('0.1.0')",
+        "versions.json:2 ({'0.1.0': '1.5.0'} unchanged)",
+        "src/types.ts:226 (PROVENANCE_WRITER_VERSION = '0.1.0' unchanged)",
+        "docs/maintainer-decisions.md:14 (records keeping 0.1.0/1.5.0 needs no invented gate; D-P6-3 applies only to future bumps)"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "decision": "Routine Factual Description Sync",
+      "approval_source": "docs/maintainer-decisions.md §2",
+      "approved_value": "Accurate dual HJ 633-2026 / HJ 633-2012, <= 250 chars, English period, no unsupported claims",
+      "verified_targets": [
+        "manifest.json:6 ('Fill diary notes with daily weather and China AQI (HJ 633-2026 / HJ 633-2012) from Open-Meteo. No API key required.', 115 chars)",
+        "package.json:4 (identical 115-char string)"
+      ],
+      "status": "VERIFIED"
+    }
+  ],
+  "acceptance_mapping": {
+    "p61_scope_and_clean_build": "PASS: Exactly 7 allowed paths changed vs 07de9087 (LICENSE, README.md, docs/attribution.md, docs/maintainer-decisions.md, docs/release-checklist.md, manifest.json, package.json); src, test, scripts, styles.css, versions.json, package-lock.json, PRD.md, docs/privacy.md, docs/python-maintenance.md, docs/audit, and .github untouched; offline npm ci, typecheck, 393/393 tests, build, matching main.js SHA-256 (16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6), 56/56 internal links, sensitive-path scan, and git diff --check all pass.",
+    "A14_privacy_and_readme_prd_consistency": "PASS: docs/privacy.md, PRD.md, and src/ unchanged since f2e46f7 / dfa9c3e; README.md privacy, endpoint, and HJ 633-2026 / HJ 633-2012 sections remain intact and consistent with src/api/openMeteo.ts, src/core/aqi.ts, and src-privacy-grep.txt.",
+    "A15_official_sources_and_attribution": "PASS: Prior 18/18 official primary sources verified at dfa9c3e remain unchanged; changed MIT license claims independently verified against official SPDX MIT.txt and OSI /license/mit (both HTTP 200 on 2026-12-03T03:39:31Z). docs/attribution.md and README.md accurately distinguish plugin MIT code license from Open-Meteo CC BY 4.0 data / free non-commercial API terms and Open-Meteo AGPLv3+ server terms.",
+    "A15_python_policy_and_inventory": "PASS: docs/python-maintenance.md unchanged since f2e46f7; verified 0 product Python entrypoints (NA), only archived stdlib-only docs/audit/evidence/p4-1/attempt-3/qa/protocol-walkthrough.py present and executes cleanly under uv run.",
+    "A15_human_gates_and_decisions": "PASS: Mandatory P6.1 human decisions HD-1 (MIT / Copyright (c) 2026 SyuanVenn) and HD-2 (author SyuanVenn) are resolved in actual files and docs/maintainer-decisions.md with no superseded decision gate lingering; preserving 0.1.0 / 1.5.0 requires no invented gate; D-P6-4 (real-device sign-offs) and D-P6-5 (Post-READY authorization) remain properly open without inventing a permanent manual-only automation ban or dropping mobile.",
+    "A17_release_checklist_docs": "PASS: docs/release-checklist.md accurately records P6.1 metadata applied pending independent QA/integration (1 [x]), leaves P6.1 QA, P6.2/G6 remote CI + online audit + attestations, Phase 7/G7 device sign-offs, and Post-READY release unchecked (9 [ ]), and records manifest/package/versions/styles.css/main.js SHA-256 consistently."
+  },
+  "prior_findings_closure": {
+    "P61-QA-B1": "REMAINS_CLOSED (docs/attribution.md:3,8-9,31-32,42 and README.md:241-243 preserve AGPLv3 Section 13 precision and operational-gate vs legal-determination distinction).",
+    "P61-QA-B2": "REMAINS_CLOSED (docs/maintainer-decisions.md:6,12 preserve neutral copyleft wording and operational-gate framing).",
+    "P61-QA-B3": "REMAINS_CLOSED (docs/maintainer-decisions.md:14-16,18-23,25-34 and docs/release-checklist.md:27-32,48-68 stop pipeline at READY_FOR_RELEASE, allow manual or maintainer-authorized automation post-READY, require desktop testing, and preserve 0.1.0/1.5.0 without invented gates).",
+    "P61-QA-B4": "REMAINS_CLOSED (docs/privacy.md unchanged from f2e46f7; src-privacy-grep.txt confirms zero vault.read/cachedRead/fetch/XHR/WebSocket and identical toErrorMessage/Notice/processFrontMatter boundary).",
+    "P61-QA-B5": "REMAINS_CLOSED (PRD.md and README.md:177-179 unchanged from f2e46f7; verified against src/api/openMeteo.ts:533-541,604-611).",
+    "P61-QA-B6": "REMAINS_CLOSED (PRD.md and README.md:146-147,161 unchanged from f2e46f7; 393/393 tests pass).",
+    "P61-QA-NB1": "REMAINS_CLOSED (PRD.md:110-125 unchanged).",
+    "P61-QA-NB2": "REMAINS_CLOSED (src/types.ts:226 PROVENANCE_WRITER_VERSION='0.1.0' unchanged; docs/maintainer-decisions.md:14 preserves future version-bump check).",
+    "HD-1": "RESOLVED (LICENSE created with canonical SPDX MIT and Copyright (c) 2026 SyuanVenn).",
+    "HD-2": "RESOLVED (manifest.json and package.json author set to 'SyuanVenn'; authorUrl/fundingUrl omitted)."
+  },
+  "blocking_findings": [],
+  "non_blocking_findings": [
+    {
+      "id": "P61-QA3-NB1",
+      "severity": "info",
+      "owned_paths": [
+        "/tmp/diary-p61-metadata-evidence/result.json"
+      ],
+      "description": "Worker receipt /tmp/diary-p61-metadata-evidence/result.json recorded 'attempt': 2 (clerical old counter); per STATE orchestration, approved_metadata_application is stage attempt 3 while code/doc rework count remains 1/2."
+    },
+    {
+      "id": "P61-QA2-NB1",
+      "severity": "info",
+      "owned_paths": [
+        "PRD.md"
+      ],
+      "location": "PRD.md:10",
+      "description": "Pre-existing markdown emphasis typo `**禁止使用原生 \\`fetch\\` 或 \\`axios**\\`` in PRD.md:10 (carried from base and intentionally untouched outside the 7-path metadata whitelist). Purely cosmetic; does not block."
+    }
+  ],
+  "future_gates": [
+    {
+      "gate": "P6.1 Safe Integration (Root)",
+      "scope": "Root verifies clean candidate tree and integrates 270cb7000c885ae9f43dc800cf699848a6a39df3, runs integration checks, marks P6.1 PASS in STATE, and unlocks P6.2."
+    },
+    {
+      "gate": "P6.2 / G6",
+      "scope": "Establish GitHub Actions CI workflow (minimal permissions contents:read, pinned third-party action SHAs, untrusted PR secret isolation, separate release workflow), execute online npm audit, record clean-directory build artifact SHA-256 and provenance/attestations, and achieve actual remote CI pass (local build/tests are not equivalent to G6)."
+    },
+    {
+      "gate": "Phase 7 / G7",
+      "scope": "Independent final audit of A01-A17, synthetic Vault upgrade/cancel/rollback/downgrade drills, and D-P6-4 Desktop (mandatory) + iOS/Android real-device sign-offs (unless maintainer later explicitly chooses isDesktopOnly: true); stops at READY_FOR_RELEASE."
+    },
+    {
+      "gate": "Post-READY Release (D-P6-5)",
+      "scope": "Explicit maintainer authorization after G7 READY_FOR_RELEASE for git tag, GitHub Release (main.js, manifest.json, styles.css), and community.obsidian.md submission (manual or maintainer-authorized automation). D-P6-3 applies only if maintainer later decides to change version or minAppVersion."
+    }
+  ],
+  "limits": [
+    "All runtime, build, and 393-test checks executed offline using SyntheticVault, FakeClock, TestRequests, and test/stubs/obsidian.ts; no real Vault, real Obsidian UI, Obsidian Sync, or live Open-Meteo API calls were executed.",
+    "Online npm audit and remote GitHub Actions CI were not executed (out of P6.1 scope; deferred to P6.2/G6).",
+    "Read-only HTTPS verification of official SPDX MIT.txt and OSI /license/mit succeeded with HTTP 200 on 2026-12-03T03:39:31Z; the 18 unchanged upstream Open-Meteo/CAMS/GeoNames/Obsidian primary sources were verified in prior attempt-2 QA (/tmp/diary-p61-qa2-evidence/sources/index.json) on 2026-12-02 UTC.",
+    "Independent QA made zero tracked edits and did not integrate, commit, merge, or dispatch P6.2."
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "task_id": "P4.3",
+  "attempt": 1,
+  "verdict": "FAIL",
+  "reviewed_sha": "ef02bb4918caf546e4ea978ad3fd127475f2e3f3",
+  "base_sha": "05f8f96e6d8e0c4b5c64e7dd876e8e35b957980a",
+  "checkout": "/tmp/diary-p43-qa",
+  "checks": [
+    {
+      "command": "git -C /tmp/diary-p43-qa rev-parse HEAD; git status --short --branch; git diff --name-status 05f8f96..HEAD; git diff --check 05f8f96..HEAD",
+      "exit_code": 0,
+      "result": "PASS: detached HEAD at ef02bb4918caf546e4ea978ad3fd127475f2e3f3, clean working tree, 14 changed paths all within contract allowlist, zero forbidden path edits, no whitespace errors",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/repo-state.txt, /tmp/diary-p43-qa-agy-retry-evidence/diff-scope.txt, /tmp/diary-p43-qa-agy-retry-evidence/forbidden-paths.txt, /tmp/diary-p43-qa-agy-retry-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS: installed 19 packages (esbuild postinstall blocked by environment, build still succeeds)",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 305 tests, 305 pass, 0 fail, 0 skipped",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit + esbuild production bundle",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "073cf827ea3428d72f40f4b4d66bad9748264a4e12b4f8a0ed8b56efece9e5ad",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:crypto|from \"crypto\"|require\\(\"crypto\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: no matches (zero Node crypto runtime imports)",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/node-crypto-check.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 .build/acceptance.cjs (adapted P4.2 independent acceptance 13)",
+      "exit_code": 0,
+      "result": "PASS: 13/13 pass",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/acceptance.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 .build/adversarial.cjs (adapted P4.2 independent adversarial 7)",
+      "exit_code": 0,
+      "result": "PASS: 7/7 pass",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/adversarial.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/rework-verification.cjs (adapted P4.2 independent rework 18)",
+      "exit_code": 1,
+      "result": "17/18 pass; 1 fail on pre-NB1 incoherent fixture (matchedAgainst.identity hardcoded to 'a'.repeat(64) instead of record.location.identity)",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/rework-verification.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/rework-verification-nb1-fixed.cjs (single-line fixture identity correction)",
+      "exit_code": 0,
+      "result": "PASS: 18/18 pass with justified single-line fixture identity fix; incoherent mismatch rejected in p43-independent.test.ts",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/rework-verification-nb1-fixed.txt, /tmp/diary-p43-qa-agy-retry-evidence/independent/rework-verification-nb1.diff"
+    },
+    {
+      "command": "node --test --test-timeout=5000 .build/semantic-coherence-probe.cjs",
+      "exit_code": 0,
+      "result": "OBSERVED: NB1 cross-field semantic coherence checks now reject archive+provisional, forecast+historical-model, observed+adoption-markers, and mismatched matchedAgainst",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/semantic-coherence-probe.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 .build/p43-independent.cjs (new independent P4.3 QA & adversarial suite)",
+      "exit_code": 1,
+      "result": "13/19 pass, 6/19 fail (PROBE 2d, 2g, 2e-1, 2e-2, 3d, 4c expose 4 blocking defects in src/main.ts and src/core/provenanceActions.ts)",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault, live Open-Meteo APIs, Obsidian Sync, npm audit",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": {
+    "1_settings_schema_migration": "PASS (synthetic): settingsSchemaVersion 0->1 independent of cityCacheVersion, pure planning, idempotent reload (0 writes), unknown deep/dangerous keys preserved without prototype pollution, future/invalid versions fail closed, deferred load failure preserves disk/lastCommitted/drafts with F11 no premature conflict notices, zero note writes.",
+    "2_serialized_4_7_4_queue_protocol": "FAIL (synthetic): lastCommitted vs live deep separation, frozen city location payload, unknown object isolation, failure of consecutive queue entries + retry, and D9 session-scoped rollback/reload boundary pass; HOWEVER PROBE 2d/2g prove concurrent saveSettings() or saveCityChoice(..., false) reverts an in-flight saveCityChoice(..., true)'s defaultCity, and PROBE 2e-1/2e-2 prove rollbackCityCacheMigration() leaks outside CITY_SYSTEM_KEYS without registering pendingIntents (losing live reverts and blocking rollback on unrelated invalid drafts).",
+    "3_legacy_adoption": "FAIL (synthetic): zero implicit adoption at load/fill/auto/batch, command/Modal preview/cancel/confirm, unknown origin notice, repeat confirmation stale safety, unrelated valid record + unknown nested keys retention, and modal-window revalidation pass; HOWEVER PROBE 3d proves previewLegacyAdoption() reads settingsVersion/templates after async hash/fetch and verifyAdoptionSnapshot() omits provenanceEnabled, allowing stale adoption when settings/city/provenanceEnabled change during fetch.",
+    "4_rollback_and_removal": "FAIL (synthetic): command/Modal cancel/confirm, exact value/hash/whitespace guard, one-layer previous restore + rollbackSuppressedAt auto-update suppression, removal preserving values/other records/unknown keys, foreign/corrupt/newer rejection, and processing file-object lock pass; HOWEVER PROBE 4c proves rollback never verifies current note date or location/identity before preview or between preview and confirm.",
+    "5_provenance_migration_and_nb1": "PASS (synthetic): migrateProvenanceNamespace schema1 no-op/idempotent, unknown keys preserved, future/foreign/damaged/v0 fail closed, bare legacy untouched, writeMigrationTransaction throw atomic; NB1 coherence closed (malformed inputs fail closed, adopted->archive and adopted->force emit clean observed without leaked markers while previous preserves adoption truth, YAML Date/ISO and no-WebCrypto SHA-256 pass).",
+    "6_documentation_alignment": "PASS WITH CAVEAT: docs/provenance.md, README.md, PRD.md accurately document default-off, manual/path triggers, per-field ownership, whitespace/user-edit skip, T-6 policy vs uptime, pending failure keeps values, AQI auto unavailable, CAMS instantaneous model estimates, adopted-match original unknown, single-level rollback + force limits, session-scoped cache rollback, Sync known-snapshot limits, and no unwitnessed real/CI/live claims; however docs/provenance.md §5 claims rollback rejects date/location changes which is currently false due to P4.3-QA-B4.",
+    "matrix_E1_to_E11": "PASS (synthetic): E1-E11 all verified via p43-independent.test.ts and provenance-migration/actions tests.",
+    "matrix_F3_to_F5_F8_to_F14": "PARTIAL/FAIL: F3, F4, F5, F8-F11, F14 pass; F12/F13 fail under concurrent saveSettings/saveCityChoice(false) during in-flight saveCityChoice(true) (P4.3-QA-B1) and pre-rollback unsaved draft + revert (P4.3-QA-B2)."
+  },
+  "blocking_findings": [
+    {
+      "id": "P4.3-QA-B1",
+      "severity": "major",
+      "rootcause": "src/main.ts projectPendingIntents() (lines 175-193) projects an in-flight explicit-city (setAsDefault: true) intent onto baseline.defaultCity while this.settings.defaultCity has not yet been updated (publishCityChange runs only after saveData succeeds). Any concurrent saveSettings() or saveCityChoice(..., false) (lines 1261, 1321) computes computeSettingsPatch(this.settings, baseline), sees this.settings.defaultCity !== baseline.defaultCity, and falsely emits patch.defaultCity = <old defaultCity>, overwriting the explicit setAsDefault=true selection on disk and in lastCommittedSettings.",
+      "repro": "Start with defaultCity='上海'. Call C1 = plugin.saveCityChoice(BEIJING, true) and block at saveData. While C1 is pending, edit diaryFolder='日记' and call S2 = plugin.saveSettings() (PROBE 2d) OR call C2 = plugin.saveCityChoice(GUANGZHOU, false) (PROBE 2g). Release saveData gates.",
+      "actual": "Final persisted data.json has defaultCity === '上海' (C1's setAsDefault: true is reverted).",
+      "expected": "Final persisted data.json has defaultCity === '北京'; unrelated saveSettings() or saveCityChoice(..., false) must not write defaultCity or revert an in-flight explicit setAsDefault=true city choice.",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.txt (PROBE 2d, PROBE 2g)"
+    },
+    {
+      "id": "P4.3-QA-B2",
+      "severity": "major",
+      "rootcause": "src/main.ts rollbackCityCacheMigration() (lines 1139-1176) captures non-cache keys via computeSettingsPatch(this.settings, baseline) and applies/validates/persists them outside CITY_SYSTEM_KEYS without registering an entry in this.pendingIntents.",
+      "repro": "(1) Set unsaved live diaryFolder='Draft1', call rollbackCityCacheMigration() and block at saveData; while blocked, revert live diaryFolder='' and call saveSettings() (PROBE 2e-1). (2) Set invalid live weatherKey='' (saveSettings() returns false), then call rollbackCityCacheMigration() (PROBE 2e-2).",
+      "actual": "(1) saveSettings() computes empty patch {} because rollback was absent from pendingIntents, leaving diaryFolder='Draft1' on disk instead of ''. (2) rollbackCityCacheMigration() validates next with live's invalid weatherKey='' and returns false, blocking city cache rollback.",
+      "expected": "Rollback barrier owns only CITY_SYSTEM_KEYS per 4.7.4(c)/T1-4 (or, if baseline test settings-rollback-race.test.ts:396-406 requires preserving pre-rollback edits, any captured non-cache patch must be registered in pendingIntents and must not block rollback on unrelated invalid keys).",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.txt (PROBE 2e-1, PROBE 2e-2)"
+    },
+    {
+      "id": "P4.3-QA-B3",
+      "severity": "major",
+      "rootcause": "src/core/provenanceActions.ts previewLegacyAdoption() (lines 272-440) snapshots frontmatter/date/location/cached city before await buildProvenanceLocation (hash) and await fetchWeather/fetchAirQuality, but reads settings.weatherTemplate, settings.aqiTemplate, and deps.getSettingsVersion() (line 426) after all awaits, and verifyAdoptionSnapshot() (lines 442-485) never checks settings.provenanceEnabled.",
+      "repro": "Start previewLegacyAdoption() with provenanceEnabled=true, settingsVersion=1, savedLocations['上海'].lat=31.2222. While fetchWeather is awaiting, set provenanceEnabled=false, change savedLocations['上海'].lat=35.0, and bump settingsVersion=2 (PROBE 3d). Resolve fetchWeather and call adoptLegacyFields() with the returned preview.",
+      "actual": "previewLegacyAdoption() returns status='ready' carrying post-await settingsVersion=2 alongside stale pre-await location identity; adoptLegacyFields() sees getSettingsVersion() === preview.settingsVersion (2 === 2) and writes adopted-match (status='adopted') despite provenanceEnabled=false and city/settings changes during fetch.",
+      "expected": "Snapshot settingsVersion, provenanceEnabled, and templates synchronously before the first await in previewLegacyAdoption() (and re-check provenanceEnabled in verifyAdoptionSnapshot()); changes during hash/fetch/modal must block with conflict and zero writes.",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.txt (PROBE 3d)"
+    },
+    {
+      "id": "P4.3-QA-B4",
+      "severity": "major",
+      "rootcause": "src/core/provenanceActions.ts previewProvenanceRollback(), rollbackPlans(), verifyNamespaceSnapshot(), and rollbackProvenanceFields() (lines 659-851) never validate the note's current date or location/identity against the provenance record or across the preview->confirm modal window.",
+      "repro": "Seed a note (日期: 2024-01-01, 地点: 上海) with archived weather and one-layer previous. Call previewProvenanceRollback(). Mutate frontmatter 日期='2024-01-09' and 地点='北京' without editing 天气 or diary_weather_meta. Call rollbackProvenanceFields() (and subsequently previewProvenanceRollback()) (PROBE 4c).",
+      "actual": "rollbackProvenanceFields() returns status='applied' and overwrites 天气 with 2024-01-01/上海's previous value despite the note's date and location having changed.",
+      "expected": "Guard current date and location/identity in both previewProvenanceRollback() and rollbackProvenanceFields(); reject date/location changes before preview or between preview and confirm (status='conflict', zero writes).",
+      "evidence": "/tmp/diary-p43-qa-agy-retry-evidence/independent/p43-independent.txt (PROBE 4c)"
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "P4.3-QA-NB1",
+      "severity": "minor",
+      "detail": "In src/main.ts runExplicitSettings() (lines 1360-1371), when saveData fails without a newer live edit during the failure window, recoverSystemKeys() only reverts SETTINGS_SYSTEM_KEYS and leaves user draft values in live this.settings (while keeping lastCommittedSettings and disk unchanged). Note: test/settings-migration.test.ts:374 intentionally asserts user drafts stay in live so retry via saveSettings() works, whereas design 4.7.4(e)/T2 wording literally mentions restoring owned keys matching staged values when no newer edit occurred."
+    },
+    {
+      "id": "P4.3-QA-NB2",
+      "severity": "minor",
+      "detail": "In src/main.ts cacheLocation() (lines 1582-1587), fallback to cachedLocation(this.lastCommittedSettings, name) returns the cached CityLocation object directly rather than cloning via cloneSettingValue()."
+    }
+  ],
+  "limits": [
+    "Real Obsidian desktop/mobile UI, property panel rendering, and real Vault file IO were not executed.",
+    "Live Open-Meteo weather, archive, air-quality, and geocoding endpoints were not called; all network responses are synthetic.",
+    "Obsidian Sync conflict behavior, YAML byte-level formatting preservation, and real processFrontMatter atomicity were not executed.",
+    "AQI archive availability/finalization policy remains unverified and disabled.",
+    "Remote CI and npm audit were not executed."
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "attestationType": "local-build-metadata-only",
+  "cryptographicAttestation": false,
+  "note": "Build metadata generated from a clean git archive checkout. Not a cryptographic or Sigstore build provenance attestation.",
+  "generatedAt": "2026-12-03T04:33:17.175Z",
+  "repository": "SyuanVenn/obsidian-diary-weather-china-aqi",
+  "source": {
+    "commitSha": "81104dfa61706a0fd6bf639307d189547165fc1d",
+    "treeSha": "7120e0b67dcd448e4c95edc101146e3ad32d965e",
+    "workingTreeClean": true,
+    "expectedShaVerified": true
+  },
+  "environment": {
+    "nodeVersion": "v26.13.1",
+    "npmVersion": "12.2.3",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "lockfile": {
+    "path": "package-lock.json",
+    "lockfileVersion": 3,
+    "sha256": "381963374cc8a3de72f0f180b30778ab321eb344ef9fdde64a75dea6a239b8b6"
+  },
+  "pluginMetadata": {
+    "id": "diary-weather-china-aqi",
+    "name": "Diary Weather & China AQI",
+    "version": "0.1.0",
+    "minAppVersion": "1.5.0",
+    "author": "SyuanVenn",
+    "license": "MIT",
+    "isDesktopOnly": false,
+    "provenanceWriter": "diary-weather-china-aqi",
+    "provenanceWriterVersion": "0.1.0"
+  },
+  "verificationComplete": true,
+  "skippedSteps": [],
+  "skips": {
+    "tests": false,
+    "workflows": false
+  },
+  "commands": [
+    {
+      "command": "npm ci",
+      "exitCode": 0,
+      "durationMs": 1142,
+      "status": "PASS"
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "durationMs": 2374,
+      "status": "PASS"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 20229,
+      "status": "PASS"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "durationMs": 3302,
+      "status": "PASS"
+    },
+    {
+      "command": "verifyRepoRelease",
+      "exitCode": 0,
+      "durationMs": 4,
+      "status": "PASS"
+    },
+    {
+      "command": "verifyWorkflowsInRepo",
+      "exitCode": 0,
+      "durationMs": 10,
+      "status": "PASS"
+    }
+  ],
+  "ci": null,
+  "artifacts": {
+    "LICENSE": {
+      "sha256": "20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788",
+      "bytes": 1066
+    },
+    "main.js": {
+      "sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+      "bytes": 367137
+    },
+    "manifest.json": {
+      "sha256": "32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df",
+      "bytes": 314
+    },
+    "styles.css": {
+      "sha256": "7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1",
+      "bytes": 2507
+    }
+  }
+}

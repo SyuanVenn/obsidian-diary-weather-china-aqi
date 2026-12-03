@@ -1,0 +1,72 @@
+PROBE_RESULT baseline4025c84 P0-version-bump-timing PASS :: before=1 immediateAfterCall=2 afterAwait=2
+PROBE_RESULT baseline4025c84 P1a-save-then-rollback-same-turn PASS :: ok
+DETAIL P1a save=true rollback=true lastVersion=0 backup=null memVersion=0 writes=3 sequence=#1{v=1,backup=yes,aliases=[上海]} -> #2{v=1,backup=yes,aliases=[上海]} -> #3{v=0,backup=null,aliases=[]}
+PROBE_RESULT baseline4025c84 P1b-save-then-rollback-next-microtask PASS :: ok
+PROBE_RESULT baseline4025c84 P1c-in-flight-save-then-rollback PASS :: ok
+PROBE_RESULT baseline4025c84 P1d-rollback-then-save PASS :: ok
+PROBE_RESULT baseline4025c84 P1e-save-during-rollback-write PASS :: ok
+DETAIL P2a selected=true rolled=true lastVersion=0 lastAliases=[] sequence=v1[上海] -> v1[上海,北京] -> v0[]
+PROBE_RESULT baseline4025c84 P2a-select-then-rollback-same-turn PASS :: ok
+PROBE_RESULT baseline4025c84 P2b-in-flight-select-then-rollback PASS :: ok
+PROBE_RESULT baseline4025c84 P2c-rollback-then-select PASS :: ok
+PROBE_RESULT baseline4025c84 P2d-select-during-rollback-write PASS :: ok
+PROBE_RESULT baseline4025c84 P3a-cache-then-rollback PASS :: ok
+DETAIL P3a cached={"name":"广州","lat":23.1291,"lon":113.2644,"timezone":"Asia/Shanghai"} rolled=true
+PROBE_RESULT baseline4025c84 P3b-rollback-then-cache-skips PASS :: ok
+DETAIL P3b cached=null writes=2
+PROBE_RESULT baseline4025c84 P4a-failed-rollback-retry PASS :: ok
+PROBE_RESULT baseline4025c84 P4b-failed-rollback-save-retry PASS :: ok
+PROBE_RESULT baseline4025c84 P4c-consecutive-rollback PASS :: ok
+PROBE_RESULT baseline4025c84 P4d-concurrent-rollback PASS :: ok
+PROBE_RESULT baseline4025c84 P4e-upstream-save-fails PASS :: ok
+PROBE_RESULT baseline4025c84 P5a-post-rollback-edits PASS :: ok
+PROBE_RESULT baseline4025c84 P5b-unknown-keys PASS :: ok
+PROBE_RESULT baseline4025c84 P5c-suppression PASS :: ok
+✔ P0 unconditional await defers settingsVersion increment by one microtask (11.128133ms)
+✔ P1a same-turn saveSettings then rollback leaves rollback as last write (1.665323ms)
+✔ P1b microtask-separated saveSettings then rollback (1.640256ms)
+✔ P1c in-flight (blocked) saveSettings then rollback (0.940473ms)
+✔ P1d rollback then saveSettings (same turn) persists edit after rollback (0.689152ms)
+✔ P1e saveSettings while rollback disk write is blocked (0.769543ms)
+✔ P2a same-turn saveCityChoice then rollback leaves rollback as last write (1.663158ms)
+✔ P2b in-flight (blocked) saveCityChoice then rollback (2.157355ms)
+✔ P2c rollback then saveCityChoice (same turn) keeps normal semantics (1.335133ms)
+✔ P2d saveCityChoice while rollback disk write is blocked (1.319824ms)
+✔ P3a auto cache in flight then rollback (1.033137ms)
+✔ P3b rollback then auto cache (same turn): stale task skips cache write (0.598121ms)
+✔ P4a failed rollback restores consistent state and can be retried (0.809437ms)
+✔ P4b failed rollback then queued save + retry (same turn) (0.839123ms)
+✔ P4c consecutive rollbacks: only first applies, second writes nothing (0.493435ms)
+✔ P4d concurrent rollbacks: exactly one winner (0.573435ms)
+✔ P4e upstream in-flight save fails, rollback still applies (1.022307ms)
+✔ P5a post-rollback settings + city edits complete and persist (1.326978ms)
+✔ P5b rollback preserves unknown keys and non-cache edits (0.599404ms)
+✔ P5c same-session suppression: saved edit after rollback does not re-migrate (1.275471ms)
+PROBE_RESULT baseline4025c84 P6a-late-geocode-same-turn PASS :: ok
+DETAIL P6a status=conflict aliases=[] weather=undefined
+✔ P6a geocode resolves and settings save begins in the same turn (9.545787ms)
+PROBE_RESULT baseline4025c84 P6b-late-geocode-after-save PASS :: ok
+✔ P6b geocode resolves after save begins (separate turns) (1.058023ms)
+PROBE_RESULT baseline4025c84 P7-failed-rollback-clean PASS :: ok
+DETAIL P0b cached=null saved=true writes=1 aliases=["上海"]
+PROBE_RESULT baseline4025c84 P0b-cache-then-save-same-turn PASS :: cached=skipped extraWrites=1
+PROBE_RESULT baseline4025c84 P4f-failed-rollback-keeps-edit PASS :: ok
+DETAIL P4f {"version":1,"backup":true,"diaryFolder":"日记"}
+PROBE_RESULT baseline4025c84 P3c-queued-cache-then-rollback PASS :: ok
+DETAIL P3c cached=null sequence=v1[上海] -> v1[上海] -> v0[]
+PROBE_RESULT baseline4025c84 P3d-rollback-then-queued-cache PASS :: ok
+DETAIL P3d cached=null sequence=v1[上海] -> v1[上海] -> v0[]
+✔ P7 rollback failure produces no unhandled rejection and clears barrier (0.833863ms)
+✔ P0b auto cache enqueued just before a same-turn settings save (0.580117ms)
+✔ P4f failed rollback preserves a non-cache edit made during the write (0.619491ms)
+✔ P3c queued auto cache then rollback (queue busy) (0.705713ms)
+✔ P3d rollback then queued auto cache (queue busy) (0.66639ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.971411
+NODE_EXIT=0

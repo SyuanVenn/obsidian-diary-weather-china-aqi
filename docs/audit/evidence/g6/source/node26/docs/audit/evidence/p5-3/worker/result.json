@@ -1,0 +1,102 @@
+{
+  "task": "P5.3",
+  "attempt": 1,
+  "role": "worker",
+  "status": "CANDIDATE_READY",
+  "base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
+  "candidate_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+  "branch": "audit/p5-3",
+  "worktree": "/tmp/diary-p53-worker",
+  "evidence_dir": "/tmp/diary-p53-evidence",
+  "changed_paths": [
+    "PRD.md",
+    "README.md",
+    "docs/auto-fill-readiness.md",
+    "docs/batch-fill.md",
+    "docs/task-lifecycle.md",
+    "src/core/autoFillReadiness.ts",
+    "src/core/batchPlanner.ts",
+    "src/core/batchRunner.ts",
+    "src/core/boundedSnapshot.ts",
+    "src/core/noteProcessor.ts",
+    "src/core/taskLifecycle.ts",
+    "src/main.ts",
+    "src/ui/batchPreviewModal.ts",
+    "src/ui/batchProgressModal.ts",
+    "styles.css",
+    "test/auto-fill-readiness.test.ts",
+    "test/batch-planner.test.ts",
+    "test/batch-resources.test.ts",
+    "test/batch-runner.test.ts",
+    "test/main-batch.test.ts",
+    "test/stubs/obsidian.ts"
+  ],
+  "checks": {
+    "tests_before": {
+      "command": "npm run typecheck && npm test",
+      "exit_code": 1,
+      "total": 375,
+      "pass": 373,
+      "fail": 2,
+      "log": "/tmp/diary-p53-evidence/tests-before.txt"
+    },
+    "npm_ci": {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "log": "/tmp/diary-p53-evidence/npm-ci.txt"
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "log": "/tmp/diary-p53-evidence/typecheck.txt"
+    },
+    "tests_default_tz": {
+      "command": "npm test",
+      "exit_code": 0,
+      "total": 387,
+      "pass": 387,
+      "fail": 0,
+      "skipped": 0,
+      "log": "/tmp/diary-p53-evidence/tests.txt"
+    },
+    "tests_la_tz": {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "total": 387,
+      "pass": 387,
+      "fail": 0,
+      "skipped": 0,
+      "log": "/tmp/diary-p53-evidence/tests-la.txt"
+    },
+    "build": {
+      "command": "npm run build",
+      "exit_code": 0,
+      "main_js_sha256": "f091c50f337355599d732513db3d5550d03ac00de862c0b403da245c1806bb16",
+      "bundle_requires": ["obsidian"],
+      "bundle_node_apis": [],
+      "runtime_dependencies": [],
+      "log": "/tmp/diary-p53-evidence/build.txt"
+    }
+  },
+  "resource_peaks": {
+    "synthetic_notes": 1000,
+    "committed_files": 1000,
+    "committed_fields": 2000,
+    "plan_duration_ms": 419,
+    "execution_duration_ms": 3073,
+    "peak_active_tasks": 1,
+    "peak_pending_timers": 1,
+    "peak_queue_concurrency": 1,
+    "peak_preview_dom_nodes": 175,
+    "peak_progress_dom_nodes": 11,
+    "http_requests_executed": 2000,
+    "final_active_tasks": 0,
+    "final_pending_timers": 0,
+    "evidence": "/tmp/diary-p53-evidence/resource-evidence.json"
+  },
+  "limits": [
+    "Offline synthetic harness only; real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and live Open-Meteo endpoints were not executed.",
+    "Mid-batch cancellation preserves and reports already-committed processFrontMatter writes rather than rolling them back."
+  ],
+  "rollback": "git revert/reset candidate commit d19540f2a6e0219b5f6b3c4e1839dfef6cc98691 back to base 91db16189ac0ca4852619522a15c25f8da4433fd on branch audit/p5-3."
+}

@@ -1,0 +1,24 @@
+✖ producer emits optional location fields verbatim, including null (10.569686ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.567079
+
+✖ failing tests:
+
+test at ../diary-p42-qa2-evidence/independent/dist/producer-mismatch-probe.test.cjs:7867:27
+✖ producer emits optional location fields verbatim, including null (10.569686ms)
+  Error [SettingsValidationError]: 配置有误：cityRecords.k.admin1：行政区必须是字符串；cityRecords.k.country：国家必须是字符串
+      at assertValidSettings (/tmp/diary-p42-qa2-evidence/independent/dist/producer-mismatch-probe.test.cjs:6902:11)
+      at fillNote (/tmp/diary-p42-qa2-evidence/independent/dist/producer-mismatch-probe.test.cjs:6955:3)
+      at TestContext.<anonymous> (/tmp/diary-p42-qa2-evidence/independent/dist/producer-mismatch-probe.test.cjs:7903:23)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    issues: [ { field: 'cityRecords.k.admin1', message: '行政区必须是字符串' }, { field: 'cityRecords.k.country', message: '国家必须是字符串' } ]
+  }

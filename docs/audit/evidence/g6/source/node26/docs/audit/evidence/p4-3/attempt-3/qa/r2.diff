@@ -1,0 +1,672 @@
+diff --git a/src/main.ts b/src/main.ts
+index bc8a5d2..2eeea69 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1353,39 +1353,54 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 		}
+ 	}
+ 
++	private hasNewerPendingPatchOwner(key: string, seq: number): boolean {
++		return this.pendingIntents.some(
++			(intent) =>
++				intent.seq > seq &&
++				intent.patch !== undefined &&
++				hasOwn(intent.patch, key),
++		);
++	}
++
+ 	/**
+ 	 * 4.7.4(e) 失败恢复：
+ 	 * - owned 系统键若仍等于暂存值，回退为执行前基线值；
++	 * - 若已有更新的排队显式意图拥有同一用户键，则不覆盖其草稿或重试值；
+ 	 * - owned 用户补丁键若仍等于暂存值（失败窗口内无更新的 live 编辑），回退为执行前基线值
+ 	 *   并在 `pendingRetryPatch` 保留显式待重试意图；
+ 	 * - 若失败窗口内用户已在 live 写入更新的值，保留 live 更新值并清除该键旧重试值。
+ 	 */
+ 	private recoverOwnedKeys(
+-		staged: PluginSettings,
++		seq: number,
++		stagedSystem: PluginSettings,
++		stagedPatch: PluginSettings,
+ 		base: PluginSettings,
+-		liveAtCall: PluginSettings,
+ 		patchKeys: readonly string[],
+ 	): void {
+-		this.recoverSystemKeys(staged, base);
++		this.recoverSystemKeys(stagedSystem, base);
+ 		for (const key of patchKeys) {
++			if (this.hasNewerPendingPatchOwner(key, seq)) {
++				continue;
++			}
+ 			const typed = key as keyof PluginSettings;
+-			if (settingValueEqual(this.settings[typed], staged[typed])) {
++			if (settingValueEqual(this.settings[typed], stagedPatch[typed])) {
+ 				(this.settings as unknown as Record<string, unknown>)[key] =
+ 					cloneSettingValue(base[typed]);
+-				this.pendingRetryPatch[key] = cloneSettingValue(staged[typed]);
+-			} else if (
+-				settingValueEqual(this.settings[typed], liveAtCall[typed])
+-			) {
+-				this.pendingRetryPatch[key] = cloneSettingValue(staged[typed]);
++				this.pendingRetryPatch[key] = cloneSettingValue(stagedPatch[typed]);
+ 			} else {
+ 				delete this.pendingRetryPatch[key];
+ 			}
+ 		}
+ 	}
+ 
++	/**
++	 * 合成包含待重试意图的用户设置视图；当 `stageIntoLive` 为真（校验已通过，
++	 * 即将入队执行显式重试）时，同步把未被更新草稿覆盖的重试值暂存进 `this.settings`，
++	 * 使并发操作把其视为当前已暂存意图而非“用户回退到基线”。
++	 */
+ 	private resolveEffectiveLiveSettings(
+ 		patchBaseline: PluginSettings,
+-		commitConsumeRetry: boolean,
++		stageIntoLive: boolean,
+ 	): PluginSettings {
+ 		const effectiveLive = copySettings(this.settings);
+ 		for (const key of USER_PATCH_KEYS) {
+@@ -1393,24 +1408,38 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 				continue;
+ 			}
+ 			if (!settingValueEqual(this.settings[key], patchBaseline[key])) {
+-				if (commitConsumeRetry) {
++				if (stageIntoLive) {
+ 					delete this.pendingRetryPatch[key];
+ 				}
+ 				continue;
+ 			}
++			const stagedValue = cloneSettingValue(this.pendingRetryPatch[key]);
+ 			(effectiveLive as unknown as Record<string, unknown>)[key] =
+-				cloneSettingValue(this.pendingRetryPatch[key]);
++				stagedValue;
++			if (stageIntoLive) {
++				(this.settings as unknown as Record<string, unknown>)[key] =
++					cloneSettingValue(stagedValue);
++			}
+ 		}
+ 		return effectiveLive;
+ 	}
+ 
+-	private clearCommittedRetryPatch(patch: Record<string, unknown>): void {
+-		for (const [key, value] of Object.entries(patch)) {
+-			if (
+-				hasOwn(this.pendingRetryPatch, key) &&
+-				settingValueEqual(this.pendingRetryPatch[key], value)
+-			) {
+-				delete this.pendingRetryPatch[key];
++	private clearCommittedRetryPatch(keys: readonly string[]): void {
++		for (const key of keys) {
++			delete this.pendingRetryPatch[key];
++		}
++	}
++
++	private publishPatchKeys(
++		patch: Record<string, unknown>,
++		next: PluginSettings,
++		liveAtCall: PluginSettings,
++	): void {
++		for (const key of Object.keys(patch)) {
++			const typed = key as keyof PluginSettings;
++			if (settingValueEqual(this.settings[typed], liveAtCall[typed])) {
++				(this.settings as unknown as Record<string, unknown>)[key] =
++					cloneSettingValue(next[typed]);
+ 			}
+ 		}
+ 	}
+@@ -1426,14 +1455,18 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 			this.lastCommittedSettings,
+ 			this.pendingIntents,
+ 		);
+-		const effectiveLive = this.resolveEffectiveLiveSettings(
++		const previewLive = this.resolveEffectiveLiveSettings(
+ 			patchBaseline,
+-			true,
++			false,
+ 		);
+-		this.settingsIssues = validateSettings(effectiveLive);
++		this.settingsIssues = validateSettings(previewLive);
+ 		if (this.settingsIssues.length > 0) {
+ 			return false;
+ 		}
++		const effectiveLive = this.resolveEffectiveLiveSettings(
++			patchBaseline,
++			true,
++		);
+ 
+ 		const seq = this.reserveSettingsSeq();
+ 		const fullBaseline = projectPendingIntents(
+@@ -1555,9 +1588,10 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 			await this.saveData(copySettings(next));
+ 		} catch (error) {
+ 			this.recoverOwnedKeys(
++				entry.seq,
++				next,
+ 				next,
+ 				base,
+-				entry.liveAtCall,
+ 				Object.keys(entry.patch),
+ 			);
+ 			if (cityPlan) {
+@@ -1569,7 +1603,7 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 			throw error;
+ 		}
+ 		this.lastCommittedSettings = copySettings(next);
+-		this.clearCommittedRetryPatch(entry.patch);
++		this.clearCommittedRetryPatch(Object.keys(entry.patch));
+ 		if (entry.epochAtCall > this.committedBarrierEpoch) {
+ 			this.committedBarrierEpoch = entry.epochAtCall;
+ 		}
+@@ -1596,13 +1630,7 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 		cityPlan: CityCacheMigrationPlan | null,
+ 		schemaChanged: boolean,
+ 	): void {
+-		for (const key of Object.keys(patch)) {
+-			const typed = key as keyof PluginSettings;
+-			if (settingValueEqual(this.settings[typed], liveAtCall[typed])) {
+-				(this.settings as unknown as Record<string, unknown>)[key] =
+-					cloneSettingValue(next[typed]);
+-			}
+-		}
++		this.publishPatchKeys(patch, next, liveAtCall);
+ 		if (cityPlan?.applied) {
+ 			mergeCityMigrationInto(this.settings, cityPlan.next);
+ 		}
+@@ -1637,9 +1665,10 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 			await this.saveData(copySettings(next));
+ 		} catch (error) {
+ 			this.recoverOwnedKeys(
++				entry.seq,
+ 				next,
++				withPatch,
+ 				base,
+-				entry.liveAtCall,
+ 				Object.keys(entry.patch),
+ 			);
+ 			if (cityPlan) {
+@@ -1651,17 +1680,14 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 			throw error;
+ 		}
+ 		this.lastCommittedSettings = copySettings(next);
+-		this.clearCommittedRetryPatch(entry.patch);
++		const committedKeys = entry.change.setAsDefault
++			? [...Object.keys(entry.patch), "defaultCity"]
++			: Object.keys(entry.patch);
++		this.clearCommittedRetryPatch(committedKeys);
+ 		if (entry.epochAtCall > this.committedBarrierEpoch) {
+ 			this.committedBarrierEpoch = entry.epochAtCall;
+ 		}
+-		for (const key of Object.keys(entry.patch)) {
+-			const typed = key as keyof PluginSettings;
+-			if (settingValueEqual(this.settings[typed], entry.liveAtCall[typed])) {
+-				(this.settings as unknown as Record<string, unknown>)[key] =
+-					cloneSettingValue(next[typed]);
+-			}
+-		}
++		this.publishPatchKeys(entry.patch, next, entry.liveAtCall);
+ 		this.publishCityChange(entry.change, next, base, entry.liveAtCall, cityPlan);
+ 		this.publishMigrationConflicts([
+ 			...(cityPlan?.conflicts ?? []),
+diff --git a/test/settings-migration.test.ts b/test/settings-migration.test.ts
+index c68d0b7..abf6750 100644
+--- a/test/settings-migration.test.ts
++++ b/test/settings-migration.test.ts
+@@ -742,3 +742,457 @@ test("NB2: cacheLocation fallback returns a deep clone isolated from lastCommitt
+ 	assert.equal(internals.lastCommittedSettings.savedLocations["上海"].lat, SHANGHAI.lat);
+ 	assert.equal(internals.lastCommittedSettings.savedLocations["上海"].lon, SHANGHAI.lon);
+ });
++
++/* -------------------------------------------------------------------------- */
++/* QA2-B1 regressions: pendingRetryPatch concurrency, explicit revert,        */
++/* saveCityChoice(false), multiple failures, barriers, and unknown/deleted    */
++/* -------------------------------------------------------------------------- */
++
++test("QA2-B1: concurrent unrelated saveSettings, no-op save, and saveCityChoice(false) during pendingRetryPatch retry preserve retried key", async () => {
++	// 1) Unrelated saveSettings() during in-flight retry
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(null, disk);
++		const internals = plugin as unknown as PluginInternals;
++		disk.failCall(1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		const gate2 = disk.blockCall(2);
++		const s2 = plugin.saveSettings();
++		await gate2.started.promise;
++		assert.equal(plugin.settings.dateKey, "D1");
++
++		plugin.settings.diaryFolder = "日记";
++		const s3 = plugin.saveSettings();
++		gate2.release.resolve();
++
++		assert.deepEqual(await Promise.all([s2, s3]), [true, true]);
++		const last = disk.writes[disk.writes.length - 1];
++		assert.equal(last.dateKey, "D1");
++		assert.equal(last.diaryFolder, "日记");
++		assert.equal(internals.lastCommittedSettings.dateKey, "D1");
++		assert.equal(plugin.settings.dateKey, "D1");
++	}
++
++	// 2) No-edit no-op saveSettings() during in-flight retry preserves retried key
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(null, disk);
++		const internals = plugin as unknown as PluginInternals;
++		disk.failCall(1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		const gate2 = disk.blockCall(2);
++		const s2 = plugin.saveSettings();
++		await gate2.started.promise;
++		const s3 = plugin.saveSettings();
++		gate2.release.resolve();
++
++		assert.deepEqual(await Promise.all([s2, s3]), [true, true]);
++		const last = disk.writes[disk.writes.length - 1];
++		assert.equal(last.dateKey, "D1");
++		assert.equal(internals.lastCommittedSettings.dateKey, "D1");
++		assert.equal(plugin.settings.dateKey, "D1");
++	}
++
++	// 3) Concurrent saveCityChoice(false) during in-flight saveSettings() retry
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(LEGACY_RAW, disk);
++		const internals = plugin as unknown as PluginInternals;
++		const failCall = disk.calls + 1;
++		disk.failCall(failCall);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		const gate = disk.blockCall(disk.calls + 1);
++		const s2 = plugin.saveSettings();
++		await gate.started.promise;
++		const c3 = plugin.saveCityChoice(BEIJING, false);
++		gate.release.resolve();
++
++		assert.deepEqual(await Promise.all([s2, c3]), [true, true]);
++		const last = disk.writes[disk.writes.length - 1];
++		assert.equal(last.dateKey, "D1");
++		assert.equal(last.defaultCity, "上海");
++		assert.ok("北京" in last.cityAliases);
++		assert.equal(internals.lastCommittedSettings.dateKey, "D1");
++		assert.equal(plugin.settings.dateKey, "D1");
++	}
++});
++
++test("QA2-B1: explicit user revert assignment during pendingRetryPatch retry wins and never resurrects retried value", async () => {
++	// 1) Explicit revert assignment while retry s2 succeeds -> synchronized at baseline
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(null, disk);
++		const internals = plugin as unknown as PluginInternals;
++		disk.failCall(1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		const gate2 = disk.blockCall(2);
++		const s2 = plugin.saveSettings();
++		await gate2.started.promise;
++
++		plugin.settings.dateKey = "日期";
++		const s3 = plugin.saveSettings();
++		gate2.release.resolve();
++
++		assert.deepEqual(await Promise.all([s2, s3]), [true, true]);
++		assert.equal(disk.writes[0].dateKey, "D1");
++		assert.equal(disk.writes[1].dateKey, "日期");
++		assert.equal(internals.lastCommittedSettings.dateKey, "日期");
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		plugin.settings.diaryFolder = "AfterRevert";
++		assert.equal(await plugin.saveSettings(), true);
++		assert.equal(disk.writes[2].dateKey, "日期");
++		assert.equal(disk.writes[2].diaryFolder, "AfterRevert");
++	}
++
++	// 2) Explicit revert s3 fails after retry s2 succeeded -> live reverts to D1, next save completes revert to 日期
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(null, disk);
++		const internals = plugin as unknown as PluginInternals;
++		disk.failCall(1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++
++		const gate2 = disk.blockCall(2);
++		disk.failCall(3);
++		const s2 = plugin.saveSettings();
++		await gate2.started.promise;
++
++		plugin.settings.dateKey = "日期";
++		const s3 = plugin.saveSettings();
++		gate2.release.resolve();
++
++		assert.equal(await s2, true);
++		await assert.rejects(s3, /mock disk failure/);
++		assert.equal(internals.lastCommittedSettings.dateKey, "D1");
++		assert.equal(plugin.settings.dateKey, "D1");
++
++		assert.equal(await plugin.saveSettings(), true);
++		const last = disk.writes[disk.writes.length - 1];
++		assert.equal(last.dateKey, "日期");
++		assert.equal(internals.lastCommittedSettings.dateKey, "日期");
++		assert.equal(plugin.settings.dateKey, "日期");
++	}
++
++	// 3) Retry s2 fails while explicit revert s3 succeeds -> synchronized at 日期, no resurrection
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(null, disk);
++		const internals = plugin as unknown as PluginInternals;
++		disk.failCall(1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++
++		const gate2 = disk.blockCall(2);
++		disk.failCall(2);
++		const s2 = plugin.saveSettings();
++		await gate2.started.promise;
++
++		plugin.settings.dateKey = "日期";
++		const s3 = plugin.saveSettings();
++		gate2.release.resolve();
++
++		await assert.rejects(s2, /mock disk failure/);
++		assert.equal(await s3, true);
++		assert.equal(internals.lastCommittedSettings.dateKey, "日期");
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		plugin.settings.diaryFolder = "Check";
++		assert.equal(await plugin.saveSettings(), true);
++		assert.equal(disk.writes[disk.writes.length - 1].dateKey, "日期");
++	}
++});
++
++test("QA2-B1: saveCityChoice(false/true) retry staging, concurrent saves, and defaultCity protection", async () => {
++	// 1) saveCityChoice(BEIJING, false) retries pendingRetryPatch; concurrent saveSettings(diaryFolder) does not revert
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(LEGACY_RAW, disk);
++		const internals = plugin as unknown as PluginInternals;
++		disk.failCall(disk.calls + 1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++
++		const gate = disk.blockCall(disk.calls + 1);
++		const c2 = plugin.saveCityChoice(BEIJING, false);
++		await gate.started.promise;
++		assert.equal(plugin.settings.dateKey, "D1");
++
++		plugin.settings.diaryFolder = "日记";
++		const s3 = plugin.saveSettings();
++		gate.release.resolve();
++
++		assert.deepEqual(await Promise.all([c2, s3]), [true, true]);
++		const last = disk.writes[disk.writes.length - 1];
++		assert.equal(last.dateKey, "D1");
++		assert.equal(last.diaryFolder, "日记");
++		assert.equal(last.defaultCity, "上海");
++		assert.ok("北京" in last.cityAliases);
++		assert.equal(internals.lastCommittedSettings.dateKey, "D1");
++		assert.equal(plugin.settings.dateKey, "D1");
++	}
++
++	// 2) Explicit revert during in-flight saveCityChoice(BEIJING, false) retry via saveCityChoice(GUANGZHOU, false)
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(LEGACY_RAW, disk);
++		const internals = plugin as unknown as PluginInternals;
++		disk.failCall(disk.calls + 1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++
++		const gate = disk.blockCall(disk.calls + 1);
++		const c2 = plugin.saveCityChoice(BEIJING, false);
++		await gate.started.promise;
++
++		plugin.settings.dateKey = "日期";
++		const guangzhou: CityLocation = {
++			name: "广州",
++			lat: 23.1291,
++			lon: 113.2644,
++			timezone: "Asia/Shanghai",
++		};
++		const c3 = plugin.saveCityChoice(guangzhou, false);
++		gate.release.resolve();
++
++		assert.deepEqual(await Promise.all([c2, c3]), [true, true]);
++		const last = disk.writes[disk.writes.length - 1];
++		assert.equal(last.dateKey, "日期");
++		assert.equal(internals.lastCommittedSettings.dateKey, "日期");
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		plugin.settings.diaryFolder = "After";
++		assert.equal(await plugin.saveSettings(), true);
++		assert.equal(disk.writes[disk.writes.length - 1].dateKey, "日期");
++	}
++
++	// 3) Failed defaultCity edit followed by saveCityChoice(BEIJING, true) does not resurrect old defaultCity
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(LEGACY_RAW, disk);
++		const internals = plugin as unknown as PluginInternals;
++		disk.failCall(disk.calls + 1);
++		plugin.settings.defaultCity = "广州";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.defaultCity, "上海");
++
++		// Failing saveCityChoice(BEIJING, true) restores baseline 上海 and keeps 广州 retryable
++		disk.failCall(disk.calls + 1);
++		await assert.rejects(plugin.saveCityChoice(BEIJING, true), /mock disk failure/);
++		assert.equal(plugin.settings.defaultCity, "上海");
++
++		// Succeeding saveCityChoice(BEIJING, true) sets 北京 and clears stale 广州 retry
++		assert.equal(await plugin.saveCityChoice(BEIJING, true), true);
++		assert.equal(plugin.settings.defaultCity, "北京");
++		assert.equal(internals.lastCommittedSettings.defaultCity, "北京");
++
++		plugin.settings.diaryFolder = "Next";
++		assert.equal(await plugin.saveSettings(), true);
++		assert.equal(disk.writes[disk.writes.length - 1].defaultCity, "北京");
++	}
++});
++
++test("QA2-B1: multiple failed transactions, concurrent failure/newer-edit, and retry failure recovery", async () => {
++	// 1) Multiple failed transactions accumulate pendingRetryPatch and restore live without newer edits
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(null, disk);
++		disk.failCall(1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		disk.failCall(2);
++		plugin.settings.weatherKey = "W1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "日期");
++		assert.equal(plugin.settings.weatherKey, "天气");
++
++		// Next retry fails with newer edit on dateKey only and explicit revert on weatherKey
++		const gate3 = disk.blockCall(3);
++		disk.failCall(3);
++		const s3 = plugin.saveSettings();
++		await gate3.started.promise;
++		assert.equal(plugin.settings.dateKey, "D1");
++		assert.equal(plugin.settings.weatherKey, "W1");
++
++		plugin.settings.dateKey = "D2";
++		plugin.settings.weatherKey = "天气";
++		gate3.release.resolve();
++		await assert.rejects(s3, /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "D2");
++		assert.equal(plugin.settings.weatherKey, "天气");
++
++		assert.equal(await plugin.saveSettings(), true);
++		const last = disk.writes[disk.writes.length - 1];
++		assert.equal(last.dateKey, "D2");
++		assert.equal(last.weatherKey, "天气");
++	}
++
++	// 2) Failed retry s2 with concurrent unrelated s3 preserves pendingRetryPatch for s4
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(null, disk);
++		disk.failCall(1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++
++		const gate2 = disk.blockCall(2);
++		disk.failCall(2);
++		const s2 = plugin.saveSettings();
++		await gate2.started.promise;
++
++		plugin.settings.diaryFolder = "日记";
++		const s3 = plugin.saveSettings();
++		gate2.release.resolve();
++
++		await assert.rejects(s2, /mock disk failure/);
++		assert.equal(await s3, true);
++		assert.equal(disk.writes[0].diaryFolder, "日记");
++		assert.equal(disk.writes[0].dateKey, "日期");
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		assert.equal(await plugin.saveSettings(), true);
++		assert.equal(disk.writes[1].dateKey, "D1");
++		assert.equal(disk.writes[1].diaryFolder, "日记");
++		assert.equal(plugin.settings.dateKey, "D1");
++	}
++
++	// 3) Earlier tx s1 failing while newer tx s2 owns the same key does not desync s2
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(null, disk);
++		const internals = plugin as unknown as PluginInternals;
++		const gate1 = disk.blockCall(1);
++		disk.failCall(1);
++		plugin.settings.dateKey = "D1";
++		const s1 = plugin.saveSettings();
++		await gate1.started.promise;
++
++		plugin.settings.dateKey = "D2";
++		const s2 = plugin.saveSettings();
++		// Unsaved live edit back to D1 after s2 was queued
++		plugin.settings.dateKey = "D1";
++		gate1.release.resolve();
++
++		await assert.rejects(s1, /mock disk failure/);
++		assert.equal(await s2, true);
++		assert.equal(disk.writes[0].dateKey, "D2");
++		assert.equal(internals.lastCommittedSettings.dateKey, "D2");
++		assert.equal(plugin.settings.dateKey, "D1", "unsaved draft after s2 survives");
++	}
++});
++
++test("QA2-B1: rollback/migration barriers and unknown/deep/deleted keys with pendingRetryPatch", async () => {
++	// 1) Pending retry preserved across rollback, and pre-rollback edit clears stale retry
++	{
++		const raw = {
++			...LEGACY_RAW,
++			unknownTop: { deep: [1, { keep: "yes" }] },
++			...JSON.parse('{"__proto__":{"polluted":false}}'),
++		};
++		const disk = createDisk();
++		const { plugin } = await createPlugin(raw, disk);
++		const internals = plugin as unknown as PluginInternals;
++
++		disk.failCall(disk.calls + 1);
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		// Rollback preserves pendingRetryPatch.dateKey = D1
++		assert.equal(await plugin.rollbackCityCacheMigration(), true);
++		assert.equal(internals.lastCommittedSettings.cityCacheVersion, 0);
++		assert.equal(internals.lastCommittedSettings.dateKey, "日期");
++
++		// Deleted known key fails validation without wiping pendingRetryPatch.dateKey
++		const liveRecord = plugin.settings as unknown as Record<string, unknown>;
++		delete liveRecord.diaryFolder;
++		assert.equal(await plugin.saveSettings(), false);
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		// Restoring deleted key lets retry succeed with unknown/deep/__proto__ preserved
++		plugin.settings.diaryFolder = "";
++		assert.equal(await plugin.saveSettings(), true);
++		const last = disk.writes[disk.writes.length - 1] as unknown as Record<string, unknown>;
++		assert.equal(last.dateKey, "D1");
++		assert.equal(last.cityCacheVersion, 0);
++		assert.deepEqual(last.unknownTop, { deep: [1, { keep: "yes" }] });
++		assert.ok(Object.getOwnPropertyDescriptor(last, "__proto__"));
++	}
++
++	// 1b) Pre-rollback live edit commits via rollback preIntent and clears stale pendingRetryPatch
++	{
++		const disk = createDisk();
++		const { plugin } = await createPlugin(LEGACY_RAW, disk);
++		const internals = plugin as unknown as PluginInternals;
++
++		disk.failCall(disk.calls + 1);
++		plugin.settings.dateKey = "D4";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		plugin.settings.dateKey = "D5";
++		assert.equal(await plugin.rollbackCityCacheMigration(), true);
++		assert.equal(internals.lastCommittedSettings.dateKey, "D5");
++		assert.equal(internals.lastCommittedSettings.cityCacheVersion, 0);
++		assert.equal(plugin.settings.dateKey, "D5");
++
++		plugin.settings.diaryFolder = "AfterRollback";
++		assert.equal(await plugin.saveSettings(), true);
++		assert.equal(disk.writes[disk.writes.length - 1].dateKey, "D5");
++		assert.equal(disk.writes[disk.writes.length - 1].diaryFolder, "AfterRollback");
++	}
++
++	// 2) Deferred migration + pendingRetryPatch + concurrent rollback barrier and unrelated save
++	{
++		const raw = {
++			...LEGACY_RAW,
++			unknownObj: { nested: [1, 2, { ok: true }] },
++		};
++		const disk = createDisk();
++		disk.failCall(1); // load migration fails -> v0 + schema 0
++		const { plugin } = await createPlugin(raw, disk);
++		const internals = plugin as unknown as PluginInternals;
++
++		disk.failCall(2); // s1 fails -> pendingRetryPatch.dateKey = D1
++		plugin.settings.dateKey = "D1";
++		await assert.rejects(plugin.saveSettings(), /mock disk failure/);
++		assert.equal(plugin.settings.dateKey, "日期");
++
++		const gate = disk.blockCall(3);
++		const s2 = plugin.saveSettings();
++		await gate.started.promise;
++		plugin.settings.diaryFolder = "日记";
++		const s3 = plugin.saveSettings();
++		const rb = plugin.rollbackCityCacheMigration();
++		gate.release.resolve();
++
++		assert.deepEqual(await Promise.all([s2, s3, rb]), [true, true, true]);
++		const last = disk.writes[disk.writes.length - 1];
++		assert.equal(last.dateKey, "D1");
++		assert.equal(last.diaryFolder, "日记");
++		assert.equal(last.cityCacheVersion, 0);
++		assert.equal(last.cityCacheBackup, null);
++		assert.equal(last.settingsSchemaVersion, CURRENT_SETTINGS_SCHEMA);
++		assert.deepEqual(
++			(last as unknown as Record<string, unknown>).unknownObj,
++			{ nested: [1, 2, { ok: true }] },
++		);
++		assert.equal(internals.lastCommittedSettings.dateKey, "D1");
++		assert.equal(plugin.settings.dateKey, "D1");
++	}
++});

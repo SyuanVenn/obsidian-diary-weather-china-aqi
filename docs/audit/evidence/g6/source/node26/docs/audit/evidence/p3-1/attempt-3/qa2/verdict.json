@@ -1,0 +1,85 @@
+{
+  "verdict": "PASS",
+  "reviewed_sha": "bf845ee68e096cc528724f0862e7f7f4076d5914",
+  "checks": [
+    {
+      "name": "npm ci",
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p31-qa2-evidence/npm-ci.txt",
+      "detail": "19 packages installed, 0 vulnerabilities. npm policy blocked esbuild's postinstall script, but the linux-x64 platform binary is present and esbuild 0.25.12 loads successfully; this does not affect test or build."
+    },
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p31-qa2-evidence/typecheck.txt"
+    },
+    {
+      "name": "tests",
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p31-qa2-evidence/tests.txt",
+      "detail": "122 tests, 122 pass, 0 fail, 0 cancelled, 0 skipped. The three new candidate tests all ran and passed."
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p31-qa2-evidence/build.txt",
+      "detail": "main.js = 81,037 bytes, SHA256 f9f477974198e049d4b47a4bd8014cb0bde41d76dec4422c176c62a8860a4236. A direct node esbuild.config.mjs production rebuild produced a byte-identical artifact; main.js contains MAX_LOCAL_DAY_MS and the candidate error text."
+    },
+    {
+      "name": "diff scope",
+      "command": "git diff --name-only 45b6b63..bf845ee",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "Only src/api/openMeteo.ts, test/open-meteo.test.ts, docs/audit/open-meteo-capabilities.md. git diff --check reports no whitespace errors; working tree is clean."
+    },
+    {
+      "name": "independent reproduction",
+      "command": "node /tmp/diary-p31-qa2-repro/repro.cjs",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p31-qa2-evidence/reproduction.txt",
+      "detail": "All required accept/reject cases and precheck scenarios matched expectations; see acceptance_evidence."
+    },
+    {
+      "name": "independent transition-day sweep",
+      "command": "node /tmp/diary-p31-qa2-repro/sweep.cjs",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p31-qa2-evidence/sweep.txt",
+      "detail": "20 zones, 1,726 date-zone cases adjacent to every tzdb offset transition from 2013 through 2030 (including Casablanca Ramadan transitions across solstice seasons), compared against an independently implemented day-length/offset oracle: 872 accepted, 854 rejected, 0 mismatches."
+    }
+  ],
+  "acceptance_evidence": [
+    "Day-end derivation: localDayEnd() computes the first whole-second instant whose local wall clock reaches day+24h. It is used for every date that has a start midnight, but for all normal and 23/25-hour days it resolves to the same boundary as the next observed midnight; the outcome changes only for the missing-midnight case that the fix targets. The independent sweep found no case where this broadened acceptance.",
+    "Equal-length and same-offset checks remain: localDayOffset still requires end - start === 86400000, a finite whole-hour start offset, and offsetAt(start + k*3600000) === start offset for every hourly sample before end. validateResponseLocation still enforces the response timezone equivalence and utc_offset_seconds equality.",
+    "Santiago 2026-09-05 (next midnight skipped by spring-forward) accepted for weather and AQI with offset -14400; independent boundary table: day length 24h, start 00:00 -04, end-1s 23:59:59 -04, end 01:00 -03.",
+    "Havana 2026-03-07 (next midnight skipped) accepted for weather and AQI with offset -18000; independent boundary table: day length 24h, start 00:00 -05, end-1s 23:59:59 -05, end 01:00 -04.",
+    "Apia 2011-12-29 (next date skipped by the date-line shift) accepted for weather with offset -36000; independent boundary table: day length 24h, start 00:00 -10, end-1s 23:59:59 -10, end 2011-12-31 00:00 +14. AQI cannot be exercised here because its minimum date is 2013-01-01; fetchAirQuality correctly rejects it as date-out-of-range before the local-day check.",
+    "Havana 2026-11-01 rejected with unsupported-local-time and 0 HTTP requests; independent length 25h, start offset -04 and end-1s offset -05.",
+    "Santiago 2026-04-04 rejected with unsupported-local-time and 0 HTTP requests; independent length 25h, start offset -03 and end-1s offset -04.",
+    "Apia 2011-12-30 rejected with unsupported-local-time and 0 HTTP requests; independent length 0h (the local date never occurs, so earliestLocalMidnight returns undefined).",
+    "Adjacent normal dates accepted: Havana 2026-10-31, Havana 2026-11-02, Santiago 2026-04-03, Santiago 2026-04-05, Havana 2026-03-06, Apia 2011-12-31 (offset +50400). Adjacent 23-hour days rejected: Havana 2026-03-08 and Santiago 2026-09-06 (both start at 01:00, so no local midnight).",
+    "Precheck far-future 2027-06-01 and pre-1940 1939-12-31 with an uncached city name: fillNote returns status failed, updated [], 0 requests (no geocoding, no weather/AQI HTTP), and the frontmatter location is unchanged.",
+    "Precheck with a blank location and defaultCity 上海: same failed result, 0 requests, and no 地点/天气/AQI fields are added to the note. Also verified with a forced fill and with an already-filled note: no writes and 0 requests in every case.",
+    "Gateway boundaries: with fake now 2026-12-02 UTC, 2026-12-17 is not pre-rejected while 2026-12-18 is; 1940-01-01 is not pre-rejected while 1939-12-31 is. This matches the documented 16-day forecast window and 1940-01-01 archive floor.",
+    "Second-level transition consistency checked independently: for each accepted 24h day the second before the end still carries the start offset and the transition second carries the new offset, while 25h days show an offset change before the date actually ends; no off-by-one acceptance was found."
+  ],
+  "blocking_findings": [],
+  "scope_violations": [],
+  "notes": [
+    "Non-blocking behavior change (pre-existing from 45b6b63, unchanged by this candidate): the all-gateway precheck runs before the weatherFetch/aqiFetch decision. A fully filled note with an out-of-range date now returns status=failed and notices ['天气获取失败：超出天气预报日期范围', 'AQI 获取失败：超出空气质量日期范围'] even in default mode, where the old no-op path returned unchanged with no notices. Repro: fake now 2026-12-02, frontmatter {日期:2027-06-01, 地点:上海, 天气:旧天气, AQI:旧AQI}, fillNote(..., false) -> status failed, updated [], notices length 2, 0 requests, frontmatter intact. Not blocking P3.1: no write, no geocode, no network, and batch mode only collects notes with at least one blank target (src/main.ts:390-394), so fully filled notes never enter the batch. Recommend a follow-up to gate the precheck on (weatherFetch || aqiFetch) or return unchanged when neither target needs fetching.",
+    "MAX_LOCAL_DAY_MS = 26h is reasonable. Acceptance still requires exactly 24h, so every day longer than 26h must be rejected anyway; the cap only bounds the binary search and returns unsupported-local-time early. No false accept or false reject attributable to the cap appeared in the 1,726-case sweep.",
+    "The new derivation is invoked unconditionally rather than only when the next midnight is missing. Behaviorally this is equivalent for normal days (it returns that midnight) and the 24h/offset gates are unchanged; the sweep found zero regressions. If the intent is a literally narrow activation, an explicit next-midnight-first/fallback-to-transition branch would express it more directly, but this is not required by the acceptance results.",
+    "Pre-existing, outside this candidate's diff: the forecast upper bound is min(local today, utc today) + 15 days. For UTC+12..+14 locations during part of the UTC day, local today is utcToday+1, so a date utcToday+16 may still be inside the provider's 16-day local window but is rejected. The precheck mirrors the same bound, so the user-visible outcome is unchanged; noting it as a possible future off-by-one, not a regression of bf845ee.",
+    "A minor test gap: no test asserts the default-mode fully-filled out-of-range note behavior described above, and no test pins the exact precheck boundary dates (1940-01-01/1939-12-31, today+15/today+16). Both were verified manually here.",
+    "npm ci correctly emits an install-script policy warning for esbuild; it is informational in this environment because the platform binary package is installed and both npm test and npm run build succeed reproducibly."
+  ]
+}

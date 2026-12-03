@@ -1,0 +1,8 @@
+{
+  "reviewed_sha": "929951d2b6b5bca399fd2f25afe8635ed77efca4",
+  "integrated_sha": "ad768e51e9524873d2b982213329bd04415cd5d6",
+  "exit_code": 0,
+  "only_difference": "Root removed the QA-reported extra blank EOF line in test/main-lifecycle.test.ts; raw diff reviewed below, all nonblank product/source/test/docs identical",
+  "raw_diff": "diff --git a/test/main-lifecycle.test.ts b/test/main-lifecycle.test.ts\nindex a7a1d6f..28474f4 100644\n--- a/test/main-lifecycle.test.ts\n+++ b/test/main-lifecycle.test.ts\n@@ -556,4 +556,3 @@ test(\"onunload during onload aborts command and create listener registration\", a\n \tassert.equal(vault.listenerCount(\"create\"), 0);\n \tassert.equal((plugin as unknown as { commands: unknown[] }).commands.length, 0);\n });\n-\n",
+  "stderr": ""
+}

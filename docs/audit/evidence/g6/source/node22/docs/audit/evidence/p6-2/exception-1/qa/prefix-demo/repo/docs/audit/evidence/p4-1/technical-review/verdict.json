@@ -1,0 +1,301 @@
+{
+  "task_id": "P4.1",
+  "attempt": 1,
+  "role": "independent technical reviewer / design QA (not the design author)",
+  "technical_verdict": "FAIL",
+  "reviewed_sha": "3f5f5b3d11211bb0453be9b49ae4edda2278d68c",
+  "base_sha": "3f5f5b3d11211bb0453be9b49ae4edda2278d68c",
+  "design_path": "docs/audit/designs/phase-4-provenance-draft.md",
+  "approval_gate": "AWAITING_USER",
+  "approval_scope": "D1-D8 product decisions remain AWAITING_USER. This technical verdict does not replace user approval; the P4.1 overall gate remains pending.",
+  "environment": {
+    "node": "v26.13.1",
+    "npm": "12.2.3",
+    "platform": "Linux 7.3.6-zen1-1-zen",
+    "worktree": "/tmp/diary-p41-design-qa",
+    "worktree_state": "detached HEAD at reviewed SHA; tracked tree clean before and after checks"
+  },
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-technical-review-evidence/npm-ci.txt",
+      "detail": "added 19 packages, audited 20, 0 vulnerabilities; esbuild postinstall was blocked by npm allowScripts but the linux-x64 binary was already present and test/build succeeded."
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-technical-review-evidence/typecheck.txt",
+      "detail": "tsc -noEmit -skipLibCheck clean."
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-technical-review-evidence/tests.txt",
+      "detail": "tests 165 / pass 165 / fail 0 / cancelled 0 / skipped 0 / todo 0."
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-technical-review-evidence/build.txt",
+      "detail": "typecheck + esbuild production succeeded."
+    },
+    {
+      "command": "sha256sum main.js; git status --short; git diff --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p41-technical-review-evidence/repo-state.txt",
+      "detail": "main.js 121256 bytes, SHA256 4a7c110bf42d9bf28468e537d2d4265a62b537eb92edb559662d5687250cd39d; tracked tree clean; no whitespace errors."
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "ACC-01",
+      "requirement": "Per-field provenance contains value snapshot/hash, date, location identity, source/model, standard, fetchedAt, state and coverage; stored in a configurable namespaced property with collision detection.",
+      "status": "PASS",
+      "evidence": "Design 4.1-4.2, 4.5; types 4.9.1. Every Phase 4 item-1 field is present. Collision classification and safe merge are specified."
+    },
+    {
+      "id": "ACC-02",
+      "requirement": "Source/model/coverage facts are obtainable from the current API and result model; unknown models are not invented.",
+      "status": "PASS",
+      "evidence": "Design 3.2-3.3, 4.2.2-4.2.3 matches src/types.ts:88-118, src/api/openMeteo.ts:479-607 and src/core/aqi.ts:552-577. weather endpoint is derivable from the existing route but must be returned or exposed by P4.2; model remains null."
+    },
+    {
+      "id": "ACC-03",
+      "requirement": "Forecast, provisional, historical-model and manual/legacy-unknown are distinguished; historical model is not described as official observation.",
+      "status": "PASS",
+      "evidence": "Design 4.3 and 4.3.3; weather route matches src/api/openMeteo.ts:488 and FORECAST_PAST_DAYS=5. AQI same-endpoint limitation is explicitly acknowledged in 4.3.2."
+    },
+    {
+      "id": "ACC-04",
+      "requirement": "Ownership can be re-verified after date, location, template or manual edits, and under sync/conflict.",
+      "status": "FAIL",
+      "evidence": "Design 4.2.1:180 requires a default-resolved location to remain blank, but normal fill writes the default city into a blank location field (src/core/noteProcessor.ts:208-223,300-308,406-410; test/write-safety.test.ts:526). See P4.1-B1."
+    },
+    {
+      "id": "ACC-05",
+      "requirement": "Exact value matching is primary; hash downgrade must not lose identity.",
+      "status": "FAIL",
+      "evidence": "Design 4.2:150,159 and 4.2.1:175 make identity and templateSha256 mandatory while only valueSha256 is optional. No fallback is defined when crypto.subtle is unavailable; a cityIdentityKey fallback would expose plaintext coordinates and violate D5. See P4.1-B4."
+    },
+    {
+      "id": "ACC-06",
+      "requirement": "Metadata collision, future schema and unknown keys are protected.",
+      "status": "PASS",
+      "evidence": "Design 4.5, 4.7.1 and 5-D/E cover foreign writer, invalid structure, newer schema, unknown top-level/subkeys and safe property writes. Current settings unknown-key preservation is implemented in src/main.ts:87-99 and covered by test/main-settings.test.ts:401."
+    },
+    {
+      "id": "ACC-07",
+      "requirement": "Auto-update is default-off, weather and AQI archive semantics are separate, old fields are untouched, and archive failure preserves the old value with pending state.",
+      "status": "PARTIAL",
+      "evidence": "Design 4.3.1, 4.3.2, 4.4, 4.8 and 5-C preserve these rules. However the default-city ownership rule breaks eligibility for default-resolved notes (P4.1-B1), and the auto-update trigger is not defined (P4.1-NB-4)."
+    },
+    {
+      "id": "ACC-08",
+      "requirement": "One-layer rollback must not overwrite later user edits.",
+      "status": "PASS",
+      "evidence": "Design 4.6.4 and matrix F3/F4 require the current value and namespace record to match the new record before restoring previous; otherwise rollback is refused."
+    },
+    {
+      "id": "ACC-09",
+      "requirement": "Settings migration is idempotent, preserves unknown keys, and restores the old configuration on failure.",
+      "status": "PARTIAL",
+      "evidence": "Design 4.7.2 specifies idempotent settingsSchemaVersion migration and failure restore. Unknown-key loss is already fixed at HEAD (P4.1-B3), so the design's stated prerequisite is stale. Queue/persistent rollback behavior is not contracted (P4.1-B2)."
+    },
+    {
+      "id": "ACC-10",
+      "requirement": "Queue and persistent rollback risks have a concrete handling contract.",
+      "status": "FAIL",
+      "evidence": "Design 4.7.2:429-433 and appended note:825 only say the issues must be clarified. QA-NB-1..4 in docs/audit/evidence/repair-003/qa/verdict.json identify rollback bypassing the settings queue, session-scoped suppression, later selection without backup and reload re-migration. See P4.1-B2."
+    },
+    {
+      "id": "ACC-11",
+      "requirement": "Old notes are not batch-rewritten and old field sources are not inferred; adoption requires explicit authorization, preview and target-file scope.",
+      "status": "PARTIAL",
+      "evidence": "Design 4.7.3, D8 and E5-E7 keep adoption explicit and target-file scoped. However exact rendered-value equality is treated as sufficient provenance evidence and the adopted record asserts the re-fetch source; see P4.1-B5. E5 also conflicts with 4.4.4 about partial old notes (P4.1-NB-6)."
+    },
+    {
+      "id": "ACC-12",
+      "requirement": "CAMS/model-estimate documentation and source/log privacy are addressed.",
+      "status": "PARTIAL",
+      "evidence": "Design 4.3.2, 7.1:800 and P4.3 document CAMS model estimates and non-official AQI. The design does not define log/Notice redaction for location alias/coordinates/provider text (P4.1-NB-8)."
+    },
+    {
+      "id": "ACC-13",
+      "requirement": "Design baseline and factual claims are consistent with the current source.",
+      "status": "FAIL",
+      "evidence": "Design summary item 10:23, 3.6:106-112, 7.1 item 6:796 and item 7:797 still assert unknown keys are dropped and REPAIR-003 is incomplete; src/main.ts:87-99 already preserves unknown keys, test/main-settings.test.ts:401 covers it, and REPAIR-003 is PASS at ca031272. See P4.1-B3."
+    },
+    {
+      "id": "ACC-14",
+      "requirement": "Required validation commands run with real exit codes and logs.",
+      "status": "PASS",
+      "evidence": "npm ci, npm run typecheck, npm test and npm run build all exit 0; logs are in this evidence directory. npm test is 165/165; build hash matches prior records."
+    },
+    {
+      "id": "ACC-15",
+      "requirement": "Synthetic acceptance matrix covers the Phase 4 acceptance list.",
+      "status": "PARTIAL",
+      "evidence": "Matrix A-F covers forecast/provisional/history, archive delay, forecast-vs-history, manual edit protection, old notes, repeat migration, failure restore and source accuracy. It lacks a default-city auto-update case, queue/rollback QA-NB cases, a crypto-unavailable case and an adopted-provenance marker case."
+    }
+  ],
+  "blocking_findings": [
+    {
+      "id": "P4.1-B1",
+      "severity": "blocking",
+      "title": "Default-city location rule makes auto-update permanently ineligible for normal fills",
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:180 (4.2.1); matrix B7",
+      "source_ref": "src/core/noteProcessor.ts:208-223,300-308,406-410; test/write-safety.test.ts:526",
+      "failure_scenario": "A note has no 地点, defaultCity=上海, and blank 天气/AQI. fillNote resolves 上海 from the default city and writes 地点=上海. Provenance records resolvedFrom=default and alias=上海. The next auto-update sees a non-blank 地点 and rejects because resolvedFrom=default requires the field to remain blank; no default-city note can ever reach archive auto-update.",
+      "impact": "Breaks Phase 4 acceptance '当天早晨→次日→历史可用' for the common default-city workflow and makes the ownership rule internally inconsistent with existing fill behavior.",
+      "minimal_correction": "Define resolvedFrom as request-time and change the check in 4.2.1 and 4.4.2 condition 6 to: current location text must equal alias; if resolvedFrom=default and the field is still blank, defaultCity must be unchanged. Once the field is non-blank and equals alias, treat the field as the location pin (defaultCity changes need not block). Add a matrix case for a default-city fill followed by archive eligibility."
+    },
+    {
+      "id": "P4.1-B2",
+      "severity": "blocking",
+      "title": "Settings write queue and persistent rollback risks have no concrete contract",
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:427-433 (4.7.2) and appended note:825 (referencing QA-NB-1..4)",
+      "source_ref": "src/main.ts:561-583 (rollback writes directly via saveData), 671-687 (settings write queue), 628-642, 709-766; docs/audit/evidence/repair-003/qa/verdict.json QA-NB-1..4",
+      "failure_scenario": "An in-flight queued saveSettings/saveCityChoice snapshot created before rollbackCityCacheMigration can land after the rollback and restore cityCacheVersion=1 plus a backup while memory is version 0. After rollback, a later city selection can write version 1 without a backup; after reload the deferred migration runs again. P4.3's settingsSchemaVersion migration will share the same data.json and queue, so the defect would carry into Phase 4.",
+      "impact": "Violates the Phase 4 requirement for idempotent, recoverable configuration migration and can silently undo rollback or lose the migration backup invariant.",
+      "minimal_correction": "Add a concrete subsection: (1) route rollback and settings migration through settingsWrites with a monotonic generation; reject or rebase queued snapshots created before a rollback/migration; (2) persist a durable rollback marker or define a cityCacheVersion/cityCacheBackup invariant that survives reload; (3) define what a city selection writes while rollback suppression is active; (4) record conflicts only after a successful saveData; (5) add synthetic tests for QA-NB-1..4."
+    },
+    {
+      "id": "P4.1-B3",
+      "severity": "blocking",
+      "title": "Design baseline is stale on unknown-key loss and REPAIR-003 status",
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:23 (summary item 10), 106-112 (3.6), 796-797 (7.1 items 6-7), 430 (4.7.2), 535 (4.9.3)",
+      "source_ref": "src/main.ts:87-99 (unknown top-level keys preserved); test/main-settings.test.ts:401; STATE.json REPAIR-003 integrated_sha ca031272; appended design note:825",
+      "failure_scenario": "The design tells P4.3 that mergeSettingsData currently drops unknown keys and that this must be fixed first, and that REPAIR-003 is incomplete. Both statements are false at reviewed SHA 3f5f5b3. P4.3 may duplicate an existing fix, mis-sequence settingsSchemaVersion work, or distrust the current code.",
+      "impact": "The design's 现状核实 is a required input to P4.2/P4.3; a false baseline is a factual contradiction, even though the appended note records the correction.",
+      "minimal_correction": "Reconcile the summary, 3.6, 7.1 items 6-7, 4.7.2 and 4.9.3 with HEAD: unknown top-level keys are already preserved and covered by tests; REPAIR-003 is PASS at ca031272. Keep settingsSchemaVersion migration as new work, but remove the obsolete 'must first fix unknown-key loss' prerequisite and update the baseline paragraph."
+    },
+    {
+      "id": "P4.1-B4",
+      "severity": "blocking",
+      "title": "Crypto-unavailable fallback is undefined for required identity and template hash",
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:150 (valueSha256 optional), 159 (templateSha256 required), 175-181 (identity required), 793 (risk 3 only mentions valueSha256/identity)",
+      "source_ref": "No crypto.subtle/SHA usage exists in src/; design 7.1:793 acknowledges mobile availability is unverified; src/core/cityCache.ts:111-122 cityIdentityKey contains plaintext lat/lon",
+      "failure_scenario": "If crypto.subtle is unavailable, the implementation cannot compute the mandatory templateSha256 or identity. Falling back to cityIdentityKey stores plaintext coordinates in the note, violating D5; omitting identity breaks ownership and auto-update; the design gives no rule for either case.",
+      "impact": "The design cannot be implemented as typed on environments without WebCrypto, and a naive fallback would leak the location data the design promises to hash.",
+      "minimal_correction": "Define a deterministic non-crypto fallback for identity and templateSha256 (e.g., a pure-JS digest over cityIdentityKey/template, or an exact template snapshot plus a documented non-coordinate identity for provider records), or make both optional and explicitly disable provenance/auto-update with a reported reason when crypto is unavailable. Never store raw coordinates as identity. Add a no-crypto test case."
+    },
+    {
+      "id": "P4.1-B5",
+      "severity": "blocking",
+      "title": "Explicit adoption records a re-fetch source as if it were the original source",
+      "design_ref": "docs/audit/designs/phase-4-provenance-draft.md:435-444 (4.7.3), 709 (E7), 779-783 (D8)",
+      "source_ref": "Design 4.7.3 step 3 only requires the new rendered value to equal the current field; weather values are rounded and AQI strings are coarse, so equality is not proof of the original writer/source",
+      "failure_scenario": "An old note contains 天气=晴（1~10℃） written by the user or another tool. A fresh archive fetch for the same date/location renders the same string; after user confirmation the plugin writes source.endpoint=archive, model=null and state=historical-model. The note now asserts the original provenance was the archive fetch, which was never observed.",
+      "impact": "This is source inference by coincidence, contrary to the Phase 4 instruction not to infer old field provenance. A reader cannot distinguish observed provenance from an adopted match.",
+      "minimal_correction": "Add provenanceOrigin: 'observed' | 'adopted-match' (or equivalent sourceConfidence) and an adoptedAt/matchedAgainst field. For adopted records, document that source/state describe the fresh fetch used for matching, not the original writer. Add E6/E7 tests for non-match and adopted marking."
+    }
+  ],
+  "minimal_corrections": [
+    "P4.1-B1: fix the default-city location ownership rule and add a default-city auto-update matrix case.",
+    "P4.1-B2: add a concrete settings-write queue/generation and durable rollback contract with QA-NB-1..4 tests.",
+    "P4.1-B3: reconcile the stale unknown-key and REPAIR-003 statements with HEAD 3f5f5b3 / ca031272.",
+    "P4.1-B4: define crypto-unavailable fallbacks for identity and templateSha256 without exposing coordinates, or explicitly disable provenance/auto-update and report.",
+    "P4.1-B5: mark adopted provenance separately and stop asserting the original source from value equality."
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "P4.1-NB-1",
+      "summary": "Identity composition is inconsistent with the current key. Design 3.3:88 and 4.2.1:179 say identity includes timezone; src/core/cityCache.ts:111-122 omits timezone. Align the text or extend the key with an explicit cache-key migration note."
+    },
+    {
+      "id": "P4.1-NB-2",
+      "summary": "Collision write scope is ambiguous. Design 4.5.1:346 blocks weather/AQI writes, while 4.6.3:398 recommends whole-note conflict. Clarify whether a blank 地点 may still be written on namespace collision (recommend no field write/whole-note conflict, or document location-only behavior)."
+    },
+    {
+      "id": "P4.1-NB-3",
+      "summary": "Note-provenance rollback can be immediately re-applied. F3 restores a previous record with state forecast/provisional; the next auto-update sees value/state/date/eligibility satisfied and updates again. Add a rollback suppression/user-owned marker or require auto-update off after rollback, and test it."
+    },
+    {
+      "id": "P4.1-NB-4",
+      "summary": "Auto-update trigger is undefined. 4.4.4 excludes batch fill but does not say whether P4.2 runs on note open, command, timer or P5 scheduler. Define the trigger and require the existing per-file processing lock."
+    },
+    {
+      "id": "P4.1-NB-5",
+      "summary": "Partial success provenance is not explicit. A normal fill can write weather but fail AQI (or vice versa); 4.4.4 only states this for batch. State that each successfully written field gets its own record and the failed field gets none."
+    },
+    {
+      "id": "P4.1-NB-6",
+      "summary": "E5 conflicts with 4.4.4. E5 says batch does not add provenance to old notes, while 4.4.4 says batch gives records to actually written fields. Define the one-empty-field case: old non-empty field untouched; newly filled blank field may get its own record."
+    },
+    {
+      "id": "P4.1-NB-7",
+      "summary": "Exact-value comparison is underspecified against the existing trimmed field state. src/core/noteProcessor.ts:95-118 trims strings; compare the raw frontmatter string for ownership (or document normalization), otherwise a whitespace-only user edit may be silently overwritten."
+    },
+    {
+      "id": "P4.1-NB-8",
+      "summary": "Log/Notice privacy is not contracted. 4.4.3 reports failures in Notice/logs but does not require redacting alias, coordinates, provider text or raw error bodies. Specify structured reasonKind/field key logging and keep location data only in the user-visible note namespace."
+    }
+  ],
+  "source_verification": [
+    {
+      "claim": "API responses do not expose a concrete weather/AQI model or dataset; model must be null.",
+      "source": "src/api/openMeteo.ts:479-607 parses only daily/hourly/units/location fields; no model/dataset is read.",
+      "result": "PASS: design 3.3 and 4.2.2 are honest."
+    },
+    {
+      "claim": "AQI metadata (standard, coverage, perPollutant, quality, source) comes from AqiResult.",
+      "source": "src/types.ts:69-119; src/core/aqi.ts:552-577, 640-714.",
+      "result": "PASS: design 3.2 and 4.2.3 match the current model."
+    },
+    {
+      "claim": "resolveCachedCity drops provider/providerId/admin1/country.",
+      "source": "src/core/cityCache.ts:190-197, 203-229.",
+      "result": "PASS: design 3.4 is accurate; P4.2 must expose record identity."
+    },
+    {
+      "claim": "Weather routes to archive for D < T-5 and forecast otherwise; auto-archive eligibility is D <= T-6.",
+      "source": "src/api/openMeteo.ts:17, 123-136, 488.",
+      "result": "PASS: design 4.3.1 matches current routing."
+    },
+    {
+      "claim": "AQI uses one air-quality endpoint for all dates and dates before 2016-01-01 are unsupported.",
+      "source": "src/api/openMeteo.ts:551-568; src/core/aqi.ts:188-198, 552-581.",
+      "result": "PASS: design 4.3.2 matches; historical-model is correctly labeled as inferred."
+    },
+    {
+      "claim": "Unknown top-level settings keys are currently dropped at load and REPAIR-003 is incomplete.",
+      "source": "src/main.ts:87-99 preserves unknown keys; test/main-settings.test.ts:401 passes; STATE.json REPAIR-003 is PASS at ca031272.",
+      "result": "FAIL: design summary item 10, 3.6 and 7.1 items 6-7 are stale."
+    },
+    {
+      "claim": "A normal fill writes the default city into a blank location field.",
+      "source": "src/core/noteProcessor.ts:208-223, 300-308, 406-410; test/write-safety.test.ts:526.",
+      "result": "Risk confirmed: design 4.2.1:180's resolvedFrom=default rule conflicts with this behavior."
+    },
+    {
+      "claim": "cityIdentityKey covers provider, providerId, admin1, country and coordinates.",
+      "source": "src/core/cityCache.ts:111-122.",
+      "result": "PASS with mismatch: design 4.2.1 says the identity also includes timezone; the current key does not."
+    },
+    {
+      "claim": "crypto.subtle is optional and identity/template hashes are mandatory.",
+      "source": "No crypto usage in src/; design 7.1:793 flags availability.",
+      "result": "Gap: no fallback contract for identity/templateSha256."
+    }
+  ],
+  "evidence_boundaries": {
+    "real_vault_accessed": false,
+    "live_api_calls": false,
+    "push_merge_release": false,
+    "tracked_files_modified": false,
+    "synthetic_only": true,
+    "notes": "All checks ran in /tmp/diary-p41-design-qa at the reviewed SHA. Build output main.js is ignored. No user Vault, real location, credential or live Open-Meteo request was used. JSON inspection used the stdlib only; no package installation."
+  },
+  "notes": [
+    "The design's core direction (single configurable namespace, default-off, honest source labels, collision protection, one-layer previous, explicit old-note adoption) is materially aligned with Phase 4.",
+    "The FAIL verdict is technical and correctable; it is not a criticism of the unapproved D1-D8 product choices.",
+    "D1-D8 remain AWAITING_USER. Even if every finding above is corrected, the P4.1 gate cannot close without user product approval.",
+    "The design was authored at f0cda85; current source includes REPAIR-003 at ca031272. The appended note:825 acknowledges the change, but the body has not been reconciled."
+  ]
+}

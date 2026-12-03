@@ -1,0 +1,10 @@
+{
+  "pid": 334522,
+  "startedAt": 1796201007920,
+  "provider": "agy",
+  "cwd": "/tmp/diary-g4-qa",
+  "contract": "/tmp/diary-g4-contract.md",
+  "evidenceDir": "/tmp/diary-g4-evidence",
+  "role": "reviewer",
+  "taskId": "G4"
+}

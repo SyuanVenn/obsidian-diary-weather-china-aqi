@@ -1,0 +1,17 @@
+{
+  "threadId": "01a234b4-cb09-7460-abaa-0b4e059389d8",
+  "jsonlPath": "/home/primeverose/.codex/sessions/2026/12/02/rollout-2026-12-02T11-03-13-01a234b4-cb09-7460-abaa-0b4e059389d8.jsonl",
+  "integrationStatePath": "/tmp/diary-g02.Was4HG/integration/docs/audit/orchestration/STATE.json",
+  "requestFilePath": "/tmp/diary-agy-supervisor/wake-request.json",
+  "statePath": "/tmp/diary-agy-supervisor/state.json",
+  "eventsPath": "/tmp/diary-agy-supervisor/events.jsonl",
+  "pidPath": "/tmp/diary-agy-supervisor/daemon.pid",
+  "logPath": "/tmp/diary-agy-supervisor/daemon.log",
+  "pollIntervalMs": 45000,
+  "resetBufferSec": 60,
+  "maxWakeRetries": 3,
+  "retryBackoffMs": [15000, 45000, 90000],
+  "commandTimeoutMs": 60000,
+  "codexCommand": "/home/primeverose/.local/bin/codex",
+  "continueMessage": "5-hour Codex quota window has reset (+60s safety buffer). Resume orchestration on this thread: (1) Reload docs/audit/orchestration/STATE.json and existing evidence in /tmp/diary-g02.Was4HG/integration; (2) Reconcile any existing Claude/agy background workers, worktrees, and actual git HEAD/diff state before trusting historical status; (3) Continue Phase 4-7 with independent QA/Reviewer verification and at most 2 rework rounds per task (mark BLOCKED if still failing); (4) On any Claude HTTP 402 error, fall back to agy (/home/primeverose/.local/bin/agy) under the same contract and worktree isolation; (5) Preserve the dirty main workspace and use only isolated worktrees/branches; (6) Do not publish, push, modify the real user Vault, or make autonomous license/product decisions; (7) Honor all human blockers and decision gates; (8) Stop at release_status READY_FOR_RELEASE."
+}

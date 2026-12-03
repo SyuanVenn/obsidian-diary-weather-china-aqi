@@ -1,0 +1,50 @@
+✖ a city selection freezes its nested location at synchronous call time (17.796256ms)
+✖ unknown object-valued settings are stored by value, not aliased to live drafts (1.31235ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.588614
+
+✖ failing tests:
+
+test at .test-dist/settings-migration.test.cjs:7025:27
+✖ a city selection freezes its nested location at synchronous call time (17.796256ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  39.9 !== 30
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-worker/.test-dist/settings-migration.test.cjs:7045:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 39.9,
+    expected: 30,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/settings-migration.test.cjs:7049:27
+✖ unknown object-valued settings are stored by value, not aliased to live drafts (1.31235ms)
+  AssertionError [ERR_ASSERTION]: persisted payload must not observe a later live mutation
+  + actual - expected
+  
+    {
+  +   keep: false
+  -   keep: true
+    }
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-worker/.test-dist/settings-migration.test.cjs:7058:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { keep: false },
+    expected: { keep: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,25 @@
+ PRD.md                            |   18 +
+ README.md                         |   23 +
+ docs/provenance.md                |  136 ++++
+ src/api/openMeteo.ts              |   24 +-
+ src/core/cityCache.ts             |   29 +-
+ src/core/noteProcessor.ts         |  692 ++++++++++++++++-
+ src/core/provenance.ts            |  983 +++++++++++++++++++++++++
+ src/core/provenanceActions.ts     | 1350 ++++++++++++++++++++++++++++++++++
+ src/core/provenanceHash.ts        |  133 ++++
+ src/core/settingsMigration.ts     |  131 ++++
+ src/core/settingsValidation.ts    |   51 +-
+ src/main.ts                       | 1468 +++++++++++++++++++++++++++++++------
+ src/settings.ts                   |   79 +-
+ src/types.ts                      |  108 +++
+ src/ui/provenancePreviewModal.ts  |  102 +++
+ test/main-provenance.test.ts      |  254 +++++++
+ test/note-provenance.test.ts      |  893 ++++++++++++++++++++++
+ test/provenance-actions.test.ts   | 1004 +++++++++++++++++++++++++
+ test/provenance-lifecycle.test.ts |  639 ++++++++++++++++
+ test/provenance-migration.test.ts |  283 +++++++
+ test/provenance.test.ts           |  851 +++++++++++++++++++++
+ test/settings-migration.test.ts   | 1198 ++++++++++++++++++++++++++++++
+ test/settings-validation.test.ts  |    7 +
+ test/stubs/obsidian.ts            |    6 +-
+ 24 files changed, 10219 insertions(+), 243 deletions(-)

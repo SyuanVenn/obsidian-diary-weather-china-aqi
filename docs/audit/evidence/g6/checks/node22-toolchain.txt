@@ -1,0 +1,6 @@
+recorded_at=2026-12-03T06:25:21Z
+tarball=node-v22.23.5-linux-x64.tar.xz
+sha256_from_official_shasums=cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
+sha256_check=OK
+node=v22.23.5
+npm=10.9.9

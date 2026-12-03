@@ -1,0 +1,8 @@
+M	src/core/noteProcessor.ts
+M	src/core/provenance.ts
+M	src/core/settingsValidation.ts
+M	src/settings.ts
+M	test/note-provenance.test.ts
+M	test/provenance-lifecycle.test.ts
+M	test/provenance.test.ts
+M	test/settings-validation.test.ts

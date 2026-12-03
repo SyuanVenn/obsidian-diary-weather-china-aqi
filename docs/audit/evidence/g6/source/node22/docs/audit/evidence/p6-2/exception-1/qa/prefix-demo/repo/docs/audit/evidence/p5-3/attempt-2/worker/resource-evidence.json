@@ -1,0 +1,77 @@
+{
+  "candidate_sha": "1503719cdca0d2d42608e3e2c616489eb4beeb00",
+  "base_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+  "batch_resources_test": {
+    "source": "/tmp/diary-p53-r1-evidence/batch-resources-run.txt",
+    "syntheticNotes": 1000,
+    "committedFiles": 1000,
+    "committedFields": 2000,
+    "planDurationMs": 225,
+    "executionDurationMs": 2384,
+    "peakActiveTasks": 1,
+    "peakPendingTimers": 1,
+    "peakQueueConcurrency": 1,
+    "peakPreviewDomNodes": 175,
+    "peakProgressDomNodes": 11,
+    "planSummaryUtf8Bytes": 513,
+    "planRowsUtf8Bytes": 1632891,
+    "avgRowUtf8Bytes": 1633,
+    "httpRequestsExecuted": 2000,
+    "finalActiveTasks": 0,
+    "finalPendingTimers": 0
+  },
+  "independent_qa_resources": {
+    "source": "/tmp/diary-p53-r1-evidence/p53-resources-and-stress-after.txt",
+    "concurrency1": {
+      "concurrency": 1,
+      "syntheticNotes": 1000,
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 232,
+      "executionDurationMs": 2393,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 1,
+      "peakQueueConcurrency": 1,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "peakOpenModals": 1,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "concurrency2": {
+      "concurrency": 2,
+      "syntheticNotes": 1000,
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 197,
+      "executionDurationMs": 2186,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 2,
+      "peakQueueConcurrency": 2,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "peakOpenModals": 1,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "midBatchCancel1000": {
+      "committedFiles": 10,
+      "processed": 10,
+      "notStarted": 990
+    },
+    "boundedStressProbes": {
+      "sparse10MMs": 0.08,
+      "wide200kMs": 28.57,
+      "long20MMs": 0.04,
+      "proxyUncaught": "none"
+    }
+  }
+}

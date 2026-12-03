@@ -1,0 +1,15 @@
+recorded_at=2026-12-03T06:24:54Z
+cwd=/tmp/diary-g6-qa
+head=5d459ef31a10af62d3ec6f19d3823dc2911dc17b
+head_tree=abee9256c8a22b6e9ebc09820b1bba5cac38125d
+branch=
+status_porcelain:
+log:
+5d459ef31a10af62d3ec6f19d3823dc2911dc17b audit(p6.2): accept independent exception review and verified full integration
+c762da993d4a795a497276320c0d8aa8833b8f6d P6.2 exception 1: match GitHub expression identifiers case-insensitively
+f2a053d8087b39504701130308331ae23d31fe13 P6.2 rework 2: harden JSON object checks, command/skip consistency, outDir TOCTOU guards, and workflow secrets detection
+50cd33ce2e1eff0668586773ca921bfc92522528 P6.2 rework1: use recursive test glob in package.json for Node 22 compatibility
+71f843dbd1dfbcf5b6f3c8c185141637e34e4c86 P6.2 rework1: harden build/release guards, provenance truthfulness, staged verification, and workflow security
+remotes:
+origin	git@github.com:SyuanVenn/obsidian-diary-weather-china-aqi.git (fetch)
+origin	git@github.com:SyuanVenn/obsidian-diary-weather-china-aqi.git (push)

@@ -1,0 +1,20 @@
+{
+  "task_id": "P4.3",
+  "candidate_sha": "ef02bb4918caf546e4ea978ad3fd127475f2e3f3",
+  "type": "external_authentication_blocker",
+  "claude_error": "HTTP402 Insufficient Balance",
+  "agy_attempts": [
+    {
+      "pid": 303019,
+      "result": "authentication failed or timed out"
+    },
+    {
+      "pid": 303951,
+      "method": "resume known successful conversation and working directory",
+      "result": "authentication failed or timed out"
+    }
+  ],
+  "qa_verdict_delivered": false,
+  "required_action": "User must log in to AGY locally; no credentials/account settings modified",
+  "raw_oauth_urls_archived": false
+}

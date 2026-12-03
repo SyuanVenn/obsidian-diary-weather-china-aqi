@@ -1,0 +1,8 @@
+ LICENSE                      | 18 ++++++++++++
+ README.md                    |  5 ++--
+ docs/attribution.md          |  8 +++---
+ docs/maintainer-decisions.md | 68 +++++++++++++++++++-------------------------
+ docs/release-checklist.md    | 34 +++++++++++-----------
+ manifest.json                |  4 +--
+ package.json                 |  4 +--
+ 7 files changed, 75 insertions(+), 66 deletions(-)

@@ -1,0 +1,6 @@
+[audit/p4-2-r1 7b7117f] fix(p4.2): reject damaged provenance records instead of claiming them
+ 8 files changed, 656 insertions(+), 54 deletions(-)
+commit exit=0
+7b7117fe8b31b984bc3c0e1db6bb314ba11f2573
+fix(p4.2): reject damaged provenance records instead of claiming them
+## audit/p4-2-r1

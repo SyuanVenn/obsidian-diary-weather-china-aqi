@@ -1,0 +1,80 @@
+{
+  "verdict": "PASS",
+  "reviewed_sha": "8cb38c77b6aa6d3395a139f842de39d4c621a179",
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p32-qa-evidence/npm-ci.txt: 19 packages added, 0 vulnerabilities, EXIT=0. npm blocked esbuild's postinstall (allowScripts policy), but the platform binary was present and the production build still succeeded."
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p32-qa-evidence/typecheck.txt: tsc -noEmit -skipLibCheck, no diagnostics, EXIT=0."
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p32-qa-evidence/tests.txt: tests 146, pass 146, fail 0, cancelled 0, skipped 0; both new suites (.test-dist/request-queue.test.cjs and .test-dist/open-meteo-requests.test.cjs) ran; EXIT=0."
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p32-qa-evidence/build.txt: typecheck + esbuild production completed, EXIT=0; worktree remained clean (main.js is gitignored)."
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "ebc34259561f12266ac0aa11ee880712cec59274f6f71a2da0ce47e214671dfa  main.js (recorded in /tmp/diary-p32-qa-evidence/build.txt)."
+    },
+    {
+      "command": "git diff --name-status 9a7ce04..8cb38c7",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p32-qa-evidence/scope.txt: only src/api/openMeteo.ts (M), src/api/requestQueue.ts (A), test/harness/fixtures.ts (M), test/main-lock.test.ts (M), test/open-meteo-requests.test.ts (A), test/request-queue.test.ts (A), docs/audit/open-meteo-capabilities.md (M). All within allowed paths."
+    },
+    {
+      "command": "git diff -w 9a7ce04..8cb38c7 -- src/api/openMeteo.ts",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p32-qa-evidence/openMeteo-ignore-whitespace.diff: validation bodies (geocode candidates, local day boundary, response location/offset, units, times, finite series, weather range, AQI units/samples) are unchanged apart from being moved into parse callbacks; only queue/retry/options plumbing is new."
+    },
+    {
+      "command": "node /tmp/diary-p32-qa-evidence/repro/repro.cjs",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p32-qa-evidence/reproduction.txt: 15/15 independent synthetic checks pass (R1-R13 plus 2 observation probes), SUMMARY passed=15 failed=0."
+    }
+  ],
+  "acceptance_evidence": [
+    "Global bounded concurrency (initial 1-2): default maxConcurrency=2 in requestQueue.ts:161; R1 retry storm with 30 flaky jobs, maxAttempts=4, maxConcurrency=2 observed peak network concurrency exactly 2 and 90 dispatches (3 attempts x 30 jobs), no overshoot; repo test 'queue never exceeds the configured concurrency' passes.",
+    "429 Retry-After priority, delta seconds and HTTP date: parseRetryAfter handles /^\\d+$/ and strict IMF-fixdate; R3 covers seconds, padded seconds, HTTP date, past date (0), malformed/negative/decimal (undefined), strict GMT, invalid day; R4 confirms huge numeric header is clamped to maxRetryAfterMs=5000 with no retry at 4999ms and retry at 5000ms; R6 confirms lowercase header + surrounding whitespace and past HTTP date; repo 429 tests pass.",
+    "Bounded backoff + jitter: retryDelay uses base*2^(attempt-1) with optional jitter capped by maxBackoffMs; malformed 429 header fell back to 100ms exponential in R5; repo exponential 5xx test passes.",
+    "400/other 4xx never retried: classifyRequestError retries only network/timeout/429/5xx; R12 checks 400/401/403/404/418/422/499 -> exactly 1 attempt each and attempts=1; repo test passes.",
+    "5xx/network errors retried finitely: R12 with maxAttempts=3 observed exactly 3 calls, final 503 with attempts=3, network error kind=network attempts=3; repo tests pass.",
+    "Cancellation is logical only and never claims network abort: abortWaiter rejects only that waiter and cancelJob only when no waiters remain; cancellation message explicitly says the underlying request cannot be aborted; R8 proves deduped waiters cancel independently (queued and in-flight) and the surviving waiter still receives the shared result; R9 proves a late network settle releases the abandoned slot exactly once.",
+    "Timeout occupies its slot: networkAttempt separates result (15s timeout) from settled (real network completion); R2 observed the timed-out caller rejected as timeout attempts=1 while the only slot stayed held, the next request was not dispatched until the late response settled, no second concurrent network call appeared, and slot accounting recovered afterwards; repo timeout test passes.",
+    "Circuit breaker with single half-open probe: R7 observed exactly one probe dispatched, follower queued until probe success, then one follower dispatch; a failing probe reopened the circuit and rejected the queued follower as circuit-open without invoking its factory; repo circuit tests pass.",
+    "Request deduplication: in-flight jobs are keyed by full request URL; R8 shows one factory invocation per shared job across cancellation; R13 shows two identical callers share each retry attempt (3 network calls total for 2 callers with 2 failures then success); repo main-lock expectation updated to 1 shared weather request and passes.",
+    "TTL + LRU cache: R10 verifies capacity-2 LRU eviction (touch a, insert c evicts b), absolute-TTL expiry at the boundary (999ms hit / 1000ms miss), and that LRU touch does not extend TTL; repo tests pass.",
+    "Failures are not permanently cached: R11 observed a 500 and an invalid-response both re-executing and only the later validated success being served from cache; repo failure-cache test passes.",
+    "P3.1 validation semantics preserved: all 146 tests pass, including the pre-existing open-meteo.test suite; whitespace-insensitive diff confirms date/day-boundary/unit/structure validation bodies were relocated without semantic edits.",
+    "Scope and build: no new dependencies, no changes outside the allowed paths, typecheck/build/test green, clean worktree at the reviewed SHA."
+  ],
+  "blocking_findings": [],
+  "scope_violations": [],
+  "notes": [
+    "Worker limitation assessment: keeping a timed-out request's slot until the underlying request settles is explicitly required by the P3.2 contract (超时占用槽位) and is consistent with requestUrl having no abort support. Two permanently hanging network calls can therefore stall a maxConcurrency=2 queue indefinitely (OBSERVE probe in reproduction.txt); this is an inherent consequence of the required slot semantics, not a contract violation, so it is not blocking. Recommend a future escape hatch/monitoring if Obsidian requestUrl is ever observed to hang indefinitely.",
+    "OBSERVE: RequestQueue.run checks the cache before checking signal.aborted, so a pre-aborted caller receives a cached value instead of a cancelled error (reproduction.txt). No network/logical task starts, so this is not a contract violation, but callers that treat AbortSignal as reject-first may find it surprising; a one-line reorder would make abort semantics uniform.",
+    "resetState()/resetRequestQueueState() are test-only in this repo (no production call sites): they clear active/inFlight without settling waiters. If ever called mid-flight, waiters would hang and a late releaseSlot could undercount active and allow the next pump to exceed maxConcurrency. Current tests settle their late gates, so the suite is stable; worth documenting as test-scoped.",
+    "Retry-After parsing is deliberately strict (IMF-fixdate with GMT and 2-digit day; obsolete HTTP-date formats are ignored and fall back to exponential backoff). Huge digit strings parse to Infinity but every consumer clamps via maxRetryAfterMs, verified in R4.",
+    "A 429 pause is applied to queued dispatch even when the failing job has exhausted maxAttempts; this still respects the server's quota signal and does not affect correctness.",
+    "Docs in docs/audit/open-meteo-capabilities.md match observed behavior; only minor nuance: any pre-open in-flight success can close a half-open circuit without being the designated probe (still only one probe is dispatched at a time).",
+    "npm ci reported esbuild's postinstall as blocked by the environment's allowScripts policy; build output was still produced and the resulting main.js hash is recorded."
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "ran_at_utc": "2026-12-03T05:33:15.907Z",
+  "node": "v26.13.1",
+  "results": [
+    {
+      "id": "P1A-OUTDIR-REPO-ROOT",
+      "category": "outDir-safety",
+      "expectation": "FAIL_CLOSED_PRESERVE_REPO",
+      "actual": "PASS",
+      "detail": "threw=true, gitIntact=true"
+    },
+    {
+      "id": "P1B-OUTDIR-EMPTY-STRING",
+      "category": "outDir-safety",
+      "expectation": "FAIL_CLOSED_EMPTY_OUTDIR",
+      "actual": "PASS",
+      "detail": "exit=1, gitIntact=true"
+    },
+    {
+      "id": "P1C-OUTDIR-ANCESTOR",
+      "category": "outDir-safety",
+      "expectation": "FAIL_CLOSED_ANCESTOR",
+      "actual": "PASS",
+      "detail": "threw=true, sentinelIntact=true, repoIntact=true"
+    },
+    {
+      "id": "P1D-OUTDIR-GITDIR",
+      "category": "outDir-safety",
+      "expectation": "FAIL_CLOSED_GITDIR",
+      "actual": "PASS",
+      "detail": "threw=true, hasHead=true"
+    },
+    {
+      "id": "P1E-OUTDIR-TRACKED-SRC",
+      "category": "outDir-safety",
+      "expectation": "FAIL_CLOSED_TRACKED_DIR",
+      "actual": "PASS",
+      "detail": "threw=true, srcIntact=true"
+    },
+    {
+      "id": "P1F-OUTDIR-PREEXISTING-USER-DATA",
+      "category": "outDir-safety",
+      "expectation": "FAIL_CLOSED_NONEMPTY_UNRELATED_DIR",
+      "actual": "PASS",
+      "detail": "threw=true, userNoteIntact=true"
+    },
+    {
+      "id": "P1G-OUTDIR-SYMLINK",
+      "category": "outDir-safety",
+      "expectation": "FAIL_CLOSED_SYMLINK_OUTDIR",
+      "actual": "PASS",
+      "detail": "Symlink outDir and symlink-parent outDir safely rejected"
+    },
+    {
+      "id": "P1H-FAILED-BUILD-PRESERVES-PREV-OUTDIR",
+      "category": "outDir-safety",
+      "expectation": "PRESERVE_ON_FAIL",
+      "actual": "PASS",
+      "detail": "threw=true, previousValidDataPreserved=true"
+    },
+    {
+      "id": "P2A-UNTRACKED-DIRTY",
+      "category": "git-clean",
+      "expectation": "REJECT_UNTRACKED",
+      "actual": "PASS",
+      "detail": "Refusing clean release build from dirty working tree:"
+    },
+    {
+      "id": "P2B-MALFORMED-SHA",
+      "category": "sha-validation",
+      "expectation": "REJECT_MALFORMED_SHA",
+      "actual": "PASS",
+      "detail": "Tested 4 malformed SHAs"
+    },
+    {
+      "id": "P2C-SKIP-TRUTHFULNESS",
+      "category": "provenance-truthfulness",
+      "expectation": "MARK_SKIPS_NO_FALSE_PASS",
+      "actual": "PASS",
+      "detail": "Skips truthfully marked"
+    },
+    {
+      "id": "P3A-SYMLINK-ASSET",
+      "category": "verifyReleaseDir",
+      "expectation": "REJECT_SYMLINK",
+      "actual": "PASS",
+      "detail": "ok=false, errors=[\"Unexpected non-file entry in release directory: main.js\",\"Missing or non-regular staged release file: main.js\"]"
+    },
+    {
+      "id": "P3B-EXTRA-DOTFILE-SUBDIR",
+      "category": "verifyReleaseDir",
+      "expectation": "REJECT_EXTRA_ENTRIES",
+      "actual": "PASS",
+      "detail": "envRejected=true, subdirRejected=true"
+    },
+    {
+      "id": "P3C-DUPLICATE-CHECKSUM-LINE",
+      "category": "verifyReleaseDir",
+      "expectation": "REJECT_DUPLICATE_SHA256SUMS",
+      "actual": "PASS",
+      "detail": "ok=false (accepted duplicate SHA256SUMS.txt line for LICENSE)"
+    },
+    {
+      "id": "P3D-CHECKSUM-PATH-TRAVERSAL",
+      "category": "verifyReleaseDir",
+      "expectation": "REJECT_PATH_TRAVERSAL",
+      "actual": "PASS",
+      "detail": "ok=false"
+    },
+    {
+      "id": "P3E-PROVENANCE-JSON-SPOOFING",
+      "category": "verifyReleaseDir",
+      "expectation": "REJECT_SPOOFED_PROVENANCE_FIELDS",
+      "actual": "PASS",
+      "detail": "Accepted spoofed provenance.json cases (0/6): "
+    },
+    {
+      "id": "P3F-TAMPERED-STAGE-ASSETS",
+      "category": "verifyReleaseDir",
+      "expectation": "REJECT_MALFORMED_OR_MISMATCHED_ASSETS",
+      "actual": "PASS",
+      "detail": "Accepted tampered staged assets (0/4): "
+    },
+    {
+      "id": "P4A-YAML-ARRAY-PULL-REQUEST-TARGET",
+      "category": "workflow-security",
+      "expectation": "REJECT_ARRAY_PULL_REQUEST_TARGET",
+      "actual": "PASS",
+      "detail": "ok=false for `on: [push, pull_request_target]`"
+    },
+    {
+      "id": "P4B-SECRETS-BRACKET",
+      "category": "workflow-security",
+      "expectation": "REJECT_SECRETS_BRACKET",
+      "actual": "PASS",
+      "detail": "ok=false for secrets['TOKEN']"
+    },
+    {
+      "id": "P4C-YAML-STRICT-DUPLICATE-KEYS",
+      "category": "workflow-security",
+      "expectation": "REJECT_DUPLICATE_KEYS",
+      "actual": "PASS",
+      "detail": "ok=false, errors=[\"YAML parse error in ci: Map keys must be unique at line 74, column 1:\\n\\n\\npermissions:\\n^\\n\"]"
+    },
+    {
+      "id": "P4D-ACTUAL-REPO-AND-BUNDLE",
+      "category": "baseline-verify",
+      "expectation": "PASS_ACTUAL_CANDIDATE",
+      "actual": "PASS",
+      "detail": "repoOk=true, ciOk=true, relOk=true, requires=[\"obsidian\"]"
+    },
+    {
+      "id": "P5-BUNDLE-PURITY",
+      "category": "bundle-purity",
+      "expectation": "PASS_REAL_AND_REJECT_BAD",
+      "actual": "PASS",
+      "detail": "realOk=true, nodePathRejected=true, dynRequireRejected=true"
+    }
+  ]
+}

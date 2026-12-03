@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "errors": [
+    "provenance.json indicates incomplete or skipped verification (rejected by release verification).",
+    "provenance.json missing passing required command 'npm test'.",
+    "provenance.json missing passing verification command 'verifyWorkflowsInRepo'."
+  ]
+}

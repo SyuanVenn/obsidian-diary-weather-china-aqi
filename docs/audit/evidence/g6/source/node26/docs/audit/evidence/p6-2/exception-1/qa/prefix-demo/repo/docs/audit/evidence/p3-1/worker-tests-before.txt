@@ -1,0 +1,301 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/write-safety.test.cjs           1.6mb ⚠️
+  .test-dist/main-settings.test.cjs        877.0kb
+  .test-dist/main-lock.test.cjs            837.5kb
+  .test-dist/baseline.test.cjs             778.1kb
+  .test-dist/open-meteo.test.cjs           624.6kb
+  .test-dist/aqi-standards.test.cjs        139.0kb
+  .test-dist/settings-validation.test.cjs   91.7kb
+
+⚡ Done in 29ms
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (6.551894ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (0.345137ms)
+✔ breakpoint boundaries are inclusive and rounded up (1.458675ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.195206ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (3.180824ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (3.159584ms)
+✔ all interior breakpoints have correct below/above values (6.985536ms)
+✔ positive lower-edge and upper-edge concentrations use the expected IAQI (2.289262ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.332463ms)
+✔ legacy IAQI is rounded up, not to nearest (0.230823ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.17078ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.183734ms)
+✔ concentrations on either side of a decimal tie keep their rounding direction (0.179006ms)
+✔ new CO is rounded to one decimal before interpolation (0.174938ms)
+✔ daily pollutants require 20 valid hours (0.379611ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.238858ms)
+✔ all pollutants missing is AQI NA, not zero (0.200005ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.327454ms)
+✔ each O3 window needs at least 6 valid hours (0.148028ms)
+✔ negative and non-finite values are excluded from coverage (0.153508ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.201347ms)
+✔ fractional seconds only count as on the hour when they are all zero (0.19719ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (0.590427ms)
+✔ CO units are converted or rejected without guessing (0.316874ms)
+✔ supported mass-per-volume aliases retain their scale (0.5333ms)
+✔ malformed or dimensionally incorrect pollutant units are rejected (0.368541ms)
+✔ missing CO units exclude CO while other missing units preserve provider defaults (0.32021ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.242164ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.295273ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.387426ms)
+✔ dates before 2016-01-01 have no applicable standard (0.244408ms)
+✔ default mode preserves existing weather/AQI and sends no requests (13.509789ms)
+✔ default mode fills only the missing field (3.123336ms)
+✔ force refresh overwrites weather/AQI and preserves location (1.947932ms)
+✔ weather failure degrades independently and still writes AQI (4.799147ms)
+✔ AQI failure degrades independently and still writes weather (1.325555ms)
+✔ both upstream failures write nothing and report both notices (0.785592ms)
+✔ custom templates render weather and AQI placeholders (1.010204ms)
+✔ filename date and default city are used, and location is completed (0.813756ms)
+✔ dates more than 15 days ahead are rejected before any request (0.791534ms)
+✔ an unparseable date aborts without requests (0.683411ms)
+✔ AQI NA does not write the AQI field but weather is still written (2.201237ms)
+✔ partial AQI is written with a missing-field notice (0.792035ms)
+✔ present non-string values are treated as user data and preserved (0.393577ms)
+✔ all entries for the same file share one mutex (17.912904ms)
+[Diary Weather] 2024-01-02.md: 冲突：笔记已被删除或重命名，未写入
+✔ renaming a file preserves its mutex and leaves the original path reusable (5.271794ms)
+✔ malformed saved settings are reported and never overwritten (10.653934ms)
+✔ non-object saved settings are reported (0.843241ms)
+✔ invalid settings edits are not persisted; fixing them re-enables saving (0.32547ms)
+✔ a settings version bump is observable even when saving fails (0.236984ms)
+✔ path validation rejects absolute input even when surrounded by spaces (0.227336ms)
+✔ late automatic geocoding preserves a manually saved city (7.976064ms)
+✔ invalid geocoding and rejected cache saves leave live settings usable (4.680134ms)
+✔ concurrent cache saves publish only persisted locations in order (3.458033ms)
+✔ invalid or unpersisted manual city selections leave existing settings intact (1.523627ms)
+✔ a started auto-cache write stays published after a later invalid draft (0.812373ms)
+✔ a started manual choice reports persisted success after a later invalid draft (0.472306ms)
+✔ a later rejected manual choice leaves an earlier persisted choice published (0.815619ms)
+✔ successive manual choices retain both cities and apply the newer explicit default (0.61856ms)
+✔ a queued general save retains the persisted city and a newer explicit default (0.377949ms)
+✔ an automatic cache that became stale before starting skips persistence (1.486847ms)
+✔ manual city selection preserves malformed loaded cache null (0.232465ms)
+✔ manual city selection preserves malformed loaded cache [] (0.085971ms)
+✖ weather and air quality enforce separate date ranges before requesting data (4.601297ms)
+✔ weather archive selection follows the current calendar date at the location (0.486723ms)
+✖ a DST transition cannot be mistaken for a fixed 24-hour local day (0.424206ms)
+✖ a fixed response offset for the wrong season cannot label the target day (0.359964ms)
+✖ non-2xx HTTP status survives without exposing provider content (1.57331ms)
+✖ JSON decoding, response objects and upstream envelopes have distinct safe failures (0.659336ms)
+✖ weather distinguishes a missing daily value from malformed dates, arrays and units (0.51186ms)
+✖ air-quality accepts partial and null samples while rejecting malformed time and units (0.839524ms)
+✖ geocoding validates result containers, coordinates and optional place metadata (0.946254ms)
+✔ default test settings are valid (14.355976ms)
+✔ rejects empty and duplicate Frontmatter keys (0.649438ms)
+✔ rejects dangerous object property names (0.231174ms)
+✔ rejects empty templates and invalid types (0.385583ms)
+✔ rejects unsafe or absolute diary folders (0.507983ms)
+✔ rejects malformed savedLocations and dangerous location keys (0.435075ms)
+✔ rejects invalid auto-fill configuration (0.48034ms)
+✔ accepts custom valid values and coordinate boundaries (0.306695ms)
+✔ dangerous location names are rejected before geocoding or caching (16.016228ms)
+✔ invalid settings abort before any request or write (1.000575ms)
+✔ default fill reports success and per-field writes (3.527584ms)
+✔ existing text values are unchanged and preserved (0.782697ms)
+✔ force overwrites text targets and preserves location (1.181305ms)
+✔ force does not overwrite a user edit made while the request is in flight (7.924578ms)
+✔ default mode keeps a user value added while weather is in flight (1.072721ms)
+✔ changing the date field during a request aborts all writes (1.730505ms)
+✔ adding a location while default city is in use aborts all writes (1.003121ms)
+✔ settings version is snapshotted before geocoding (0.656951ms)
+✔ a settings version change during a request aborts all writes (0.641152ms)
+✔ deleting the note during a request aborts with a conflict (0.593412ms)
+✔ renaming the note during a request aborts with a conflict (0.712786ms)
+✔ renaming a note that supplies the filename date aborts all writes (1.08788ms)
+✔ false and zero values are treated as user data, not blanks (0.302457ms)
+✔ force does not overwrite non-text or complex values (0.281358ms)
+✔ both API failures produce failed status and no writes (0.480621ms)
+✔ one API failure produces partial status and writes the other field (0.484759ms)
+✔ AQI NA is reported as missing, while weather is still written (0.553167ms)
+✔ special characters and body/unrelated fields survive the write (0.513042ms)
+✔ null and empty-string targets are writable (0.679263ms)
+✔ location is completed from the default city and reported as written (0.384942ms)
+✔ force preserves an in-flight edit to undefined (1.303253ms)
+✔ force preserves an in-flight edit to "" (0.535805ms)
+✔ force preserves an in-flight edit to "  手写天气  " (0.483036ms)
+✔ blank targets are fillable only while their original value remains unchanged (0.776075ms)
+✔ a rename inside the frontmatter transaction aborts the write (0.471403ms)
+✔ a replace inside the frontmatter transaction aborts the write (0.328716ms)
+✔ two failed API requests still permit the baseline default-city write (0.369783ms)
+✔ a representative YAML round-trip preserves fields, special characters and Markdown body (7.990101ms)
+✔ a field conflict with no writable targets skips YAML serialization (1.543795ms)
+ℹ tests 111
+ℹ suites 0
+ℹ pass 103
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.096157
+
+✖ failing tests:
+
+test at .test-dist/open-meteo.test.cjs:4551:27
+✖ weather and air quality enforce separate date ranges before requesting data (4.601297ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4554:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { kind: 'date-out-of-range' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo.test.cjs:4566:27
+✖ a DST transition cannot be mistaken for a fixed 24-hour local day (0.424206ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4570:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { kind: 'unsupported-local-time' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo.test.cjs:4574:27
+✖ a fixed response offset for the wrong season cannot label the target day (0.359964ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4578:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { kind: 'unsupported-local-time' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo.test.cjs:4583:27
+✖ non-2xx HTTP status survives without exposing provider content (1.57331ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    Comparison {
+  +   message: '该日期没有天气数据'
+  -   kind: 'http',
+  -   message: '请求失败（HTTP 429）',
+  -   retryAfter: '60',
+  -   status: 429
+    }
+
+      at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4590:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: 该日期没有天气数据
+        at fetchWeather (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4364:11)
+        at async waitForActual (node:assert:615:5)
+        at async Function.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4590:3)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: { kind: 'http', status: 429, retryAfter: '60', message: '请求失败（HTTP 429）' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo.test.cjs:4597:27
+✖ JSON decoding, response objects and upstream envelopes have distinct safe failures (0.659336ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + Comparison {}
+  - Comparison {
+  -   kind: 'invalid-response'
+  - }
+
+      at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4599:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: Cannot read properties of null (reading 'daily')
+        at fetchWeather (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4361:22)
+        at async waitForActual (node:assert:615:5)
+        at async Function.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4599:3)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: { kind: 'invalid-response' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo.test.cjs:4613:27
+✖ weather distinguishes a missing daily value from malformed dates, arrays and units (0.51186ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + Comparison {}
+  - Comparison {
+  -   kind: 'no-data'
+  - }
+
+      at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4616:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: 天气数据不完整
+        at fetchWeather (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4370:11)
+        at async waitForActual (node:assert:615:5)
+        at async Function.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4616:3)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: { kind: 'no-data' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo.test.cjs:4630:27
+✖ air-quality accepts partial and null samples while rejecting malformed time and units (0.839524ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4644:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { kind: 'invalid-response' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo.test.cjs:4649:27
+✖ geocoding validates result containers, coordinates and optional place metadata (0.946254ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + Comparison {}
+  - Comparison {
+  -   kind: 'invalid-response'
+  - }
+
+      at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4663:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+        at geocodeCity (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4336:29)
+        at async waitForActual (node:assert:615:5)
+        at async Function.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (/tmp/diary-g02.Was4HG/p3-1/.test-dist/open-meteo.test.cjs:4663:5)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: { kind: 'invalid-response' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

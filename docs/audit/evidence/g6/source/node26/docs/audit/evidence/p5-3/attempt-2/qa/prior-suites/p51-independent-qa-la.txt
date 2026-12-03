@@ -1,0 +1,17 @@
+✔ QA-1: fillNote cancels cleanly at EVERY boundary (pre-start, cache-hit, queue, geocode, cacheLocation, weather, between weather&AQI, AQI, native WebCrypto hashing, pre-commit callback) without defaultCity fallback or stale writes (299.157158ms)
+✔ QA-2: autoUpdateWeatherNote cancels at hash/fetch/error-pending/inside-callback without stale pending; post-commit cancel retains actual metadata/value writes (60.931298ms)
+✔ QA-3: RequestQueue honest cancellation: logical reject immediately, withTimeout timer removed, physical slots retained until settled, late 500/429 does not trip circuit, dedup waiters & cache-hit (116.589649ms)
+✔ QA-4: registered commands (manual, force, archive, cancel), auto-create delay & metadata poll cancellation, onload/onunload idempotency (173.36758ms)
+✔ QA-5: same-instance & fresh-instance reload: old hung hash/fetch/modal cannot release new file lock, write to vault, or leak cache; onunload during onload aborts cleanly (126.455196ms)
+✔ QA-6: provenance actions (adopt, rollback, removal, migrate) cancel before/inside callback, preserve post-commit writes, and Modal closes on cancelActiveTasks (34.675842ms)
+[Diary Weather] 日记/2026-03-08.md: AQI 获取失败：请求失败（HTTP 400）
+✔ QA-7: runBatch partial/cancelled/notStarted/post-commit counts accurate & bounded; explicit settings intents survive task cancellation & reload (81.316327ms)
+✔ QA-8: runBatch post-commit cancel on file 2 retains success=2 and stops before file 3/4 (25.603203ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 991.184141

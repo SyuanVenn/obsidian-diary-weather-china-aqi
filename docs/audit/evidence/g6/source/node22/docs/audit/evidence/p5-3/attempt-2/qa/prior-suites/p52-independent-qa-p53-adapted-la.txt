@@ -1,0 +1,20 @@
+[Diary Weather] 日记/2026-03-01.md: 未收到元数据更新事件（metadataCache changed），跳过自动填充，请手动重试
+[Diary Weather] 日记/2026-03-02.md: 未收到元数据更新事件（metadataCache changed），跳过自动填充，请手动重试
+[Diary Weather] 日记/2026-03-03.md: 检测到未解析的模板占位符，跳过自动填充，请手动重试
+✔ QA-M1: post-create metadataCache.changed required; pre-create event, wrong TFile, other file, body-only, and cache lag cannot falsely trigger (27.613731ms)
+[Diary Weather] 日记/2026年03月11日.md: 已跳过城市「朝阳」：地理编码返回 2 个候选，请在设置中手动选择城市
+[Diary Weather] 日记/2026年03月12日.md: 检测到未解析的模板占位符，跳过自动填充，请手动重试
+[Diary Weather] 日记/2026-03-10.md: 元数据在超时上限内未稳定，跳过自动填充，请手动重试
+✔ QA-M2: slow multi-step template past 3s, exact readiness facts, provenance checks, geocode ambiguity skip, and wake-time mutation guard (13.819279ms)
+✔ QA-M3: bounded deadline despite storms/duplicate creates, late events rejected, own processFrontMatter writes do not retrigger (4.849302ms)
+✔ QA-M4: strict folder boundaries, same-path replacement identity ===, move/delete/rename, existing-note isolation, and file lock (6.923201ms)
+✔ QA-M5: P5.1 integration: config invalidation without resurrection, manual task isolation, batch counts with own-write events, onload/onunload race (25.745769ms)
+✔ QA-M6: in-place namespace mutation, cycle/prototype-pollution safety, and zero sensitive data in skip logs (2.515837ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.093454

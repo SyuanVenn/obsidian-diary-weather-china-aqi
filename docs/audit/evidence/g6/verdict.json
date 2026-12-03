@@ -1,0 +1,615 @@
+{
+  "task": "G6",
+  "attempt": 1,
+  "role": "Independent Phase 6 gate reviewer; not a P6.1/P6.2 implementer and not root",
+  "generated_at": "2026-12-03T06:35:28Z",
+  "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "reviewed_tree_sha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+  "worktree": "/tmp/diary-g6-qa",
+  "evidence_dir": "/tmp/diary-g6-evidence",
+  "prerequisite_status": {
+    "P6_1": "PASS (recorded in docs/audit/orchestration/STATE.json; approved MIT, Copyright (c) 2026 SyuanVenn, public author SyuanVenn)",
+    "P6_2": "PASS (recorded in docs/audit/orchestration/STATE.json; reviewed candidate b538cfdef004e14542362c472239cf0c9a5cec52, integrated c762da993d4a795a497276320c0d8aa8833b8f6d)",
+    "reviewed_candidate_sha": "b538cfdef004e14542362c472239cf0c9a5cec52",
+    "integrated_sha": "c762da993d4a795a497276320c0d8aa8833b8f6d",
+    "reviewed_g6_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b"
+  },
+  "integration_chain": {
+    "candidate_to_integrated_product_paths_changed": 0,
+    "integrated_to_g6_product_paths_changed": 0,
+    "candidate_to_integrated_excluded": "docs/audit/**",
+    "integrated_to_g6_excluded": "docs/audit/**",
+    "g6_tree_includes_audit_evidence": true,
+    "product_tree_equality_justification": "git diff --name-only b538cfd..c762da9 -- . ':(exclude)docs/audit/**' returned 0 paths; git diff --name-only c762da9..5d459ef -- . ':(exclude)docs/audit/**' returned 0 paths. The only changes from the reviewed candidate through the G6 SHA are docs/audit evidence and orchestration records.",
+    "remote_main_is_ancestor_of_g6": true,
+    "synthetic_merge_tree_of_remote_main_and_g6": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "synthetic_merge_tree_equals_g6_tree": true
+  },
+  "technical_verdict": "PASS",
+  "technical_verdict_scope": "Independent local Phase 6 matrix (privacy/source, metadata/license/attribution, CI configuration and dependency audit, exact-SHA clean build/provenance, release assets/checklist) on the exact reviewed SHA.",
+  "overall_verdict": "BLOCKED",
+  "overall_verdict_reason": "All independent local Phase 6 technical checks PASS, but the Phase 6 hard gate requires actual remote GitHub Actions execution (and remote Sigstore attestation if claimed) on the exact source. The reviewed SHA has never been pushed: the only remote ref is refs/heads/main at 0721ae91332eb3cc5d62cd08d3c635298497ff7a, whose tree has no .github/workflows; there are no remote tags, releases, or pull-request refs. No remote CI run exists for this SHA. This is BLOCKED on the remote execution gap only, not a P6.1/P6.2 code FAIL and not a G7 device waiver.",
+  "release_status": "NOT_READY",
+  "g7_status": "NOT_STARTED",
+  "g7_note": "G7 was not started because G6 did not PASS. No device, real-Vault, Sync, or live-API acceptance was performed or implied.",
+  "acceptance_mapping": {
+    "TASKS-P6-1_A14_privacy_dataflow": {
+      "original_clause": "README/PRD/privacy documentation must consistently state what is sent (city name, coordinates, date, timezone, connection metadata), when requests occur, batch risks, cache location/clearing; no note body and no telemetry must be verifiable from source.",
+      "local": "PASS",
+      "local_evidence": [
+        "docs/privacy.md",
+        "README.md (data source/privacy section)",
+        "PRD.md (section 5.1)",
+        "checks/privacy-source-audit.txt",
+        "checks/official-sources.txt"
+      ],
+      "remote": "NOT_APPLICABLE",
+      "notes": "Source exposes exactly four fixed Open-Meteo HTTPS endpoints; no vault.read/cachedRead, fetch, XMLHttpRequest, WebSocket, sendBeacon, or telemetry code exists in src/. metadataCache changed text is ignored; processFrontMatter callbacks operate on frontmatter keys only. Queue defaults and cache-clearing instructions match source."
+    },
+    "TASKS-P6-2_A15_attribution_license_manifest_python": {
+      "original_clause": "Verify Open-Meteo/CAMS attribution and terms; maintainer decides the license; fill manifest author, version, minAppVersion; validate versions.json; if independent Python scripts remain, synchronize docs/tests.",
+      "local": "PASS",
+      "local_evidence": [
+        "docs/attribution.md",
+        "docs/release-checklist.md",
+        "docs/maintainer-decisions.md",
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/evidence/p6-1/metadata/qa/verdict.json",
+        "checks/metadata-consistency.txt",
+        "checks/official-sources.txt"
+      ],
+      "remote": "NOT_APPLICABLE",
+      "notes": "Approved root MIT with Copyright (c) 2026 SyuanVenn and public author SyuanVenn is applied consistently. manifest/package/package-lock/versions/src/types all agree on 0.1.0 and 1.5.0. No product Python entrypoint exists; weather.py is absent; historical Python is archived audit evidence only, governed by the uv-only policy."
+    },
+    "TASKS-P6-3_A16_ci_and_dependency_scan": {
+      "original_clause": "CI must implement npm ci -> typecheck -> test -> build -> dependency scan; least-privilege contents:read; pin third-party actions to full SHAs; prevent untrusted PRs from reading secrets; separate release workflow. Record actual npm audit results, distinguish dev/runtime, and do not run npm audit fix --force.",
+      "local": "PASS",
+      "local_evidence": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-build.yml",
+        "checks/workflow-static-audit.txt",
+        "checks/pinned-actions-online.txt",
+        "audit/audit-env-node22.txt",
+        "audit/npm-audit-prod-node22.json",
+        "audit/npm-audit-all-node22.json",
+        "audit/npm-ls-omit-dev-node26.txt"
+      ],
+      "remote": "NOT_EXECUTED/BLOCKED",
+      "notes": "Local configuration and online audit PASS. Actual GitHub Actions execution is absent; this is the sole blocking gate."
+    },
+    "TASKS-P6-4_A17_clean_build_and_provenance": {
+      "original_clause": "Build from a clean directory using the lockfile, record artifact SHA256, dependencies and Node version; verify no Node-only APIs and no irrelevant bundles.",
+      "local": "PASS",
+      "local_evidence": [
+        "checks/build-clean-release-node22.txt",
+        "checks/build-clean-release-node26.txt",
+        "clean-release/node22/provenance.json",
+        "clean-release/node22/SHA256SUMS.txt",
+        "clean-release/node26/provenance.json",
+        "clean-release/node26/SHA256SUMS.txt",
+        "checks/verify-dir-only-node22.json",
+        "checks/verify-dir-only-node26.json",
+        "probes/probe_results.json"
+      ],
+      "remote": "NOT_EXECUTED/BLOCKED",
+      "notes": "Exact-SHA clean builds on official Node 22.23.5 and Node 26.13.1 produce identical four assets and the baseline main.js hash. Local provenance is explicitly unsigned metadata, not Sigstore. Remote Sigstore attestation was not executed because the manual release-build workflow was not run."
+    },
+    "TASKS-P6-5_A17_release_assets_and_checklist": {
+      "original_clause": "Check release attachments main.js, manifest.json, styles.css, version tag, and license against the official Obsidian submit-plugin requirements; maintainer approval is required before release.",
+      "local": "PASS",
+      "local_evidence": [
+        "docs/release-checklist.md",
+        "docs/release-provenance.md",
+        "manifest.json",
+        "versions.json",
+        "LICENSE",
+        "sources/raw-Submit_20your_20plugin.md",
+        "sources/raw-Manifest.md",
+        "sources/raw-Versions.md"
+      ],
+      "remote": "NOT_EXECUTED (not authorized; post-READY)",
+      "notes": "The checklist truthfully states that the project is not releasable, remote CI is not executed, and desktop/iOS/Android, real Vault, Sync, and live API are untested. No tag, release, or publication exists remotely."
+    },
+    "PHASE6_ACCEPTANCE_CI_TRULY_RUNS_AND_PASSES": {
+      "local": "NOT_APPLICABLE",
+      "remote": "BLOCKED",
+      "evidence": [
+        "remote/ls-remote.txt",
+        "remote/remote-evidence-summary.txt",
+        "remote/releases.atom",
+        "remote/tags.atom",
+        "remote/commits_main.atom",
+        "remote/actions.html",
+        "checks/github-api-status.txt"
+      ],
+      "notes": "No remote run URL, head SHA, or conclusion exists for 5d459ef. Local execution is not equivalent to remote CI."
+    },
+    "PHASE6_ACCEPTANCE_DEPENDENCY_RISKS_RECORDED": {
+      "local": "PASS",
+      "remote": "NOT_APPLICABLE",
+      "evidence": [
+        "audit/npm-audit-prod-node22.json",
+        "audit/npm-audit-all-node22.json",
+        "audit/npm-audit-prod-node26.json",
+        "audit/npm-audit-all-node26.json",
+        "audit/npm-ls-omit-dev-node26.txt"
+      ],
+      "notes": "Online audit at 2026-12-03T06:30Z under Node 22 and Node 26: 0 vulnerabilities for both --omit=dev and all dependencies; 0 runtime third-party dependencies; 44 locked entries (dev/optional/peer)."
+    },
+    "PHASE6_ACCEPTANCE_DOCUMENTS_ACCURATE": {
+      "local": "PASS",
+      "remote": "NOT_APPLICABLE",
+      "evidence": [
+        "docs/privacy.md",
+        "docs/attribution.md",
+        "docs/ci.md",
+        "docs/release-provenance.md",
+        "docs/release-checklist.md",
+        "checks/metadata-consistency.txt",
+        "checks/official-sources.txt"
+      ],
+      "notes": "Product documentation is consistent with source and with the approved metadata. A minor inventory-freshness observation about audit-evidence Python files is recorded as non-blocking."
+    },
+    "PHASE6_ACCEPTANCE_RELEASE_ARTIFACTS_TRACEABLE": {
+      "local": "PASS",
+      "remote": "BLOCKED (Sigstore)",
+      "evidence": [
+        "clean-release/node22/provenance.json",
+        "clean-release/node26/provenance.json",
+        "clean-release/node22/SHA256SUMS.txt",
+        "checks/build-clean-release-node22.txt",
+        "checks/build-clean-release-node26.txt"
+      ],
+      "notes": "Local clean-build provenance ties artifacts to exact commit 5d459ef and tree abee925, with lockfile SHA256 and command exits. Cryptographic Sigstore provenance requires the remote release-build workflow and is not claimed locally."
+    },
+    "PHASE6_ACCEPTANCE_MOBILE_NOT_CLAIMED_TESTED": {
+      "local": "PASS",
+      "remote": "G7_PENDING",
+      "evidence": [
+        "README.md",
+        "docs/release-checklist.md",
+        "docs/maintainer-decisions.md"
+      ],
+      "notes": "Documents explicitly state that desktop, iOS, Android, real Vault, Sync, and live Open-Meteo API are untested. G7 was not started."
+    }
+  },
+  "checks": [
+    {
+      "id": "git-identity",
+      "command": "git rev-parse HEAD; git status --porcelain --untracked-files=all; git log -5",
+      "exit_code": 0,
+      "result": "PASS: HEAD=5d459ef31a10af62d3ec6f19d3823dc2911dc17b, tree=abee9256c8a22b6e9ebc09820b1bba5cac38125d, clean status, detached read-only worktree.",
+      "evidence": "checks/git-identity.txt"
+    },
+    {
+      "id": "product-tree-equality",
+      "command": "git diff --name-only b538cfd..c762da9 and c762da9..5d459ef excluding docs/audit/**",
+      "exit_code": 0,
+      "result": "PASS: 0 product paths changed across candidate -> integrated -> G6; only docs/audit evidence changed.",
+      "evidence": "checks/git-identity.txt; integration_chain in this verdict"
+    },
+    {
+      "id": "node22-official-toolchain",
+      "command": "curl official latest-v22.x SHASUMS256.txt and tarball; sha256sum -c; tar extract",
+      "exit_code": 0,
+      "result": "PASS: official node-v22.23.5-linux-x64.tar.xz SHA256 cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8 verified; node v22.23.5, npm 10.9.9.",
+      "evidence": "checks/node22-toolchain.txt; toolchain/SHASUMS256.txt"
+    },
+    {
+      "id": "node22-npm-ci-typecheck-tests-build-verify",
+      "command": "npm ci; npm run typecheck; npm test; TZ=America/Los_Angeles npm test; npm run build; sha256sum main.js; npm run verify:release",
+      "exit_code": 0,
+      "result": "PASS: npm ci/typecheck/build/verify exit 0; 393/393 TypeScript tests + 15/15 release-tooling tests, 0 fail/0 skipped, in both default and America/Los_Angeles timezones; main.js SHA256 16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes).",
+      "evidence": [
+        "checks/node22-env.txt",
+        "checks/npm-ci-node22.txt",
+        "checks/typecheck-node22.txt",
+        "checks/test-default-node22.txt",
+        "checks/test-la-node22.txt",
+        "checks/build-node22.txt",
+        "checks/main-js-node22.sha256",
+        "checks/verify-release-node22.txt"
+      ]
+    },
+    {
+      "id": "node26-parity-npm-ci-typecheck-tests-build-verify",
+      "command": "npm ci; npm run typecheck; npm test; TZ=America/Los_Angeles npm test; npm run build; sha256sum main.js; npm run verify:release",
+      "exit_code": 0,
+      "result": "PASS: Node v26.13.1/npm 12.2.3; 393/393 TypeScript + 15/15 tooling tests, 0 fail/0 skipped, in both timezones; same main.js SHA256 and 367137 bytes; verify:release PASS.",
+      "evidence": [
+        "checks/node26-env.txt",
+        "checks/npm-ci-node26.txt",
+        "checks/typecheck-node26.txt",
+        "checks/test-default-node26.txt",
+        "checks/test-la-node26.txt",
+        "checks/build-node26.txt",
+        "checks/main-js-node26.sha256",
+        "checks/verify-release-node26.txt"
+      ]
+    },
+    {
+      "id": "clean-release-node22",
+      "command": "node scripts/build-release.mjs --repo-dir /tmp/diary-g6-qa --out-dir /tmp/diary-g6-evidence/clean-release/node22 --expected-sha 5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+      "exit_code": 0,
+      "result": "PASS: exact-SHA clean git-archive build; provenance source.commitSha=5d459ef..., source.treeSha=abee925..., workingTreeClean=true, expectedShaVerified=true; six commands PASS; artifacts and baseline main.js match.",
+      "evidence": [
+        "checks/build-clean-release-node22.txt",
+        "clean-release/node22/provenance.json",
+        "clean-release/node22/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "id": "clean-release-node22-verify-dir",
+      "command": "node <verify_dir_only.mjs> /tmp/diary-g6-evidence/clean-release/node22",
+      "exit_code": 0,
+      "result": "PASS: verifyReleaseDir {ok:true, errors:[]}; sha256sum -c SHA256SUMS.txt all four assets OK.",
+      "evidence": [
+        "checks/verify-dir-only-node22.json",
+        "clean-release/node22/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "id": "clean-release-node26",
+      "command": "node scripts/build-release.mjs --repo-dir /tmp/diary-g6-qa --out-dir /tmp/diary-g6-evidence/clean-release/node26 --expected-sha 5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+      "exit_code": 0,
+      "result": "PASS: Node v26.13.1/npm 12.2.3; exact-SHA clean build; four assets byte-identical to the Node 22 build; provenance differs only by generatedAt/environment/durations.",
+      "evidence": [
+        "checks/build-clean-release-node26.txt",
+        "clean-release/node26/provenance.json",
+        "clean-release/node26/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "id": "clean-release-node26-verify-dir",
+      "command": "node <verify_dir_only.mjs> /tmp/diary-g6-evidence/clean-release/node26",
+      "exit_code": 0,
+      "result": "PASS: verifyReleaseDir {ok:true, errors:[]}; SHA256SUMS identical to Node 22; sha256sum -c all four assets OK.",
+      "evidence": [
+        "checks/verify-dir-only-node26.json",
+        "clean-release/node26/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "id": "online-audit-node22",
+      "command": "npm audit --omit=dev --json; npm audit --json; npm ls --all (online registry HTTP 200)",
+      "exit_code": 0,
+      "result": "PASS at 2026-12-03T06:30:23Z: 0 vulnerabilities for prod and all; 0 runtime third-party dependencies; 44 locked entries; no npm audit fix --force.",
+      "evidence": [
+        "audit/audit-env-node22.txt",
+        "audit/npm-audit-prod-node22.json",
+        "audit/npm-audit-all-node22.json",
+        "audit/npm-ls-node22.txt"
+      ]
+    },
+    {
+      "id": "online-audit-node26",
+      "command": "npm audit --omit=dev --json; npm audit --json; npm ls --omit=dev --all",
+      "exit_code": 0,
+      "result": "PASS at 2026-12-03T06:30:29Z: 0 vulnerabilities for prod and all; npm ls --omit=dev is empty (root only); no forced fix.",
+      "evidence": [
+        "audit/audit-env-node26.txt",
+        "audit/npm-audit-prod-node26.json",
+        "audit/npm-audit-all-node26.json",
+        "audit/npm-ls-omit-dev-node26.txt"
+      ]
+    },
+    {
+      "id": "pinned-actions-refresh",
+      "command": "git ls-remote --tags https://github.com/<action>.git refs/tags/<tag> (read-only)",
+      "exit_code": 0,
+      "result": "PASS: all four pins match official tags: checkout v7.0.1=3d3c42e5..., setup-node v7.2.0=8fccf151..., upload-artifact v7.0.2=cf430e03..., attest v4.2.2=1e69f48a.... GitHub REST API remained HTTP 403 rate-limited, so read-only git tag lookup was used.",
+      "evidence": "checks/pinned-actions-online.txt"
+    },
+    {
+      "id": "workflow-static-audit",
+      "command": "static grep/parse audit of .github/workflows/ci.yml and release-build.yml",
+      "exit_code": 0,
+      "result": "PASS: ci.yml push(main)/pull_request/workflow_dispatch, top and job permissions strictly contents:read, no pull_request_target or secrets; release-build.yml workflow_dispatch only with contents:read + id-token:write + attestations:write solely for pinned actions/attest; all uses full 40-hex pins; six-file artifact allowlists; expected_sha passed via env; no auto tag/push/publish/release.",
+      "evidence": "checks/workflow-static-audit.txt"
+    },
+    {
+      "id": "independent-verifier-probes",
+      "command": "node /home/primeverose/.claude/jobs/aebafec8/tmp/g6-scripts/g6_probes.mjs",
+      "exit_code": 0,
+      "result": "PASS: 31/31 independent probes. OutDir safety (repo root, .git, tracked src, symlink, pre-existing user dir) rejects and preserves sentinels; verifyReleaseDir rejects duplicate checksums, spoofed attestation, extra files, manifest/provenance mismatch, non-MIT license, and non-regular asset (fail-closed); workflow verifier rejects array pull_request_target, bracket/uppercase secrets, uppercase github.event, inputs interpolation, continue-on-error, unpinned action, CI attest, release-build missing attest, contents:write, and accepts safe controls; bundle verifier accepts the real bundle and rejects require('fs'), process.env, sourcemap, raw host path, dynamic import.",
+      "evidence": [
+        "probes/probe_results.json",
+        "probes/probes.log"
+      ]
+    },
+    {
+      "id": "skip-provenance-truthfulness",
+      "command": "build-release.mjs --skip-tests --skip-workflows; verifyReleaseDir default and allowIncomplete",
+      "exit_code": 0,
+      "result": "PASS: provenance records npm test and verifyWorkflowsInRepo as SKIPPED with exitCode null, skippedSteps, skips true, verificationComplete false; default verifyReleaseDir rejects incomplete provenance; allowIncomplete accepts. No false PASS record.",
+      "evidence": [
+        "checks/build-skip-provenance.txt",
+        "checks/verify-skip-default.json",
+        "checks/verify-skip-allow.json"
+      ]
+    },
+    {
+      "id": "metadata-consistency",
+      "command": "Node JSON/text consistency checks over manifest.json, package.json, package-lock.json, versions.json, src/types.ts, LICENSE",
+      "exit_code": 0,
+      "result": "PASS: MIT/Copyright 2026 SyuanVenn; author SyuanVenn in manifest and package; version 0.1.0 consistent; lockfile root version/license consistent; lockfileVersion 3; minAppVersion 1.5.0 and versions mapping consistent; PROVENANCE_WRITER and VERSION consistent; isDesktopOnly false; no runtime dependencies.",
+      "evidence": "checks/metadata-consistency.txt"
+    },
+    {
+      "id": "official-sources",
+      "command": "curl read-only official Open-Meteo, Copernicus CAMS, GeoNames, Obsidian docs and official raw markdown",
+      "exit_code": 0,
+      "result": "PASS: all official pages returned HTTP 200; Open-Meteo terms/licence, CAMS, C3S, GeoNames and Obsidian submit/manifest/versions requirements confirmed. Obsidian HTML pages are client-rendered; official raw markdown from obsidianmd/obsidian-developer-docs was used for the requirements.",
+      "evidence": [
+        "checks/official-sources.txt",
+        "sources/"
+      ]
+    },
+    {
+      "id": "python-inventory",
+      "command": "git ls-files '*.py'; git ls-files | grep weather.py; git ls-files main.js release",
+      "exit_code": 0,
+      "result": "PASS for product scope: no product Python entrypoint, no weather.py; main.js/release not tracked. Observation: 5 tracked .py files exist only under docs/audit/evidence (audit scripts and a bundled Node share doc), which post-dates the docs/python-maintenance inventory baseline. No product/runtime impact.",
+      "evidence": "checks/metadata-consistency.txt; docs/python-maintenance.md"
+    },
+    {
+      "id": "remote-ci-lookup",
+      "command": "git ls-remote origin 'refs/*'; public GitHub web/atom read-only; GitHub REST API",
+      "exit_code": 0,
+      "result": "NO REMOTE CI: only refs/heads/main=0721ae9...; remote main has no .github; 0 tags; 0 releases; 0 actions workflow links; commit feed latest 0721ae9; REST API HTTP 403 rate limit; gh CLI absent; no tokens. The reviewed SHA has never been pushed.",
+      "evidence": [
+        "remote/ls-remote.txt",
+        "remote/remote-evidence-summary.txt",
+        "remote/releases.atom",
+        "remote/tags.atom",
+        "remote/commits_main.atom",
+        "remote/actions.html",
+        "checks/github-api-status.txt"
+      ]
+    },
+    {
+      "id": "remote-ci-run",
+      "command": "GitHub Actions run lookup for head SHA 5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+      "exit_code": null,
+      "result": "NOT_EXECUTED: no run URL, head SHA, status, or conclusion exists.",
+      "evidence": [
+        "remote/remote-evidence-summary.txt",
+        "checks/github-api-status.txt"
+      ]
+    },
+    {
+      "id": "remote-sigstore-attestation",
+      "command": "Manual release-build.yml with actions/attest",
+      "exit_code": null,
+      "result": "NOT_EXECUTED: no remote run and no Sigstore attestation. Local provenance is explicitly unsigned and does not claim otherwise.",
+      "evidence": [
+        "clean-release/node22/provenance.json",
+        "clean-release/node26/provenance.json"
+      ]
+    },
+    {
+      "id": "g7-devices-vault-sync-live-api",
+      "command": "Desktop/iOS/Android real devices, real Vault, Obsidian Sync, live Open-Meteo API",
+      "exit_code": null,
+      "result": "NOT_EXECUTED: G7 was not started because G6 is BLOCKED. No device or live-service acceptance is claimed.",
+      "evidence": []
+    }
+  ],
+  "blocking_findings": [
+    {
+      "id": "G6-RCI-1",
+      "severity": "blocking",
+      "owner": "root/maintainer (external action); not a P6.2 implementer defect",
+      "new_vs_repeat": "REPEAT/KNOWN EXTERNAL GATE: this is the P6.2 remote_ci_gap carried into G6, not a new local code defect.",
+      "summary": "Actual remote GitHub Actions CI has not run and cannot have run on the exact reviewed source.",
+      "required_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+      "run_url": null,
+      "status": "NOT_EXECUTED",
+      "evidence": [
+        "remote/ls-remote.txt: only refs/heads/main=0721ae91332eb3cc5d62cd08d3c635298497ff7a; no candidate branch, tag, or PR ref",
+        "remote/remote-evidence-summary.txt: remote main has no .github; 0 tags; 0 releases; 0 actions workflow links; commit feed latest 0721ae9",
+        "checks/github-api-status.txt: GitHub REST API HTTP 403 rate limit; gh CLI absent; no GH/GITHUB_TOKEN"
+      ],
+      "why_blocking": "The Phase 6 acceptance line requires CI to truly run and pass, and the G6 hard gate requires an actual remote run URL/head SHA/status. Local scripts, local Node 22/26 parity, and local clean builds are not equivalent to remote execution.",
+      "resolution": "After explicit maintainer approval, push the exact candidate to a non-main branch and run the approved workflows remotely; record the run URL(s), head SHA, status, and Sigstore attestation. This was not executed in this gate."
+    }
+  ],
+  "remote_ci_gap": {
+    "required_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "run_url": null,
+    "status": "NOT_EXECUTED",
+    "conclusion": null,
+    "workflow_status": {
+      "ci.yml": "NOT_EXECUTED",
+      "release-build.yml": "NOT_EXECUTED",
+      "actions/attest": "NOT_EXECUTED"
+    },
+    "evidence": [
+      "remote/ls-remote.txt",
+      "remote/remote-evidence-summary.txt",
+      "remote/releases.atom",
+      "remote/tags.atom",
+      "remote/commits_main.atom",
+      "remote/actions.html",
+      "checks/github-api-status.txt"
+    ],
+    "why_conclusive": "A remote run requires a pushed ref or pull-request ref. git ls-remote exposes only refs/heads/main at 0721ae9; public releases/tags feeds have 0 entries; the actions page exposes 0 workflow links; and remote main has no .github files. The candidate SHA has never been pushed. The REST API was additionally HTTP 403 rate-limited, but the git and public web evidence shows no run for 5d459ef.",
+    "required_for_closure": "Push the reviewed source to GitHub (non-main branch or approved integration path), execute ci.yml and the manual non-publishing release-build.yml, and record actual run URL(s), head SHA(s), conclusions, and the Sigstore attestation."
+  },
+  "nonblocking_findings": [
+    {
+      "id": "G6-NB-1",
+      "severity": "info",
+      "summary": "docs/python-maintenance.md inventory predates P6.2 audit evidence and is stale at HEAD.",
+      "detail": "The document is explicitly scoped to base 8f605972b7aabbf3248f048a2eb8987deb8ced94. At HEAD 5d459ef, git ls-files '*.py' lists 5 files, all under docs/audit/evidence (including docs/audit/evidence/p6-2/attempt-2/qa/node22-tmp/.../lldb_commands.py, check_docs.py, doc_links_scan.py, and two copies of protocol-walkthrough.py). There is still no product Python entrypoint, no weather.py, and no Python runtime/build dependency. No rework round is authorized or proposed; this is a future documentation-freshness cleanup only.",
+      "owner": "P6.2 documentation follow-up (future cleanup)",
+      "new_vs_repeat": "NEW DOCUMENTATION-FRESHNESS OBSERVATION, non-blocking; not a product defect."
+    },
+    {
+      "id": "G6-NB-2",
+      "severity": "info",
+      "summary": "GitHub REST API was rate-limited (HTTP 403) for this egress IP; pin verification used read-only git instead.",
+      "detail": "gh CLI is not installed and no GH_TOKEN/GITHUB_TOKEN is set. The four pinned action SHAs were independently refreshed with git ls-remote against official tags and all match. This is an evidence-tooling limit, not a CI result.",
+      "owner": "environment/tooling",
+      "new_vs_repeat": "REPEAT environment limit."
+    },
+    {
+      "id": "G6-NB-3",
+      "severity": "info",
+      "summary": "Prior accepted local-tooling boundaries are preserved, not re-litigated.",
+      "detail": "provenance.json is unsigned local metadata (cryptographicAttestation false); verifyBundleContent is static regex and cannot prove absence of arbitrary obfuscated code; portable Node.js filesystem checks cannot eliminate kernel-level TOCTOU by an attacker with parent-directory write access; a non-regular staged asset fails closed via EISDIR; whole-context serialization (e.g. toJSON(github)) is a pre-existing case-neutral boundary outside the documented guard. These are documented limits, not new blockers.",
+      "owner": "P6.2 local tooling (accepted boundaries)",
+      "new_vs_repeat": "REPEAT accepted boundaries."
+    },
+    {
+      "id": "G6-NB-4",
+      "severity": "info",
+      "summary": "Local Node 22 parity used official v22.23.5; CI resolves node-version '22' to the latest 22.x at run time.",
+      "detail": "Node v22.23.5/npm 10.9.9 was downloaded from nodejs.org and its SHA256 verified against the official SHASUMS256.txt. This is strong parity evidence but not a remote run.",
+      "owner": "environment",
+      "new_vs_repeat": "INFO limit."
+    },
+    {
+      "id": "G6-NB-5",
+      "severity": "info",
+      "summary": "The exact G6 SHA tree includes docs/audit evidence added after integration; product paths remain identical.",
+      "detail": "The clean build provenance records source.treeSha=abee9256c8a22b6e9ebc09820b1bba5cac38125d, the truthful tree of 5d459ef. Excluding docs/audit/**, 0 paths changed from reviewed candidate b538cfd through integrated c762da9 to G6 5d459ef. The baseline main.js hash is unchanged.",
+      "owner": "audit orchestration",
+      "new_vs_repeat": "INFO provenance clarification."
+    }
+  ],
+  "limits": [
+    "No remote CI was run; this is the blocking gate.",
+    "No remote Sigstore attestation was generated; local provenance is explicitly unsigned.",
+    "No real Obsidian desktop/iOS/Android device, real Vault, Obsidian Sync, or live Open-Meteo API test was performed (G7 not started).",
+    "GitHub REST API was HTTP 403 rate-limited; gh CLI was unavailable; no tokens were read or printed. Read-only git refs and public GitHub web/atom pages were used.",
+    "Local Node 22 is the official v22.23.5 binary, not the exact runner image GitHub will use.",
+    "Regex/static bundle and workflow checks have the documented scope limits; no dynamic proof of absence of obfuscated code is claimed.",
+    "The local provenance directory is not cryptographically authenticated and cannot resist an attacker who rewrites the whole unsigned directory.",
+    "The docs/python-maintenance inventory is scoped to an earlier base SHA and does not enumerate later audit-evidence .py files; product Python scope remains empty.",
+    "No tag, release, publish, push, workflow dispatch, or remote mutation was performed by this gate."
+  ],
+  "remaining_human_or_external_actions": [
+    {
+      "action": "Authorize a non-main push of the exact reviewed source and a non-publishing remote CI run.",
+      "owner": "maintainer/root",
+      "why": "The only remote ref is main at 0721ae9; the candidate has never been pushed. Remote CI cannot exist without a pushed ref.",
+      "not_executed": true
+    },
+    {
+      "action": "Run ci.yml on the exact candidate and record run URL, head SHA, conclusion, and logs.",
+      "owner": "maintainer/root with GitHub Actions permissions",
+      "why": "Phase 6 acceptance requires CI to actually run and pass; local execution is not equivalent.",
+      "not_executed": true
+    },
+    {
+      "action": "Manually run the non-publishing release-build.yml with expected_sha=5d459ef... and record the Sigstore attestation/run URL.",
+      "owner": "maintainer/root with GitHub Actions/id-token/attestations permissions",
+      "why": "The release-build workflow and actions/attest have not executed remotely; no Sigstore provenance exists.",
+      "not_executed": true
+    },
+    {
+      "action": "Do not tag, create a GitHub Release, or publish; G7 remains pending.",
+      "owner": "maintainer/root",
+      "why": "Release is post-READY and G7 device/Vault/Sync/live-API acceptance has not started.",
+      "not_executed": true
+    },
+    {
+      "action": "If workflow_dispatch visibility requires the workflow on the default branch, choose an approved integration path rather than forcing or publishing.",
+      "owner": "maintainer/root",
+      "why": "GitHub manual dispatch availability depends on the default branch; a pull_request CI run is the alternative. This choice is the maintainer's.",
+      "not_executed": true
+    }
+  ],
+  "remote_action_proposal": {
+    "note": "Not executed. These are concrete candidate commands for a future explicitly approved action. The operator must choose the path and ensure repository permissions.",
+    "branch": "audit/g6-ci-candidate",
+    "commands": [
+      "git push origin 5d459ef31a10af62d3ec6f19d3823dc2911dc17b:refs/heads/audit/g6-ci-candidate",
+      "# Option A: open a pull request from audit/g6-ci-candidate to main in the GitHub UI; the pull_request event runs ci.yml. Remote main 0721ae9 is an ancestor; the synthetic merge tree equals 5d459ef's tree (abee925...), so the PR merge tree is equal to the candidate tree.",
+      "# Option B: if workflow_dispatch is available for the ref/default branch, run manually:",
+      "gh workflow run ci.yml --ref audit/g6-ci-candidate",
+      "gh workflow run release-build.yml --ref audit/g6-ci-candidate -f expected_sha=5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+      "# Record and verify:",
+      "gh run list --workflow=ci.yml --limit 5",
+      "gh run view <run-id> --json headSha,status,conclusion,url,headBranch",
+      "gh attestation verify <downloaded-main.js> --repo SyuanVenn/obsidian-diary-weather-china-aqi"
+    ],
+    "permissions_needed": [
+      "Repository write access to push a non-main branch (owner SyuanVenn or authorized collaborator).",
+      "GitHub Actions permission to dispatch workflows and read run results.",
+      "For release-build.yml: id-token: write and attestations: write are already declared in the workflow; the repository must permit GitHub Actions attestations.",
+      "No contents:write, tag, release, or publish permission is requested or required for artifact preparation."
+    ],
+    "constraints": [
+      "Do not push to main, force-push, tag, create a release, or publish.",
+      "Do not print or persist tokens/secrets.",
+      "Do not treat a local run or a PR merge-ref run as exact-source evidence without recording the run head SHA and the tree equality justification."
+    ]
+  },
+  "artifact_facts": {
+    "source_archive_sha256": "7dd97ed2ddaa0eb0aac2df09fb0c6c055526f7afa5d5febcf553ed46eda9c14b",
+    "node22_toolchain_tarball_sha256": "cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8",
+    "baseline_main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+    "assets": {
+      "main.js": {
+        "sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+        "bytes": 367137,
+        "requires": [
+          "obsidian"
+        ]
+      },
+      "manifest.json": {
+        "sha256": "32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df",
+        "bytes": 314
+      },
+      "styles.css": {
+        "sha256": "7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1",
+        "bytes": 2507
+      },
+      "LICENSE": {
+        "sha256": "20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788",
+        "bytes": 1066
+      }
+    },
+    "package_lock_sha256": "381963374cc8a3de72f0f180b30778ab321eb344ef9fdde64a75dea6a239b8b6",
+    "provenance_source_commit": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "provenance_source_tree": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "provenance_attestation_type": "local-build-metadata-only",
+    "provenance_cryptographic_attestation": false,
+    "node22_env": "v22.23.5 / npm 10.9.9",
+    "node26_env": "v26.13.1 / npm 12.2.3",
+    "tests": {
+      "typescript": 393,
+      "release_tooling": 15,
+      "default_timezone": "393/393 TS + 15/15 tooling PASS on Node 22 and Node 26",
+      "america_los_angeles": "393/393 TS + 15/15 tooling PASS on Node 22 and Node 26"
+    },
+    "online_audit": {
+      "prod_vulnerabilities": 0,
+      "all_vulnerabilities": 0,
+      "runtime_third_party_dependencies": 0,
+      "locked_entries": 44,
+      "checked_at_utc": [
+        "2026-12-03T06:30:23Z",
+        "2026-12-03T06:30:29Z"
+      ]
+    },
+    "independent_probes": {
+      "total": 31,
+      "passed": 31,
+      "failed": 0
+    }
+  },
+  "evidence_index": {
+    "checks": "checks/",
+    "audit": "audit/",
+    "clean_releases": "clean-release/node22/, clean-release/node26/",
+    "probes": "probes/",
+    "remote": "remote/",
+    "official_sources": "sources/",
+    "toolchain": "toolchain/",
+    "source_archives": "source/"
+  },
+  "stop_after_delivery": true
+}

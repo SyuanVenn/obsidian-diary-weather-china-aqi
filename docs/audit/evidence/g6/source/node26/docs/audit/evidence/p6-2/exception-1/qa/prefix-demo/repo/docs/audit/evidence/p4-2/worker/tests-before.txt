@@ -1,0 +1,58 @@
+# P4.2 regression tests written before implementation (new test file only)
+# command: node scripts/build-tests.mjs && node --test .test-dist/note-provenance.test.cjs
+build_exit=0
+✔ provenance disabled keeps the exact baseline note shape (17.38226ms)
+✖ provenance enabled records the exact written values (2.632666ms)
+✖ an existing non-empty field is user-owned and gets no provenance (3.075817ms)
+✖ a colliding namespace blocks every write on the note (2.314961ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.482247
+
+✖ failing tests:
+
+test at .test-dist/note-provenance.test.cjs:7034:27
+✖ provenance enabled records the exact written values (2.632666ms)
+  AssertionError [ERR_ASSERTION]: provenance namespace must be written when enabled
+      at TestContext.<anonymous> (/tmp/diary-p42-worker/.test-dist/note-provenance.test.cjs:7042:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at .test-dist/note-provenance.test.cjs:7056:27
+✖ an existing non-empty field is user-owned and gets no provenance (3.075817ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'weather')
+      at TestContext.<anonymous> (/tmp/diary-p42-worker/.test-dist/note-provenance.test.cjs:7066:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at .test-dist/note-provenance.test.cjs:7072:27
+✖ a colliding namespace blocks every write on the note (2.314961ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'success'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-worker/.test-dist/note-provenance.test.cjs:7078:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+node_test_exit=1

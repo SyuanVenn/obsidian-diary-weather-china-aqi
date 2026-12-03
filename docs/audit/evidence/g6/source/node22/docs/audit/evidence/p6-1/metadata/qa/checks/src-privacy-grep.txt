@@ -1,0 +1,89 @@
+src/ui/citySearchModal.ts:4:import { toErrorMessage } from "../core/noteProcessor";
+src/ui/citySearchModal.ts:136:			this.statusEl.setText(`搜索失败：${toErrorMessage(error)}`);
+src/ui/citySearchModal.ts:187:				new Notice("保存城市失败：城市数据或配置无效，或设置已更新。");
+src/ui/citySearchModal.ts:191:			new Notice(`保存城市失败：${toErrorMessage(error)}`);
+src/ui/citySearchModal.ts:195:		new Notice(
+src/main.ts:7:	toErrorMessage,
+src/main.ts:510:					console.warn(
+src/main.ts:559:			new Notice(
+src/main.ts:598:			new Notice(`已取消 ${count} 个进行中的天气与 AQI 任务。`);
+src/main.ts:674:				new Notice("该笔记正在处理中，请稍候。");
+src/main.ts:681:					new Notice("配置有误，天气/AQI 写入已禁用。请先在设置页修复。");
+src/main.ts:701:						console.warn(`[Diary Weather] ${file.path}: ${notice}`);
+src/main.ts:705:						new Notice(notice);
+src/main.ts:708:						new Notice(
+src/main.ts:721:					console.error(
+src/main.ts:722:						`[Diary Weather] ${file.path}: ${toErrorMessage(error)}`,
+src/main.ts:725:					new Notice(`天气归档更新失败：${toErrorMessage(error)}`);
+src/main.ts:783:				new Notice("该笔记正在处理中，请稍候。");
+src/main.ts:795:					new Notice(`无法采用旧字段：${result.reason}`);
+src/main.ts:805:				new Notice(`采用预览失败：${toErrorMessage(error)}`);
+src/main.ts:897:				new Notice("该笔记正在处理中，请稍候。");
+src/main.ts:910:					new Notice(notice);
+src/main.ts:933:			new Notice("该笔记正在处理中，请稍候。");
+src/main.ts:938:			new Notice(`无法回滚：${result.reason}`);
+src/main.ts:1014:				new Notice("该笔记正在处理中，请稍候。");
+src/main.ts:1027:					new Notice(notice);
+src/main.ts:1050:			new Notice("该笔记正在处理中，请稍候。");
+src/main.ts:1055:			new Notice(`无法移除来源记录：${result.reason}`);
+src/main.ts:1134:				new Notice("该笔记正在处理中，请稍候。");
+src/main.ts:1147:					new Notice(notice);
+src/main.ts:1202:				new Notice("该笔记正在处理中，请稍候。");
+src/main.ts:1209:					new Notice("配置有误，天气/AQI 写入已禁用。请先在设置页修复。");
+src/main.ts:1230:						console.warn(`[Diary Weather] ${file.path}: ${notice}`);
+src/main.ts:1234:						new Notice(notice);
+src/main.ts:1237:						new Notice(`已写入：${result.updated.join("、")}`);
+src/main.ts:1242:						new Notice("天气与 AQI 已有内容，无需更新。");
+src/main.ts:1254:					console.error(
+src/main.ts:1255:						`[Diary Weather] ${file.path}: ${toErrorMessage(error)}`,
+src/main.ts:1258:					new Notice(`天气/AQI 填充失败：${toErrorMessage(error)}`);
+src/main.ts:1283:			new Notice("配置有误，批量补全已取消。请先在设置页修复。");
+src/main.ts:1289:			new Notice(
+src/main.ts:1298:			new Notice("请先在插件设置中填写日记文件夹。");
+src/main.ts:1302:			new Notice("批量补全或预览正在进行中，请稍候。");
+src/main.ts:1338:			new Notice(`批量预览已中止：${planRes.reason}`);
+src/main.ts:1344:			new Notice("日记文件夹里没有需要补全的笔记。");
+src/main.ts:1421:			new Notice("批量补全正在进行中，请稍候。");
+src/main.ts:1521:			new Notice("配置有误，批量补全已取消。请先在设置页修复。");
+src/main.ts:1527:			new Notice(
+src/main.ts:1537:			new Notice("请先在插件设置中填写日记文件夹。");
+src/main.ts:1541:			new Notice("批量补全正在进行中，请稍候。");
+src/main.ts:1571:			new Notice(`批量补全已取消：${planRes.reason}`);
+src/main.ts:1578:			new Notice("日记文件夹里没有需要补全的笔记。");
+src/main.ts:1583:		const progress = new Notice(`正在补全：0/${eligibleRows.length}…`, 0);
+src/main.ts:1634:			new Notice(`批量补全已取消：${summary}`, 8000);
+src/main.ts:1636:			new Notice(`批量补全完成：${summary}`, 8000);
+src/main.ts:1700:				message: `设置迁移失败，已保留原数据：${toErrorMessage(error)}${
+src/core/provenanceActions.ts:407:				reason: `天气匹配抓取失败：${toErrorMessage(error)}`,
+src/core/provenanceActions.ts:464:				reason: `AQI 匹配抓取失败：${toErrorMessage(error)}`,
+src/core/provenanceActions.ts:625:			notices: [`校验采用快照失败：${toErrorMessage(error)}`],
+src/core/provenanceActions.ts:689:			notices: [`校验采用快照失败：${toErrorMessage(error)}`],
+src/core/provenanceActions.ts:696:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/provenanceActions.ts:727:			notices: [`写入采用记录失败：${toErrorMessage(error)}`],
+src/core/provenanceActions.ts:1127:			notices: [`校验回滚快照失败：${toErrorMessage(error)}`],
+src/core/provenanceActions.ts:1138:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/provenanceActions.ts:1187:			notices: [`回滚失败：${toErrorMessage(error)}`],
+src/core/provenanceActions.ts:1265:			notices: [`校验移除快照失败：${toErrorMessage(error)}`],
+src/core/provenanceActions.ts:1290:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/provenanceActions.ts:1337:			notices: [`移除来源记录失败：${toErrorMessage(error)}`],
+src/core/provenanceActions.ts:1414:		await deps.app.fileManager.processFrontMatter(file, (fm) => {
+src/core/provenanceActions.ts:1442:			return { ok: false, reason: toErrorMessage(error), cancelled: true };
+src/core/provenanceActions.ts:1444:		return { ok: false, reason: toErrorMessage(error) };
+src/core/provenanceActions.ts:1449:function toErrorMessage(error: unknown): string {
+src/core/noteProcessor.ts:252: * 解析日期、地点，拉取天气与 AQI，并通过 processFrontMatter 写回当前笔记。
+src/core/noteProcessor.ts:488:			weatherFailure = toErrorMessage(error);
+src/core/noteProcessor.ts:533:			aqiFailure = toErrorMessage(error);
+src/core/noteProcessor.ts:542:	// 所有 await（哈希）都在进入 processFrontMatter 之前完成；回调内不得 await。
+src/core/noteProcessor.ts:680:	// 预检查文件身份与配置版本，避免明显过期时进入 processFrontMatter。
+src/core/noteProcessor.ts:714:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/noteProcessor.ts:866:				`笔记已被删除或重命名：${toErrorMessage(error)}`,
+src/core/noteProcessor.ts:1437:	// 闭包（processFrontMatter 回调）不保留外层类型收窄，固定为已校验值。
+src/core/noteProcessor.ts:1619:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/noteProcessor.ts:1675:			await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/noteProcessor.ts:1749:export function toErrorMessage(error: unknown): string {
+src/core/batchRunner.ts:10:import { fillNote, toErrorMessage } from "./noteProcessor";
+src/core/batchRunner.ts:113: * - 每篇笔记独立生命周期子令牌 + TFile 对象锁 + 独立 processFrontMatter 事务；
+src/core/batchRunner.ts:330:					console.warn(`[Diary Weather] ${row.path}: ${notice}`);
+src/core/batchRunner.ts:341:					console.error(
+src/core/batchRunner.ts:342:						`[Diary Weather] ${row.path}: ${toErrorMessage(error)}`,
+src/core/batchPlanner.ts:973: * 复验单行是否仍与预览计划快照一致（执行前 + processFrontMatter 事务内共同调用）。

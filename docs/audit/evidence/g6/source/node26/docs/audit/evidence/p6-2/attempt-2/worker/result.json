@@ -1,0 +1,138 @@
+{
+  "task_id": "P6.2",
+  "attempt": 2,
+  "rework_round": 1,
+  "max_reworks": 2,
+  "status": "CANDIDATE_READY",
+  "technical_status": "LOCAL_CANDIDATE_READY",
+  "base_sha": "0ca03d442090f601199f121b03b396b3017b4583",
+  "p61_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
+  "candidate_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
+  "tree_sha": "7120e0b67dcd448e4c95edc101146e3ad32d965e",
+  "branch": "audit/p6-2-r1",
+  "workspace": "/tmp/diary-p62-r1",
+  "evidence_dir": "/tmp/diary-p62-r1-evidence",
+  "changed_paths_vs_base": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/release-build.yml",
+    "docs/ci.md",
+    "docs/release-checklist.md",
+    "docs/release-provenance.md",
+    "package.json",
+    "scripts/build-release.mjs",
+    "scripts/verify-release.mjs",
+    "test/release-tooling.test.mjs"
+  ],
+  "protected_paths_changed": [],
+  "repro_and_fixes": {
+    "P62-QA-B1": {
+      "before": "FAIL (7/7 destructive outDir probes wiped repoDir/.git/src/ancestor/user-sentinel/symlink-target)",
+      "after": "PASS (outDir/repoDir canonical top-level & symlink guards fail-closed before build/mutation; sibling staging + verify + atomic replace preserves prior validated release on error; NB5 flag-like CLI value & git top-level checks included)"
+    },
+    "P62-QA-B2": {
+      "before": "FAIL (P2C-SKIP-TRUTHFULNESS: --skip-workflows emitted false PASS exitCode=0 for verifyWorkflowsInRepo; --skip-tests omitted silently)",
+      "after": "PASS (separate verifyRepoRelease & verifyWorkflowsInRepo records; skipped steps emit status=SKIPPED, exitCode=null, verificationComplete=false, skippedSteps; verifyReleaseDir rejects incomplete provenance by default)"
+    },
+    "P62-QA-B3": {
+      "before": "FAIL (P3C duplicate checksum accepted; P3E 6/6 provenance spoofs accepted; P3F 4/4 tampered assets accepted)",
+      "after": "PASS (rejects duplicate SHA256SUMS.txt entries, enforces full provenance.json schema/commands/artifacts, validates staged manifest.json/LICENSE/styles.css/main.js and cross-checks pluginMetadata)"
+    },
+    "P62-QA-B4": {
+      "before": "FAIL (P4A YAML array `on: [push, pull_request_target]` accepted; P4B `secrets['TOKEN']` accepted)",
+      "after": "PASS (normalizes on mapping/array/scalar triggers, enforces CI trigger allowlist & release-build workflow_dispatch-only, blocks secrets dot/bracket/whitespace, untrusted run interpolations while allowing env mappings, and YAML merge keys)"
+    },
+    "Node22_test_glob": {
+      "before": "FAIL on Node v22.23.5 (`node --test .test-dist` threw MODULE_NOT_FOUND)",
+      "after": "PASS on Node v22.23.5 and Node v26.13.1 (`node --test \".test-dist/**/*.cjs\"` in package.json: 393 TS + 9 tooling tests pass)"
+    }
+  },
+  "checks": [
+    {
+      "command": "NODE_PATH=/tmp/diary-p62-r1/node_modules node /tmp/diary-p62-r1-evidence/repro/run_probes.mjs (pre-fix baseline repro)",
+      "exit_code": 0,
+      "result": "REPRODUCED_FAIL: 10 PASS, 12 FAIL/FAIL_DESTRUCTIVE (matches QA report); 4/4 new permanent regression tests failed pre-fix (TEST_EXIT=1)",
+      "evidence": [
+        "/tmp/diary-p62-r1-evidence/repro/run_probes.diff",
+        "/tmp/diary-p62-r1-evidence/repro/probes_before.log",
+        "/tmp/diary-p62-r1-evidence/repro/probe_results_before.json",
+        "/tmp/diary-p62-r1-evidence/repro/regression_before.log"
+      ]
+    },
+    {
+      "command": "npm ci && npm run typecheck && npm test (default & TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS on Node v26.13.1 / npm 12.2.3: 393/393 TS + 9/9 release-tooling tests pass in both TZs (0 fail, 0 skipped)",
+      "evidence": [
+        "/tmp/diary-p62-r1-evidence/checks/npm-ci.txt",
+        "/tmp/diary-p62-r1-evidence/checks/typecheck.txt",
+        "/tmp/diary-p62-r1-evidence/checks/test-default.txt",
+        "/tmp/diary-p62-r1-evidence/checks/test-la.txt"
+      ]
+    },
+    {
+      "command": "Node v22.23.5 / npm 10.9.9 (verified SHA-256 temporary official binary): typecheck, npm test, build, verify:release",
+      "exit_code": 0,
+      "result": "PASS: child node v22.23.5 verified; 393/393 TS + 9/9 tooling tests pass; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+      "evidence": [
+        "/tmp/diary-p62-r1-evidence/node22-tmp/SHASUMS256.txt",
+        "/tmp/diary-p62-r1-evidence/checks/node22-final.txt"
+      ]
+    },
+    {
+      "command": "npm run build && sha256sum main.js && npm run verify:release",
+      "exit_code": 0,
+      "result": "PASS: main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes, matches baseline); requires=[\"obsidian\"]",
+      "evidence": [
+        "/tmp/diary-p62-r1-evidence/checks/build.txt",
+        "/tmp/diary-p62-r1-evidence/checks/main.js.sha256",
+        "/tmp/diary-p62-r1-evidence/checks/verify-release.txt"
+      ]
+    },
+    {
+      "command": "node scripts/build-release.mjs --out-dir /tmp/diary-p62-r1-evidence/clean-release --expected-sha 81104dfa61706a0fd6bf639307d189547165fc1d --offline && node scripts/verify-release.mjs --release-dir /tmp/diary-p62-r1-evidence/clean-release --json",
+      "exit_code": 0,
+      "result": "PASS: clean archive build from frozen SHA 81104dfa61706a0fd6bf639307d189547165fc1d verified; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+      "evidence": [
+        "/tmp/diary-p62-r1-evidence/checks/build-clean-release.txt",
+        "/tmp/diary-p62-r1-evidence/checks/verify-release-dir.json",
+        "/tmp/diary-p62-r1-evidence/clean-release/provenance.json",
+        "/tmp/diary-p62-r1-evidence/clean-release/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "command": "NODE_PATH=/tmp/diary-p62-r1/node_modules node /tmp/diary-p62-r1-evidence/repro/run_probes_after.mjs",
+      "exit_code": 0,
+      "result": "PASS: TOTAL=22 PASS=22 FAIL=0 (import/output path adapted only)",
+      "evidence": [
+        "/tmp/diary-p62-r1-evidence/repro/run_probes_after.diff",
+        "/tmp/diary-p62-r1-evidence/repro/probes_after.log",
+        "/tmp/diary-p62-r1-evidence/repro/probe_results_after.json"
+      ]
+    },
+    {
+      "command": "npm audit --omit=dev --json && npm audit --json",
+      "exit_code": 0,
+      "result": "PASS (online at 2026-12-03T04:18:46Z): 0 vulnerabilities across --omit=dev (0 runtime deps) and all 44 locked entries",
+      "evidence": [
+        "/tmp/diary-p62-r1-evidence/audit/audit-timestamp.txt",
+        "/tmp/diary-p62-r1-evidence/audit/npm-audit-prod.json",
+        "/tmp/diary-p62-r1-evidence/audit/npm-audit-all.json"
+      ]
+    },
+    {
+      "command": "uv run python doc link scan (13 product/release docs)",
+      "exit_code": 0,
+      "result": "PASS: 13 docs, 72 internal links, 0 broken links",
+      "evidence": "/tmp/diary-p62-r1-evidence/checks/doc-links.json"
+    }
+  ],
+  "acceptance_gaps": [
+    "G6 Remote GitHub Actions CI (.github/workflows/ci.yml, release-build.yml, actions/attest Sigstore provenance): NOT_EXECUTED (no push/dispatch authorized)",
+    "G7 Phase 7 final audit and real Obsidian Desktop/iOS/Android devices, real Vault I/O, Obsidian Sync, and live Open-Meteo API: NOT_EXECUTED"
+  ],
+  "limits": [
+    "verifyBundleContent uses static regex scanning; cannot prove absence of arbitrary obfuscated/dynamically computed runtime code.",
+    "Local provenance.json is unsigned local build metadata (cryptographicAttestation: false); cannot prove authenticity against an attacker rewriting an entire unsigned directory.",
+    "Remote GitHub Actions CI (G6) remains NOT_EXECUTED."
+  ]
+}

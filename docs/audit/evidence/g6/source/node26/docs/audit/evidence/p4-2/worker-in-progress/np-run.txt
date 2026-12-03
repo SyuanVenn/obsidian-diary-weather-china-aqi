@@ -1,0 +1,35 @@
+✔ A1: provenance disabled keeps the exact baseline note shape (20.425304ms)
+✔ A2: enabled provenance records exact values and honest source facts (15.079793ms)
+✔ A3: custom field keys and templates are reflected in provenance (3.042344ms)
+✔ A4: unknown template placeholders stay literal and match provenance (3.436193ms)
+✔ A5: provenance survives a YAML round-trip and Date normalization (16.230109ms)
+✔ A6/A7: provenance stays strongly hashed without WebCrypto and leaks no coordinates (2.252563ms)
+✔ B1-B3: weather state follows the actual route and local day boundary (8.706323ms)
+✔ B4: AQI states classify future/today/past without claiming final observations (5.248581ms)
+✔ B5: AQI standard boundary matches the computed standard (3.678837ms)
+✔ B6: fetchedAt is UTC and state uses the location timezone, not the device (5.185312ms)
+✔ B7: legacy, manual and default-city resolutions keep stable identities (5.386729ms)
+✔ B8: coverage is copied from the real result without invented values (2.006181ms)
+✔ D2: array namespace is a collision and blocks every write (0.355336ms)
+✔ D2: number namespace is a collision and blocks every write (0.185108ms)
+✔ D2: string namespace is a collision and blocks every write (0.17083ms)
+✔ D3: a foreign writer namespace blocks writes (0.195436ms)
+✔ D4: damaged namespace or invalid schemaVersion blocks writes (0.682349ms)
+✔ D5: a newer schemaVersion is never downgraded (0.211987ms)
+✔ D6: unknown namespace and record keys survive updates (4.871664ms)
+✔ D7: provenanceKey may not equal a field key (0.983914ms)
+✔ D8: invalid provenance keys are rejected and keep the original settings (1.097958ms)
+✔ D9: provenance disabled leaves an existing namespace completely untouched (1.469214ms)
+✔ F1: a namespace change during the request aborts every write (2.647684ms)
+✔ F2: a failing processFrontMatter commits neither value nor namespace (1.796278ms)
+✔ partial failure records only the field that was actually written (3.711669ms)
+✔ a whitespace edit during a force refresh is preserved and gets no record (1.784796ms)
+✔ a settings version change during a provenance fill writes nothing (3.551479ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187.866793

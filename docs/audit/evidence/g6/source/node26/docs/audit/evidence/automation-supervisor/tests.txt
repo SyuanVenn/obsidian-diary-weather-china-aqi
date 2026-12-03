@@ -1,0 +1,21 @@
+✔ below 100% does not arm or wake even past reset timestamp (3.17358ms)
+✔ exhausted before reset does not wake; wakes once after reset+60s (2.89089ms)
+✔ persistent dedup prevents re-wake across restarts and handles mid-enqueue crash (2.138319ms)
+✔ weekly quota exhaustion postpones wake until weekly reset+60s and records reason (2.457467ms)
+✔ command exit 0 with failed-resume warning records warning and does not re-enqueue (1.483893ms)
+✔ failed command retries max 3 with bounded backoff and stops retrying after 3 failures (3.358086ms)
+✔ malformed lines, partial UTF-8 lines across polls, and file rotation work safely (2.283611ms)
+✔ ignores stale errors and non-quota HTTP 402; arms on definite current usage-limit error (2.245981ms)
+✔ explicit request file validates input strictly and arms when valid (1.739611ms)
+✔ STATE.json stop conditions honor READY_FOR_RELEASE and human/task blocks without stopping on P4.2 VERIFYING (0.845545ms)
+✔ usage-limit arm persists across terminal/start events without fresh quota, clears only on fresh below-100 quota (1.119539ms)
+✔ CLI config parser accepts --config path and --once runs with custom config path (37.40583ms)
+✔ terminal task_complete after quota error must keep the reset wake armed (4.946574ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.232012

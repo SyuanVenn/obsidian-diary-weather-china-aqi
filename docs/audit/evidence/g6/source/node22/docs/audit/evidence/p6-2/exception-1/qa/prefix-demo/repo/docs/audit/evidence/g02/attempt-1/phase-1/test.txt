@@ -1,0 +1,53 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/baseline.test.cjs       716.7kb
+  .test-dist/aqi-standards.test.cjs  124.3kb
+
+⚡ Done in 17ms
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (6.462325ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (0.326743ms)
+✔ breakpoint boundaries are inclusive and rounded up (1.684648ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.386064ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (2.738704ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (2.318296ms)
+✔ all interior breakpoints have correct below/above values (6.748172ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.53304ms)
+✔ legacy IAQI is rounded up, not to nearest (0.228829ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.257603ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.21376ms)
+✔ new CO is rounded to one decimal before interpolation (0.176651ms)
+✔ daily pollutants require 20 valid hours (0.376736ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.215113ms)
+✔ all pollutants missing is AQI NA, not zero (0.145573ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.317706ms)
+✔ each O3 window needs at least 6 valid hours (0.424475ms)
+✔ negative and non-finite values are excluded from coverage (0.323606ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.170279ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (0.473558ms)
+✔ CO units are converted or rejected without guessing (0.322886ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.217939ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.177042ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.312085ms)
+✔ dates before 2016-01-01 have no applicable standard (0.283001ms)
+✔ default mode preserves existing weather/AQI and sends no requests (4.249988ms)
+✔ default mode fills only the missing field (3.09911ms)
+✔ force refresh overwrites weather/AQI and preserves location (1.317791ms)
+✔ weather failure degrades independently and still writes AQI (3.623554ms)
+✔ AQI failure degrades independently and still writes weather (0.758041ms)
+✔ both upstream failures write nothing and report both notices (0.505728ms)
+✔ custom templates render weather and AQI placeholders (0.805831ms)
+✔ filename date and default city are used, and location is completed (0.694612ms)
+✔ dates more than 15 days ahead are rejected before any request (0.601377ms)
+✔ an unparseable date aborts without requests (0.413134ms)
+✔ AQI NA does not write the AQI field but weather is still written (1.719504ms)
+✔ partial AQI is written with a missing-field notice (0.749305ms)
+✔ present non-string values are treated as user data and preserved (0.180789ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.904493

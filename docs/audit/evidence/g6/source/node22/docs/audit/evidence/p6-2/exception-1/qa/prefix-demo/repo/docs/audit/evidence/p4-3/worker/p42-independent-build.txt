@@ -1,0 +1,6 @@
+
+  .p42-independent/build/rework-verification.test.js  563.9kb
+  .p42-independent/build/acceptance.test.js           300.2kb
+  .p42-independent/build/adversarial.test.js          289.4kb
+
+⚡ Done in 22ms

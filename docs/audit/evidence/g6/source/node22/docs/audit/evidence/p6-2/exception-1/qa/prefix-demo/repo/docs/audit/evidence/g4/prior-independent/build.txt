@@ -1,0 +1,40 @@
+
+  ../diary-g4-evidence/prior-independent/.build/acceptance.cjs  1.1mb ⚠️
+
+⚡ Done in 19ms
+
+  ../diary-g4-evidence/prior-independent/.build/adversarial.cjs  1.1mb ⚠️
+
+⚡ Done in 15ms
+
+  ...ary-g4-evidence/prior-independent/.build/rework-verification.cjs  2.0mb ⚠️
+
+⚡ Done in 21ms
+
+  ...dence/prior-independent/.build/rework-verification-nb1-fixed.cjs  2.0mb ⚠️
+
+⚡ Done in 22ms
+
+  ...4-evidence/prior-independent/.build/semantic-coherence-probe.cjs  1.0mb ⚠️
+
+⚡ Done in 12ms
+
+  ../diary-g4-evidence/prior-independent/.build/p43-independent.cjs  2.4mb ⚠️
+
+⚡ Done in 21ms
+
+  ...-evidence/prior-independent/.build/p43-independent-corrected.cjs  2.4mb ⚠️
+
+⚡ Done in 23ms
+
+  ...ary-g4-evidence/prior-independent/.build/p43-qa2-adversarial.cjs  2.4mb ⚠️
+
+⚡ Done in 23ms
+
+  .../prior-independent/.build/p43-qa2-adversarial-caseb-explicit.cjs  2.4mb ⚠️
+
+⚡ Done in 25ms
+
+  ...ary-g4-evidence/prior-independent/.build/p43-qa3-adversarial.cjs  1.5mb ⚠️
+
+⚡ Done in 14ms

@@ -1,0 +1,40 @@
+{
+  "retrieved_at_utc": "2026-12-03T04:01:47Z",
+  "results": {
+    "checkout_action.yml": {
+      "url": "https://raw.githubusercontent.com/actions/checkout/3d3c42e5aac5ba805825da76410c181273ba90b1/action.yml",
+      "status": 200,
+      "bytes": 5144
+    },
+    "setup_node_action.yml": {
+      "url": "https://raw.githubusercontent.com/actions/setup-node/8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/action.yml",
+      "status": 200,
+      "bytes": 3125
+    },
+    "setup_node_readme.md": {
+      "url": "https://raw.githubusercontent.com/actions/setup-node/8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/README.md",
+      "status": 200,
+      "bytes": 15319
+    },
+    "upload_artifact_action.yml": {
+      "url": "https://raw.githubusercontent.com/actions/upload-artifact/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml",
+      "status": 200,
+      "bytes": 3603
+    },
+    "attest_action.yml": {
+      "url": "https://raw.githubusercontent.com/actions/attest/1e69f48acb82d1966a394da916b4c1698aa569d6/action.yml",
+      "status": 200,
+      "bytes": 4048
+    },
+    "obsidian_release_gha.md": {
+      "url": "https://publish-01.obsidian.md/access/caa27d6312fe5c26ebc657cc609543be/plugins/releasing/release-your-plugin-with-github-actions.md",
+      "status": 200,
+      "bytes": 95
+    },
+    "obsidian_submit_plugin.md": {
+      "url": "https://publish-01.obsidian.md/access/caa27d6312fe5c26ebc657cc609543be/Plugins/Releasing/Submit%20your%20plugin.md",
+      "status": 200,
+      "bytes": 5054
+    }
+  }
+}

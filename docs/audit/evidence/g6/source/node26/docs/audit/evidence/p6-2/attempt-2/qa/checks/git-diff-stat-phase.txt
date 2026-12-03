@@ -1,0 +1,12 @@
+ .github/workflows/ci.yml            |  72 +++
+ .github/workflows/release-build.yml |  69 +++
+ .gitignore                          |   1 +
+ README.md                           |   5 +-
+ docs/ci.md                          |  47 ++
+ docs/release-checklist.md           |  46 +-
+ docs/release-provenance.md          |  69 +++
+ package.json                        |   6 +-
+ scripts/build-release.mjs           | 574 +++++++++++++++++++++
+ scripts/verify-release.mjs          | 982 ++++++++++++++++++++++++++++++++++++
+ test/release-tooling.test.mjs       | 600 ++++++++++++++++++++++
+ 11 files changed, 2445 insertions(+), 26 deletions(-)

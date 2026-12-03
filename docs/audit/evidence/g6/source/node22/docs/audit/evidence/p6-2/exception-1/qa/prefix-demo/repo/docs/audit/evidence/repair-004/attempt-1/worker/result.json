@@ -1,0 +1,133 @@
+{
+  "task_id": "REPAIR-004",
+  "attempt": 1,
+  "role": "Worker",
+  "base_sha": "9260790444ae243c19a6e48871ddee22cfcc083d",
+  "candidate_sha": "0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4",
+  "branch": "audit/repair-004",
+  "worktree": "/tmp/diary-repair004-worker",
+  "status": "CANDIDATE_READY",
+  "changed_files": [
+    "src/main.ts",
+    "test/settings-rollback-race.test.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "added 19 packages, audited 20, 0 vulnerabilities; esbuild postinstall blocked by npm allowScripts, does not affect test/build",
+      "evidence": "/tmp/diary-repair004-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "tsc -noEmit -skipLibCheck clean",
+      "evidence": "/tmp/diary-repair004-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test (pre-fix source, final test suite)",
+      "exit_code": 1,
+      "result": "EXPECTED_FAIL",
+      "detail": "176 tests / 170 pass / 6 fail; all failures are the new REPAIR-004 race regressions, proving the tests detect the defect before the fix",
+      "evidence": "/tmp/diary-repair004-evidence/tests-before.txt"
+    },
+    {
+      "command": "npm test (candidate)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "176 tests / 176 pass / 0 fail / 0 cancelled / 0 skipped / 0 todo",
+      "evidence": "/tmp/diary-repair004-evidence/tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "typecheck + esbuild production succeeded; repeated production build produced the same hash",
+      "evidence": "/tmp/diary-repair004-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "afaa550cd5e1c31eb87a942174e77375424e03b00ca78072ace96d74f03ec4d9",
+      "evidence": "/tmp/diary-repair004-evidence/main.js.sha256"
+    },
+    {
+      "command": "mutation: while -> if in awaitPendingSettingsRollback, npm test",
+      "exit_code": 1,
+      "result": "EXPECTED_FAIL",
+      "detail": "175/176 pass; the retry-wait regression test fails, confirming it constrains the barrier loop. Fix restored and re-run: 176/176.",
+      "evidence": "/tmp/diary-repair004-evidence/mutation-if-test.txt"
+    },
+    {
+      "command": "git diff --check 9260790..HEAD",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "no whitespace errors; tracked tree clean after commit"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "R1",
+      "requirement": "所有相关配置持久化串行，回滚与在途/排队快照有确定先后",
+      "status": "PASS",
+      "evidence": "rollbackCityCacheMigration now enqueues through enqueueSettingsWrite; saveSettings/saveCityChoice wait for pendingSettingsRollback before taking a snapshot. tests: in-flight save, in-flight selection, in-flight cache."
+    },
+    {
+      "id": "R2",
+      "requirement": "旧快照不能在成功回滚后恢复旧 v1 状态",
+      "status": "PASS",
+      "evidence": "tests-before shows last disk v1 / memory v0; candidate asserts last write version 0, backup null, empty aliases/records after every interleaving."
+    },
+    {
+      "id": "R3",
+      "requirement": "回滚后新发起的合法设置编辑/城市选择按现有语义保存；不静默丢失非缓存设置编辑",
+      "status": "PASS",
+      "evidence": "tests 'settings edit made after rollback starts...' and '...survives a queued city selection' assert weatherKey/diaryFolder persisted and the post-rollback Beijing selection uses version 1 + alias with no backup, matching existing semantics."
+    },
+    {
+      "id": "R4",
+      "requirement": "回滚 saveData 失败恢复一致状态、无未捕获挂起 Promise",
+      "status": "PASS",
+      "evidence": "rollback failure restores only city fields from the pre-rollback copy and returns false; barrier swallows rejection. Tests: failed rollback restores memory equal to last disk write, retry succeeds; rollback applies after an in-flight save failure."
+    },
+    {
+      "id": "R5",
+      "requirement": "显式回滚仅仍有快照才有效",
+      "status": "PASS",
+      "evidence": "rollbackCityCache is evaluated inside the queue closure; second consecutive rollback and concurrent double rollback return false and write nothing."
+    },
+    {
+      "id": "R6",
+      "requirement": "保持 REPAIR-003 的同会话抑制迁移与现有重载行为，不引入未批准的持久策略",
+      "status": "PASS",
+      "evidence": "cityCacheMigrationSuppressed still set only on successful rollback; no reload/format/provenance changes; src/core/cityCache.ts untouched."
+    },
+    {
+      "id": "R7",
+      "requirement": "不削弱原测试断言",
+      "status": "PASS",
+      "evidence": "existing 165 tests unchanged and passing; full suite 176/176."
+    }
+  ],
+  "findings": [
+    {
+      "id": "W-1",
+      "severity": "info",
+      "summary": "修复前同一最终测试集 176 项中 6 项失败，全部为回滚与时序交错的回归用例；修复后 176/176。"
+    },
+    {
+      "id": "W-2",
+      "severity": "info",
+      "summary": "QA-NB-2（回滚后自动/手动缓存写产生 version 1 且无 backup）与 QA-NB-3（跨会话持久回滚标记）仍属未批准的 Phase 4 产品语义，本任务未改变其行为。"
+    }
+  ],
+  "decisions_required": [],
+  "scope": {
+    "allowed_paths_only": true,
+    "city_cache_algorithm_or_format_changed": false,
+    "docs_audit_orchestration_changed": false,
+    "unapproved_persistent_rollback_or_reload_changes": false
+  }
+}

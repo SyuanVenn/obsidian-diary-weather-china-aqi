@@ -1,0 +1,221 @@
+{
+  "task_id": "P4.2",
+  "attempt": 2,
+  "rework": 1,
+  "role": "independent QA + reviewer",
+  "verdict": "PASS",
+  "reviewed_sha": "7b7117fe8b31b984bc3c0e1db6bb314ba11f2573",
+  "base_sha": "7720b60350d37ffc9618790e630b3151fe87fb03",
+  "candidate_range": [
+    "7c8a002 feat(p4.2): implement field provenance and weather archive lifecycle",
+    "4c3d65a test(p4.2): cover default-city fixation and legacy-field skip",
+    "7b7117f fix(p4.2): reject damaged provenance records instead of claiming them"
+  ],
+  "rework_range": [
+    "4c3d65a1a239dd6590b0362f87d0a5872463d23f..7b7117fe8b31b984bc3c0e1db6bb314ba11f2573"
+  ],
+  "worktree": "/tmp/diary-p42-qa2",
+  "worktree_clean": true,
+  "checks": [
+    {
+      "command": "git rev-parse HEAD; git status --porcelain; git branch --show-current",
+      "exit_code": 0,
+      "result": "PASS: detached HEAD at reviewed_sha; worktree clean; base 7720b60 verified",
+      "evidence": "/tmp/diary-p42-qa2-evidence/repo-state.txt"
+    },
+    {
+      "command": "git diff --numstat 7720b60..7b7117f",
+      "exit_code": 0,
+      "result": "PASS: 15 changed paths, all inside contract-allowed src/test paths; 4566 insertions / 33 deletions",
+      "evidence": "/tmp/diary-p42-qa2-evidence/diff-scope.txt"
+    },
+    {
+      "command": "git diff --name-only 7720b60..7b7117f -- src/core/aqi.ts src/api/requestQueue.ts package.json package-lock.json manifest.json versions.json docs/audit/TASKS.md docs/audit/STATE.json docs/audit/QUEUE.md docs/audit/orchestration",
+      "exit_code": 0,
+      "result": "PASS: empty; no AQI algorithm, request queue, dependency/lockfile/manifest, task/state/queue or orchestration changes",
+      "evidence": "/tmp/diary-p42-qa2-evidence/forbidden-paths.txt"
+    },
+    {
+      "command": "git diff --check 7720b60..7b7117f",
+      "exit_code": 0,
+      "result": "PASS: no whitespace errors",
+      "evidence": "/tmp/diary-p42-qa2-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS: 19 packages installed, 0 vulnerabilities; esbuild postinstall blocked by environment but build works",
+      "evidence": "/tmp/diary-p42-qa2-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p42-qa2-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 262 tests, 262 pass, 0 fail, 0 skipped",
+      "evidence": "/tmp/diary-p42-qa2-evidence/tests.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 <12 baseline test files>",
+      "exit_code": 0,
+      "result": "PASS: 191 tests, 191 pass (190 pre-existing assertions retained + 1 new settings-validation assertion); 11 files byte-identical to base, settings-validation only appended",
+      "evidence": "/tmp/diary-p42-qa2-evidence/baseline-12-files.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: typecheck + production bundle",
+      "evidence": "/tmp/diary-p42-qa2-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS: 7e322b873192d75bb93f2926b27122fcc77f2612090f4e84be4c31c7d69d2304 (matches worker evidence)",
+      "evidence": "/tmp/diary-p42-qa2-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\"); no runtime Node imports",
+      "evidence": "/tmp/diary-p42-qa2-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:crypto|from \"crypto\"|require\\(\"crypto\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: no matches; SHA-256 fallback has no Node crypto import",
+      "evidence": "/tmp/diary-p42-qa2-evidence/node-crypto-check.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p42-qa2-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "esbuild independent acceptance/adversarial tests against /tmp/diary-p42-qa2",
+      "exit_code": 0,
+      "result": "PASS: bundles built from absolute worktree imports; no author test file imported",
+      "evidence": "/tmp/diary-p42-qa2-evidence/independent/build-acceptance.txt, /tmp/diary-p42-qa2-evidence/independent/build-adversarial.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 independent/acceptance.test.cjs",
+      "exit_code": 0,
+      "result": "PASS: 13/13 original independent acceptance probes",
+      "evidence": "/tmp/diary-p42-qa2-evidence/independent/acceptance.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 independent/adversarial.test.cjs",
+      "exit_code": 0,
+      "result": "PASS: 7/7 original independent adversarial probes against this checkout (0/7 before the rework)",
+      "evidence": "/tmp/diary-p42-qa2-evidence/independent/adversarial.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 independent/adversarial-prefix.test.cjs (same 7 tests against pre-fix 4c3d65a / /tmp/diary-p42-worker)",
+      "exit_code": 1,
+      "result": "EXPECTED FAIL: 0/7 pass on the pre-fix source; fails for the reported reasons (damaged records classified plugin-owned), confirming causality",
+      "evidence": "/tmp/diary-p42-qa2-evidence/independent/adversarial-prefix.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 independent/rework-verification.test.cjs",
+      "exit_code": 0,
+      "result": "PASS: 18/18 reviewer-authored probes (valid YAML/optional-absent/previous/pending, malformed known fields, adopted markers, N2 cap, N4 blank location, matrix spot checks)",
+      "evidence": "/tmp/diary-p42-qa2-evidence/independent/rework-verification.txt"
+    },
+    {
+      "command": "node fuzz: sha256HexPure and sha256Hex vs node:crypto over 113 cases (empty, NIST, Unicode, 55/56/57/63/64/65/119/120-byte boundaries, 100k, random)",
+      "exit_code": 0,
+      "result": "PASS: pure and WebCrypto-backed entry both match node:crypto case-for-case",
+      "evidence": "reported in notes (inline command); no dependency added"
+    },
+    {
+      "command": "probe: cityRecords with null admin1/country through fillNote",
+      "exit_code": 1,
+      "result": "GUARD CONFIRMED: assertValidSettings raises SettingsValidationError for cityRecords.*.admin1/country before fill, so the producer cannot emit a location the strict validator would later reject",
+      "evidence": "/tmp/diary-p42-qa2-evidence/independent/producer-mismatch-probe.txt"
+    },
+    {
+      "command": "probe: cross-field state/origin coherence in isFieldProvenance/ownershipOf",
+      "exit_code": 0,
+      "result": "OBSERVED (non-blocking): endpoint/state and matchedAgainst cross-coherence are not enforced; see non_blocking_findings",
+      "evidence": "/tmp/diary-p42-qa2-evidence/independent/semantic-coherence-probe.txt"
+    },
+    {
+      "command": "real Obsidian desktop/mobile UI, real Vault, real weather/geocoding/AQI endpoints, Obsidian Sync",
+      "exit_code": null,
+      "result": "NOT EXECUTED; no claim made",
+      "evidence": null
+    }
+  ],
+  "acceptance": {
+    "P4.2-QA-B1": "RESOLVED: all enumerated malformed known fields now fail closed. required fetchedAt/date are strict; valueSha256/template/pending/previous/adoptedAt/matchedAgainst/rollbackSuppressedAt are type- and format-checked; source endpoint/dataset/sampleType and coverage kind are coherent per field type; standard and stateBasis are constrained; previous is one layer without previous/pending. Damaged records classify invalid, normal fill and force return conflict with zero writes and zero requests, and auto-update refuses before any request. Verified by 7/7 original adversarial probes (0/7 on pre-fix), 18/18 new reviewer probes, and source review.",
+    "P4.2-QA-N1": "RESOLVED: the AQI archive toggle is disabled and labelled unavailable in settings; no production path reads autoUpdateAqiArchive after validation; independent acceptance test sets the switch true and confirms zero requests and unchanged AQI metadata.",
+    "P4.2-QA-N2": "RESOLVED: the 128-character cap now applies only to provenanceKey; 150-character legacy dateKey/locationKey/weatherKey/aqiKey configurations validate, 128-character provenanceKey validates, longer provenanceKey is rejected.",
+    "P4.2-QA-N3": "RESOLVED: adopted-match without adoptedAt/matchedAgainst remains structurally valid but provenanceOriginIsTrusted=false; ownershipOf returns user, planRollback returns null, and auto-update returns skipped with no request or metadata write. adopted-match with explicit markers remains trusted.",
+    "P4.2-QA-N4": "RESOLVED: empty/whitespace location uses getFieldState blank semantics; while defaultCity is unchanged an eligible record updates, while defaultCity changes the path skips before any cache lookup or request.",
+    "A1-A7": "PASS: disabled mode keeps the exact baseline shape and never touches an existing namespace (A1/D9 independent probe); enabled values/records/hashes are exact (A2 original acceptance; A3 independent custom-key/template probe); A4 author coverage; YAML/Date/UTC-offset round-trips remain readable and plugin-owned (A5 independent, including a round-tripped note receiving an archive update); known SHA-256 vectors, Unicode, long strings and no-WebCrypto fallback match node:crypto (A6 independent + fuzz); no plaintext coordinates/identity source strings in notes or notices (A7 independent + source review).",
+    "B1-B10": "PASS in synthetic/source review: source.endpoint comes from the actual fetch route, T-5/T-6 and location-local day are correct, AQI standards/states/coverage come from the computed AqiResult, model stays null, fetchedAt is UTC, legacy/manual/default-city identities are stable, and default-city fixation survives later defaultCity changes. No real API or device-timezone claim is made; B6's device-TZ case is covered by the passing author suite plus source review of location-timezone use.",
+    "C1-C12": "PASS: legacy non-empty fields are never auto-claimed; disabled switches perform no request; archive success writes one-layer previous, clears pending, preserves unknown keys and is not repeated; archive failure keeps the value and writes sanitized pending with truthful metadata-only reporting; user/whitespace edits, changed locations/dates/templates/settings and in-flight namespace changes conflict or skip; future records update only after eligibility; AQI automatic update is absent.",
+    "D1-D9": "PASS for the blocking scope: absent/foreign/newer/invalid/collision namespaces and malformed known fields block the whole note with zero writes and, where possible, zero external requests; unknown namespace/record/nested keys and dangerous keys survive without prototype pollution; provenanceKey validation enforces non-empty/distinct/control/dangerous-key rules; disabled mode never touches an existing namespace. Residual non-blocking semantic-coherence gap documented below.",
+    "F1-F2-F6-F7": "PASS for tested paths: settings/date/location/file identity/namespace snapshots are fixed before hash/network awaits; in-place nested namespace mutation and settings version changes during the hash window conflict; processFrontMatter failure commits neither value nor metadata (author test); 190 baseline assertions are retained and full regression/typecheck/build pass; all evidence is synthetic and offline. Real Obsidian atomicity, Sync and mobile are not proven.",
+    "contract_items": {
+      "1_defaults_and_settings": "PASS: provenance/weather-archive/AQI-archive default false; provenanceKey validation; provenance, weather archive and disabled AQI entries are present in settings; disabling provenance does not delete existing metadata; baseline string output unchanged.",
+      "2_write_provenance_with_fields": "PASS: value and record are written in the same processFrontMatter; only actually written fields get records; source is the actual route; model is null; AQI standard/coverage are copied from AqiResult; NA writes no AQI record.",
+      "3_hash_identity_privacy": "PASS: SHA-256 known vectors, pure/native equivalence, Unicode/long-string fuzz, no Node crypto, timezone included in identity, no plaintext coordinates or raw identity input in persisted records/notices.",
+      "4_namespace_collision_and_damage": "PASS for all reported damage classes, including malformed known optional fields and cross-field source/coverage/standard/stateBasis coherence; whole-note conflict before requests and zero writes. A semantic-coherence residual (state vs endpoint, adoption markers vs record) is non-blocking.",
+      "5_snapshot_and_revalidation": "PASS: settings version, file identity, date/location, target values, whitespace, namespace canonical (including in-place nested mutation) are revalidated; hash/network awaits are outside the callback; a deferred first hash followed by cache/default-city/rename changes conflicts.",
+      "6_weather_lifecycle": "PASS: forecast/provisional/historical-model follow the actual route and location-local day; T-5/T-6 boundary; UTC fetchedAt; archive failure retains the value.",
+      "7_ownership_and_archive": "PASS: legacy non-empty fields are never claimed; untrusted adopted records never authorize update/rollback; value/date/location/template must match; cache miss does not geocode; historical records are not re-requested.",
+      "8_trigger_and_lock": "PASS: one current-note command is registered and tested through the real command callback path; it shares the existing per-file object lock; no timer, batch, note-open or batch auto-update trigger was added.",
+      "9_success_failure_reporting": "PASS: success writes one-layer previous, clears pending and preserves unknown keys; failure keeps the old value/record and writes only sanitized pending when the snapshot still matches; metadata-only writes are reported as such.",
+      "10_legacy_and_p4_3": "PASS: old non-empty fields are not claimed or backfilled; adopted-match/markers, one-layer previous and planRollback exist only as types/pure functions; no P4.3 migration/adoption/removal/rollback UI is claimed."
+    }
+  },
+  "blocking_findings": [],
+  "non_blocking_findings": [
+    {
+      "id": "P4.2-QA2-NB1",
+      "severity": "minor",
+      "origin": "existing (pre-rework validator; not in the original P4.2-QA-B1 root-cause enumeration)",
+      "title": "Structural validation checks field types/enums but not some cross-field semantic coherence",
+      "minimal_counterexample": "Take a valid weather record produced by fillNote and change source.endpoint to \"archive\" while leaving state=\"provisional\" (or endpoint=\"forecast\" with state=\"historical-model\"): isFieldProvenance=true, readProvenance=plugin, ownershipOf(record, record.value, \"天气\")=plugin. Likewise an adopted-match record with valid markers whose matchedAgainst.value/date/identity disagree with the record is trusted, and an observed record may carry adoptedAt/matchedAgainst.",
+      "impact": "Does not reproduce P4.2-QA-B1's silent-overwrite impact: auto-update requires source.endpoint===\"forecast\" and state forecast/provisional, so both incoherent weather combinations are skipped before any request; normal fill only writes blank fields, and force is an explicit user action. Trust still derives from the writer/schema-owned namespace, so this is a data-integrity hardening gap, not a new ownership-escalation or auto-overwrite defect. Adoption is P4.3-owned.",
+      "contract_clauses": [
+        "docs/audit/designs/phase-4-provenance-draft.md 4.3.1: state is derived from the actual route (archive => historical-model; forecast => forecast/provisional).",
+        "docs/audit/designs/phase-4-provenance-draft.md 4.7.3: matchedAgainst records the facts used for the adoption match.",
+        "P4.2 attempt-2 contract: validate known enum/coherence constraints per approved design."
+      ],
+      "evidence": "/tmp/diary-p42-qa2-evidence/independent/semantic-coherence-probe.txt",
+      "recommendation": "A later validator pass (P4.3 or a dedicated hardening change) should enforce endpoint/state coherence and matchedAgainst-vs-record coherence, and reject adoption markers on observed records. Not required to close P4.2-QA-B1 because no listed damage class or auto-overwrite path remains."
+    }
+  ],
+  "scope_violations": [],
+  "p4_3_not_implemented": [
+    "settingsSchemaVersion migration and its serialized queue/persistent baseline replay",
+    "explicit per-file legacy adoption/preview command and adopted-match writing",
+    "remove-provenance and rollback commands/UI",
+    "formal user documentation for CAMS estimates, non-official AQI and default-off behavior",
+    "AQI automatic archive policy and real API availability validation (currently disabled/unavailable)"
+  ],
+  "not_executed": [
+    "Real Obsidian desktop or mobile UI/property panel; no real Vault was opened.",
+    "Real Open-Meteo forecast/archive/AQI/geocoding network requests; all request evidence is synthetic.",
+    "Obsidian Sync conflict behavior or byte-level processFrontMatter atomicity.",
+    "AQI archive availability/finality validation.",
+    "npm audit or platform release checks (not part of P4.2)."
+  ],
+  "notes": [
+    "No source, test, state, commit or worktree content was modified. The detached worktree remained clean; build outputs main.js/.test-dist are gitignored.",
+    "Independent acceptance and adversarial tests were rebuilt from the reviewer-authored files in /tmp/diary-p42-qa2-evidence/independent; only absolute worktree paths were adapted. No author test file is imported.",
+    "The same 7 adversarial tests were run against pre-fix 4c3d65a (/tmp/diary-p42-worker): 7/7 fail there and 7/7 pass at the candidate, independently confirming the rework is causal.",
+    "The 18 new reviewer probes cover: actual fill records surviving YAML round-trip and still auto-updating; optional fields absent (valueSha256/template/pending/previous/admin1/country); YAML Date/UTC-offset timestamps; one-layer previous and pending coexistence; malformed AQI/weather known fields beyond the author suite; parsed damaged optional field blocking fill with zero requests; adopted-match trusted/untrusted behavior; 150-character legacy keys; disabled-mode namespace preservation; custom keys/templates; partial AQI records; and whitespace-location behavior.",
+    "SHA-256 fuzz: 113 inputs (including empty, NIST abc, Chinese, emoji, 55/56/57/63/64/65/119/120-byte block boundaries, 100k and random Unicode strings) matched node:crypto for both the pure function and the WebCrypto-first entry.",
+    "The null-admin1/country producer probe does not expose a defect: settingsValidation rejects such cityRecords before fill, so valid settings cannot make the producer emit a record the strict validator later rejects.",
+    "The residual semantic-coherence gap (P4.2-QA2-NB1) is documented for a later validator/P4.3 pass; it is not a blocking regression and does not authorize automatic overwriting of user-edited fields.",
+    "The worker's resolved claims were not accepted on their own; every claimed fix was independently re-derived from source and re-run against this checkout.",
+    "Real Obsidian/UI/Sync/API behavior is not claimed; N1's disabled toggle is verified by source review and typecheck against Obsidian's types, not by rendering a real settings page."
+  ]
+}

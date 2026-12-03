@@ -1,0 +1,2 @@
+04253aae26110636029dd70a93ad093b54d5d59553c8fa0cbccb883bbff88e45  /tmp/diary-p62-exception-1-qa-evidence/prefix-demo/repo/scripts/verify-release.mjs
+051bc772129686e8ebf28814da5027f677657c56281c7fd98eb7355e114908ab  /tmp/diary-p62-exception-1-qa/scripts/verify-release.mjs

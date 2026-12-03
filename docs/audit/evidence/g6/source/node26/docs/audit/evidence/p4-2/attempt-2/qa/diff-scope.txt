@@ -1,0 +1,15 @@
+23	1	src/api/openMeteo.ts
+25	4	src/core/cityCache.ts
+668	24	src/core/noteProcessor.ts
+891	0	src/core/provenance.ts
+133	0	src/core/provenanceHash.ts
+35	1	src/core/settingsValidation.ts
+88	1	src/main.ts
+72	1	src/settings.ts
+108	0	src/types.ts
+254	0	test/main-provenance.test.ts
+893	0	test/note-provenance.test.ts
+639	0	test/provenance-lifecycle.test.ts
+725	0	test/provenance.test.ts
+7	0	test/settings-validation.test.ts
+5	1	test/stubs/obsidian.ts

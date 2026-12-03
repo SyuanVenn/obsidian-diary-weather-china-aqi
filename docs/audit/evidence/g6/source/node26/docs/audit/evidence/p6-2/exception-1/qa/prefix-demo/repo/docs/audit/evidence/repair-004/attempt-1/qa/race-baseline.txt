@@ -1,0 +1,131 @@
+✖ rollback is not undone by an in-flight settings save (QA-NB-1) (12.669373ms)
+✖ rollback is not undone by an in-flight city selection (1.555807ms)
+✖ rollback is not undone by an in-flight automatic cache write (1.523486ms)
+✖ a settings edit made after rollback starts is persisted after the rollback (2.330499ms)
+✔ a settings edit made after rollback starts survives a queued city selection (3.935589ms)
+✔ consecutive rollbacks only apply while a snapshot still exists (0.67201ms)
+✖ a settings save queued during a failed rollback waits for a queued retry (1.080586ms)
+✔ concurrent rollback calls have a deterministic single winner (0.628799ms)
+✔ a failed rollback write restores state, then retry succeeds (1.017748ms)
+✖ rollback still applies after an in-flight settings save fails (0.968476ms)
+✔ rollback preserves unrelated and unknown settings keys (0.59207ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 5
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.602132
+
+✖ failing tests:
+
+test at probe-dist/race-baseline.cjs:4023:27
+✖ rollback is not undone by an in-flight settings save (QA-NB-1) (12.669373ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa-evidence/probe-dist/race-baseline.cjs:4016:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa-evidence/probe-dist/race-baseline.cjs:4033:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-baseline.cjs:4039:27
+✖ rollback is not undone by an in-flight city selection (1.555807ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa-evidence/probe-dist/race-baseline.cjs:4016:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa-evidence/probe-dist/race-baseline.cjs:4049:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-baseline.cjs:4056:27
+✖ rollback is not undone by an in-flight automatic cache write (1.523486ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   lat: 23.1291,
+  -   lon: 113.2644,
+  -   name: '广州',
+  -   timezone: 'Asia/Shanghai'
+  - }
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa-evidence/probe-dist/race-baseline.cjs:4069:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { name: '广州', lat: 23.1291, lon: 113.2644, timezone: 'Asia/Shanghai' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-baseline.cjs:4075:27
+✖ a settings edit made after rollback starts is persisted after the rollback (2.330499ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa-evidence/probe-dist/race-baseline.cjs:4016:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa-evidence/probe-dist/race-baseline.cjs:4088:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-baseline.cjs:4127:27
+✖ a settings save queued during a failed rollback waits for a queued retry (1.080586ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa-evidence/probe-dist/race-baseline.cjs:4138:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-baseline.cjs:4173:27
+✖ rollback still applies after an in-flight settings save fails (0.968476ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/diary-repair004-qa-evidence/probe-dist/race-baseline.cjs:4181:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /mock disk failure/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+EXIT=1

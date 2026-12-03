@@ -1,0 +1,67 @@
+{
+  "task_id": "DESIGN-PREP-P4",
+  "role": "independent-design-agent",
+  "base_sha": "f0cda85869c6ca1e249f947b93a61122d3f4f6b0",
+  "status": "DESIGN_READY",
+  "artifacts": [
+    "/tmp/diary-p41-design-evidence/design.md",
+    "/tmp/diary-p41-design-evidence/decisions.json",
+    "/tmp/diary-p41-design-evidence/result.json"
+  ],
+  "decisions_required": [
+    "D1: 新填充笔记默认是否写入 provenance 属性（推荐默认关闭）",
+    "D2: 命名空间属性名与布局（推荐 diary_weather_meta 单一对象）",
+    "D3: 已有同名字段/属性的处理（推荐碰撞阻断、旧字段归用户）",
+    "D4: 自动更新默认值与天气/AQI 生命周期（推荐均默认关闭、AQI 暂不自动更新）",
+    "D5: 地点身份持久化与隐私（推荐哈希身份、不存明文坐标）",
+    "D6: 值快照/哈希与回滚备份（推荐 value + 可选 hash + 一层 previous）",
+    "D7: 外来/损坏/更高 schemaVersion 的处理（推荐阻断、不降级）",
+    "D8: 旧笔记迁移/采用 provenance 的范围（推荐显式、逐文件、值必须匹配）"
+  ],
+  "repo_modified": false,
+  "status_json_modified": false,
+  "committed": false,
+  "pushed": false,
+  "real_vault_accessed": false,
+  "live_api_calls": false,
+  "synthetic_only": true,
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "important",
+      "summary": "API 不返回天气/AQI 的具体模型或数据集，provenance 只能记录端点与插件推导信息；model 必须为 null，AQI 只能按 CAMS 模型类别声明。"
+    },
+    {
+      "id": "F2",
+      "severity": "important",
+      "summary": "AQI 归档延迟/数据集切换不可从当前响应判定；不得套用天气 5 天延迟，自动 AQI 更新应默认关闭并等待验证。"
+    },
+    {
+      "id": "F3",
+      "severity": "important",
+      "summary": "当前 resolveCachedCity 丢弃 provider/providerId 等身份字段；provenance 的地点身份需要扩展解析返回值，不能只凭城市名。"
+    },
+    {
+      "id": "F4",
+      "severity": "important",
+      "summary": "当前 mergeSettingsData/copySettings 会丢弃 data.json 未知顶层键；P4.3 加入 settings schema 迁移前必须先修复，否则可能造成配置数据丢失。"
+    },
+    {
+      "id": "F5",
+      "severity": "info",
+      "summary": "旧天气/AQI 字段无来源且无法从格式可靠反推；推荐一律归用户、默认填充不补 provenance、自动更新不触碰。"
+    },
+    {
+      "id": "F6",
+      "severity": "info",
+      "summary": "REPAIR-003 正在另一工作树修复城市缓存迁移；本设计不依赖其未完成实现，P4.2/P4.3 需基于其集成 SHA 复核。"
+    }
+  ],
+  "notes": [
+    "本任务只准备 P4.1 设计，不代表 P4.1 PASS；需要维护者批准 D1–D8 后才能进入实现。",
+    "推荐方案不改变现有天气/AQI 字符串格式；provenance 默认关闭，属于 opt-in 持久化。",
+    "所有验收矩阵均为合成测试建议，未执行实现代码或真实网络请求。",
+    "证据目录中仅新增 design.md、decisions.json、result.json；仓库与调度状态未修改。",
+    "设计读取期间观察到上游调度器在另一会话新增 15ea851（仅修改 docs/audit/issue-register.md 与 STATE.json，源码未变）；本任务仍以 f0cda85 源码为基线，未触碰该提交或 STATE.json。"
+  ]
+}

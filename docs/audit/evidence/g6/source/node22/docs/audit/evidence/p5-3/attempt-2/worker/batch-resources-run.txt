@@ -1,0 +1,11 @@
+{"RESOURCE_EVIDENCE":{"syntheticNotes":1000,"committedFiles":1000,"committedFields":2000,"planDurationMs":225,"executionDurationMs":2384,"peakActiveTasks":1,"peakPendingTimers":1,"peakQueueConcurrency":1,"peakPreviewDomNodes":175,"peakProgressDomNodes":11,"planSummaryUtf8Bytes":513,"planRowsUtf8Bytes":1632891,"avgRowUtf8Bytes":1633,"httpRequestsExecuted":2000,"finalActiveTasks":0,"finalPendingTimers":0}}
+✔ 1000 synthetic eligible writable notes plan and execute with bounded tasks, timers, queue slots, and paginated DOM (2636.155069ms)
+✔ cooperative yield allows cancel and unload mid-planning across 1000 notes without opening modal (19.594808ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2747.852436

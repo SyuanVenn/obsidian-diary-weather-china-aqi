@@ -1,0 +1,197 @@
+✖ a required fetchedAt value that is not a timestamp is not a valid record (1.756363ms)
+✖ an optional valueSha256 of the wrong type is not a valid record (0.278773ms)
+✖ malformed known optional structures (pending/previous/adopted markers) are not valid (1.068584ms)
+✖ incoherent source/coverage/standard on a weather record is not valid (0.493716ms)
+✖ normal fill / force does not silently rewrite a damaged plain-object record (31.954761ms)
+✖ auto-update does not overwrite a weather record with a CAMS/incoherent source (5.220047ms)
+✖ auto-update does not overwrite a damaged matching record (5.389194ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.566658
+
+✖ failing tests:
+
+test at ../diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8131:27
+✖ a required fetchedAt value that is not a timestamp is not a valid record (1.756363ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'plugin'
+  - 'invalid'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8134:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'plugin',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8136:27
+✖ an optional valueSha256 of the wrong type is not a valid record (0.278773ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'plugin'
+  - 'invalid'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8139:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'plugin',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8141:27
+✖ malformed known optional structures (pending/previous/adopted markers) are not valid (1.068584ms)
+  AssertionError [ERR_ASSERTION]: [{"pending":"not-an-object"},{"previous":7},{"provenanceOrigin":"adopted-match","adoptedAt":123,"matchedAgainst":"not-an-object"},{"provenanceOrigin":"adopted-match","adoptedAt":"2024-01-02T04:00:00.000Z","matchedAgainst":{"endpoint":"forecast","fetchedAt":"not-a-timestamp","date":"2024-01-01","identity":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","value":"晴（1~10℃）"}}]
+  + actual - expected
+  
+    [
+  +   'plugin',
+  +   'plugin',
+  +   'plugin',
+  +   'plugin'
+  -   'invalid',
+  -   'invalid',
+  -   'invalid',
+  -   'invalid'
+    ]
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8168:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plugin', 'plugin', 'plugin', 'plugin' ],
+    expected: [ 'invalid', 'invalid', 'invalid', 'invalid' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8174:27
+✖ incoherent source/coverage/standard on a weather record is not valid (0.493716ms)
+  AssertionError [ERR_ASSERTION]: [{"standard":"not-an-aqi-standard"},{"source":{"provider":"open-meteo","endpoint":"forecast","dataset":"cams","model":null,"sampleType":"instantaneous-model","measurement":"model"}},{"coverage":{"kind":"aqi-daily","expectedHours":24,"o3ValidWindows":17,"o3ExpectedWindows":17,"missing":[],"perPollutant":{}}},{"coverage":{"kind":"weather-daily","expectedDays":1,"validDays":1,"fields":"not-an-array"}}]
+  + actual - expected
+  
+    [
+  +   'plugin',
+  +   'plugin',
+  +   'plugin',
+      'invalid',
+  -   'invalid',
+  -   'invalid',
+  -   'invalid'
+    ]
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8212:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plugin', 'plugin', 'plugin', 'invalid' ],
+    expected: [ 'invalid', 'invalid', 'invalid', 'invalid' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8218:27
+✖ normal fill / force does not silently rewrite a damaged plain-object record (31.954761ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        force: false,
+  +     status: 'success',
+  +     unchanged: false,
+  +     updated: [
+  +       '天气',
+  +       'AQI'
+  +     ]
+  -     status: 'conflict',
+  -     unchanged: true,
+  -     updated: []
+      },
+      {
+        force: true,
+  +     status: 'success',
+  +     unchanged: false,
+  +     updated: [
+  +       '天气',
+  +       'AQI'
+  +     ]
+  -     status: 'conflict',
+  -     unchanged: true,
+  -     updated: []
+      }
+    ]
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8238:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { force: false, status: 'success', updated: [Array], unchanged: false }, { force: true, status: 'success', updated: [Array], unchanged: false } ],
+    expected: [ { force: false, status: 'conflict', updated: [], unchanged: true }, { force: true, status: 'conflict', updated: [], unchanged: true } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8246:27
+✖ auto-update does not overwrite a weather record with a CAMS/incoherent source (5.220047ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'updated'
+      at TestContext.<anonymous> (/tmp/diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8267:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'updated',
+    expected: 'updated',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8272:27
+✖ auto-update does not overwrite a damaged matching record (5.389194ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'updated'
+      at TestContext.<anonymous> (/tmp/diary-p42-qa2-evidence/independent/dist/adversarial-prefix.test.cjs:8286:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'updated',
+    expected: 'updated',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

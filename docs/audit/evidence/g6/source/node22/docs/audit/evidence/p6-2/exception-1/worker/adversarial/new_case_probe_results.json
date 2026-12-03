@@ -1,0 +1,387 @@
+{
+  "ran_at_utc": "2026-12-03T05:56:08.692Z",
+  "node": "v26.13.1",
+  "results": [
+    {
+      "id": "secret-dot-lower",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-dot-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-dot-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-bare-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-bare-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-bracket-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-bracket-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-tojson-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-tojson-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-nested-func-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-nested-func-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "secret-env-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "secret-with-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "secret-job-if-bare-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci job 'ci' if condition must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "secret-job-if-expr-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "secret-step-if-bare-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Step in ci/ci if condition must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "secret-step-if-expr-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "github-event-dot-lower",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "github-event-dot-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "github-event-dot-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "github-event-bracket-lower",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "github-event-bracket-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "github-tojson-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "github-nested-func-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "github-head-ref-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "github-ref-name-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "inputs-dot-lower",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "inputs-dot-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "inputs-bracket-mixed",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "inputs-nested-func-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "safe-env-upper-contexts",
+      "expected": "ACCEPT",
+      "actual": "ACCEPTED",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "id": "quoted-literal-lower",
+      "expected": "ACCEPT",
+      "actual": "ACCEPTED",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "id": "quoted-literal-upper",
+      "expected": "ACCEPT",
+      "actual": "ACCEPTED",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "id": "doubled-quote-literal",
+      "expected": "ACCEPT",
+      "actual": "ACCEPTED",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "id": "property-named-secrets",
+      "expected": "ACCEPT",
+      "actual": "ACCEPTED",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "id": "prose-uppercase-word",
+      "expected": "ACCEPT",
+      "actual": "ACCEPTED",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "id": "shipped-ci",
+      "expected": "ACCEPT",
+      "actual": "ACCEPTED",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "id": "shipped-release-build",
+      "expected": "ACCEPT",
+      "actual": "ACCEPTED",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "id": "shipped-repo",
+      "expected": "ACCEPT",
+      "actual": "ACCEPTED",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "id": "e2e-secret-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets.",
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "e2e-secret-mixed-if",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "ci must not reference repository secrets."
+      ]
+    },
+    {
+      "id": "e2e-github-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    },
+    {
+      "id": "e2e-inputs-upper",
+      "expected": "REJECT",
+      "actual": "REJECTED",
+      "ok": true,
+      "errors": [
+        "Unsafe direct expression interpolation in ci/ci run step; pass untrusted inputs/context via env."
+      ]
+    }
+  ]
+}

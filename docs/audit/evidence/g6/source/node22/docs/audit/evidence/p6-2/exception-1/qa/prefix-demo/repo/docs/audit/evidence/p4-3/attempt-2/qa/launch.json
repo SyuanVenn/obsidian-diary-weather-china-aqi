@@ -1,0 +1,10 @@
+{
+  "pid": 323007,
+  "startedAt": 1796199074196,
+  "provider": "agy",
+  "cwd": "/tmp/diary-p43-qa2",
+  "contract": "/tmp/diary-p43-qa2-contract.md",
+  "evidenceDir": "/tmp/diary-p43-qa2-agy-evidence",
+  "role": "reviewer",
+  "taskId": "P4.3"
+}

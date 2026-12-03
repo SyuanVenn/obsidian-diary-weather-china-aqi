@@ -1,0 +1,72 @@
+{
+  "verdict": "PASS",
+  "reviewed_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p33-qa-evidence/npm-ci.txt; only a benign npm warning that esbuild@0.25.12 postinstall was blocked; esbuild still built main.js successfully"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p33-qa-evidence/typecheck.txt; tsc -noEmit -skipLibCheck clean"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p33-qa-evidence/tests.txt; node --test: tests 157, pass 157, fail 0, skipped 0"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p33-qa-evidence/build.txt; main.js SHA256 caa343029dca05d73152c0c3ea8554128de9b0e4475bcf05a9ff347b054715ce"
+    },
+    {
+      "command": "git diff --name-status 800d337..d8a5ee0",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "13 files: cityCache.ts/tests added; main/settings/types/noteProcessor/settingsValidation/openMeteo/citySearchModal wiring; docs/audit updated; no files outside P3.3 scope. git diff --check clean (exit 0)."
+    },
+    {
+      "command": "TZ=America/Los_Angeles node /tmp/diary-p33-qa-evidence/repro/repro.cjs",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p33-qa-evidence/reproduction.txt; independent synthetic-data reproduction: 15 PASS, 0 FAIL, 1 non-blocking observation (deferred migration retry gap)."
+    },
+    {
+      "command": "git status --porcelain",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "No tracked source modified by QA; only ignored build artifacts .test-dist/, main.js, node_modules/ present."
+    }
+  ],
+  "acceptance_evidence": [
+    "城市身份键 = provider + providerId + admin1/country + lat/lon(6dp)，别名不参与身份。同名「朝阳」两个 provider ID 1816670/2038180 同时保留为两条 cityRecords，别名重指向后解析到新记录，旧记录逐字节不变（src/core/cityCache.ts:111, src/core/cityCache.ts:360；reproduction.txt 前两项）。",
+    "旧缓存一次性迁移：计划产生 cityCacheVersion=1 与 cityCacheBackup 迁移前快照；连续第二次 plan/plugin load 均为 no-op、无再次写盘；旧 savedLocations 键仍可经 resolveCachedCity 回退读取（src/core/cityCache.ts:203, src/core/cityCache.ts:258；reproduction.txt 第3项）。",
+    "迁移冲突不覆盖：已存在别名指向其他记录、或同身份键内容不同时保留现有映射并记录 conflicts，仅迁移无冲突别名（src/core/cityCache.ts:258；reproduction.txt 第4项）。",
+    "迁移失败回滚：saveData 首次抛错后内存设置恢复为迁移前状态并记录 cityCache 设置问题；成功迁移后 rollbackCityCacheMigration 恢复 savedLocations/cityRecords/cityAliases/cityCacheVersion，cityCacheBackup 置空，持久化 version 0（src/main.ts:454, src/main.ts:488, src/core/cityCache.ts:332；reproduction.txt 第5-6项）。",
+    "迁移只操作插件城市缓存字段，不访问 Vault：含 frontmatter 与正文的合成笔记在迁移前后完全一致（reproduction.txt 第7项）。",
+    "后台/批量歧义跳过：多候选、零结果、非法 id、非数组 results 均返回 skipped，缓存写入 0、天气/AQI 请求 0、frontmatter 无写入；多候选时绝不静默选第一个（src/core/noteProcessor.ts:250, src/core/noteProcessor.ts:571, src/core/noteProcessor.ts:656；reproduction.txt 第8-9项）。",
+    "人工选定路径可用：多候选中选择第二个候选后写入 provider 记录，随后填充直接命中缓存、不再地理编码，请求坐标来自所选候选（src/ui/citySearchModal.ts:169, src/main.ts:523；reproduction.txt 第11项）。",
+    "provider 缺时区候选被丢弃（timezone === undefined → continue），剩余单个可用候选可正常使用；全部缺时区时候选数为 0 并跳过（src/api/openMeteo.ts:438；reproduction.txt 第12项）。",
+    "地点时区来自 provider 记录而非设备：设备 TZ=America/Los_Angeles、旧镜像时区 Asia/Shanghai、provider 记录 Pacific/Kiritimati 时，请求 timezone 与日期窗口均按 Kiritimati 判定，2024-01-17 被接受（src/core/cityCache.ts:203, src/api/openMeteo.ts localDate；reproduction.txt 第13项）。",
+    "legacy providerId 0 行为一致：迁移记录 provider=legacy-cache/providerId=0 通过 validateSettings，resolveCachedCity 可解析，填充不触发地理编码；人工重选后旧 legacy 记录仍保留（src/core/cityCache.ts:146, src/core/settingsValidation.ts:161；reproduction.txt 第14项）。",
+    "invalid geocoding 从 failed 改为 skipped 符合合同「解析失败跳过」，且无歧义泄漏：HTTP 503 等传输错误仍向外抛出（在 runFill 中记为 failed），只有 invalid-response/no-data 转为 skipped；跳过时缓存与天气/AQI 请求均为 0（src/core/noteProcessor.ts:670-704；reproduction.txt 第10项）。",
+    "P3.1/P3.2 行为保持：diff 未触及 requestQueue、日期预查(isDateBeyondAllForecastGateways)、localDate/日界、模板、调度与自动填充代码；157 项测试（含 request-queue、open-meteo-requests、write-safety）全部通过。旧 datetime 解析 parseDateValue 无改动，仅文档补充说明。",
+    "note 写入语义与模板未变：noteProcessor 仅新增城市解析分支与 skipped 结果，写回计划/冲突检测/模板渲染逻辑无改动；write-safety 测试全部通过。"
+  ],
+  "blocking_findings": [],
+  "scope_violations": [],
+  "notes": [
+    "非阻塞观察（迁移重试缺口）：若加载时存在其他无效设置，migrateCityCache 按设计推迟迁移；用户在同一会话修复设置后 saveSettings 不会补跑迁移，而随后任意城市选择会经 withCitySelection 把 cityCacheVersion 直接写成 1。复现：data.json 为 dateKey:\"\" + 旧上海缓存 → 修复 dateKey → saveSettings → 选择北京 → 持久化 version=1、cityCacheBackup=null、上海未进 cityAliases；重载后迁移不再执行。旧键仍可读（resolveCachedCity 回退 savedLocations），无数据丢失，但「version=1 ⇒ 已完成迁移且有快照」的不变量不成立，回滚也无快照可用。建议在 saveSettings 成功或每次选择前补跑迁移，或仅在无待迁移旧键时才把版本提升到 1。详见 reproduction.txt 末项 OBS。",
+    "非阻塞观察：getCityCacheMigrationConflicts() 与 rollbackCityCacheMigration() 目前没有设置页/命令接线；迁移冲突只存在于内存，用户看不到「只报告冲突」的内容。合同未要求 UI，但文档表述「报告冲突/可回滚」在用户侧缺少入口。",
+    "迁移写入失败时已自动恢复内存并尝试回写旧数据，此时再调用 rollbackCityCacheMigration 会因 backup=null 返回 false；最终状态已等于迁移前，属预期，不算缺陷。",
+    "identity key 的 providerId 允许 0（legacy-/manual-），真实地理编码候选要求 id>=1，两套命名空间由 provider 字段区分，未发现混淆。",
+    "环境：Node v26.13.1，npm 12.2.3；npm ci 对 esbuild postinstall 的 allowScripts 警告不影响 typecheck/test/build。审查过程只读，未修改源码、未提交。"
+  ]
+}

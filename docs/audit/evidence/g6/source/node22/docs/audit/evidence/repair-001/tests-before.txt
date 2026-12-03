@@ -1,0 +1,330 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/main-settings.test.cjs        844.2kb
+  .test-dist/main-lock.test.cjs            830.6kb
+  .test-dist/write-safety.test.cjs         809.0kb
+  .test-dist/baseline.test.cjs             779.8kb
+  .test-dist/aqi-standards.test.cjs        124.3kb
+  .test-dist/settings-validation.test.cjs   91.4kb
+
+⚡ Done in 22ms
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (7.068663ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (0.889017ms)
+✔ breakpoint boundaries are inclusive and rounded up (1.836022ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.30933ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (2.863118ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (2.517901ms)
+✔ all interior breakpoints have correct below/above values (6.760344ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.345839ms)
+✔ legacy IAQI is rounded up, not to nearest (0.234199ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.329318ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.363452ms)
+✔ new CO is rounded to one decimal before interpolation (0.652533ms)
+✔ daily pollutants require 20 valid hours (0.700684ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.745989ms)
+✔ all pollutants missing is AQI NA, not zero (0.190357ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.379933ms)
+✔ each O3 window needs at least 6 valid hours (0.151354ms)
+✔ negative and non-finite values are excluded from coverage (0.223819ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.16541ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (0.611827ms)
+✔ CO units are converted or rejected without guessing (0.307546ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.162385ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.18654ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.207068ms)
+✔ dates before 2016-01-01 have no applicable standard (0.191108ms)
+✔ default mode preserves existing weather/AQI and sends no requests (13.967156ms)
+✔ default mode fills only the missing field (4.163837ms)
+✔ force refresh overwrites weather/AQI and preserves location (2.046767ms)
+✔ weather failure degrades independently and still writes AQI (5.10411ms)
+✔ AQI failure degrades independently and still writes weather (1.290168ms)
+✔ both upstream failures write nothing and report both notices (0.864801ms)
+✔ custom templates render weather and AQI placeholders (1.075086ms)
+✔ filename date and default city are used, and location is completed (1.254141ms)
+✔ dates more than 15 days ahead are rejected before any request (2.215273ms)
+✔ an unparseable date aborts without requests (1.059516ms)
+✔ AQI NA does not write the AQI field but weather is still written (2.057037ms)
+✔ partial AQI is written with a missing-field notice (0.871033ms)
+✔ present non-string values are treated as user data and preserved (0.33599ms)
+✔ all entries for the same file share one mutex (16.676075ms)
+[Diary Weather] 2024-01-02.md: 冲突：笔记已被删除或重命名，未写入
+[Diary Weather] 2024-01-02.md: 天气获取失败：该日期没有天气数据
+✖ renaming a file preserves its mutex and leaves the original path reusable (6.591999ms)
+✔ malformed saved settings are reported and never overwritten (11.789083ms)
+✔ non-object saved settings are reported (1.25341ms)
+✔ invalid settings edits are not persisted; fixing them re-enables saving (0.414917ms)
+✔ a settings version bump is observable even when saving fails (0.207028ms)
+✖ path validation rejects absolute input even when surrounded by spaces (0.866625ms)
+✖ late automatic geocoding preserves a manually saved city (11.031803ms)
+✖ invalid geocoding and rejected cache saves leave live settings usable (2.789189ms)
+✖ concurrent cache saves publish only persisted locations in order (4.363812ms)
+✔ default test settings are valid (15.495803ms)
+✔ rejects empty and duplicate Frontmatter keys (0.620033ms)
+✔ rejects dangerous object property names (0.242354ms)
+✔ rejects empty templates and invalid types (0.510567ms)
+✔ rejects unsafe or absolute diary folders (0.526257ms)
+✔ rejects malformed savedLocations and dangerous location keys (0.424987ms)
+✔ rejects invalid auto-fill configuration (0.433833ms)
+✔ accepts custom valid values and coordinate boundaries (0.249198ms)
+✔ dangerous location names are rejected before geocoding or caching (14.122638ms)
+✔ invalid settings abort before any request or write (1.073072ms)
+✔ default fill reports success and per-field writes (3.858765ms)
+✔ existing text values are unchanged and preserved (0.769021ms)
+✔ force overwrites text targets and preserves location (1.140969ms)
+✔ force does not overwrite a user edit made while the request is in flight (7.11014ms)
+✔ default mode keeps a user value added while weather is in flight (1.94694ms)
+✔ changing the date field during a request aborts all writes (1.138174ms)
+✔ adding a location while default city is in use aborts all writes (1.221009ms)
+✔ settings version is snapshotted before geocoding (1.245556ms)
+✔ a settings version change during a request aborts all writes (1.287083ms)
+✔ deleting the note during a request aborts with a conflict (1.012779ms)
+✔ renaming the note during a request aborts with a conflict (1.079974ms)
+✔ renaming a note that supplies the filename date aborts all writes (1.423609ms)
+✔ false and zero values are treated as user data, not blanks (0.523351ms)
+✔ force does not overwrite non-text or complex values (0.381846ms)
+✔ both API failures produce failed status and no writes (0.525786ms)
+✔ one API failure produces partial status and writes the other field (0.567714ms)
+✔ AQI NA is reported as missing, while weather is still written (0.589215ms)
+✔ special characters and body/unrelated fields survive the write (0.553218ms)
+✔ null and empty-string targets are writable (0.403997ms)
+✔ location is completed from the default city and reported as written (0.424826ms)
+✖ force preserves an in-flight edit to undefined (3.015914ms)
+✖ force preserves an in-flight edit to "" (2.015058ms)
+✖ force preserves an in-flight edit to "  手写天气  " (0.831128ms)
+✖ blank targets are fillable only while their original value remains unchanged (0.726482ms)
+✖ a rename inside the frontmatter transaction aborts the write (0.591208ms)
+✖ a replace inside the frontmatter transaction aborts the write (0.472827ms)
+✔ two failed API requests still permit the baseline default-city write (0.404519ms)
+ℹ tests 85
+ℹ suites 0
+ℹ pass 74
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.293879
+
+✖ failing tests:
+
+test at .test-dist/main-lock.test.cjs:6737:27
+✖ renaming a file preserves its mutex and leaves the original path reusable (6.591999ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      'conflict',
+  +   'partial',
+      'busy',
+  -   'success'
+    ]
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-lock.test.cjs:6763:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'conflict', 'partial', 'busy' ],
+    expected: [ 'conflict', 'busy', 'success' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/main-settings.test.cjs:6749:27
+✖ path validation rejects absolute input even when surrounded by spaces (0.866625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6752:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/main-settings.test.cjs:6776:27
+✖ late automatic geocoding preserves a manually saved city (11.031803ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   lat: 31,
+  +   lon: 121,
+  -   lat: 30,
+  -   lon: 120,
+      name: '上海',
+      timezone: 'Asia/Shanghai'
+    }
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6792:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { name: '上海', lat: 31, lon: 121, timezone: 'Asia/Shanghai' },
+    expected: { name: '上海', lat: 30, lon: 120, timezone: 'Asia/Shanghai' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/main-settings.test.cjs:6797:27
+✖ invalid geocoding and rejected cache saves leave live settings usable (2.789189ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   '上海'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6803:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '上海' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/main-settings.test.cjs:6822:27
+✖ concurrent cache saves publish only persisted locations in order (4.363812ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   '上海',
+  +   '北京'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/main-settings.test.cjs:6842:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '上海', '北京' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/write-safety.test.cjs:6336:29
+✖ force preserves an in-flight edit to undefined (3.015914ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'success'
+  - 'partial'
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6349:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'partial',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/write-safety.test.cjs:6336:29
+✖ force preserves an in-flight edit to "" (2.015058ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'success'
+  - 'partial'
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6349:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'partial',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/write-safety.test.cjs:6336:29
+✖ force preserves an in-flight edit to "  手写天气  " (0.831128ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'success'
+  - 'partial'
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6349:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'partial',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/write-safety.test.cjs:6355:27
+✖ blank targets are fillable only while their original value remains unchanged (0.726482ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'written'
+  - 'conflict'
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6362:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'written',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/write-safety.test.cjs:6367:29
+✖ a rename inside the frontmatter transaction aborts the write (0.591208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'success'
+  - 'conflict'
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6382:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/write-safety.test.cjs:6367:29
+✖ a replace inside the frontmatter transaction aborts the write (0.472827ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'success'
+  - 'conflict'
+
+      at TestContext.<anonymous> (/tmp/diary-g02.Was4HG/repair-001/.test-dist/write-safety.test.cjs:6382:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

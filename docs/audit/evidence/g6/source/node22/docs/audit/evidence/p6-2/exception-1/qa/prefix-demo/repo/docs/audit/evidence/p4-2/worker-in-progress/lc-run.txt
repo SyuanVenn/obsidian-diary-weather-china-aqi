@@ -1,0 +1,22 @@
+✔ C3: a matching forecast record is archived with one-layer previous (37.266529ms)
+✔ C4: archive failure keeps the old value and records only a sanitized pending (12.005399ms)
+✔ C5: a user edit is never overwritten and its provenance is not rewritten (2.492543ms)
+✔ C5b: a whitespace-only edit also blocks automatic overwrite (2.569607ms)
+✔ C6: a changed location skips without geocoding or overwriting (2.567694ms)
+✔ C7: a date edit during the archive request aborts with a conflict (5.405875ms)
+✔ C8: a changed template skips automatic updates (2.488055ms)
+✔ C10: eligibility flips exactly at T-5 / T-6 (4.41657ms)
+✔ C11: a settings version change during the archive request aborts (3.627692ms)
+✔ C12: a future forecast updates only after reaching archive eligibility (4.932017ms)
+✔ rollback suppression and untrusted adopted records block automatic updates (4.840996ms)
+✔ a disabled switch performs no request and touches nothing (1.996793ms)
+✔ a non-matching cached identity skips without rewriting metadata (2.721292ms)
+✔ a note without provenance is left alone (1.471499ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.978549

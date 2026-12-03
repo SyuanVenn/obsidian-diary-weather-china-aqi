@@ -1,0 +1,373 @@
+{
+  "task_id": "P6.2",
+  "attempt": 3,
+  "rework_round": 2,
+  "max_reworks": 2,
+  "remaining_rework_rounds": 0,
+  "role": "Independent ClaudeCode Reviewer (primary-provider continuation; not P6.2 implementer or root)",
+  "provider_context": "AGY final reviewer (aed199ad-f662-4a01-983f-bc510376ec7a) exhausted provider quota (resets in 145h21m27s per /tmp/diary-p62-qa3-evidence/provider-quota-recovery.json) with no formal verdict; its completed same-SHA partial checks were preserved and used as prior input. This receipt is an independent review, not a re-dispatch of the author/root claims.",
+  "checkout": "/tmp/diary-p62-qa3",
+  "evidence_dir": "/tmp/diary-p62-qa3-claude-evidence",
+  "prior_partial_evidence": "/tmp/diary-p62-qa3-evidence (AGY; read-only, preserved, attributed)",
+  "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
+  "rework_base_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
+  "reviewed_sha": "f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea",
+  "tree_sha": "029b91a31026d8086c77a1c17905ffb64d8e1e1e",
+  "technical_verdict": "FAIL",
+  "overall_verdict": "FAIL",
+  "root_integration_status": "BLOCKED_NO_THIRD_ROUND",
+  "verdict_rationale": "Local P6.2 deliverables are largely correct and reproducible: HEAD is exactly f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea (tree 029b91a31026d8086c77a1c17905ffb64d8e1e1e), tracked tree clean; all 22 original semantic probes PASS; all 9 QA2 boundary probes PASS (QA2-F1..F4 closed); Node 26 and official Node v22.23.5/npm 10.9.9 both pass npm ci, typecheck, 393 TS + 13 tooling tests in default and America/Los_Angeles timezones, build with baseline main.js SHA-256 16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6, verify:release, and clean-archive builds whose staged assets and hashes are identical across Node 22/26; online npm audit (prod and all) exits 0 with 0 vulnerabilities at 2026-12-03T05:23:18Z; docs links/sensitive scan is clean. However, independent source review and new adversarial probes found a concrete blocking verifier defect: GitHub expression identifiers (context names) are case-insensitive, but scripts/verify-release.mjs matches only lowercase `secrets`, `github`, and `inputs`. A workflow containing `run: echo \"${{ SECRETS.TOKEN }}\"`, `${{ SECRETS['TOKEN'] }}`, `${{ toJSON(SECRETS) }}`, `if: SECRETS.DEPLOY == '1'`, or uppercase untrusted interpolation such as `${{ GITHUB.event.pull_request.title }}` is accepted by verifyWorkflowSecurity and by verifyWorkflowsInRepo (ok:true, errors:[]). This is a false PASS on a live repository-secret interpolation and a bypass of the run-injection guard, violating F4's 'any form' and 'match GitHub expression constraints' requirements. Per the contract, a real defect is reported FAIL; because rework round 2 of 2 is exhausted, root integration is BLOCKED and no third automatic round is proposed.",
+  "changed_files_verified": {
+    "vs_phase_base_93d72232": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release-build.yml",
+      ".gitignore",
+      "README.md",
+      "docs/ci.md",
+      "docs/release-checklist.md",
+      "docs/release-provenance.md",
+      "package.json",
+      "scripts/build-release.mjs",
+      "scripts/verify-release.mjs",
+      "test/release-tooling.test.mjs"
+    ],
+    "vs_rework_base_81104dfa": [
+      "docs/release-provenance.md",
+      "scripts/build-release.mjs",
+      "scripts/verify-release.mjs",
+      "test/release-tooling.test.mjs"
+    ],
+    "protected_paths_changed": [],
+    "notes": "Rework 2 changes exactly the four allowed paths (two scripts, tooling test, limits doc). src/, manifest.json, versions.json, LICENSE, styles.css, package-lock.json, esbuild.config.mjs and docs/audit/ are untouched vs the phase base. git diff --check exits 0."
+  },
+  "per_finding_closure": {
+    "P62-QA-B1_outDir_deletion": {
+      "status": "CLOSED",
+      "evidence": "Original P1A-P1H 8/8 PASS; QA2 N1A-N1D 4/4 PASS; QA3-F3 PASS; independent targeted run reproduced all. build-release revalidates outDir before swap, uses mkdtemp backup containers, re-verifies backup contents/hashes before deletion, rolls back on swap failure. Sub-millisecond kernel TOCTOU under a hostile parent-directory writer remains a documented portable-Node limit."
+    },
+    "P62-QA-B2_skips_false_pass": {
+      "status": "CLOSED",
+      "evidence": "P2C PASS; N2A/N2B PASS; QA3-F2 PASS. Canonical command allowlist, duplicate/combined-vs-split rejection, strict and allowIncomplete bidirectional consistency between commands/skippedSteps/skips/verificationComplete. CLI rejects partial stage with exit 1."
+    },
+    "P62-QA-B3_provenance_asset_tampering": {
+      "status": "CLOSED_FOR_ACCEPTANCE; ROBUSTNESS_GAP_RECORDED",
+      "evidence": "P3A-P3F PASS; N3A/N3B PASS; QA3-F1 JSON mutations all return ok:false cleanly (null/array/primitive/missing/parse errors). QA2-F1 closed by readJsonObject rejecting non-plain-object JSON. Non-regular (directory) asset replacement throws uncaught EISDIR from the exported verifier; this is fail-closed at CLI/build level and is recorded as non-blocking P62-QA3-NB1."
+    },
+    "P62-QA-B4_workflow_security": {
+      "status": "NOT_CLOSED_BLOCKING",
+      "evidence": "P4A-P4D PASS; N4 PASS; QA3 live-expression matrix cases PASS; QA3-F4 mixed-literal case adjudicated as not a live secrets reference (over-strict probe). However, new independent probes demonstrate a case-insensitive identifier bypass: all uppercase/mixed-case `SECRETS`, `GITHUB`, and `INPUTS` context references are accepted, including end-to-end verifyWorkflowsInRepo(ok:true) on a ci.yml containing `run: echo \"${{ SECRETS.TOKEN }}\"`. See P62-QA3-B1."
+    },
+    "P62-QA2-F1_null_json_bypass": {
+      "status": "CLOSED",
+      "evidence": "N3A PASS (0 accepted null/non-object cases); source readJsonObject lines 50-68 now rejects null/array/primitive with a recorded error; targeted staged/root manifest-directory cases return ok:false cleanly."
+    },
+    "P62-QA2-F2_commands_partial_consistency": {
+      "status": "CLOSED",
+      "evidence": "N2B PASS (0/7 accepted forged/inconsistent cases); QA3-F2 PASS; source allowlist/dedup/bidirectional logic lines 17-26 and 765-910 inspected."
+    },
+    "P62-QA2-F3_outdir_toctou": {
+      "status": "CLOSED",
+      "evidence": "N1D PASS (race file preserved, exit 1); QA3-F3 PASS; source revalidates immediately before backup/swap (build-release.mjs:321-352) and verifies backup before rmSync."
+    },
+    "P62-QA2-F4_tojson_secrets": {
+      "status": "CLOSED_FOR_LOWERCASE_FORMS; EXTENDED_BY_NEW_CASE_BYPASS",
+      "evidence": "Lowercase `${{ toJSON(secrets) }}`, `${{ secrets }}`, dot/bracket/whitespace forms are rejected (N4 and QA3 matrix). The lowercase-only regex remains bypassable by case variants; see P62-QA3-B1."
+    },
+    "Node22_runtime_and_test_glob": {
+      "status": "CLOSED_VERIFIED",
+      "evidence": "Official Node v22.23.5 / npm 10.9.9 (temporary binary reused from prior checksum-verified extraction under /tmp/diary-p62-qa2-evidence/node22-tmp): npm ci, typecheck, 393 TS + 13 tooling tests in default and TZ=America/Los_Angeles, build, verify:release, and clean-archive build + verify-release-dir all exit 0; provenance records nodeVersion v22.23.5 / npmVersion 10.9.9."
+    },
+    "Online_audit": {
+      "status": "CLOSED_VERIFIED",
+      "evidence": "npm audit --omit=dev --json and npm audit --json both exit 0 with 0 vulnerabilities at 2026-12-03T05:23:18Z; registry reachability confirmed HTTP 200 at 2026-12-03T05:32:45Z. The AGY partial's all-dependency audit had failed offline with EAI_AGAIN; this attempt completed it online."
+    }
+  },
+  "checks": [
+    {
+      "command": "git rev-parse HEAD && git rev-parse HEAD^{tree} && git status --porcelain --untracked-files=all && git diff --stat 81104df..f3fb5d0 && git diff --check 93d7223..f3fb5d0",
+      "exit_code": 0,
+      "result": "PASS: HEAD f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea, tree 029b91a31026d8086c77a1c17905ffb64d8e1e1e, 0 tracked/untracked status lines, exactly 4 allowed rework paths, diff-check clean.",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/checks/git-identity.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/git-status.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/git-diff-stat-rework2.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/git-diff-stat-phase.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/git-diff-check.txt"
+      ]
+    },
+    {
+      "command": "npm ci (Node v26.13.1 / npm 12.2.3)",
+      "exit_code": 0,
+      "result": "PASS: clean install; same esbuild allowScripts warning as prior attempts.",
+      "evidence": "/tmp/diary-p62-qa3-claude-evidence/checks/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck (Node 26)",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit -skipLibCheck.",
+      "evidence": "/tmp/diary-p62-qa3-claude-evidence/checks/typecheck.txt"
+    },
+    {
+      "command": "npm test (Node 26, default TZ)",
+      "exit_code": 0,
+      "result": "PASS: 393/393 TS tests + 13/13 tooling tests, 0 fail, 0 skipped.",
+      "evidence": "/tmp/diary-p62-qa3-claude-evidence/checks/test-default.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test (Node 26)",
+      "exit_code": 0,
+      "result": "PASS: 393/393 TS tests + 13/13 tooling tests, 0 fail, 0 skipped.",
+      "evidence": "/tmp/diary-p62-qa3-claude-evidence/checks/test-la.txt"
+    },
+    {
+      "command": "npm run build && sha256sum main.js && npm run verify:release (Node 26)",
+      "exit_code": 0,
+      "result": "PASS: main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes); verify:release PASS, requires=[\"obsidian\"].",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/checks/build.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/main.js.sha256",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/verify-release.txt"
+      ]
+    },
+    {
+      "command": "node scripts/build-release.mjs --out-dir <fresh> --expected-sha f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea && node scripts/verify-release.mjs --release-dir <fresh> --json (Node 26)",
+      "exit_code": 0,
+      "result": "PASS: clean git-archive build from exact candidate; verifyReleaseDir ok:true; provenance source commit/tree exact, expectedShaVerified true, workingTreeClean true; cryptographicAttestation false; six-file layout; baseline main.js hash.",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/checks/build-clean-release-node26.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/verify-release-dir-node26.json",
+        "/tmp/diary-p62-qa3-claude-evidence/clean-release-node26/provenance.json",
+        "/tmp/diary-p62-qa3-claude-evidence/clean-release-node26/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "command": "PATH=<node-v22.23.5>/bin:$PATH npm ci && npm run typecheck && npm test && TZ=America/Los_Angeles npm test && npm run build && npm run verify:release (Node 22)",
+      "exit_code": 0,
+      "result": "PASS: node v22.23.5 / npm 10.9.9 proven by PATH/which; 393 TS + 13 tooling tests pass in both timezones; main.js sha256 matches baseline.",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/checks/node22-env.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/node22-npm-ci.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/node22-typecheck.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/node22-test-default.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/node22-test-la.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/node22-build.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/node22-main.js.sha256",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/node22-verify-release.txt"
+      ]
+    },
+    {
+      "command": "node scripts/build-release.mjs --out-dir <fresh> --expected-sha f3fb5d0... && node scripts/verify-release.mjs --release-dir <fresh> --json (Node 22)",
+      "exit_code": 0,
+      "result": "PASS: clean archive build provenance records v22.23.5 / 10.9.9; verifyReleaseDir ok:true; LICENSE/main.js/manifest.json/styles.css hashes identical to the Node 26 build.",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/checks/build-clean-release-node22.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/checks/verify-release-dir-node22.json",
+        "/tmp/diary-p62-qa3-claude-evidence/clean-release-node22/provenance.json",
+        "/tmp/diary-p62-qa3-claude-evidence/clean-release-node22/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "command": "npm audit --omit=dev --json; npm audit --json",
+      "exit_code": 0,
+      "result": "PASS (online, 2026-12-03T05:23:18Z): 0 vulnerabilities for runtime (0 runtime deps) and all 44 locked entries; registry.npmjs.org HTTP 200 at 2026-12-03T05:32:45Z.",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/audit/audit-timestamp.txt",
+        "/tmp/diary-p62-qa3-claude-evidence/audit/npm-audit-prod.json",
+        "/tmp/diary-p62-qa3-claude-evidence/audit/npm-audit-all.json"
+      ]
+    },
+    {
+      "command": "uv run python doc link & sensitive-path scan (13 docs)",
+      "exit_code": 0,
+      "result": "PASS: 13 docs, 72 internal links, 0 broken, 0 sensitive hits.",
+      "evidence": "/tmp/diary-p62-qa3-claude-evidence/checks/doc-links.json"
+    },
+    {
+      "command": "node <adapted>run_orig_probes.mjs (22 original semantic probes)",
+      "exit_code": 0,
+      "result": "PASS: 22/22 semantic PASS. Scripts authored during the AGY partial were re-executed by this reviewer on the same checkout with output-path adaptation only; results matched.",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/run_orig_probes.mjs",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/run_orig_probes.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/orig_probe_results.json"
+      ]
+    },
+    {
+      "command": "node <adapted>run_new_probes.mjs (9 QA2 boundary probes)",
+      "exit_code": 0,
+      "result": "PASS: 9/9 semantic PASS, including N1D TOCTOU preservation, N2B command/skip consistency, N3A null-JSON rejection, N4 lowercase secrets/untrusted boundaries.",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/run_new_probes.mjs",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/run_new_probes.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/new_probe_results.json"
+      ]
+    },
+    {
+      "command": "node <adapted>run_qa3_probes.mjs (4 QA3 probes)",
+      "exit_code": 0,
+      "result": "SEMANTIC 2/4 PASS: Q3-F2 PASS, Q3-F3 PASS; Q3-F1 FAIL (staged LICENSE directory -> uncaught EISDIR); Q3-F4 FAIL (mixed expression + bare literal text). Both failures formally adjudicated below: Q3-F1 non-blocking fail-closed robustness; Q3-F4 not a live secrets reference (probe over-strict).",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/run_qa3_probes.mjs",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/run_qa3_probes.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/qa3_probe_results.json"
+      ]
+    },
+    {
+      "command": "node targeted_adjudication.mjs (independent non-regular-asset and workflow matrix)",
+      "exit_code": 0,
+      "result": "Recorded: staged/root LICENSE/styles.css/main.js/SHA256SUMS.txt as directories throw EISDIR; manifest/provenance directories return ok:false; CLI staged LICENSE directory exits 1; live lowercase secrets and untrusted interpolation rejected; mixed-literal case accepted; actual repo workflows ok.",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/targeted_adjudication.mjs",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/targeted_adjudication.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/targeted_adjudication.json"
+      ]
+    },
+    {
+      "command": "node case_sensitivity_probe.mjs; node case_sensitivity_probe2.mjs; node case_sensitivity_probe3.mjs; node e2e_workflow_bypass.mjs",
+      "exit_code": 0,
+      "result": "BLOCKING: every uppercase/mixed-case secrets-context form tested is ACCEPTED (SECRETS.TOKEN, Secrets.Token, SECRETS['TOKEN'], toJSON(SECRETS), SECRETS.token in run/env, SECRETS.DEPLOY in bare and ${{ }} if); uppercase GITHUB/INPUTS untrusted interpolation is ACCEPTED; verifyWorkflowsInRepo returns ok:true for a ci.yml containing run: echo \"${{ SECRETS.TOKEN }}\".",
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/case_sensitivity_probe.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/case_sensitivity_probe2.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/case_sensitivity_probe3.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/e2e_workflow_bypass.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/blocking_source_snippet.txt"
+      ]
+    },
+    {
+      "command": "Remote GitHub Actions execution of ci.yml / release-build.yml / actions/attest (G6)",
+      "exit_code": null,
+      "result": "NOT_EXECUTED: no push, workflow_dispatch, tag, or publish was authorized or performed. Local Node 22/26 parity and static YAML checks do not substitute for a remote run or Sigstore attestation.",
+      "evidence": null
+    },
+    {
+      "command": "Real Obsidian Desktop/iOS/Android devices, real Vault I/O, Obsidian Sync, live Open-Meteo API (G7)",
+      "exit_code": null,
+      "result": "NOT_EXECUTED: outside this review's authorization; Phase 7/G7 scope.",
+      "evidence": null
+    }
+  ],
+  "adjudications": {
+    "Q3-F4_step_if_mixed_expr_and_bare_secrets": {
+      "probe_input": "if: ${{ true }} && toJSON(secrets) != ''",
+      "probe_expectation": "REJECT",
+      "adjudication": "NOT_A_CONTRACT_VIOLATION / PROBE_OVER_STRICT",
+      "reasoning": "When an `if` scalar mixes `${{ ... }}` with literal text outside the braces, GitHub interpolates the scalar as a template and coerces the resulting non-empty string to true; the literal text outside the replacement tokens is not evaluated as an expression. Therefore `toJSON(secrets)` in that position is inert literal text and does not access the secrets context. actionlint emits 'Conditional expression contains literal text outside replacement tokens. This will cause the expression to always evaluate to truthy.'; the GitHub Actions changelog of 2026-01-29 added editor validation/run annotations for exactly this shape. Rejecting it would be a false positive contrary to the contract's 'match GitHub expression constraints' and the no-false-positive requirement. The other 12 must-reject cases in the QA3 matrix are live expression forms and are correctly rejected.",
+      "sources": [
+        "https://github.blog/changelog/2026-01-29-github-actions-smarter-editing-clearer-debugging-and-a-new-case-function/",
+        "actions/runner issue #1173 behavior (literal text outside replacement tokens makes the condition a truthy string)",
+        "actionlint diagnostic text for literal text outside replacement tokens"
+      ]
+    },
+    "Q3-F1_license_is_dir_EISDIR": {
+      "probe_input": "staged release directory with LICENSE replaced by a directory",
+      "probe_expectation": "FAIL_CLOSED_NO_UNCAUGHT",
+      "adjudication": "REAL_ROBUSTNESS_GAP_BUT_NON_BLOCKING",
+      "reasoning": "verifyReleaseDir already records 'Unexpected non-file entry' and 'Missing or non-regular staged release file' errors before the raw readFileSync/sha256File call throws EISDIR, and the CLI wrapper catches the throw and exits 1; build-release's validateOutDirPath also aborts before any backup/deletion. The outcome is fail-closed, not a false PASS and not data loss. F1's 'no uncaught type errors' clause is scoped to JSON metadata, where all null/array/primitive/parse-error cases now return ok:false cleanly. The gap is limited to structured-error quality for non-regular non-JSON assets (LICENSE/styles.css/main.js/SHA256SUMS.txt in staged, LICENSE/styles.css at root). Recorded as P62-QA3-NB1; not a blocking acceptance violation."
+    }
+  },
+  "blocking_findings": [
+    {
+      "id": "P62-QA3-B1",
+      "kind": "new",
+      "severity": "high",
+      "category": "F4 workflow security / case-insensitive GitHub expression identifiers",
+      "owned_paths": [
+        "scripts/verify-release.mjs",
+        "test/release-tooling.test.mjs",
+        "docs/release-provenance.md"
+      ],
+      "source": [
+        "scripts/verify-release.mjs:15 (UNTRUSTED_RUN_EXPR_RE matches only lowercase `inputs`, `github`)",
+        "scripts/verify-release.mjs:429-438 (exprReferencesSecrets matches only lowercase `\\bsecrets\\b`; inherited by job/step if checks at 540/572 and run check at 588)"
+      ],
+      "repro": "1) Call verifyWorkflowSecurity(goodCi + '\\n      - run: echo \"${{ SECRETS.TOKEN }}\"\\n', 'ci') -> {ok:true, errors:[]}. 2) The same is true for Secrets.Token, SECRETS['TOKEN'], toJSON(SECRETS), SECRETS.token in run/env, SECRETS.DEPLOY in bare and braced if, and for GITHUB.event.pull_request.title / INPUTS.expected_sha in run. 3) Copy .github to a temp dir, inject the SECRETS.TOKEN step into ci.yml, call verifyWorkflowsInRepo(tmp) -> {ok:true, errors:[]}.",
+      "actual": "The verifier accepts every tested uppercase/mixed-case secrets-context reference and every tested uppercase/mixed-case untrusted-context run interpolation. Lowercase equivalents are rejected.",
+      "expected": "Reject case variants of the GitHub expression contexts `secrets`, `github`, and `inputs` (and their property access/function/bracket forms), because GitHub expression identifiers and context names are case-insensitive. This is required by F4's 'any form' and 'match GitHub expression constraints'.",
+      "why_blocking": "A workflow that interpolates a repository secret into a run step passes verifyWorkflowsInRepo and npm run verify:release with ok:true. This is a false PASS on a live data-protection violation and a bypass of the run-injection guard, i.e. a concrete reproduced security-gate defect, not a hypothetical race. The shipped ci.yml/release-build.yml contain no live secrets, so the current commit itself does not leak; the defect is in the enforcement the acceptance requires.",
+      "new_vs_repeat": "new: QA2-F4 and its rework used lowercase `toJSON(secrets)`; the QA2/QA3 probes and the 13 tooling tests contain no case-variant cases. This finding is distinct from the fixed lowercase miss and from the over-strict mixed-literal probe.",
+      "external_evidence": [
+        "actions/runner src/Sdk/DTPipelines/Pipelines/ContextData/DictionaryContextData.cs: new Dictionary<String,Int32>(StringComparer.OrdinalIgnoreCase)",
+        "actions/runner src/Sdk/DTExpressions2/Expressions2/ExpressionParser.cs: named-value/function dictionaries use StringComparer.OrdinalIgnoreCase",
+        "actionlint and the github-actions-expressions crate document identifiers as case-insensitive",
+        "modelcontextprotocol/servers#4934 documents a real guard bypass via `${{ SECRETS.DEPLOY_TOKEN }}`"
+      ],
+      "evidence": [
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/case_sensitivity_probe.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/case_sensitivity_probe2.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/case_sensitivity_probe3.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/e2e_workflow_bypass.log",
+        "/tmp/diary-p62-qa3-claude-evidence/adversarial/blocking_source_snippet.txt"
+      ]
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "P62-QA3-NB1",
+      "kind": "new",
+      "severity": "low",
+      "owned_paths": [
+        "scripts/verify-release.mjs"
+      ],
+      "source": "scripts/verify-release.mjs:303-305,315-320,1023-1024,1060-1079 (readFileSync/sha256File guarded by existsSync and not-symlink, but not isFile)",
+      "description": "A directory in place of a staged non-JSON asset (LICENSE, styles.css, main.js, SHA256SUMS.txt) or a root asset (LICENSE, styles.css) makes the exported verifyReleaseDir/verifyRepoRelease throw EISDIR instead of returning the structured ok:false errors it has already accumulated. The CLI catches the throw and exits 1; build-release aborts before deletion. manifest.json/provenance.json directories return ok:false cleanly because readJsonObject has its own try/catch.",
+      "impact": "Robustness/error-reporting only; fail-closed, no acceptance bypass, no data loss.",
+      "repro": "/tmp/diary-p62-qa3-claude-evidence/adversarial/targeted_adjudication.log (STAGED-*-IS-DIR, ROOT-*-IS-DIR, CLI-STAGED-LICENSE-DIR)"
+    },
+    {
+      "id": "P62-QA3-NB2",
+      "kind": "observation",
+      "severity": "info",
+      "owned_paths": [
+        "test/release-tooling.test.mjs"
+      ],
+      "description": "The F4 regression test and the QA2/QA3 workflows test only lowercase context spellings; no case-variant regression exists. This is the test-coverage correlate of P62-QA3-B1."
+    }
+  ],
+  "acceptance_mapping": {
+    "original_22_semantic_probes": "PASS 22/22 on f3fb5d0 (independently re-executed; path-only adaptation).",
+    "QA2_9_boundary_probes": "PASS 9/9 on f3fb5d0 (QA2-F1..F4 closed).",
+    "TASKS-P6-3_workflows_and_audit": "FAIL_LOCAL_VERIFIER; G6_NOT_EXECUTED: the shipped ci.yml and release-build.yml satisfy minimal permissions, full 40-hex pins, no pull_request_target/PR secrets, manual-only non-publishing attestation, six-file artifact allowlist, and env-passed expected_sha; online npm audit is 0 vulnerabilities. However verifyWorkflowSecurity/verifyWorkflowsInRepo return ok:true for case-variant secrets and untrusted-context references (P62-QA3-B1), so the F4 enforcement requirement is not met.",
+    "TASKS-P6-4_clean_build_and_provenance": "PASS_LOCAL_BUILD_ARTIFACTS: Node 26 and Node v22.23.5/npm 10.9.9 clean-archive builds from exact f3fb5d0 produce identical asset hashes, baseline main.js SHA-256 16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6, exact source commit/tree, truthful unsigned local provenance. The build scripts' outDir safety and provenance consistency boundaries pass all probes. The overall P6.2 acceptance still fails because the shared verifier's workflow-security gate is bypassable (P62-QA3-B1).",
+    "TASKS-P6-5_release_assets_and_checklist": "PASS_LOCAL_DOCS_GATED_ON_G6_G7: docs/ci.md, docs/release-checklist.md, docs/release-provenance.md and README accurately distinguish P6.1/P6.2 local work from G6 NOT_EXECUTED and G7 NOT_EXECUTED, document the regex and unsigned-metadata limits and the portable-Node TOCTOU boundary; 13 docs/72 links/0 broken/0 sensitive. The verifier's case-insensitive bypass contradicts the docs' unconditional secrets-context claim (P62-QA3-B1)."
+  },
+  "remote_ci_gap": {
+    "gate": "G6",
+    "status": "NOT_EXECUTED",
+    "reason": "No push, workflow_dispatch, tag, publish, or remote action was authorized or performed. Local Node 22/26 runs and YAML verification do not substitute for actual GitHub Actions execution or actions/attest Sigstore provenance.",
+    "required_for_closure": "After root disposition, integrate and run ci.yml and release-build.yml remotely; record run URL(s), head SHA, status, and the attestation. G6 remains open regardless of this local verdict."
+  },
+  "future_gates": [
+    {
+      "gate": "Root disposition of P62-QA3-B1",
+      "scope": "Per contract, rework 2/2 is exhausted and a real defect yields BLOCKED with no third automatic round. Root owns whether to accept the finding, halt, or re-scope; this reviewer does not self-fix."
+    },
+    {
+      "gate": "G6 Remote CI / Sigstore",
+      "scope": "Execute ci.yml and the manual release-build.yml on GitHub Actions and record URL/SHA/status/attestation."
+    },
+    {
+      "gate": "Phase 7 / G7",
+      "scope": "Independent A01-A17 audit, synthetic Vault upgrade/cancel/rollback/downgrade drills, Desktop (mandatory) and iOS/Android real-device sign-offs; stop at READY_FOR_RELEASE."
+    },
+    {
+      "gate": "Post-READY release D-P6-5",
+      "scope": "Explicit maintainer authorization before tag 0.1.0, GitHub Release upload, and community submission."
+    }
+  ],
+  "limits": [
+    "Reviewed checkout /tmp/diary-p62-qa3 is read-only for tracked files; HEAD and tree are exact, and the tree remained clean after all runs (0 status lines). All destructive probes used disposable mkdtemp fixtures; no workspace, home, real Vault, or live API was touched.",
+    "The official Node v22.23.5 binary was reused from the prior checksum-verified extraction under /tmp/diary-p62-qa2-evidence/node22-tmp; the tarball was not re-downloaded in this attempt. The binary self-reports v22.23.5/npm 10.9.9, PATH resolution was recorded, and the clean-build provenance records the same versions.",
+    "GitHub expression identifier case-insensitivity is established from actions/runner primary source, actionlint, the github-actions-expressions crate, a first-hand public report, and a real-world guard-bypass issue; no live GitHub Actions run was executed here because G6 is not authorized. The local bypass (verifier returns ok:true) is directly reproduced.",
+    "verifyBundleContent is static regex scanning and cannot prove the absence of arbitrary obfuscated or dynamically constructed runtime expressions (documented in docs/release-provenance.md).",
+    "Local provenance.json is unsigned metadata (cryptographicAttestation false); it cannot prove authenticity against an attacker who rewrites the entire unsigned directory (documented).",
+    "Remote GitHub Actions/Sigstore (G6) and real Obsidian devices/Vault/Sync/live Open-Meteo API (G7) were NOT_EXECUTED; unrun exit codes are null.",
+    "Out of scope for this review: re-fixing source, committing, pushing, tagging, publishing, dispatching workflows, or acting as root. This receipt stops after delivery."
+  ],
+  "evidence_attribution": {
+    "independent_reviewer_runs": "All check outputs under /tmp/diary-p62-qa3-claude-evidence/checks, /audit, /clean-release-node22, /clean-release-node26 and the targeted/case/e2e probe logs were produced by this reviewer on f3fb5d0.",
+    "reused_same_sha_agy_material": "Probe scripts originating from the AGY partial at /tmp/diary-p62-qa3-evidence/adversarial were copied to the reviewer evidence directory, with only the results output path changed, re-executed, and their semantic results matched; the AGY partial directory was not modified. The Node 22 temp binary under /tmp/diary-p62-qa2-evidence/node22-tmp was reused as explicitly authorized by the prior QA2 verification.",
+    "not_claimed": "This receipt does not claim PASS from author/root/AGY logs; every check above was independently executed or, where reuse is stated, re-verified for provenance."
+  },
+  "stop_after_delivery": true
+}

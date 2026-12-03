@@ -1,0 +1,16 @@
+Built g4-e2e-corrected.cjs
+Built p51-independent-qa.cjs
+Built p52-independent-qa-p53-adapted.cjs
+Built p52-edge-probes-p53-adapted.cjs
+Built p53-independent-qa.cjs
+Built p53-guard-probes.cjs
+Built p53-resources-and-stress.cjs
+Built p53-rework1-adversarial.cjs
+Built p53-rework2-adversarial.cjs
+Built acceptance.cjs
+Built adversarial.cjs
+Built p43-qa3-adversarial-p51-adapted.cjs
+Built p43-independent-corrected.cjs
+Built p43-qa2-adversarial-caseb-explicit.cjs
+Built rework-verification-nb1-fixed.cjs
+Built semantic-coherence-probe.cjs

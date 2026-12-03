@@ -1,0 +1,8 @@
+orig_exit=0
+new_exit=0
+qa3_exit=0
+case_sensitivity_probe_exit=0
+case_sensitivity_probe2_exit=0
+case_sensitivity_probe3_exit=0
+e2e_workflow_bypass_exit=0
+new_case_probe_exit=0

@@ -1,0 +1,25 @@
+# independent repro: node /tmp/diary-p32-qa-evidence/repro/repro.cjs
+# bundled with esbuild from HEAD 8cb38c7, alias obsidian -> test/stubs/obsidian.ts
+repro harness against HEAD 8cb38c77b6aa6d3395a139f842de39d4c621a179
+node v26.13.1
+
+PASS R1 retry storm: peak network concurrency never exceeds configured max (2)
+PASS R2 timeout holds its slot; late response neither re-runs parse nor frees a new slot early
+PASS R3 Retry-After parser boundaries (invalid, negative, decimal, huge, strict HTTP date)
+PASS R4 absurd 429 Retry-After is truncated to maxRetryAfterMs, never immediate/overflowing
+PASS R5 malformed 429 Retry-After falls back to exponential backoff
+PASS R6 429 Retry-After: lowercase header and whitespace are honoured; past HTTP date retries at once
+PASS R7 half-open allows exactly one probe; probe success closes, concurrent probe failures reopen
+PASS R8 deduped waiters cancel independently (queued and in-flight)
+PASS R9 cancellation only cancels the logical waiter; a late network settle releases the slot exactly once
+PASS R10 TTL expiry and LRU eviction ordering are independent
+PASS R11 failures and structurally invalid responses are not cached; success is
+PASS R12 4xx never retries; 5xx/network retries are bounded and annotate attempts
+PASS R13 identical callers stay deduped across retries (one network call per attempt)
+OBSERVATION pre-aborted signal + cache hit resolved with "value"
+PASS OBSERVE cache hit is served even when the caller's signal was already aborted
+OBSERVATION two forever-pending settled promises block all further dispatch (documented limitation)
+PASS OBSERVE two hung networks with maxConcurrency=2 stall all further dispatch
+
+SUMMARY passed=15 failed=0
+EXIT=0

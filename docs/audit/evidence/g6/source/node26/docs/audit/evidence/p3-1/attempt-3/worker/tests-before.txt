@@ -1,0 +1,179 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/write-safety.test.cjs           1.7mb ⚠️
+  .test-dist/main-settings.test.cjs        915.5kb
+  .test-dist/main-lock.test.cjs            875.9kb
+  .test-dist/baseline.test.cjs             822.8kb
+  .test-dist/open-meteo.test.cjs           678.5kb
+  .test-dist/aqi-standards.test.cjs        139.0kb
+  .test-dist/settings-validation.test.cjs   92.8kb
+
+⚡ Done in 34ms
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (6.623267ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (0.338796ms)
+✔ breakpoint boundaries are inclusive and rounded up (1.64278ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.267321ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (2.998802ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (4.214612ms)
+✔ all interior breakpoints have correct below/above values (7.305447ms)
+✔ positive lower-edge and upper-edge concentrations use the expected IAQI (2.260258ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.253666ms)
+✔ legacy IAQI is rounded up, not to nearest (0.224892ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.190747ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.221375ms)
+✔ concentrations on either side of a decimal tie keep their rounding direction (0.186259ms)
+✔ new CO is rounded to one decimal before interpolation (0.168256ms)
+✔ daily pollutants require 20 valid hours (0.354655ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.286717ms)
+✔ all pollutants missing is AQI NA, not zero (0.178836ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.291026ms)
+✔ each O3 window needs at least 6 valid hours (0.164939ms)
+✔ negative and non-finite values are excluded from coverage (0.14912ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.175129ms)
+✔ fractional seconds only count as on the hour when they are all zero (0.334037ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (1.851612ms)
+✔ CO units are converted or rejected without guessing (0.343133ms)
+✔ supported mass-per-volume aliases retain their scale (0.562695ms)
+✔ malformed or dimensionally incorrect pollutant units are rejected (0.318958ms)
+✔ missing CO units exclude CO while other missing units preserve provider defaults (0.20227ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.135294ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.152697ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.258385ms)
+✔ dates before 2016-01-01 have no applicable standard (0.220733ms)
+✔ default mode preserves existing weather/AQI and sends no requests (14.901218ms)
+✔ default mode fills only the missing field (6.025807ms)
+✔ force refresh overwrites weather/AQI and preserves location (3.048115ms)
+✔ weather failure degrades independently and still writes AQI (8.354804ms)
+✔ AQI failure degrades independently and still writes weather (2.778028ms)
+✔ both upstream failures write nothing and report both notices (3.876849ms)
+✔ custom templates render weather and AQI placeholders (2.708067ms)
+✔ filename date and default city are used, and location is completed (1.980674ms)
+✔ dates beyond both forecast windows produce no data requests or writes (0.580949ms)
+✔ a date beyond every gateway is rejected before geocoding an uncached city (0.488115ms)
+✔ a date beyond every gateway does not complete a cached default location (0.332093ms)
+✔ a date exclusive to the weather forecast still fills weather (1.087068ms)
+✔ an unparseable date aborts without requests (0.709951ms)
+✔ AQI NA does not write the AQI field but weather is still written (2.241523ms)
+✔ partial AQI is written with a missing-field notice (2.059952ms)
+✔ present non-string values are treated as user data and preserved (1.019291ms)
+✔ all entries for the same file share one mutex (21.468701ms)
+[Diary Weather] 2024-01-02.md: 冲突：笔记已被删除或重命名，未写入
+✔ renaming a file preserves its mutex and leaves the original path reusable (9.70701ms)
+✔ malformed saved settings are reported and never overwritten (13.415512ms)
+✔ non-object saved settings are reported (1.268489ms)
+✔ invalid settings edits are not persisted; fixing them re-enables saving (0.759384ms)
+✔ a settings version bump is observable even when saving fails (0.624972ms)
+✔ path validation rejects absolute input even when surrounded by spaces (0.666058ms)
+✔ late automatic geocoding preserves a manually saved city (10.185637ms)
+✔ invalid geocoding and rejected cache saves leave live settings usable (8.983933ms)
+✔ concurrent cache saves publish only persisted locations in order (5.134777ms)
+✔ invalid or unpersisted manual city selections leave existing settings intact (1.07738ms)
+✔ a started auto-cache write stays published after a later invalid draft (0.805921ms)
+✔ a started manual choice reports persisted success after a later invalid draft (0.492473ms)
+✔ a later rejected manual choice leaves an earlier persisted choice published (1.276663ms)
+✔ successive manual choices retain both cities and apply the newer explicit default (0.701796ms)
+✔ a queued general save retains the persisted city and a newer explicit default (0.396563ms)
+✔ an automatic cache that became stale before starting skips persistence (1.979912ms)
+✔ manual city selection preserves malformed loaded cache null (0.673803ms)
+✔ manual city selection preserves malformed loaded cache [] (0.251962ms)
+✔ weather and air quality enforce separate date ranges before requesting data (14.455723ms)
+✔ weather archive selection follows the current calendar date at the location (1.098479ms)
+✔ forecast dates must also fit the provider's UTC gateway window (1.235426ms)
+✔ fractional offset labels cannot verify the provider's whole-hour read window (2.217207ms)
+✔ a DST transition cannot be mistaken for a fixed 24-hour local day (1.894251ms)
+✔ a 25-hour day with a repeated midnight cannot be read as fixed 24 hours (1.456211ms)
+✔ a 25-hour day with a repeated final hour cannot be read as fixed 24 hours (1.250044ms)
+✔ 24-hour days next to a 25-hour transition still validate their local boundary (4.699291ms)
+✖ 24-hour days before a skipped local midnight still validate their boundary (0.7898ms)
+✖ a 24-hour day before a skipped calendar date still validates its boundary (0.783298ms)
+✔ a local date skipped by a date-line shift has no verifiable boundary (0.611045ms)
+✔ a fixed response offset for the wrong season cannot label the target day (1.499352ms)
+✔ non-2xx HTTP status survives without exposing provider content (0.923341ms)
+✔ JSON decoding, response objects and upstream envelopes have distinct safe failures (4.635762ms)
+✔ weather distinguishes a missing daily value from malformed dates, arrays and units (5.095914ms)
+✔ air-quality accepts partial and null samples while rejecting malformed time and units (7.271383ms)
+✔ geocoding validates result containers, coordinates and optional place metadata (1.944526ms)
+✔ default test settings are valid (15.138673ms)
+✔ rejects empty and duplicate Frontmatter keys (0.620723ms)
+✔ rejects dangerous object property names (0.308368ms)
+✔ rejects empty templates and invalid types (0.369773ms)
+✔ rejects unsafe or absolute diary folders (0.587842ms)
+✔ rejects malformed savedLocations and dangerous location keys (0.444564ms)
+✔ rejects invalid auto-fill configuration (0.574707ms)
+✔ accepts custom valid values and coordinate boundaries (0.28781ms)
+✔ dangerous location names are rejected before geocoding or caching (16.255126ms)
+✔ invalid settings abort before any request or write (1.016666ms)
+✔ default fill reports success and per-field writes (7.00879ms)
+✔ existing text values are unchanged and preserved (0.647985ms)
+✔ force overwrites text targets and preserves location (2.441768ms)
+✔ force does not overwrite a user edit made while the request is in flight (6.894226ms)
+✔ default mode keeps a user value added while weather is in flight (4.143398ms)
+✔ changing the date field during a request aborts all writes (3.17344ms)
+✔ adding a location while default city is in use aborts all writes (2.823314ms)
+✔ settings version is snapshotted before geocoding (1.066069ms)
+✔ a settings version change during a request aborts all writes (1.858144ms)
+✔ deleting the note during a request aborts with a conflict (2.067045ms)
+✔ renaming the note during a request aborts with a conflict (1.808631ms)
+✔ renaming a note that supplies the filename date aborts all writes (2.708268ms)
+✔ false and zero values are treated as user data, not blanks (0.389781ms)
+✔ force does not overwrite non-text or complex values (0.324458ms)
+✔ both API failures produce failed status and no writes (1.550266ms)
+✔ one API failure produces partial status and writes the other field (1.29078ms)
+✔ AQI NA is reported as missing, while weather is still written (1.420163ms)
+✔ special characters and body/unrelated fields survive the write (1.563882ms)
+✔ null and empty-string targets are writable (1.222883ms)
+✔ location is completed from the default city and reported as written (1.199619ms)
+✔ force preserves an in-flight edit to undefined (2.53852ms)
+✔ force preserves an in-flight edit to "" (1.419782ms)
+✔ force preserves an in-flight edit to "  手写天气  " (2.023925ms)
+✔ blank targets are fillable only while their original value remains unchanged (2.159509ms)
+✔ a rename inside the frontmatter transaction aborts the write (1.398943ms)
+✔ a replace inside the frontmatter transaction aborts the write (1.169673ms)
+✔ two failed API requests still permit the baseline default-city write (1.77095ms)
+✔ a representative YAML round-trip preserves fields, special characters and Markdown body (10.680855ms)
+✔ a field conflict with no writable targets skips YAML serialization (3.214266ms)
+ℹ tests 122
+ℹ suites 0
+ℹ pass 120
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.173515
+
+✖ failing tests:
+
+test at .test-dist/open-meteo.test.cjs:4850:27
+✖ 24-hour days before a skipped local midnight still validate their boundary (0.7898ms)
+  Error [OpenMeteoError]: 无法核实该日期的当地日界
+      at localDayOffset (/tmp/diary-p31-w3.IHCob9/.test-dist/open-meteo.test.cjs:4383:11)
+      at fetchWeather (/tmp/diary-p31-w3.IHCob9/.test-dist/open-meteo.test.cjs:4511:18)
+      at TestContext.<anonymous> (/tmp/diary-p31-w3.IHCob9/.test-dist/open-meteo.test.cjs:4857:23)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    kind: 'unsupported-local-time',
+    status: undefined,
+    retryAfter: undefined
+  }
+
+test at .test-dist/open-meteo.test.cjs:4868:27
+✖ a 24-hour day before a skipped calendar date still validates its boundary (0.783298ms)
+  Error [OpenMeteoError]: 无法核实该日期的当地日界
+      at localDayOffset (/tmp/diary-p31-w3.IHCob9/.test-dist/open-meteo.test.cjs:4383:11)
+      at fetchWeather (/tmp/diary-p31-w3.IHCob9/.test-dist/open-meteo.test.cjs:4511:18)
+      at TestContext.<anonymous> (/tmp/diary-p31-w3.IHCob9/.test-dist/open-meteo.test.cjs:4874:23)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    kind: 'unsupported-local-time',
+    status: undefined,
+    retryAfter: undefined
+  }

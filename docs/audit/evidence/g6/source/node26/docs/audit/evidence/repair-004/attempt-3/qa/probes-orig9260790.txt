@@ -1,0 +1,128 @@
+PROBE_RESULT orig9260790 P0-version-bump-timing PASS :: before=1 immediateAfterCall=2 afterAwait=2
+PROBE_RESULT orig9260790 P1a-save-then-rollback-same-turn FAIL :: rollback must be the last persisted state
+
+1 !== 0
+
+DETAIL P1a save=true rollback=true lastVersion=1 backup=yes memVersion=0 writes=3 sequence=#1{v=1,backup=yes,aliases=[上海]} -> #2{v=0,backup=null,aliases=[]} -> #3{v=1,backup=yes,aliases=[上海]}
+PROBE_RESULT orig9260790 P1b-save-then-rollback-next-microtask PASS :: ok
+PROBE_RESULT orig9260790 P1c-in-flight-save-then-rollback FAIL :: Expected values to be strictly equal:
+
+1 !== 0
+
+PROBE_RESULT orig9260790 P1d-rollback-then-save FAIL :: Expected values to be strictly equal:
+
+1 !== 0
+
+PROBE_RESULT orig9260790 P1e-save-during-rollback-write FAIL :: Expected values to be strictly equal:
+
+'天气' !== '新天气'
+
+DETAIL P2a selected=true rolled=true lastVersion=1 lastAliases=["上海","北京"] sequence=v1[上海] -> v0[] -> v1[上海,北京]
+PROBE_RESULT orig9260790 P2a-select-then-rollback-same-turn FAIL :: Expected values to be strictly equal:
+
+1 !== 0
+
+PROBE_RESULT orig9260790 P2b-in-flight-select-then-rollback FAIL :: Expected values to be strictly equal:
+
+1 !== 0
+
+PROBE_RESULT orig9260790 P2c-rollback-then-select PASS :: ok
+PROBE_RESULT orig9260790 P2d-select-during-rollback-write FAIL :: Expected values to be strictly equal:
+
+0 !== 1
+
+PROBE_RESULT orig9260790 P3a-cache-then-rollback FAIL :: Expected values to be strictly equal:
+
+1 !== 0
+
+DETAIL P3a cached=null rolled=true
+PROBE_RESULT orig9260790 P3b-rollback-then-cache-skips PASS :: ok
+DETAIL P3b cached=null writes=2
+PROBE_RESULT orig9260790 P4a-failed-rollback-retry PASS :: ok
+PROBE_RESULT orig9260790 P4b-failed-rollback-save-retry FAIL :: Expected values to be strictly equal:
+
+false !== true
+
+PROBE_RESULT orig9260790 P4c-consecutive-rollback PASS :: ok
+PROBE_RESULT orig9260790 P4d-concurrent-rollback PASS :: ok
+PROBE_RESULT orig9260790 P5a-post-rollback-edits PASS :: ok
+PROBE_RESULT orig9260790 P5b-unknown-keys PASS :: ok
+PROBE_RESULT orig9260790 P5c-suppression PASS :: ok
+✔ P0 unconditional await defers settingsVersion increment by one microtask (11.061438ms)
+✔ P1a same-turn saveSettings then rollback leaves rollback as last write (1.54133ms)
+✔ P1b microtask-separated saveSettings then rollback (2.775603ms)
+✔ P1c in-flight (blocked) saveSettings then rollback (0.886282ms)
+✔ P1d rollback then saveSettings (same turn) persists edit after rollback (2.035265ms)
+✔ P1e saveSettings while rollback disk write is blocked (1.332157ms)
+✔ P2a same-turn saveCityChoice then rollback leaves rollback as last write (1.632842ms)
+✔ P2b in-flight (blocked) saveCityChoice then rollback (1.163762ms)
+✔ P2c rollback then saveCityChoice (same turn) keeps normal semantics (1.066971ms)
+✔ P2d saveCityChoice while rollback disk write is blocked (1.27447ms)
+✔ P3a auto cache in flight then rollback (0.963807ms)
+✔ P3b rollback then auto cache (same turn): stale task skips cache write (0.517129ms)
+✔ P4a failed rollback restores consistent state and can be retried (1.426575ms)
+✔ P4b failed rollback then queued save + retry (same turn) (0.802474ms)
+✔ P4c consecutive rollbacks: only first applies, second writes nothing (0.556323ms)
+✔ P4d concurrent rollbacks: exactly one winner (0.517119ms)
+✖ P4e upstream in-flight save fails, rollback still applies (0.85329ms)
+✔ P5a post-rollback settings + city edits complete and persist (1.156418ms)
+✔ P5b rollback preserves unknown keys and non-cache edits (0.566963ms)
+✔ P5c same-session suppression: saved edit after rollback does not re-migrate (0.649839ms)
+PROBE_RESULT orig9260790 P6a-late-geocode-same-turn PASS :: ok
+DETAIL P6a status=conflict aliases=[] weather=undefined
+✔ P6a geocode resolves and settings save begins in the same turn (9.353637ms)
+PROBE_RESULT orig9260790 P6b-late-geocode-after-save PASS :: ok
+✔ P6b geocode resolves after save begins (separate turns) (0.873718ms)
+PROBE_RESULT orig9260790 P7-failed-rollback-clean FAIL :: barrier must be cleared
++ actual - expected
+
++ undefined
+- null
+
+DETAIL P0b cached=null saved=true writes=1 aliases=["上海"]
+PROBE_RESULT orig9260790 P0b-cache-then-save-same-turn PASS :: cached=skipped extraWrites=1
+PROBE_RESULT orig9260790 P4f-failed-rollback-keeps-edit FAIL :: non-cache edit survives failure restore
+
+'' !== '日记'
+
+DETAIL P4f {"version":1,"backup":true,"diaryFolder":""}
+PROBE_RESULT orig9260790 P3c-queued-cache-then-rollback FAIL :: Expected values to be strictly equal:
+
+1 !== 0
+
+DETAIL P3c cached=null sequence=v1[上海] -> v0[] -> v1[上海]
+PROBE_RESULT orig9260790 P3d-rollback-then-queued-cache FAIL :: Expected values to be strictly equal:
+
+1 !== 0
+
+DETAIL P3d cached=null sequence=v1[上海] -> v0[] -> v1[上海]
+✔ P7 rollback failure produces no unhandled rejection and clears barrier (0.851717ms)
+✔ P0b auto cache enqueued just before a same-turn settings save (0.561162ms)
+✔ P4f failed rollback preserves a non-cache edit made during the write (0.659306ms)
+✔ P3c queued auto cache then rollback (queue busy) (0.639119ms)
+✔ P3d rollback then queued auto cache (queue busy) (0.578264ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 26
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.852949
+
+✖ failing tests:
+
+test at probe-dist/orig9260790.cjs:8617:27
+✖ P4e upstream in-flight save fails, rollback still applies (0.85329ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/diary-repair004-qa3-evidence/probe-dist/orig9260790.cjs:8625:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /mock disk failure/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+NODE_EXIT=1

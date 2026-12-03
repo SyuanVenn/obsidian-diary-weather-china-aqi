@@ -1,0 +1,91 @@
+{
+  "task_id": "P4.3",
+  "attempt": 2,
+  "rework_round": "1_of_2",
+  "status": "CANDIDATE_READY",
+  "branch": "audit/p4-3-r1",
+  "candidate_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
+  "rework_base_sha": "ef02bb4918caf546e4ea978ad3fd127475f2e3f3",
+  "p4_2_base_sha": "05f8f96e6d8e0c4b5c64e7dd876e8e35b957980a",
+  "worktree": "/tmp/diary-p43-r1",
+  "evidence_dir": "/tmp/diary-p43-r1-evidence",
+  "main_js_sha256": "f163936070c869a423fac7fef01a92a7daf8646c7398baec2bb0d1d6c587a63a",
+  "changed_paths_rework": [
+    "docs/provenance.md",
+    "src/core/provenanceActions.ts",
+    "src/main.ts",
+    "test/provenance-actions.test.ts",
+    "test/settings-migration.test.ts"
+  ],
+  "changed_paths_total_p4_3": [
+    "PRD.md",
+    "README.md",
+    "docs/provenance.md",
+    "src/core/provenance.ts",
+    "src/core/provenanceActions.ts",
+    "src/core/settingsMigration.ts",
+    "src/core/settingsValidation.ts",
+    "src/main.ts",
+    "src/settings.ts",
+    "src/ui/provenancePreviewModal.ts",
+    "test/provenance-actions.test.ts",
+    "test/provenance-migration.test.ts",
+    "test/provenance.test.ts",
+    "test/settings-migration.test.ts"
+  ],
+  "findings": {
+    "P4.3-QA-B1": {
+      "status": "resolved",
+      "scope": "src/main.ts (projectUserPatchBaseline separated from projectPendingIntents), test/settings-migration.test.ts"
+    },
+    "P4.3-QA-B2": {
+      "status": "resolved",
+      "scope": "src/main.ts (rollbackCityCacheMigration owns CITY_SYSTEM_KEYS only; valid pre-rollback drafts registered as separate explicit-settings intent; invalid drafts ignored for rollback), test/settings-migration.test.ts"
+    },
+    "P4.3-QA-B3": {
+      "status": "resolved",
+      "scope": "src/core/provenanceActions.ts (previewLegacyAdoption freezes all settings/templates/enabled/city/namespace before first await and verifyAdoptionSnapshot revalidates provenanceEnabled and cache identity), test/provenance-actions.test.ts"
+    },
+    "P4.3-QA-B4": {
+      "status": "resolved",
+      "scope": "src/core/provenanceActions.ts (previewProvenanceRollback & rollbackProvenanceFields validate date, location, default-city fixation, YAMLDate, same-name cache identity, template, file, settingsVersion, provenanceEnabled), test/provenance-actions.test.ts"
+    },
+    "P4.3-QA-NB1": {
+      "status": "resolved",
+      "scope": "src/main.ts (recoverOwnedKeys implements 4.7.4(e)/T2 with pendingRetryPatch), test/settings-migration.test.ts (updated P4.3 author test + added regression), docs/provenance.md"
+    },
+    "P4.3-QA-NB2": {
+      "status": "resolved",
+      "scope": "src/main.ts (cacheLocation clones fallback from lastCommittedSettings), test/settings-migration.test.ts"
+    }
+  },
+  "checks": {
+    "npm_ci": { "exit_code": 0, "log": "/tmp/diary-p43-r1-evidence/npm-ci.txt" },
+    "typecheck": { "exit_code": 0, "log": "/tmp/diary-p43-r1-evidence/typecheck.txt" },
+    "npm_test": { "exit_code": 0, "total": 311, "pass": 311, "fail": 0, "skipped": 0, "log": "/tmp/diary-p43-r1-evidence/tests.txt" },
+    "npm_build": { "exit_code": 0, "log": "/tmp/diary-p43-r1-evidence/build.txt" },
+    "bundle_requires": { "exit_code": 0, "requires": ["obsidian"], "log": "/tmp/diary-p43-r1-evidence/bundle-requires.txt" },
+    "node_crypto_check": { "exit_code": 1, "matches": 0, "log": "/tmp/diary-p43-r1-evidence/node-crypto-check.txt" },
+    "runtime_deps": { "exit_code": 0, "deps": [], "log": "/tmp/diary-p43-r1-evidence/runtime-deps.txt" },
+    "independent_p42_acceptance": { "exit_code": 0, "pass": 13, "fail": 0, "log": "/tmp/diary-p43-r1-evidence/independent/acceptance.txt" },
+    "independent_p42_adversarial": { "exit_code": 0, "pass": 7, "fail": 0, "log": "/tmp/diary-p43-r1-evidence/independent/adversarial.txt" },
+    "independent_p42_rework_nb1_fixed": { "exit_code": 0, "pass": 18, "fail": 0, "log": "/tmp/diary-p43-r1-evidence/independent/rework-verification-nb1-fixed.txt" },
+    "independent_p42_semantic_coherence_probe": { "exit_code": 0, "pass": 1, "fail": 0, "log": "/tmp/diary-p43-r1-evidence/independent/semantic-coherence-probe.txt" },
+    "independent_p43_before": { "exit_code": 1, "pass": 13, "fail": 6, "log": "/tmp/diary-p43-r1-evidence/p43-independent-before.txt" },
+    "independent_p43_after": {
+      "exit_code": 1,
+      "pass": 18,
+      "fail": 1,
+      "blocking_probes_passed": ["PROBE 2d", "PROBE 2g", "PROBE 2e-1", "PROBE 2e-2", "PROBE 3d", "PROBE 4c"],
+      "remaining_fail_note": "2b line 433 ('日期' !== 'D2') only: fixing P4.3-QA-NB1 per approved 4.7.4(e)/T2 restores s2's owned staged keys in live when s2 fails with no newer edit during s2's failure window (pendingRetryPatch still retries D2/W2 on saveSettings()).",
+      "log": "/tmp/diary-p43-r1-evidence/independent/p43-independent.txt"
+    }
+  },
+  "limits": [
+    "Real Obsidian desktop/mobile UI, property panel rendering, and real Vault file IO were not executed.",
+    "Live Open-Meteo weather, archive, air-quality, and geocoding endpoints were not called; all network responses are synthetic.",
+    "Obsidian Sync conflict behavior, YAML byte-level formatting preservation, and real processFrontMatter atomicity were not executed.",
+    "AQI archive availability/finalization policy remains unverified and disabled.",
+    "Remote CI and npm audit were not executed."
+  ]
+}

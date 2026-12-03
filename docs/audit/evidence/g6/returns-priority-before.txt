@@ -1,0 +1,28 @@
+✖ reviewer overall verdict takes precedence over technical PASS (4.707826ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.395909
+
+✖ failing tests:
+
+test at ../../diary-agy-supervisor/returns-monitor.test.mjs:947:1
+✖ reviewer overall verdict takes precedence over technical PASS (4.707826ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /status=BLOCKED/. Input:
+  
+  'Downstream reviewer return detected for watchId overall-verdict-priority: fresh reviewer completion receipt (/tmp/diary-returns-test-siBau5/evidence/verdict.json, status=PASS, sha256=11c66859ba7b). Context: sessionId=3828ee48, cwd=/tmp/diary-returns-test-siBau5/worker-cwd, evidenceDir=/tmp/diary-returns-test-siBau5/evidence, expectedReceipt=/tmp/diary-returns-test-siBau5/evidence/verdict.json. Reconcile and continue Phase 4-7 orchestration on this thread: (1) Work in the integration checkout /tmp/diary-g02.Was4HG/integration. Reload docs/audit/orchestration/STATE.json there (absolute /tmp/diary-g02.Was4HG/integration/docs/audit/orchestration/STATE.json), read docs/audit/evidence/automation-supervisor/resume-checkpoint.md there, and inspect /tmp/diary-returns-test-siBau5/evidence/verdict.json and evidence in /tmp/diary-returns-test-siBau5/evidence; (2) Reconcile actual Claude/agy background workers, git worktrees, and actual git HEAD/diff state before trusting historical status; (3) Continue Phase 4-7 with independent QA/Reviewer verification and at most 2 rework rounds per task (mark BLOCKED if still failing); (4) On any Claude HTTP 402 error, fall back to agy (/home/primeverose/.local/bin/agy) under the same contract and worktree isolation; (5) Preserve the dirty main workspace and use only isolated worktrees/branches; (6) Do not publish, push, touch the real user Vault, or make autonomous license/product decisions; (7) Honor all human blockers and decision gates; (8) Stop at release_status READY_FOR_RELEASE. Root handles all downstream dispatch and STATE updates independently.'
+  
+      at TestContext.<anonymous> (file:///tmp/diary-agy-supervisor/returns-monitor.test.mjs:961:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Downstream reviewer return detected for watchId overall-verdict-priority: fresh reviewer completion receipt (/tmp/diary-returns-test-siBau5/evidence/verdict.json, status=PASS, sha256=11c66859ba7b). Context: sessionId=3828ee48, cwd=/tmp/diary-returns-test-siBau5/worker-cwd, evidenceDir=/tmp/diary-returns-test-siBau5/evidence, expectedReceipt=/tmp/diary-returns-test-siBau5/evidence/verdict.json. Reconcile and continue Phase 4-7 orchestration on this thread: (1) Work in the integration checkout /tmp/diary-g02.Was4HG/integration. Reload docs/audit/orchestration/STATE.json there (absolute /tmp/diary-g02.Was4HG/integration/docs/audit/orchestration/STATE.json), read docs/audit/evidence/automation-supervisor/resume-checkpoint.md there, and inspect /tmp/diary-returns-test-siBau5/evidence/verdict.json and evidence in /tmp/diary-returns-test-siBau5/evidence; (2) Reconcile actual Claude/agy background workers, git worktrees, and actual git HEAD/diff state before trusting historical status; (3) Continue Phase 4-7 with independent QA/Reviewer verification and at most 2 rework rounds per task (mark BLOCKED if still failing); (4) On any Claude HTTP 402 error, fall back to agy (/home/primeverose/.local/bin/agy) under the same contract and worktree isolation; (5) Preserve the dirty main workspace and use only isolated worktrees/branches; (6) Do not publish, push, touch the real user Vault, or make autonomous license/product decisions; (7) Honor all human blockers and decision gates; (8) Stop at release_status READY_FOR_RELEASE. Root handles all downstream dispatch and STATE updates independently.',
+    expected: /status=BLOCKED/,
+    operator: 'match',
+    diff: 'simple'
+  }

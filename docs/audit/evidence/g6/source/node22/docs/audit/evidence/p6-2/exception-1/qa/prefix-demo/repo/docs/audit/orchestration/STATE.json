@@ -1,0 +1,850 @@
+{
+  "schema_version": 1,
+  "reported_phases": {
+    "0": "REPORTED_COMPLETE",
+    "1": "REPORTED_COMPLETE",
+    "2": "REPORTED_COMPLETE",
+    "3": "REPORTED_COMPLETE"
+  },
+  "release_status": "NOT_READY",
+  "tasks": {
+    "G02": {
+      "status": "PASS",
+      "depends_on": [
+        "REPAIR-001",
+        "REPAIR-002"
+      ],
+      "attempts": 2,
+      "base_sha": "0721ae91332eb3cc5d62cd08d3c635298497ff7a",
+      "candidate_sha": "804140c2545eb2d8e1b30d175a8087b7d50db21a",
+      "integrated_sha": "804140c2545eb2d8e1b30d175a8087b7d50db21a",
+      "evidence": [
+        "docs/audit/evidence/g02/attempt-1/reproduction.txt",
+        "docs/audit/evidence/g02/attempt-1/npm-ci.txt",
+        "docs/audit/evidence/g02/attempt-1/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-1/tests.txt",
+        "docs/audit/evidence/g02/attempt-1/build.txt",
+        "docs/audit/reports/g02.md",
+        "docs/audit/evidence/g02/attempt-1/phase-0/ci.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-0/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-0/test.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-0/build.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-1/ci.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-1/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-1/test.txt",
+        "docs/audit/evidence/g02/attempt-1/phase-1/build.txt",
+        "docs/audit/evidence/g02/attempt-1/claude-review.txt",
+        "docs/audit/evidence/g02/attempt-2/ci.txt",
+        "docs/audit/evidence/g02/attempt-2/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-2/test.txt",
+        "docs/audit/evidence/g02/attempt-2/build.txt"
+      ],
+      "blockers": []
+    },
+    "P3.1": {
+      "status": "PASS",
+      "depends_on": [
+        "G02"
+      ],
+      "attempts": 3,
+      "base_sha": "a68356c5ef258d7b447cada50920690ac8998967",
+      "candidate_sha": "bf845ee68e096cc528724f0862e7f7f4076d5914",
+      "integrated_sha": "298d20f551f304a32fff1e4d832b65ed2caa9aed",
+      "evidence": [
+        "docs/audit/evidence/p3-1/contract.md",
+        "docs/audit/evidence/p3-1/primary-sources.md",
+        "docs/audit/evidence/p3-1/worker-tests-before.txt",
+        "docs/audit/evidence/p3-1/worker-npm-ci.txt",
+        "docs/audit/evidence/p3-1/worker-typecheck.txt",
+        "docs/audit/evidence/p3-1/worker-tests.txt",
+        "docs/audit/evidence/p3-1/worker-build.txt",
+        "docs/audit/evidence/p3-1/independent-ci.txt",
+        "docs/audit/evidence/p3-1/independent-typecheck.txt",
+        "docs/audit/evidence/p3-1/independent-test.txt",
+        "docs/audit/evidence/p3-1/independent-build.txt",
+        "docs/audit/evidence/p3-1/attempt-2-contract.md",
+        "docs/audit/evidence/p3-1/attempt-3/worker/tests-before.txt",
+        "docs/audit/evidence/p3-1/attempt-3/worker/npm-ci.txt",
+        "docs/audit/evidence/p3-1/attempt-3/worker/typecheck.txt",
+        "docs/audit/evidence/p3-1/attempt-3/worker/tests.txt",
+        "docs/audit/evidence/p3-1/attempt-3/worker/build.txt",
+        "docs/audit/evidence/p3-1/attempt-3/worker/main.js.sha256",
+        "docs/audit/evidence/p3-1/attempt-3/qa2/npm-ci.txt",
+        "docs/audit/evidence/p3-1/attempt-3/qa2/typecheck.txt",
+        "docs/audit/evidence/p3-1/attempt-3/qa2/tests.txt",
+        "docs/audit/evidence/p3-1/attempt-3/qa2/build.txt",
+        "docs/audit/evidence/p3-1/attempt-3/qa2/reproduction.txt",
+        "docs/audit/evidence/p3-1/attempt-3/qa2/verdict.json",
+        "docs/audit/evidence/p3-1/integration/npm-ci.txt",
+        "docs/audit/evidence/p3-1/integration/typecheck.txt",
+        "docs/audit/evidence/p3-1/integration/tests.txt",
+        "docs/audit/evidence/p3-1/integration/build.txt",
+        "docs/audit/evidence/p3-1/integration/main.js.sha256"
+      ],
+      "blockers": [],
+      "notes": [
+        "QA2 非阻断跟进项：已填写的笔记在默认模式下遇全接口越界日期会返回 failed 并提示两条获取失败（无写入、无网络、批量模式不受影响）；建议后续按 weatherFetch||aqiFetch 门控预查。",
+        "预查上界 min(当地今日, UTC今日)+15 天对 UTC+12..+14 地区可能有一日保守偏差，属既有策略，非回归。"
+      ]
+    },
+    "P3.2": {
+      "status": "PASS",
+      "depends_on": [
+        "P3.1"
+      ],
+      "attempts": 1,
+      "base_sha": "9a7ce04",
+      "candidate_sha": "8cb38c77b6aa6d3395a139f842de39d4c621a179",
+      "integrated_sha": "89f080b0d849e6b3912f5b9c2adaec1a715e8554",
+      "evidence": [
+        "docs/audit/evidence/p3-2/worker/tests-before.txt",
+        "docs/audit/evidence/p3-2/worker/npm-ci.txt",
+        "docs/audit/evidence/p3-2/worker/typecheck.txt",
+        "docs/audit/evidence/p3-2/worker/tests.txt",
+        "docs/audit/evidence/p3-2/worker/build.txt",
+        "docs/audit/evidence/p3-2/worker/main.js.sha256",
+        "docs/audit/evidence/p3-2/qa/npm-ci.txt",
+        "docs/audit/evidence/p3-2/qa/typecheck.txt",
+        "docs/audit/evidence/p3-2/qa/tests.txt",
+        "docs/audit/evidence/p3-2/qa/build.txt",
+        "docs/audit/evidence/p3-2/qa/reproduction.txt",
+        "docs/audit/evidence/p3-2/qa/verdict.json",
+        "docs/audit/evidence/p3-2/integration/npm-ci.txt",
+        "docs/audit/evidence/p3-2/integration/typecheck.txt",
+        "docs/audit/evidence/p3-2/integration/tests.txt",
+        "docs/audit/evidence/p3-2/integration/build.txt",
+        "docs/audit/evidence/p3-2/integration/main.js.sha256"
+      ],
+      "blockers": [],
+      "notes": [
+        "QA 确认超时槽位不强制回收是合同要求的语义；两个永久悬挂请求可致并发 2 队列停摆，属可接受残余风险，建议后续监控。",
+        "QA OBSERVE：已中止的调用者在缓存命中时得到缓存值而非取消错误（无网络、无逻辑任务），非违规，建议后续统一 abort 语义。",
+        "Worker 上报两项非阻断决策：队列参数是否开放为用户设置；失败是否加短 TTL 防刷缓存。均记录待维护者决定。"
+      ]
+    },
+    "P3.3": {
+      "status": "PASS",
+      "depends_on": [
+        "P3.2"
+      ],
+      "attempts": 1,
+      "base_sha": "800d337",
+      "candidate_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "integrated_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "evidence": [
+        "docs/audit/evidence/p3-3/qa/verdict.json",
+        "docs/audit/evidence/g3/report.md",
+        "docs/audit/evidence/g3/tests.txt"
+      ],
+      "blockers": [],
+      "notes": [
+        "Candidate d8a5ee0 independently reviewed and fast-forward integrated; G3 PASS and current RESUME-G02-G3 PASS confirm prerequisite integration checks."
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "depends_on": [
+        "P3.3"
+      ],
+      "attempts": 1,
+      "base_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "candidate_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "integrated_sha": "d8a5ee003aa4a8487194c0189ac4338f557be613",
+      "evidence": [
+        "docs/audit/evidence/g3/verdict.json",
+        "docs/audit/evidence/g3/report.md"
+      ],
+      "blockers": []
+    },
+    "P4.1": {
+      "status": "PASS",
+      "depends_on": [
+        "G3",
+        "REPAIR-003",
+        "RESUME-G02-G3"
+      ],
+      "attempts": 3,
+      "base_sha": "1a3acdd40112f15b1aab69a03b1703a7a10b7493",
+      "candidate_sha": "d4bcb1deb53631d163c03262686b4b226bbaecfe",
+      "integrated_sha": "a0d554f19f3d6e39384fa79d0d1ef0f21edc67d0",
+      "evidence": [
+        "docs/audit/designs/phase-4-provenance-draft.md",
+        "docs/audit/evidence/p4-design-prep/decisions.json",
+        "docs/audit/evidence/p4-1/technical-review/contract.md",
+        "docs/audit/evidence/p4-1/technical-review/verdict.json",
+        "docs/audit/evidence/p4-1/technical-review/report.md",
+        "docs/audit/evidence/p4-1/attempt-2/contract.md",
+        "docs/audit/evidence/p4-1/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/p4-1/attempt-3/contract.md",
+        "docs/audit/evidence/p4-1/attempt-3/qa/verdict.json",
+        "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement/contract.md",
+        "docs/audit/evidence/p4-1/attempt-3/ownedkeys-supplement/supplement.json",
+        "docs/audit/designs/phase-4-decision-brief.md",
+        "docs/audit/reports/orchestrator-phase4-resume.md",
+        "docs/audit/evidence/p4-1/product-approval.md"
+      ],
+      "blockers": [],
+      "notes": [
+        "Technical PASS at 8d3bf78; independent supplement PASS at final Worker amend d4bcb1d. Exact single-line ownedKeys diff reviewed; source/test/package trees equal, no implementation change. Original report attribution reversed the diff direction; supplement preserves and corrects that fact without rewriting reviewer evidence.",
+        "Product decision brief prepared; no provenance or auto-update implementation dispatched. Ordinary implementation/review/integration authority remains valid after product approval.",
+        "Design review source baseline predates REPAIR-004 integration; before P4.2/P4.3 use current integrated source and record that REPAIR-004 is now PASS. OBS-1 projection/empty-patch and OBS-2 ABA edges are implementation review inputs, not waived acceptance.",
+        "2026-12-02 user explicitly replied 批准 to the Phase 4 decision brief; D1-D9 recommended choices approved, human gate closed."
+      ],
+      "qa_session": "8cadac13",
+      "qa_worktree": "/tmp/diary-p41-design-qa3",
+      "worker_session": "98117a57",
+      "worktree": "/tmp/diary-p41-design-w3",
+      "technical_status": "PASS",
+      "supplement_session": "f27fc6ec",
+      "approval_sha": "7720b60350d37ffc9618790e630b3151fe87fb03"
+    },
+    "P4.2": {
+      "status": "PASS",
+      "depends_on": [
+        "P4.1",
+        "REPAIR-004"
+      ],
+      "attempts": 2,
+      "base_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
+      "candidate_sha": "7b7117fe8b31b984bc3c0e1db6bb314ba11f2573",
+      "integrated_sha": "1af0d3310100c8f2dc224f49584c1b12b1be2d81",
+      "evidence": [
+        "docs/audit/evidence/p4-2/contract.md",
+        "docs/audit/evidence/p4-2/launch.txt",
+        "docs/audit/evidence/p4-2/worker-in-progress/upstream-notes.md",
+        "docs/audit/evidence/p4-2/provider-recovery.json",
+        "docs/audit/evidence/p4-2/worker/result.json",
+        "docs/audit/evidence/p4-2/worker/report.md",
+        "docs/audit/evidence/p4-2/qa/contract.md",
+        "docs/audit/evidence/p4-2/qa/verdict.json",
+        "docs/audit/evidence/p4-2/attempt-2/contract.md",
+        "docs/audit/evidence/p4-2/attempt-2/worker/result.json",
+        "docs/audit/evidence/p4-2/attempt-2/qa/contract.md",
+        "docs/audit/evidence/p4-2/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/p4-2/integration/checks.json",
+        "docs/audit/evidence/p4-2/integration/reviewed-tree-comparison.json"
+      ],
+      "blockers": [],
+      "worker_session": "984a3ed4",
+      "worktree": "/tmp/diary-p42-r1",
+      "notes": [
+        "Initial implementation in progress; baseline 190 tests passed. Upstream identified Promise-flattening in new test helper (test harness only) and sent source-safety preview notes via the same Claude background session before candidate delivery; no extra worker or rework round started.",
+        "Claude stopped with 402 before delivery. User topped up; original session resumed successfully (new model response observed). Temporary fallback agent stopped with no tracked edits. Future 402 must switch to agy as user explicitly instructed.",
+        "Independent re-review PASS at 7b7117f: 262 repository tests, original13+7 and new18+additional independent probes. Blocking B1 and N1–N4 resolved. Integration source/test/build-input tree identical, npm ci/typecheck/test/build exit0 and main.js SHA256 matches.",
+        "P4.2-QA2-NB1 semantic coherence hardening (source endpoint/state, adoption marker/record consistency) assigned to P4.3; no current automatic overwrite reproduced."
+      ],
+      "worker_provider": "claude-code",
+      "qa_session": "a25c507e",
+      "qa_worktree": "/tmp/diary-p42-qa2",
+      "qa_provider": "claude-code",
+      "rework_round": 1
+    },
+    "P4.3": {
+      "status": "PASS",
+      "depends_on": [
+        "P4.2"
+      ],
+      "attempts": 3,
+      "base_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
+      "candidate_sha": "a91af30181cbe5406c5f228cf083cd79d1bb3593",
+      "integrated_sha": "25ead71f1e8d437ffe550940834fad600440bcd0",
+      "evidence": [
+        "docs/audit/evidence/p4-3/contract.md",
+        "docs/audit/evidence/p4-3/worker/result.json",
+        "docs/audit/evidence/p4-3/qa/contract.md",
+        "docs/audit/evidence/p4-3/qa/agy/contract.md",
+        "docs/audit/evidence/p4-3/qa/agy/provider-recovery.json",
+        "docs/audit/evidence/p4-3/qa/agy/authentication-blocker.json",
+        "docs/audit/evidence/p4-3/qa/agy-retry/contract.md",
+        "docs/audit/evidence/p4-3/qa/agy-retry/verdict.json",
+        "docs/audit/evidence/p4-3/attempt-2/contract.md",
+        "docs/audit/evidence/p4-3/attempt-2/worker/result.json",
+        "docs/audit/evidence/p4-3/attempt-2/qa/contract.md",
+        "docs/audit/evidence/p4-3/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/p4-3/attempt-3/contract.md",
+        "docs/audit/evidence/p4-3/attempt-3/worker/result.json",
+        "docs/audit/evidence/p4-3/attempt-3/qa/contract.md",
+        "docs/audit/evidence/p4-3/attempt-3/qa/verdict.json",
+        "docs/audit/evidence/p4-3/integration/checks.json",
+        "docs/audit/evidence/p4-3/integration/reviewed-tree-comparison.json"
+      ],
+      "blockers": [],
+      "worker_session": "agy:327007",
+      "worktree": "/tmp/diary-p43-r2",
+      "qa_session": "agy:330878",
+      "qa_worktree": "/tmp/diary-p43-qa3",
+      "qa_provider": "agy",
+      "qa_evidence_dir": "/tmp/diary-p43-qa3-agy-evidence",
+      "previous_qa_session": "007da02a",
+      "qa_conversation_id": "b8f2a6b3-a95f-4533-9f76-7af0e60b60e6",
+      "rework_round": 2,
+      "worker_provider": "agy",
+      "worker_evidence_dir": "/tmp/diary-p43-r2-evidence",
+      "last_reviewed_sha": "c647871ecada69e43f8e665843b460483fb02b3c",
+      "notes": [
+        "Independent QA2 confirms former B1-B4 and NB2 resolved; original2b correction justified by approved4.7.4(e)/T2 and corrected19/19 passes. New9-case adversarial suite has2failures exposing remaining retry interaction; no candidate integrated.",
+        "Final independentQA3 PASS at a91af30: allfindingstatusesRESOLVED,316tests in2TZ,13/7/18/19/9 correctedcontract suites and5newQA3 probes pass in2TZ. Three originaldiagnostic fixture failures preserved with independentcontractadjudication, notsilentlyignored. Integration product/source/test/build/docs identical except audit orchestration; cleaninstall/typecheck/test/build exit0 and a97d441bc6f568a569ff317b6aa6edc3a23c148ec2df5bbc432a70c793381997 hashmatches."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "depends_on": [
+        "P4.3"
+      ],
+      "attempts": 1,
+      "base_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
+      "candidate_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
+      "integrated_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
+      "evidence": [
+        "docs/audit/evidence/g4/contract.md",
+        "docs/audit/evidence/g4/process-exit.json",
+        "docs/audit/evidence/g4/recovery-notes.md",
+        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
+        "docs/audit/evidence/g4/resume-contract.md",
+        "docs/audit/evidence/g4/verdict.json",
+        "docs/audit/evidence/g4/report.md",
+        "docs/audit/evidence/g4/upstream-tree-verification.json"
+      ],
+      "blockers": [],
+      "qa_provider": "agy",
+      "qa_session": "agy:353215",
+      "qa_worktree": "/tmp/diary-g4-qa",
+      "qa_evidence_dir": "/tmp/diary-g4-evidence",
+      "resume_plan_id": null,
+      "resume_not_before": null,
+      "wait_reason": null,
+      "qa_conversation_id": "d6e73564-6b78-4929-af24-13547c2f65fb",
+      "upstream_verified_sha": "91cd3111098be711244985d8fd1ff12c95b0e297",
+      "notes": [
+        "Same independent reviewer resumed after provider429; actual G4PASS, not operational exitreceipt. OriginalPhase4 sixclauses+fullmatrix pass;316tests+191regressions, prior13/7/18/19/9/5 and8newE2E in2TZ. No productchanges during gate; fixture corrections/harnessproof archived, no assertion silently discarded."
+      ]
+    },
+    "P5.1": {
+      "status": "PASS",
+      "depends_on": [
+        "G4"
+      ],
+      "attempts": 1,
+      "base_sha": "646fde0a4dc3f90d933c52d7be00a47228364a90",
+      "candidate_sha": "929951d2b6b5bca399fd2f25afe8635ed77efca4",
+      "integrated_sha": "ad768e51e9524873d2b982213329bd04415cd5d6",
+      "evidence": [
+        "docs/audit/evidence/p5-1/contract.md",
+        "docs/audit/evidence/p5-1/worker/result.json",
+        "docs/audit/evidence/p5-1/qa/contract.md",
+        "docs/audit/evidence/p5-1/qa/verdict.json",
+        "docs/audit/evidence/p5-1/integration/checks.json",
+        "docs/audit/evidence/p5-1/integration/reviewed-tree-comparison.json"
+      ],
+      "blockers": [],
+      "worker_provider": "agy",
+      "worker_session": "agy:354093",
+      "worktree": "/tmp/diary-p51-worker",
+      "worker_evidence_dir": "/tmp/diary-p51-evidence",
+      "qa_provider": "agy",
+      "qa_session": "agy:361415",
+      "qa_worktree": "/tmp/diary-p51-qa",
+      "qa_evidence_dir": "/tmp/diary-p51-qa-evidence",
+      "notes": [
+        "Workerreports348tests default+LA/typecheck/buildPASS; candidateclean and15changedpathswithinallowlist. gitdiffcheckexit2 solely blankEOF test/main-lifecycle.test.ts559, minorQA item. Independent functional/lifecycle review pending; sourceNOTintegrated.",
+        "IndependentPASS at929951d:348tests in2TZ,8newindependentprobes andpriorG4/P4.2/P4.3 suites pass. RootonlyremovedknownblankEOF testline; reviewedrawdiff, allnonblankproducttreeidentical, cleaninstall/typecheck348tests/buildPASS and0c0527d09b2a9e356379fc537f1f1dc9dd57bfd8bd5696ad5b6cb98e26c097db matched. NB-P51-1RESOLVED."
+      ]
+    },
+    "P5.2": {
+      "status": "PASS",
+      "depends_on": [
+        "P5.1"
+      ],
+      "attempts": 1,
+      "base_sha": "ec59eade361ea7b98553e0b2f73d9d98f1270d54",
+      "candidate_sha": "603bd71e874e9e0ff3e3d5ee25bf7a4c308ef080",
+      "integrated_sha": "6461e59622d59ccc1fa00af42c0220e63ef4ec53",
+      "evidence": [
+        "docs/audit/evidence/p5-2/contract.md",
+        "docs/audit/evidence/p5-2/worker/result.json",
+        "docs/audit/evidence/p5-2/qa/contract.md",
+        "docs/audit/evidence/p5-2/qa/verdict.json",
+        "docs/audit/evidence/p5-2/integration/checks.json",
+        "docs/audit/evidence/p5-2/integration/reviewed-tree-comparison.json"
+      ],
+      "blockers": [],
+      "worker_provider": "agy",
+      "worker_session": "agy:364865",
+      "worktree": "/tmp/diary-p52-worker",
+      "worker_evidence_dir": "/tmp/diary-p52-evidence",
+      "qa_provider": "agy",
+      "qa_session": "agy:369136",
+      "qa_worktree": "/tmp/diary-p52-qa",
+      "qa_evidence_dir": "/tmp/diary-p52-qa-evidence",
+      "notes": [
+        "Workerreports373tests(default+LA),typecheck/buildPASS;13allowedpaths,cleantrackedtree,diffcheckexit0. Independentreadiness/lifecycle review pending; sourceNOTintegrated.",
+        "IndependentPASS:373tests2TZ +6newmatrix+4edgeprobes/prior8/13/7/8pass; source/test/build identical afterintegration, onlyroot-reviewed docsclarify NB-2/NB-3, cleanchecks/hash3c52a11e8216cb29c51a87de8e3407f1df1f505fa94b3ff15df94a53d4f82d64 matches. NonblockingNB-1 deepnode/BigInt canonicalization limit assigned P5.3 bounded-snapshot hardening and G5recheck."
+      ]
+    },
+    "P5.3": {
+      "status": "PASS",
+      "depends_on": [
+        "P5.2"
+      ],
+      "attempts": 3,
+      "base_sha": "1503719cdca0d2d42608e3e2c616489eb4beeb00",
+      "candidate_sha": "0c1f6339ca522d4d26bb801330896e783f167e03",
+      "integrated_sha": "8c3e32f5b1f5fcc099a3e4b2f5e7d5b1f0f21002",
+      "evidence": [
+        "docs/audit/evidence/p5-3/contract.md",
+        "docs/audit/evidence/p5-3/worker/result.json",
+        "docs/audit/evidence/p5-3/worker/resource-evidence.json",
+        "docs/audit/evidence/p5-3/qa/contract.md",
+        "docs/audit/evidence/p5-3/qa/provider-quota-recovery.json",
+        "docs/audit/evidence/p5-3/qa/provider-recovery-notes.md",
+        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
+        "docs/audit/evidence/p5-3/qa/verdict.json",
+        "docs/audit/evidence/p5-3/qa/report.md",
+        "docs/audit/evidence/p5-3/attempt-2/contract.md",
+        "docs/audit/evidence/p5-3/attempt-2/reconciliation.json",
+        "docs/audit/evidence/p5-3/attempt-2/worker/result.json",
+        "docs/audit/evidence/p5-3/attempt-2/worker/report.md",
+        "docs/audit/evidence/p5-3/attempt-2/qa/contract.md",
+        "docs/audit/evidence/p5-3/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/p5-3/attempt-2/qa/report.md",
+        "docs/audit/evidence/p5-3/attempt-3/contract.md",
+        "docs/audit/evidence/p5-3/attempt-3/worker/result.json",
+        "docs/audit/evidence/p5-3/attempt-3/worker/report.md",
+        "docs/audit/evidence/p5-3/attempt-3/qa/contract.md",
+        "docs/audit/evidence/p5-3/attempt-3/qa/verdict.json",
+        "docs/audit/evidence/p5-3/attempt-3/qa/report.md",
+        "docs/audit/evidence/p5-3/integration/checks.json",
+        "docs/audit/evidence/p5-3/integration/reviewed-tree-comparison.json"
+      ],
+      "blockers": [],
+      "worker_provider": "agy",
+      "worker_session": "agy:398875",
+      "worktree": "/tmp/diary-p53-r2",
+      "worker_evidence_dir": "/tmp/diary-p53-r2-evidence",
+      "qa_provider": "agy",
+      "qa_session": "agy:403928",
+      "qa_worktree": "/tmp/diary-p53-qa3",
+      "qa_evidence_dir": "/tmp/diary-p53-qa3-evidence",
+      "notes": [
+        "Workerreports387tests2TZ/typecheck/buildPASS;1000syntheticnotesrealmocked-fill commits1000files/2000fields/2000HTTPcalls; rootchecked21pathsallowlisted/clean. MinorblankEOF test/main-batch.test.ts666 diffcheckexit2. Independentdryrun/snapshot/resource review pending; metricsnotacceptedwithoutindependentreproduction. P52-NB1 closureworkerclaimed, awaitingQA.",
+        "Rework1 delivered1503719: root checked clean SHA and ten allowlisted paths, diff-check0; author reports390tests2TZ and original independent probes passing. Fresh independent AGY394792 reviewing full candidate; blockers retained pending independent closure; no P5.3 source integrated.",
+        "Independent QA2 FAIL at1503719: P53-B1/B2/NB1/NB3 independently closed, 390tests2TZ and actual1000 resource probes PASS; residual P53-R1-B1 with five uncaught-error adversarial failures. Final code rework2/2 dispatched; no source integration.",
+        "Final rework2 delivered0c1f633, six allowed paths/clean SHA/diffcheck0 verified by root. Author reports393tests2TZ and original independent adversarial10/10+resource/prior suites PASS; fresh independent reviewer403928 required, residual blocker retained pending closure. No third automatic rework; no P5.3 source integrated.",
+        "Final independentQA3 PASS exact0c1f633:393tests2TZ, original failures10/10, four NEW adversarial groups, actual1000commits pool1/2/cancel and prior regressions PASS; no blockers. Integrated8c3e32f product/source/test/build/docs tree equal excluding audit, clean npmci/typecheck/393tests/build exit0, hash16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 matches. All P53 findings and P52-NB1 resolved; G5 still required."
+      ],
+      "resume_plan_id": null,
+      "resume_not_before": null,
+      "wait_reason": null,
+      "qa_conversation_id": "0605b956-929b-4ee4-b07c-2501275c1ae8",
+      "preliminary_findings": [],
+      "rework_round": 2,
+      "phase_base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
+      "last_reviewed_sha": "0c1f6339ca522d4d26bb801330896e783f167e03",
+      "worker_conversation_id": "a91a525b-14fe-499a-88e2-723b8e0dbdf4"
+    },
+    "G5": {
+      "status": "PASS",
+      "depends_on": [
+        "P5.3"
+      ],
+      "attempts": 1,
+      "base_sha": "deb897505b9627acc3f9eafaf382ab24c0609b48",
+      "candidate_sha": "deb897505b9627acc3f9eafaf382ab24c0609b48",
+      "integrated_sha": "9a50ac74e84f516ee8d74f80d394dab3264de3fd",
+      "evidence": [
+        "docs/audit/evidence/g5/contract.md",
+        "docs/audit/evidence/g5/launch.json",
+        "docs/audit/evidence/g5/verdict.json",
+        "docs/audit/evidence/g5/report.md"
+      ],
+      "blockers": [],
+      "qa_provider": "agy",
+      "qa_session": "agy:408228",
+      "qa_worktree": "/tmp/diary-g5-qa",
+      "qa_evidence_dir": "/tmp/diary-g5-evidence",
+      "qa_conversation_id": "03109823-827d-4745-8371-5cd9ffad2484",
+      "notes": [
+        "Independent fullPhase5 gatePASS:393tests2TZ,6newcrosscomponent groups,16prior suites with exact fixture adaptations,actual1000writable commits pools1/2/cancel. Producttree equal to revieweddeb8975 excludingaudit. G5-NB2 cancelledmodal fixture adaptation independently adjudicated; root reviewed exactdiff and confirmed cancelled-confirm blocked plus fresh modal preserves original assertions. No blockers; realdevices/Sync/liveAPI/remoteCI not claimed."
+      ]
+    },
+    "P6.1": {
+      "status": "PASS",
+      "depends_on": [
+        "G5"
+      ],
+      "attempts": 3,
+      "base_sha": "07de908770b3d5ee586c2566e20c4983c15facca",
+      "candidate_sha": "270cb7000c885ae9f43dc800cf699848a6a39df3",
+      "integrated_sha": "13b6b02dbdd4ff68f4fd39fe84de015392580377",
+      "evidence": [
+        "docs/audit/evidence/p6-1/contract.md",
+        "docs/audit/evidence/p6-1/launch.json",
+        "docs/audit/evidence/p6-1/worker/result.json",
+        "docs/audit/evidence/p6-1/worker/report.md",
+        "docs/audit/evidence/p6-1/qa/contract.md",
+        "docs/audit/evidence/p6-1/qa/verdict.json",
+        "docs/audit/evidence/p6-1/qa/report.md",
+        "docs/audit/evidence/p6-1/attempt-2/contract.md",
+        "docs/audit/evidence/p6-1/attempt-2/worker/provider-quota-recovery.json",
+        "docs/audit/evidence/p6-1/attempt-2/worker/provider-recovery-notes.md",
+        "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
+        "docs/audit/evidence/p6-1/attempt-2/worker/result.json",
+        "docs/audit/evidence/p6-1/attempt-2/worker/report.md",
+        "docs/audit/evidence/p6-1/attempt-2/qa/contract.md",
+        "docs/audit/evidence/p6-1/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/p6-1/attempt-2/qa/report.md",
+        "docs/audit/evidence/p6-1/integration/checks.json",
+        "docs/audit/evidence/p6-1/integration/reviewed-tree-comparison.json",
+        "docs/audit/reports/p6-1-human-gate.md",
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/evidence/p6-1/metadata/contract.md",
+        "docs/audit/evidence/p6-1/metadata/worker/result.json",
+        "docs/audit/evidence/p6-1/metadata/worker/report.md",
+        "docs/audit/evidence/p6-1/metadata/qa/contract.md",
+        "docs/audit/evidence/p6-1/metadata/qa/verdict.json",
+        "docs/audit/evidence/p6-1/metadata/qa/report.md",
+        "docs/audit/evidence/p6-1/metadata/integration/checks.json",
+        "docs/audit/evidence/p6-1/metadata/integration/reviewed-tree-comparison.json"
+      ],
+      "blockers": [],
+      "rework_round": 1,
+      "worker_provider": "agy",
+      "worker_session": "agy:447771",
+      "worktree": "/tmp/diary-p61-metadata",
+      "worker_evidence_dir": "/tmp/diary-p61-metadata-evidence",
+      "notes": [
+        "Docs-only P6.1 preparation authorized; all license/author/version human decisions remain unmade. Worker must prepare concrete reviewable docs/source tables/decision brief before root asks necessary decisions; no taskPASS implied by candidate delivery.",
+        "Candidate d1c38e2 docs-only7paths/clean/diffcheck0;393tests/buildhash unchanged perworker. Fresh independent QA416014 audits all sourceclaims/officialsources/decisiongate scope. Separatetechnicalverdict and humanacceptancegaps; no prematuretaskPASS/dependentP6.2/nointegration.",
+        "Independent QA1 technicalFAIL atd1c38e2,6concrete doc defects;393tests/build/linkchecks/sourceonly scope pass. Rework1/2 docs-only dispatched beforehumanquestion; genuineLICENSE/author remainunmade, unnecessarydescription/terms approvals and postREADYpublishconflation mustremove. P6.1notintegrated, P6.2pendingdependency.",
+        "Worker418450 exited actual provider429 Individualquota/reset3h28m57s before edits; operational FAILED receipt not taskFAIL. Sameconversation quota recovery scheduled, attempts2/rework1 unchanged. No candidate or docs integrated.",
+        "Scheduled reset actually queued root21:29:51Z; root reconciled no old actor and unchanged cleanworktree, renamed operational receipt/launch/exitwatch withtimestamps before resuming SAMEworkerconversation atPID433867. Attempt2/rework1 unchanged; waiting actual continuedtools/delivery.",
+        "Rework1 delivereddfa9c3e, six scoped docchanges/clean/diffcheck0; protectedsource/tests/metadata unchanged. Author393tests/buildhash retained and sixfindings fixed; fresh independent QA435179 will distinguish technicalPASS vs unresolvedhumanBLOCKED. No integration/taskPASS/P6.2yet.",
+        "IndependentQA2 technicalPASS/overallhumanBLOCKED; six findings closed. Reviewed partial docs integratedf2e46f7 with identical product/doc tree and full clean integration checks/hash match. NOT full P6.1PASS: mandatoryLICENSE/author pending, P6.2/G6/G7 remainPENDING. Humanblock doesnotconsume rework round1/2. Existingversion0.1.0/min1.5.0 preserved; no extra approval sought for routinecleanup; postREADYpublish approval not requested.",
+        "UserexplicitlyapprovedMIT/Copyright(c)2026SyuanVenn/publicauthorSyuanVenn. HD1/HD2resolved; approvedmetadataapplicationstageattempt3, priorcode/doc reworkround1 unchanged. AGY447771 isolatedworker, no finaltaskPASSuntilfreshreview/integration. Existing0.1.0/min1.5.0/platform retained.",
+        "Approvedmetadata candidate270cb70 verifiedclean/sevenallowlistedpaths/diffcheck0; exactapprovedMIT/2026SyuanVenn/authorSyuanVenn applied, runtime/version/platform/lock unchanged. Worker393tests/buildhashPASS. FreshQA451874 fullP61closure pending; workerreceipt attempt2 isclerical, STATEstageattempt3 authoritative, reworkround1 unchanged.",
+        "Approvedmetadata independentQA PASS270cb70: rootMIT canonical, exactapprovedcopyright/author, 56links/393tests/buildhashPASS, priorP61findingsclosed. Integrated13b6b02 reviewedproducttreeequal, clean npmci/typecheck/393tests/build/hashPASS. FullP6.1PASS nowunlocksP6.2; CI/device/finalrelease gatesunwaived."
+      ],
+      "worker_conversation_id": "1116f6a0-a09b-47bc-b18d-175dcaa71648",
+      "qa_provider": "agy",
+      "qa_session": "agy:451874",
+      "qa_worktree": "/tmp/diary-p61-metadata-qa",
+      "qa_evidence_dir": "/tmp/diary-p61-metadata-qa-evidence",
+      "qa_conversation_id": "9a722836-3cb6-4417-a0ba-8adda0a94f56",
+      "phase_base_sha": "8f605972b7aabbf3248f048a2eb8987deb8ced94",
+      "last_reviewed_sha": "270cb7000c885ae9f43dc800cf699848a6a39df3",
+      "resume_plan_id": null,
+      "resume_not_before": null,
+      "wait_reason": null,
+      "technical_status": "PASS",
+      "documentation_integrated_sha": "f2e46f745266708e8d44cadd682cb9033b7d86b8",
+      "metadata_status": "PASS",
+      "stage": "APPROVED_METADATA_APPLICATION"
+    },
+    "P6.2": {
+      "status": "PENDING",
+      "depends_on": [
+        "P6.1"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "G6": {
+      "status": "PENDING",
+      "depends_on": [
+        "P6.2"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "G7": {
+      "status": "PENDING",
+      "depends_on": [
+        "G6"
+      ],
+      "attempts": 0,
+      "base_sha": null,
+      "candidate_sha": null,
+      "integrated_sha": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "REPAIR-001": {
+      "status": "PASS",
+      "depends_on": [],
+      "attempts": 3,
+      "base_sha": "3b0a8eb58a83a729634a72134b661bd83e4a68e3",
+      "candidate_sha": "ea4efb331a3263e58f36ecd5e181e3c3a9659ba6",
+      "integrated_sha": "804140c2545eb2d8e1b30d175a8087b7d50db21a",
+      "evidence": [
+        "docs/audit/reports/g02.md",
+        "docs/audit/evidence/repair-001/contract.md",
+        "docs/audit/evidence/repair-001/tests-before.txt",
+        "docs/audit/evidence/repair-001/worker-npm-ci.txt",
+        "docs/audit/evidence/repair-001/worker-typecheck.txt",
+        "docs/audit/evidence/repair-001/worker-tests.txt",
+        "docs/audit/evidence/repair-001/worker-build.txt",
+        "docs/audit/evidence/repair-001/worker-tests-before-manual.txt",
+        "docs/audit/evidence/repair-001/worker-tests-yaml-before-abort.txt",
+        "docs/audit/evidence/repair-001/independent-ci.txt",
+        "docs/audit/evidence/repair-001/independent-typecheck.txt",
+        "docs/audit/evidence/repair-001/independent-test.txt",
+        "docs/audit/evidence/repair-001/independent-build.txt",
+        "docs/audit/evidence/repair-001/attempt-2-contract.md",
+        "docs/audit/evidence/repair-001/attempt-2-worker-tests-before.txt",
+        "docs/audit/evidence/repair-001/attempt-2-worker-npm-ci.txt",
+        "docs/audit/evidence/repair-001/attempt-2-worker-typecheck.txt",
+        "docs/audit/evidence/repair-001/attempt-2-worker-tests.txt",
+        "docs/audit/evidence/repair-001/attempt-2-worker-build.txt",
+        "docs/audit/evidence/repair-001/attempt-2-independent-ci.txt",
+        "docs/audit/evidence/repair-001/attempt-2-independent-typecheck.txt",
+        "docs/audit/evidence/repair-001/attempt-2-independent-test.txt",
+        "docs/audit/evidence/repair-001/attempt-2-independent-build.txt",
+        "docs/audit/evidence/repair-001/attempt-3-contract.md",
+        "docs/audit/evidence/repair-001/attempt-3-worker-tests-before.txt",
+        "docs/audit/evidence/repair-001/attempt-3-worker-npm-ci.txt",
+        "docs/audit/evidence/repair-001/attempt-3-worker-typecheck.txt",
+        "docs/audit/evidence/repair-001/attempt-3-worker-tests.txt",
+        "docs/audit/evidence/repair-001/attempt-3-worker-build.txt",
+        "docs/audit/evidence/repair-001/attempt-3-independent-ci.txt",
+        "docs/audit/evidence/repair-001/attempt-3-independent-typecheck.txt",
+        "docs/audit/evidence/repair-001/attempt-3-independent-test.txt",
+        "docs/audit/evidence/repair-001/attempt-3-independent-build.txt",
+        "docs/audit/evidence/repair-001/review.md",
+        "docs/audit/evidence/g02/attempt-2/ci.txt",
+        "docs/audit/evidence/g02/attempt-2/typecheck.txt",
+        "docs/audit/evidence/g02/attempt-2/test.txt",
+        "docs/audit/evidence/g02/attempt-2/build.txt"
+      ],
+      "blockers": []
+    },
+    "REPAIR-002": {
+      "status": "PASS",
+      "depends_on": [],
+      "attempts": 1,
+      "base_sha": "3bdb861b7c6da12f825ebea84a6bfc1f01281dd5",
+      "candidate_sha": "b577f656ca924a6a328602626c23515eefa5290f",
+      "integrated_sha": "797399fe1447576be7d1f6ba272b454b7e11bac9",
+      "evidence": [
+        "docs/audit/reports/g02.md",
+        "docs/audit/evidence/repair-002/contract.md",
+        "docs/audit/evidence/repair-002/tests-before.txt",
+        "docs/audit/evidence/repair-002/worker-ci.txt",
+        "docs/audit/evidence/repair-002/worker-typecheck.txt",
+        "docs/audit/evidence/repair-002/worker-test.txt",
+        "docs/audit/evidence/repair-002/worker-build.txt",
+        "docs/audit/evidence/repair-002/independent-ci.txt",
+        "docs/audit/evidence/repair-002/independent-typecheck.txt",
+        "docs/audit/evidence/repair-002/independent-test.txt",
+        "docs/audit/evidence/repair-002/independent-build.txt",
+        "docs/audit/evidence/repair-002/review.md",
+        "docs/audit/evidence/repair-002/integrated-ci.txt",
+        "docs/audit/evidence/repair-002/integrated-typecheck.txt",
+        "docs/audit/evidence/repair-002/integrated-test.txt",
+        "docs/audit/evidence/repair-002/integrated-build.txt"
+      ],
+      "blockers": []
+    },
+    "REPAIR-003": {
+      "status": "PASS",
+      "depends_on": [
+        "G3"
+      ],
+      "attempts": 1,
+      "base_sha": "f0cda85",
+      "candidate_sha": "b665a3044e9ee55bb210437599bda4581ada2afe",
+      "integrated_sha": "ca031272394d01b0a0f10cd06ea95fd0cf617bcc",
+      "evidence": [
+        "docs/audit/evidence/repair-003/worker/result.json",
+        "docs/audit/evidence/repair-003/qa/verdict.json",
+        "docs/audit/evidence/repair-003/integration/checks.json"
+      ],
+      "blockers": [],
+      "objective": "G3 NB-1: preserve migration backup/version invariant after deferred city-cache migration",
+      "worker_session": "071b9a8d",
+      "worktree": "/tmp/diary-repair003-worker",
+      "qa_session": "52de039e",
+      "qa_worktree": "/tmp/diary-repair003-qa",
+      "notes": [
+        "Independent QA PASS: 165 repository tests, 13 independent counterexamples; baseline 12/13 expected failures. Integrated source/test/package tree identical to reviewed b665a30; full installation/typecheck/test/build passed and main.js SHA256 matched.",
+        "QA-NB-1 existing rollback bypasses settings queue, allowing an in-flight snapshot to supersede rollback. Phase 4 schema work must queue rollback and invalidate stale generations.",
+        "QA-NB-2/3: rollback suppression is session scoped; later city selection may set v1 without backup; reload may re-migrate. Preserve data and define durable rollback policy in Phase 4.",
+        "QA-NB-4 conflicts may be reported before a failing write commits; existing stale repeat logs are not claimed as validation of final 165-test suite."
+      ]
+    },
+    "DESIGN-PREP-P4": {
+      "status": "REPORTED_COMPLETE",
+      "depends_on": [],
+      "attempts": 1,
+      "base_sha": "f0cda85",
+      "worker_session": "3d852de2",
+      "evidence": [
+        "docs/audit/designs/phase-4-provenance-draft.md",
+        "docs/audit/evidence/p4-design-prep/result.json"
+      ],
+      "notes": [
+        "Read-only design preparation; not a substitute for P4.1 prerequisite or product approval."
+      ]
+    },
+    "RESUME-G02-G3": {
+      "status": "PASS",
+      "depends_on": [],
+      "attempts": 1,
+      "base_sha": "6a311be3f62c3711257c112b1227779e17c1caf8",
+      "candidate_sha": "6a311be3f62c3711257c112b1227779e17c1caf8",
+      "integrated_sha": "6a311be3f62c3711257c112b1227779e17c1caf8",
+      "worker_session": "0a62a051",
+      "worktree": "/tmp/diary-resume-g02-g3-qa",
+      "evidence": [
+        "docs/audit/evidence/resume-g02-g3/contract.md",
+        "docs/audit/evidence/resume-g02-g3/verdict.json",
+        "docs/audit/evidence/resume-g02-g3/report.md",
+        "docs/audit/evidence/durable-path-map.json"
+      ],
+      "blockers": [],
+      "notes": [
+        "Independent recheck PASS: 129 cited paths present; current 165 tests + 29 G3 checks in two timezones + 13 migration counterexamples pass; source/test/package unchanged since reviewed SHA. RESUME-NB-1/2/3/4 addressed by issue-register reconciliation, durable archive/map and state updates; original reviewer documents retained unchanged."
+      ]
+    },
+    "REPAIR-004": {
+      "status": "PASS",
+      "depends_on": [
+        "REPAIR-003",
+        "RESUME-G02-G3"
+      ],
+      "attempts": 3,
+      "base_sha": "4025c842ad736e3014aeb3598cea9c2e0debe75c",
+      "candidate_sha": "85f7faf7cad1d0bc1d11f06a75ec6f42fc45c2ac",
+      "integrated_sha": "3e8ecda57193743c189e98089340cd9eac7ef822",
+      "worker_session": "a926f02c",
+      "worktree": "/tmp/diary-repair004-w3",
+      "evidence": [
+        "docs/audit/evidence/repair-004/contract.md",
+        "docs/audit/evidence/repair-004/qa-contract.md",
+        "docs/audit/evidence/repair-004/attempt-1/qa/verdict.json",
+        "docs/audit/evidence/repair-004/attempt-2/contract.md",
+        "docs/audit/evidence/repair-004/attempt-2/qa/verdict.json",
+        "docs/audit/evidence/repair-004/attempt-3/contract.md",
+        "docs/audit/evidence/repair-004/attempt-3/qa/verdict.json",
+        "docs/audit/evidence/repair-004/integration/checks.json"
+      ],
+      "blockers": [],
+      "notes": [
+        "Final independent QA PASS at 85f7faf: 190 tests; 27 original ordering probes, 5 pending-barrier/version probes and 8 new reviewer counterexamples pass. Integrated source/test/package trees exactly match reviewed candidate. Clean installation/typecheck/test/build passed and SHA256 af98c36e32a1f2089e6f08eee887555221a9721cb19a715c692f05bcdc79aec4 matches.",
+        "Reviewer QA3-NB-1 mistakenly applied original test whitelist: test/settings-version-race.test.ts is explicitly allowed in the attempt-3 Worker contract; no scope violation.",
+        "R004-P1 candidate-only stale-note-write regression resolved; original failed candidates were never integrated."
+      ],
+      "qa_session": "fb53604b",
+      "qa_worktree": "/tmp/diary-repair004-qa3"
+    }
+  },
+  "product_decisions": {
+    "phase4": {
+      "status": "APPROVED",
+      "proposal": "docs/audit/designs/phase-4-decision-brief.md",
+      "full_design": "docs/audit/designs/phase-4-provenance-draft.md",
+      "design_candidate_sha": "d4bcb1deb53631d163c03262686b4b226bbaecfe",
+      "approval_required_by": [
+        "docs/audit/orchestration/ORCHESTRATOR.md",
+        "docs/audit/orchestration/QUEUE.md"
+      ],
+      "note": "Approved the recommended brief. D9 retains existing session-scoped rollback/reload behavior; no durable marker. No further confirmation needed for these choices.",
+      "approved_on": "2026-12-02",
+      "user_reply": "批准。",
+      "evidence": "docs/audit/evidence/p4-1/product-approval.md"
+    },
+    "phase6": {
+      "status": "APPROVED",
+      "license": "MIT",
+      "copyright_year": "2026",
+      "copyright_holder": "SyuanVenn",
+      "public_author": "SyuanVenn",
+      "authorUrl": null,
+      "fundingUrl": null,
+      "version": "0.1.0",
+      "minAppVersion": "1.5.0",
+      "version_policy": "Preserve existing values, no version bump authorized",
+      "user_reply": "可以这么写",
+      "approved_example": "许可证：MIT；版权：2026 SyuanVenn；公开作者：SyuanVenn",
+      "evidence": "docs/audit/evidence/p6-1/metadata/approval.md"
+    }
+  },
+  "orchestrator_authorization": {
+    "scope": "Autonomous dispatch, independent review, targeted rework and safe integration of Phase 4–7; verify prerequisites beginning with G02",
+    "stop_at": "READY_FOR_RELEASE",
+    "no_auto_publish": true,
+    "preserve_human_decision_gates": true
+  },
+  "agent_provider_policy": {
+    "primary": "claude-code",
+    "on_claude_http_402": "agy",
+    "authorized_by": "User: 如果以后再402就换用agy",
+    "scope": "Same task contract, worktree, safety and independent review gates; no credential/account or persistent configuration changes.",
+    "agy_executable": "/home/primeverose/.local/bin/agy",
+    "model_selection": "Inherit provider defaults; no override requested.",
+    "current_provider": "agy",
+    "last_primary_failure": "Claude independent reviewer007da02a HTTP402; AGY authenticated fallback active"
+  },
+  "automation_supervisor": {
+    "status": "RUNNING",
+    "provider": "agy",
+    "pid": 280880,
+    "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
+    "runtime": "/tmp/diary-agy-supervisor",
+    "target_thread": "01a234b4-cb09-7460-abaa-0b4e059389d8",
+    "purpose": "Monitor actual Codex five-hour usage limit, resume same thread after exhausted window resets; do not duplicate workers",
+    "authorization": "User: 我去睡觉了 交给你了 弄个小agy监控一下五小时限制 重置了就继续工作。",
+    "daemon_pid": 447825,
+    "inhibitor_pid": 447812,
+    "interval_seconds": 45,
+    "reset_buffer_seconds": 60,
+    "reset_timestamp": 1796215299,
+    "primary_used_percent": 1,
+    "tests": "13/13 deterministic tests PASS; independent root review",
+    "evidence": "docs/audit/evidence/automation-supervisor/root-deployment.md",
+    "actual_reset_resume_observed": false,
+    "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
+    "worker_return_watch": {
+      "status": "RUNNING",
+      "daemon_pid": 447813,
+      "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
+      "config": "/tmp/diary-agy-supervisor/returns-config.json",
+      "watch_id": "P6.1-reviewer-agy-1796269092742",
+      "tests": "10/10 independently rerun PASS",
+      "live_wakeup_observed": true,
+      "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
+      "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
+      "agy_exit_watch_pid": 451875
+    },
+    "provider_reset": {
+      "status": "COMPLETED",
+      "task_id": "P6.1",
+      "plan_id": "P6.1-AGY-429-1796234341968",
+      "plan": "docs/audit/evidence/automation-supervisor/provider-reset-plan.json",
+      "resume_at": "2026-12-02T21:29:28.968Z",
+      "pid": 419081,
+      "actual_wake_observed": true,
+      "woken_at": "2026-12-02T21:29:51.755Z",
+      "resume_pid": 433867
+    }
+  },
+  "human_gate": {
+    "active": false,
+    "id": "P61-LICENSE-AUTHOR",
+    "reason": "Original Phase6/A15 requires maintainer-selected root LICENSE and non-empty public author; independentQA2 technicalPASS but overallBLOCKED.",
+    "required_action": "Provide SPDX license, copyright year(s), copyright holder name, and exact public author string. Optional authorUrl/fundingUrl may be omitted.",
+    "scope": "P6.1 full acceptance and dependent P6.2/G6/G7; reviewed documentation deliverable safely integrated, no taskPASS claimed.",
+    "evidence": "docs/audit/reports/p6-1-human-gate.md",
+    "requested_at": "2026-12-02T21:44:31.446Z",
+    "resume_instructions": "Apply only approved LICENSE/author metadata on isolated worktree, preserve existing0.1.0/min1.5.0 unless user changes, sync factual descriptions, independentlyreview/check then P6.1PASS unlocksP6.2; restart supervision if exited.",
+    "resolved_by": "User explicitly accepted the concrete MIT / 2026 SyuanVenn / SyuanVenn example: 可以这么写",
+    "resolved_on": "2026-12-03T03:29:25.502Z"
+  }
+}

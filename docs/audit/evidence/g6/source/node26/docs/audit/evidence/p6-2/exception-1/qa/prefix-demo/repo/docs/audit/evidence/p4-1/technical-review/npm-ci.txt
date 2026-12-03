@@ -1,0 +1,18 @@
+command: npm ci
+date: 2026-12-02T12:28:30+08:00
+cwd: /tmp/diary-p41-design-qa
+sha: 3f5f5b3d11211bb0453be9b49ae4edda2278d68c
+node: v26.13.1
+npm: 12.2.3
+
+added 19 packages, and audited 20 packages in 859ms
+
+2 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+EXIT_CODE=0

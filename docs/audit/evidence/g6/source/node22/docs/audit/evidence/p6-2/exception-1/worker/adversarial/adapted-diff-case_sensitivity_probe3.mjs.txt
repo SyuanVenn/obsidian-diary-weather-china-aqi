@@ -1,0 +1,11 @@
+--- /tmp/diary-p62-qa3-claude-evidence/adversarial/case_sensitivity_probe3.mjs	2026-12-03 13:32:21.723713295 +0800
++++ /tmp/diary-p62-exception-1-evidence/adversarial/case_sensitivity_probe3.mjs	2026-12-03 13:53:43.444870259 +0800
+@@ -1,6 +1,6 @@
+ import { readFileSync } from "node:fs";
+-import { verifyWorkflowSecurity } from "/tmp/diary-p62-qa3/scripts/verify-release.mjs";
+-const goodCi = readFileSync("/tmp/diary-p62-qa3/.github/workflows/ci.yml", "utf8");
++import { verifyWorkflowSecurity } from "/tmp/diary-p62-exception-1/scripts/verify-release.mjs";
++const goodCi = readFileSync("/tmp/diary-p62-exception-1/.github/workflows/ci.yml", "utf8");
+ const cases = [
+   ["lower-github-event", `\n      - run: echo "\${{ github.event.pull_request.title }}"\n`],
+   ["UPPER-context-lower-prop-github-event", `\n      - run: echo "\${{ GITHUB.event.pull_request.title }}"\n`],

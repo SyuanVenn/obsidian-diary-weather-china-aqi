@@ -1,0 +1,259 @@
+diff --git a/LICENSE b/LICENSE
+new file mode 100644
+index 0000000..2d2111b
+--- /dev/null
++++ b/LICENSE
+@@ -0,0 +1,18 @@
++MIT License
++
++Copyright (c) 2026 SyuanVenn
++
++Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
++associated documentation files (the "Software"), to deal in the Software without restriction, including
++without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
++following conditions:
++
++The above copyright notice and this permission notice shall be included in all copies or substantial
++portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
++LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
++EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
++IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
++USE OR OTHER DEALINGS IN THE SOFTWARE.
+diff --git a/README.md b/README.md
+index ea27815..ded23aa 100644
+--- a/README.md
++++ b/README.md
+@@ -44,7 +44,7 @@ npm run build
+ 
+ 构建产物为项目根目录的 `main.js`。`npm run build` 会先执行 `npm run typecheck`（`tsc -noEmit -skipLibCheck`），再由 esbuild 打包；`npm test` 执行纯离线合成测试。开发时可运行 `npm run dev` 进入 watch 模式。
+ 
+-最低 Obsidian 版本：`1.5.0`（当前 `manifest.json` 声明值；发布前版本与最低版本确认见 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
++最低 Obsidian 版本：`1.5.0`（与当前 `manifest.json` 及 `versions.json` 中的 `0.1.0` 映射一致；仅在未来变更版本时另行确认，见 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
+ 
+ ## 配置
+ 
+@@ -238,6 +238,7 @@ Python 维护策略：插件本体与测试均不使用 Python，早期 `weather
+ 
+ ## 许可与发布门禁
+ 
+-- **插件代码许可证（待定）**：当前仓库根目录**尚无 `LICENSE` 文件**；依据本项目发布治理门禁，在维护者书面选定许可证并补齐根目录 `LICENSE` 前，不将 `package.json` 中的历史 `"license": "MIT"` 字段视作维护者已确认的发布授权。代码许可证、作者署名与版本确认均在 [docs/maintainer-decisions.md](docs/maintainer-decisions.md) 待决，当前不可正式发布。
++- **插件代码许可证与作者**：本插件源码依据 [MIT 许可证](LICENSE)（`Copyright (c) 2026 SyuanVenn`）发布，公开作者署名为 `SyuanVenn`（见 `manifest.json` 与 `package.json`）。
++- **发布门禁状态**：代码许可证与作者署名（D-P6-1 / D-P6-2）已获维护者批准并落地，但当前仍**不可正式发布**——尚待 P6.1 独立验收、P6.2 远端 CI 与构建追溯，以及 Phase 7 独立终审与桌面/移动端实机签字（见 [docs/release-checklist.md](docs/release-checklist.md) 与 [docs/maintainer-decisions.md](docs/maintainer-decisions.md)）。
+ - **上游数据许可**：天气、空气质量与地名数据依赖 Open-Meteo（CC BY 4.0，免费端点限非商业用途）、Copernicus CAMS/C3S 与 GeoNames，详见 [docs/attribution.md](docs/attribution.md)。
+ - **发布检查清单**：见 [docs/release-checklist.md](docs/release-checklist.md)。
+diff --git a/docs/attribution.md b/docs/attribution.md
+index 4397b86..035559d 100644
+--- a/docs/attribution.md
++++ b/docs/attribution.md
+@@ -1,12 +1,12 @@
+ # 上游数据源、署名与服务条款说明
+ 
+-本文档区分**上游数据许可/署名/服务条款**与**本插件自身代码许可证**，并记录对 Open-Meteo、CAMS 与 GeoNames 一手官方页面核验的事实。本插件当前默认不需填写 API Key 即可使用，但这**不代表**无限制使用或已获商业 API 授权；本插件自身的代码许可证与作者署名仍待维护者正式确认（见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
++本文档区分**上游数据许可/署名/服务条款**与**本插件自身代码许可证**，并记录对 Open-Meteo、CAMS 与 GeoNames 一手官方页面核验的事实。本插件当前默认不需填写 API Key 即可使用，但这**不代表**无限制使用或已获商业 API 授权；本插件自身代码已按维护者批准采用 **MIT** 许可证（见根目录 [LICENSE](../LICENSE)，`Copyright (c) 2026 SyuanVenn`，公开作者 `SyuanVenn`），但该代码许可仅适用于本插件客户端源码，不改变任何上游 API 数据许可与服务条款（见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
+ 
+ ## 1. 三个不同层面的法律与许可边界
+ 
+ 1. **上游 API 数据许可与署名要求（CC BY 4.0 等）**：由 Open-Meteo、Copernicus（CAMS / C3S）及 GeoNames 等数据提供方规定，约束插件及用户对所获取气象、空气质量与地名数据的使用与署名。
+ 2. **Open-Meteo 服务端源码许可（AGPLv3+）**：约束 Open-Meteo 服务端软件本身的修改、分发，以及通过计算机网络向用户提供修改版服务端远程交互服务时的对应源码提供义务（见 GNU AGPLv3 第 13 条）；该服务端许可独立于 API 数据的 CC BY 4.0 许可，也不决定本插件客户端源码的许可证。
+-3. **本插件源码许可证（待维护者决定）**：当前仓库根目录尚无 `LICENSE` 文件；依据本项目发布治理门禁，在存在维护者书面选定记录与根目录 `LICENSE` 文件前，不将 `package.json` 中的历史 `"license": "MIT"` 字段视作维护者已确认的发布授权（这属于项目治理约束，而非对历史元数据法律效力的裁定；详见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。
++3. **本插件源码许可证（已批准 MIT）**：维护者已正式批准采用 **MIT** 许可证（`Copyright (c) 2026 SyuanVenn`，公开作者 `SyuanVenn`），仓库根目录已补齐标准 [LICENSE](../LICENSE) 全文并与 `package.json`（`"license": "MIT"`）及 `manifest.json` 保持一致（历史未立卷前不视作授权的治理门禁记录见 [docs/maintainer-decisions.md](maintainer-decisions.md)）。该 MIT 许可仅覆盖本插件客户端源码，不取代或放宽上游 Open-Meteo API 数据的 CC BY 4.0 许可、免费端点的非商业使用限制，也不影响 Open-Meteo 服务端的 AGPLv3+ 许可边界。
+ 
+ ## 2. 官方一手来源核验记录
+ 
+@@ -37,9 +37,9 @@
+ - **空气质量（AQI）数据**：来自 **Copernicus Atmosphere Monitoring Service (CAMS)** 数值模式（中国及亚洲区域通常使用约 45 km 网格、原始 3 小时步长的 CAMS 全球大气成分模式输出），经 Open-Meteo 对齐为逐小时序列后，由本插件在本地按中国 HJ 633-2026 / HJ 633-2012 规则进行修约、滑动窗口与 IAQI 聚合。
+ - 因此，插件生成的 AQI 为**基于 CAMS 模式瞬时值的本地计算估算值**，**不是**中国生态环境部 / 中国环境监测总站地面监测站点的实测小时均值或官方空气质量日报。
+ 
+-## 5. 建议署名文本草案（供维护者确认并展示于发布页）
++## 5. 建议署名文本（供展示于 README 与发布页）
+ 
+-根据 CC BY 4.0 及 Open-Meteo / CAMS / C3S / GeoNames 一手文档要求，建议在 [README.md](../README.md) 及插件发布说明中保留以下规范署名（在维护者确认根目录 `LICENSE` 与公开作者署名后随发布准备一并生效）：
++根据 CC BY 4.0 及 Open-Meteo / CAMS / C3S / GeoNames 一手文档要求，应在 [README.md](../README.md) 及插件发布说明中保留以下规范署名（本插件代码许可证为 [MIT](../LICENSE)，与下列上游数据署名与服务条款边界相互独立、同时适用）：
+ 
+ > **数据来源与署名（Attribution）**
+ > - 天气预报、历史天气、空气质量与地理编码接口由 [Open-Meteo.com](https://open-meteo.com/) 提供（数据基于 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可；免费公开接口仅限非商业用途）。
+diff --git a/docs/maintainer-decisions.md b/docs/maintainer-decisions.md
+index ce95553..27a8837 100644
+--- a/docs/maintainer-decisions.md
++++ b/docs/maintainer-decisions.md
+@@ -1,44 +1,34 @@
+-# 维护者待决策清单（P6.1 人工门禁）
++# 维护者决策与门禁记录（Phase 6 / Phase 7）
+ 
+-本文档汇总发布与合规阶段**必须由项目维护者亲自拍板**的真实待决事项。本轮（P6.1）未擅自修改 `manifest.json`、`package.json`、`versions.json` 或创建 `LICENSE` 文件，也未根据本机环境或 Git 提交用户名猜测作者身份。普通可逆的文档完善与事实澄清工作已先行完成，仅以下必需人工门禁项等待维护者输入。
++本文档记录发布与合规阶段需要由项目维护者拍板的决策事项、已获批准并落地的决定，以及后续仍待决的平台签字与发布授权门禁。
+ 
+-> [!WARNING]
+-> **现状提示**：`package.json` 中历史上存在 `"license": "MIT"`，但仓库根目录**没有 `LICENSE` 文件**，且审计记录中不存在维护者对该许可证的书面批准。按本项目操作治理门禁要求，在收到维护者书面选定并补齐根目录 `LICENSE` 前，不将该历史元数据视作维护者已确认的发布授权（这是项目治理门禁约束，而非对版权或历史元数据法律效力的裁定）。在收到明确决定前，所有相关项均保持 **未决（OPEN）** 状态。
++> [!NOTE]
++> **已解决事项与历史门禁说明**：此前 P6.1 文档基线阶段因当时尚未创建根目录 `LICENSE` 文件、且 `manifest.json` / `package.json` 的 `author` 尚未填写，故按治理门禁将 `package.json` 历史 `"license": "MIT"` 暂记为未确认授权的待决状态（这是项目治理门禁约束，而非对历史元数据法律效力的裁定）。维护者现已书面批准 `许可证：MIT；版权：2026 SyuanVenn；公开作者：SyuanVenn`（见 [docs/audit/evidence/p6-1/metadata/approval.md](audit/evidence/p6-1/metadata/approval.md)），并已按批准创建根目录 [LICENSE](../LICENSE)、更新 `manifest.json` 与 `package.json`（保持 `0.1.0` / `1.5.0` / `isDesktopOnly: false` 不变，不添加 `authorUrl` / `fundingUrl`）。
+ 
+-## 1. 必需人工决策事项（按门禁阶段区分）
++## 1. 维护者决策台账（按门禁阶段区分）
+ 
+-| 编号 | 事项与门禁阶段 | 当前仓库实际值 / 冲突 | 可选方案与影响 | 所需维护者精确输入 |
++| 编号 | 事项与门禁阶段 | 当前仓库实际状态 | 状态 | 说明与后续影响 |
+ | --- | --- | --- | --- | --- |
+-| **D-P6-1** | **代码许可证**（A15，阻塞 P6.1 正式收口与发布） | 仓库根目录无 `LICENSE`；`package.json:18` 写有 `"MIT"`；Obsidian 提交目录强制要求 `LICENSE` 文件。 | **选项 A（MIT）**：与历史 `package.json` 一致，允许广泛复用，须补写标准 MIT 全文与版权声明；<br>**选项 B（Apache-2.0）**：提供明确专利授权条款；<br>**选项 C（GPL-3.0 / AGPL-3.0）**：著佐权（Copyleft / 互惠型）开源许可，要求衍生作品按相同许可提供源码（其中 AGPL-3.0 第 13 条还涵盖经由计算机网络向用户提供修改版远程交互服务时的对应源码提供义务）；<br>**选项 D（其他/保留版权）**：若不开源需另核实 Obsidian 目录政策。<br>注：Open-Meteo API 数据受 CC BY 4.0 约束，服务端软件受 AGPLv3+ 约束，与本插件客户端代码许可证属于不同层面。 | 1. 选定的 SPDX 许可证标识；<br>2. `LICENSE` 版权行中的**版权年份**与**版权持有人名称**。 |
+-| **D-P6-2** | **公开作者署名**（A15，阻塞 P6.1 正式收口与发布） | `manifest.json:7` 为 `"author": ""`；`package.json:17` 为 `"author": ""`；Obsidian `Manifest` 规范要求 `author` 为必填字符串。 | 填写真实公开署名（个人昵称/姓名或组织名），用于社区目录展示与包元数据；可选同时提供 `authorUrl` 或 `fundingUrl`（不接受捐赠时不得保留占位 `fundingUrl`）。 | 1. `manifest.json` 与 `package.json` 的 `author` 精确文本；<br>2. 可选 `authorUrl`；<br>3. 可选 `fundingUrl`（若无请明确留空/不添加）。 |
+-| **D-P6-3** | **发布版本号与最低 Obsidian 版本**（A15/A17，发布前确认） | `manifest.json`：`version: "0.1.0"`、`minAppVersion: "1.5.0"`；`versions.json`：`{"0.1.0": "1.5.0"}`；`package.json`：`version: "0.1.0"`；`src/types.ts`：`PROVENANCE_WRITER_VERSION = "0.1.0"`。 | 保留现有 `0.1.0` / `1.5.0` **不需要**发明新的产品政策；仅需维护者在发布前确认沿用 `0.1.0` / `1.5.0`，或显式指定升版后的目标 `version`（如 `1.0.0`，须与 Release Tag 完全一致）及 `minAppVersion`。实际变更版本号须由维护者决定；若版本号高于 `0.1.0`，须同步核查 `versions.json` 与 `src/types.ts` 中的 `PROVENANCE_WRITER_VERSION`。 | 确认沿用 `0.1.0` / `1.5.0`，或指定目标 `version`（`x.y.z`）与 `minAppVersion`。 |
+-| **D-P6-4** | **实机设备验证与平台支持范围**（A17 / Phase 7 G7，阻塞对应平台发布） | 目前仅完成离线合成测试，`manifest.json` `isDesktopOnly: false`，但桌面端、iOS、Android 均无实机签字。 | **桌面端实机测试始终为桌面发布的必选项，绝不可通过设置 `isDesktopOnly: true` 来替代桌面实测。** 完成桌面端 + iOS + Android 实机签字后可保留 `isDesktopOnly: false` 跨平台发布；仅当维护者明确决定放弃移动端支持与实测时，才改为 `isDesktopOnly: true` 并同步文档声明。 | 1. 桌面端实机测试签字；<br>2. iOS / Android 实机测试签字，或明确决定改为 `isDesktopOnly: true`。 |
+-| **D-P6-5** | **Post-READY 最终发布授权**（G7 达成 `READY_FOR_RELEASE` 之后，**非**准备 `READY_FOR_RELEASE` 的前置阻塞） | 自动化审计与交付流水线在 G7 通过后停止于 `READY_FOR_RELEASE`；未获维护者明确授权前，任何自动化工具不得擅自推送、打 Tag、创建 GitHub Release 或提交社区目录。 | 达到 `READY_FOR_RELEASE` 后，维护者可选择手动完成打 Tag、创建 GitHub Release 与社区提交，也可显式授权自动化工作流/工具执行上述发布步骤。 | 在 G7 `READY_FOR_RELEASE` 达成后，给出创建 Git Tag、发布 GitHub Release 与提交 `community.obsidian.md` 的明确授权（手动或经授权的自动化方式）。 |
+-
+-## 2. 无需额外政策拍板的常规事实性清理与披露
+-
+-以下事项属于客观事实核对或常规元数据清理，**不作为**人工政策门禁，也不需要维护者单独决策：
+-
+-1. **`manifest.json` 与 `package.json` 的 `description` 同步**：将描述中的旧标准字样 `HJ 633-2012` 更新为如实反映当前已实现双标准的 `HJ 633-2026 / HJ 633-2012`（保持 ≤ 250 字符、英文句点结尾）属于常规事实性元数据清理。本轮 P6.1 未修改是因为 P6.1 改动路径白名单排除了上述 JSON 文件；待后续应用 D-P6-1~D-P6-3 的元数据落地阶段一并同步即可。
+-2. **Open-Meteo 免费非商业条款披露**：当前源码仅调用 Open-Meteo 免费公开端点且无付费 `apikey` 或自托管端点配置。在 [README.md](../README.md) 与 [docs/attribution.md](attribution.md) 中如实披露该现有实现与上游非商业使用限制属于客观事实说明，不构成新产品商业化策略选择；仅当未来计划引入商业订阅支持或自托管设置时才需另行立项决策。
+-
+-## 3. 收到维护者决定后的安全落地步骤
+-
+-维护者给出 D-P6-1~D-P6-3 精确输入并授权后，可在后续元数据落地提交中按以下顺序安全推进，不会破坏已有业务逻辑：
+-
+-1. **写入根目录 `LICENSE`**：按 D-P6-1 选定许可证原文、版权年份与版权持有人创建 `/LICENSE`。
+-2. **更新清单与包元数据**：
+-   - 更新 `manifest.json` 中的 `author`、`version`、`minAppVersion`（以及可选的 `authorUrl` / `fundingUrl`、若 D-P6-4 决定放弃移动端则更新 `isDesktopOnly`），并同步常规事实性 `description`；
+-   - 更新 `package.json` 中的 `author`、`version`、`license` 及同步常规事实性 `description`；
+-   - 更新 `versions.json` 使 `version -> minAppVersion` 映射与 `manifest.json` 保持一致；若版本号变更为高于 `0.1.0`，同步核查 `src/types.ts` 中的 `PROVENANCE_WRITER_VERSION`（当前保持 `"0.1.0"` 不变）。
+-3. **同步文档许可声明**：更新 [README.md](../README.md) 的「许可」章节，使其指向根目录 `LICENSE` 并与实际选定许可一致。
+-4. **重新执行全套校验**：
+-   ```bash
+-   npm ci --offline
+-   npm run typecheck
+-   npm test
+-   npm run build
+-   ```
+-   核对源码边界、记录新的 `main.js` SHA-256 与构建元数据。
+-5. **完成 P6.2 / G6 与 Phase 7 / G7（停在 `READY_FOR_RELEASE`）**：建立并在远端通过最小权限 GitHub Actions CI（含在线 `npm audit` 与构建来源证明），随后完成 Phase 7 独立终审（A01–A17 台账闭环、合成 Vault 升级/取消/回滚/降级演练及 D-P6-4 实机签字），流水线在 G7 通过后停止于 `READY_FOR_RELEASE`。
+-6. **Post-READY 发布执行**：在达成 `READY_FOR_RELEASE` 并获得维护者对 D-P6-5 的明确授权后，由维护者手动或通过明确授权的自动化流程执行 `git tag`、GitHub Release（上传 `main.js`、`manifest.json`、`styles.css`）并提交至 Obsidian 社区目录。
++| **D-P6-1** | **代码许可证**（A15，P6.1 人工门禁） | 根目录已创建 [LICENSE](../LICENSE)（SPDX 标准 MIT 全文，`Copyright (c) 2026 SyuanVenn`）；`package.json` 保留 `"license": "MIT"`。 | **已批准并落地（待独立 QA 验收）** | 批准记录见 [approval.md](audit/evidence/p6-1/metadata/approval.md)。Open-Meteo API 数据仍受 CC BY 4.0 与非商业条款约束，服务端软件仍受 AGPLv3+ 约束，详见 [docs/attribution.md](attribution.md)。 |
++| **D-P6-2** | **公开作者署名**（A15，P6.1 人工门禁） | `manifest.json` 与 `package.json` 的 `author` 均已更新为 `"SyuanVenn"`；按批准未添加 `authorUrl` 或 `fundingUrl`。 | **已批准并落地（待独立 QA 验收）** | 批准记录见 [approval.md](audit/evidence/p6-1/metadata/approval.md)。 |
++| **D-P6-3** | **发布版本号与最低 Obsidian 版本**（A15/A17，仅未来升版时决策） | `manifest.json`：`version: "0.1.0"`、`minAppVersion: "1.5.0"`；`versions.json`：`{"0.1.0": "1.5.0"}`；`package.json`：`version: "0.1.0"`；`src/types.ts`：`PROVENANCE_WRITER_VERSION = "0.1.0"`。 | **沿用现值（无需新增审批门禁）；未来升版时待决** | 保持现有 `0.1.0` / `1.5.0` 不变，无需发明新的审批门禁；仅当维护者未来决定变更版本号或最低版本时才需显式指定目标 `version`（须与 Release Tag 完全一致）及 `minAppVersion`，并同步核查 `versions.json` 与 `src/types.ts` 中的 `PROVENANCE_WRITER_VERSION`。 |
++| **D-P6-4** | **实机设备验证与平台支持范围**（A17 / Phase 7 G7，阻塞对应平台发布） | 目前仅完成离线合成测试，`manifest.json` 保持 `isDesktopOnly: false`，但桌面端、iOS、Android 均无实机签字。 | **待决（OPEN）** | **桌面端实机测试始终为桌面发布的必选项，绝不可通过设置 `isDesktopOnly: true` 来替代桌面实测。** 完成桌面端 + iOS + Android 实机签字后可保留 `isDesktopOnly: false` 跨平台发布；仅当维护者明确决定放弃移动端支持与实测时，才改为 `isDesktopOnly: true` 并同步文档声明。 |
++| **D-P6-5** | **Post-READY 最终发布授权**（G7 达成 `READY_FOR_RELEASE` 之后，**非**准备 `READY_FOR_RELEASE` 的前置阻塞） | 自动化审计与交付流水线在 G7 通过后停止于 `READY_FOR_RELEASE`；未获维护者明确授权前，任何自动化工具不得擅自推送、打 Tag、创建 GitHub Release 或提交社区目录。 | **待决（OPEN，Post-READY）** | 在 G7 `READY_FOR_RELEASE` 达成后，由维护者手动执行或显式授权自动化工作流创建 Git Tag、发布 GitHub Release 与提交 `community.obsidian.md`。 |
++
++## 2. 常规事实性清理与披露记录
++
++以下事项属于客观事实核对或常规元数据清理，**不作为**人工政策门禁：
++
++1. **`manifest.json` 与 `package.json` 的 `description` 同步（已落地，待独立 QA 验收）**：已将两者描述中的旧标准字样 `HJ 633-2012` 同步更新为如实反映当前已实现双标准的 `"Fill diary notes with daily weather and China AQI (HJ 633-2026 / HJ 633-2012) from Open-Meteo. No API key required."`（115 字符，≤ 250 字符，英文句点结尾）。
++2. **Open-Meteo 免费非商业条款披露（已落地）**：当前源码仅调用 Open-Meteo 免费公开端点且无付费 `apikey` 或自托管端点配置。在 [README.md](../README.md) 与 [docs/attribution.md](attribution.md) 中如实披露该现有实现与上游非商业使用限制属于客观事实说明，不构成新产品商业化策略选择；仅当未来计划引入商业订阅支持或自托管设置时才需另行立项决策。
++
++## 3. 已完成与后续门禁推进顺序
++
++1. **已完成（本轮元数据应用，待独立 QA 验收）**：
++   - 创建根目录 [LICENSE](../LICENSE)（SPDX 标准 MIT 全文，`Copyright (c) 2026 SyuanVenn`）；
++   - 更新 `manifest.json`（`author: "SyuanVenn"`、同步 `description`、保持 `0.1.0` / `1.5.0` / `isDesktopOnly: false`）与 `package.json`（`author: "SyuanVenn"`、保持 `"license": "MIT"`、同步 `description`）；
++   - 保持 `versions.json`（`{"0.1.0": "1.5.0"}`）与 `src/types.ts`（`PROVENANCE_WRITER_VERSION = "0.1.0"`）不变；
++   - 同步更新 [README.md](../README.md)、[docs/attribution.md](attribution.md) 与 [docs/release-checklist.md](release-checklist.md)。
++2. **P6.1 独立验收与安全集成（待完成）**：由独立 QA 复核上述元数据与文档变更并执行全套离线校验（`npm ci --offline`、`npm run typecheck`、`npm test`、`npm run build`），经 Root 安全集成后方可将 P6.1 标记为 `PASS` 并解锁 P6.2。
++3. **完成 P6.2 / G6 与 Phase 7 / G7（停在 `READY_FOR_RELEASE`，待完成）**：建立并在远端通过最小权限 GitHub Actions CI（含在线 `npm audit` 与构建来源证明），随后完成 Phase 7 独立终审（A01–A17 台账闭环、合成 Vault 升级/取消/回滚/降级演练及 D-P6-4 实机签字），流水线在 G7 通过后停止于 `READY_FOR_RELEASE`。
++4. **Post-READY 发布执行（待 D-P6-5 授权）**：在达成 `READY_FOR_RELEASE` 并获得维护者对 D-P6-5 的明确授权后，由维护者手动或通过明确授权的自动化流程执行 `git tag`、GitHub Release（上传 `main.js`、`manifest.json`、`styles.css`）并提交至 Obsidian 社区目录。
+diff --git a/docs/release-checklist.md b/docs/release-checklist.md
+index 78ec013..4770ff6 100644
+--- a/docs/release-checklist.md
++++ b/docs/release-checklist.md
+@@ -1,9 +1,9 @@
+ # 发布检查清单（Obsidian 社区提交与产物可追溯）
+ 
+-本清单依据 Obsidian 官方发布与提交规范编写，并如实区分 **P6.1 当前已核实项目**、**维护者待决门禁**、**P6.2（CI 与干净构建追溯）待完成项** 以及 **Phase 7（独立终审与实机签字）待完成项**。
++本清单依据 Obsidian 官方发布与提交规范编写，并如实区分 **P6.1 当前已核实与已应用项目**、**待独立验收门禁**、**P6.2（CI 与干净构建追溯）待完成项** 以及 **Phase 7（独立终审与实机签字）待完成项**。
+ 
+ > [!IMPORTANT]
+-> 当前状态：**不可发布**。P6.1 仅完成文档与清单准备，未修改任何源码或发布元数据，未建立 CI 工作流，未执行实机测试，且许可证、作者署名与版本决定尚未获维护者书面批准。
++> 当前状态：**不可发布**。P6.1 已按维护者书面批准（[approval.md](audit/evidence/p6-1/metadata/approval.md)）落地根目录 `LICENSE`（MIT，`Copyright (c) 2026 SyuanVenn`）、`manifest.json` / `package.json` 的公开作者 `SyuanVenn` 与双标准 `description` 同步，并保留 `0.1.0` / `1.5.0` / `isDesktopOnly: false`；但本轮元数据应用**尚待 P6.1 独立 QA 验收与集成**，尚未建立 CI 工作流（P6.2 / G6），尚未执行 Phase 7 终审与桌面/移动端实机测试（G7）。
+ 
+ ## 1. 官方一级规范来源（2026-12-02 UTC 检索核实）
+ 
+@@ -19,36 +19,36 @@
+ 
+ | 检查项 | 规范要求 | 当前仓库实际状态 | 结论 |
+ | --- | --- | --- | --- |
+-| `README.md` | 说明插件用途、用法；如实披露网络使用、外部服务、商业/账号限制与数据署名 | 已跟踪；本次 P6.1 同步修正并链接隐私与署名文档 | 就绪（待终审） |
+-| `LICENSE` | 根目录必须包含 `LICENSE` 文件并明确源码许可 | **缺失**（`package.json` 历史写有 `"MIT"`，但无授权决定也无 `LICENSE` 文件） | **待维护者决策**（D-P6-1） |
++| `README.md` | 说明插件用途、用法；如实披露网络使用、外部服务、商业/账号限制与数据署名 | 已跟踪；已链接根目录 `LICENSE`、隐私与署名文档，并反映 MIT / `SyuanVenn` 元数据 | 元数据已同步（待独立 QA 验收） |
++| `LICENSE` | 根目录必须包含 `LICENSE` 文件并明确源码许可 | 已在根目录创建 `LICENSE`（SPDX 标准 MIT 全文，`Copyright (c) 2026 SyuanVenn`），对应维护者批准记录（[approval.md](audit/evidence/p6-1/metadata/approval.md)） | **已应用（D-P6-1 已解决，待独立 QA 验收）** |
+ | `manifest.json` -> `id` | 仅小写字母与连字符，不以 `plugin` 结尾，不含 `obsidian` | `"diary-weather-china-aqi"` | 符合 |
+ | `manifest.json` -> `name` | 简短清晰，使用 Basic Latin，不含 `Obsidian` 或 `Plugin` | `"Diary Weather & China AQI"` | 符合 |
+-| `manifest.json` -> `author` | **必填**非空字符串 | `""`（空字符串） | **阻断 — 待维护者提供**（D-P6-2） |
+-| `manifest.json` -> `version` | `x.y.z` SemVer，且须与 GitHub Release Tag 完全一致 | `"0.1.0"` | **保留现值无需新政策；发布前确认沿用或变更**（D-P6-3） |
+-| `manifest.json` -> `minAppVersion` | 兼容的最低 Obsidian 版本 | `"1.5.0"` | **保留现值无需新政策；发布前确认沿用或变更**（D-P6-3） |
+-| `manifest.json` -> `description` | ≤ 250 字符、句点结尾、无 emoji/特殊符号 | `"Fill diary notes with daily weather and China AQI (HJ 633-2012) from Open-Meteo. No API key required."`（101 字符，但仍写 `HJ 633-2012`） | **常规事实性清理待随后续元数据同步**（仅因 P6.1 允许路径限制未改，非人工政策门禁） |
++| `manifest.json` -> `author` | **必填**非空字符串 | `"SyuanVenn"`（未添加 `authorUrl` / `fundingUrl`） | **已应用（D-P6-2 已解决，待独立 QA 验收）** |
++| `manifest.json` -> `version` | `x.y.z` SemVer，且须与 GitHub Release Tag 完全一致 | `"0.1.0"` | **沿用现值**（无需新增门禁；仅未来升版时由维护者决定，见 D-P6-3） |
++| `manifest.json` -> `minAppVersion` | 兼容的最低 Obsidian 版本 | `"1.5.0"` | **沿用现值**（无需新增门禁；仅未来变更时由维护者决定，见 D-P6-3） |
++| `manifest.json` -> `description` | ≤ 250 字符、句点结尾、无 emoji/特殊符号 | `"Fill diary notes with daily weather and China AQI (HJ 633-2026 / HJ 633-2012) from Open-Meteo. No API key required."`（115 字符） | **已同步（待独立 QA 验收）** |
+ | `manifest.json` -> `isDesktopOnly` | 若使用 Node.js / Electron API 必须为 `true`；跨平台可为 `false` | `false`（源码与产物无 Node API；实机测试待完成） | 代码符合；**桌面与移动端实机分别待签字**（D-P6-4） |
+-| `versions.json` | 映射 `pluginVersion -> minAppVersion` | `{"0.1.0": "1.5.0"}` | 与当前 `manifest.json` 一致；随 D-P6-3 联动 |
+-| `package.json` | 与发布版本/作者/许可保持一致；无运行时 `dependencies` | `version: "0.1.0"`、`author: ""`、`license: "MIT"`、`dependencies` 无（仅 `devDependencies`） | 运行时零依赖符合；作者/许可待 D-P6-1~2、版本确认待 D-P6-3，`description` 随常规清理同步 |
++| `versions.json` | 映射 `pluginVersion -> minAppVersion` | `{"0.1.0": "1.5.0"}` | 与当前 `manifest.json` 一致（未改动；未来升版时随 D-P6-3 联动） |
++| `package.json` | 与发布版本/作者/许可保持一致；无运行时 `dependencies` | `version: "0.1.0"`、`author: "SyuanVenn"`、`license: "MIT"`、`description` 与 `manifest.json` 同步、`dependencies` 无（仅 `devDependencies`） | **已同步（待独立 QA 验收）** |
+ 
+ ## 3. 发布附件与构建可追溯性核对
+ 
+ Obsidian 从对应版本的 GitHub Release 下载二进制附件，并在提交审核时检查默认分支 `HEAD` 上的 `manifest.json`。
+ 
+-| 产物 / 检查项 | 规范要求 | 当前状态（P6.1 基线） | 后续补充责任 |
++| 产物 / 检查项 | 规范要求 | 当前状态（P6.1 元数据应用后） | 后续补充责任 |
+ | --- | --- | --- | --- |
+-| `main.js` | 打包产物作为 Release 二进制附件（不入 Git，`.gitignore` 已忽略）；无无关运行时依赖 | 由 `npm run build` 生成（`esbuild.config.mjs`）；`main.js` 内仅 `require("obsidian")`，无 Node 内置模块；P6.1 基线 SHA-256：`16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6` | **P6.2** 在干净目录与 CI 中重新记录最终源码 SHA、Node/npm/锁文件版本与最终产物 SHA-256 |
+-| `manifest.json` | 作为 Release 二进制附件并与仓库 `HEAD` 一致 | 已跟踪；待补全 `author` 与确定版本后更新 | 维护者批准后更新并纳入 P6.2 校验 |
++| `main.js` | 打包产物作为 Release 二进制附件（不入 Git，`.gitignore` 已忽略）；无无关运行时依赖 | 由 `npm run build` 生成（`esbuild.config.mjs`）；`main.js` 内仅 `require("obsidian")`，无 Node 内置模块；当前 SHA-256：`16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6` | **P6.2** 在干净目录与 CI 中重新记录最终源码 SHA、Node/npm/锁文件版本与最终产物 SHA-256 |
++| `manifest.json` | 作为 Release 二进制附件并与仓库 `HEAD` 一致 | 已更新 `author: "SyuanVenn"` 与双标准 `description`，保留 `0.1.0` / `1.5.0` / `isDesktopOnly: false` | 待 P6.1 独立 QA 验收并纳入 P6.2 校验 |
+ | `styles.css` | 若插件使用样式则须随 Release 上传 | 已跟踪（2,507 字节，定义设置页、城市搜索与批量弹窗样式），**发布时必须附带** | **P6.2** 纳入附件列表与校验和 |
+-| 依赖与安全检查 | 锁定依赖、记录依赖扫描状态 | `package-lock.json`（lockfileVersion 3）存在；离线 `npm ci` 报告 0 vulnerabilities（含 esbuild `allowScripts` 警告） | **P6.2** 运行在线/CI `npm audit` 并记录实际结果与 CI 工作流 |
++| 依赖与安全检查 | 锁定依赖、记录依赖扫描状态 | `package-lock.json`（lockfileVersion 3）依赖条目/解析/完整性未变更；离线 `npm ci` 报告 0 vulnerabilities（含 esbuild `allowScripts` 警告） | **P6.2** 运行在线/CI `npm audit` 并记录实际结果与 CI 工作流 |
+ | GitHub Actions 构建证明（Attestation） | 官方发布指南建议使用 `actions/attest` 为 `main.js`/`manifest.json`/`styles.css` 生成构建来源证明 | 仓库尚无 `.github/workflows/` | **P6.2** 建立 CI（最小权限、锁定 Action SHA）与独立发布工作流 |
+ 
+ ## 4. 分阶段验收与发布门禁
+ 
+-### 4.1 当前 P6.1 收口与元数据落地门禁
++### 4.1 当前 P6.1 元数据应用与独立验收门禁
+ 
+-- [ ] **必需人工决定落盘**：由维护者在 [docs/maintainer-decisions.md](maintainer-decisions.md) 提供 D-P6-1（根 `LICENSE` / SPDX / 版权年份与持有人）、D-P6-2（`manifest.json` 与 `package.json` 的非空 `author`，以及可选 `authorUrl` / `fundingUrl`）与 D-P6-3（确认沿用 `0.1.0` / `1.5.0` 或指定新目标版本）。
+-- [ ] **合法元数据写入与常规事实清理**：在获得上述决定后写入 `/LICENSE`，更新 `manifest.json`、`package.json`、`versions.json` 并同步常规事实性 `description`（将 `HJ 633-2012` 同步为 `HJ 633-2026 / HJ 633-2012`）；若目标版本高于 `0.1.0`，同步核查 `src/types.ts` 中的 `PROVENANCE_WRITER_VERSION`（当前保持 `"0.1.0"`），并重新执行全套本地构建与测试校验。
++- [x] **已获维护者批准并落地元数据（D-P6-1 / D-P6-2）**：维护者已书面批准 MIT 许可、`Copyright (c) 2026 SyuanVenn` 与公开作者 `SyuanVenn`（见 [docs/audit/evidence/p6-1/metadata/approval.md](audit/evidence/p6-1/metadata/approval.md)），并保持 `0.1.0` / `1.5.0` / `isDesktopOnly: false`（不添加 `authorUrl` / `fundingUrl`）；已写入根目录 [LICENSE](../LICENSE)，更新 `manifest.json`、`package.json`（含同步 `HJ 633-2026 / HJ 633-2012` 描述），保持 `versions.json` 与 `src/types.ts`（`PROVENANCE_WRITER_VERSION = "0.1.0"`）不变，并同步文档。
++- [ ] **P6.1 独立 QA 验收与安全集成**：由独立 QA 复核本轮元数据与文档变更并执行全套离线校验，由 Root 安全集成后方可将 P6.1 置为 `PASS` 并解锁 P6.2（本清单不自行宣称任务 `PASS`）。
+ 
+ ### 4.2 后续 P6.2 与 G6 门禁（CI 与干净构建追溯）
+ 
+diff --git a/manifest.json b/manifest.json
+index c413872..313fa28 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -3,7 +3,7 @@
+   "name": "Diary Weather & China AQI",
+   "version": "0.1.0",
+   "minAppVersion": "1.5.0",
+-  "description": "Fill diary notes with daily weather and China AQI (HJ 633-2012) from Open-Meteo. No API key required.",
+-  "author": "",
++  "description": "Fill diary notes with daily weather and China AQI (HJ 633-2026 / HJ 633-2012) from Open-Meteo. No API key required.",
++  "author": "SyuanVenn",
+   "isDesktopOnly": false
+ }
+diff --git a/package.json b/package.json
+index bcbe61f..29cd5c6 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "diary-weather-china-aqi",
+   "version": "0.1.0",
+-  "description": "Fill diary notes with daily weather and China AQI (HJ 633-2012) from Open-Meteo.",
++  "description": "Fill diary notes with daily weather and China AQI (HJ 633-2026 / HJ 633-2012) from Open-Meteo. No API key required.",
+   "main": "main.js",
+   "scripts": {
+     "dev": "node esbuild.config.mjs",
+@@ -14,7 +14,7 @@
+     "weather",
+     "aqi"
+   ],
+-  "author": "",
++  "author": "SyuanVenn",
+   "license": "MIT",
+   "devDependencies": {
+     "@types/node": "22.20.7",

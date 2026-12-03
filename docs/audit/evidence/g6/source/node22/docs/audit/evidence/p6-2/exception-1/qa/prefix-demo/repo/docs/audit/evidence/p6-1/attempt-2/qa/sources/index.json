@@ -1,0 +1,146 @@
+[
+  {
+    "file": "gnu_agplv3.txt",
+    "url": "https://www.gnu.org/licenses/agpl-3.0.txt",
+    "status": 200,
+    "fetched_utc": "2026-12-02T21:41:47Z",
+    "bytes": 34523,
+    "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+  },
+  {
+    "file": "openmeteo_terms.html",
+    "url": "https://open-meteo.com/en/terms",
+    "status": 200,
+    "bytes": 39488,
+    "sha256": "ca892b01ca9182ae53640f6ab52970a39864902baa051129a4411dfdf0dad56b",
+    "fetched_utc": "2026-12-02T21:40:30Z"
+  },
+  {
+    "file": "openmeteo_licence.html",
+    "url": "https://open-meteo.com/en/licence",
+    "status": 200,
+    "bytes": 41318,
+    "sha256": "5035dcb1c8cc2ad7d2b52a09d6e7a65c7269d9ac998f6d3f37d1a0cbbf1750b5",
+    "fetched_utc": "2026-12-02T21:40:31Z"
+  },
+  {
+    "file": "openmeteo_pricing.html",
+    "url": "https://open-meteo.com/en/pricing",
+    "status": 200,
+    "bytes": 50175,
+    "sha256": "0e526184de96169048e237dbd8d47a95301b0535b20dd114b8b68c9678c22184",
+    "fetched_utc": "2026-12-02T21:40:31Z"
+  },
+  {
+    "file": "openmeteo_docs.html",
+    "url": "https://open-meteo.com/en/docs",
+    "status": 200,
+    "bytes": 625022,
+    "sha256": "a11e6636a87c2e00eacb93c1e6a7b44594f5007ec0d61c0215235ca232a811cf",
+    "fetched_utc": "2026-12-02T21:40:32Z"
+  },
+  {
+    "file": "openmeteo_historical.html",
+    "url": "https://open-meteo.com/en/docs/historical-weather-api",
+    "status": 200,
+    "bytes": 395434,
+    "sha256": "69a99fbb5f18fabe5a7cb1aa4ddd30c639e1d2efa54b92244f2dd53b639eb1e3",
+    "fetched_utc": "2026-12-02T21:40:32Z"
+  },
+  {
+    "file": "openmeteo_air_quality.html",
+    "url": "https://open-meteo.com/en/docs/air-quality-api",
+    "status": 200,
+    "bytes": 231383,
+    "sha256": "4cffefb0f3a188f81706f9d015baea6c2ff931e8d253723741cd715175e45fbc",
+    "fetched_utc": "2026-12-02T21:40:32Z"
+  },
+  {
+    "file": "openmeteo_geocoding.html",
+    "url": "https://open-meteo.com/en/docs/geocoding-api",
+    "status": 200,
+    "bytes": 72887,
+    "sha256": "4ff36afc6fcba53118a3ca2e3821b574c8d33e8687f7a49b3bf3fcbb6968c72e",
+    "fetched_utc": "2026-12-02T21:40:33Z"
+  },
+  {
+    "file": "ads_cams_global.html",
+    "url": "https://ads.atmosphere.copernicus.eu/datasets/cams-global-atmospheric-composition-forecasts?tab=overview",
+    "status": 200,
+    "bytes": 387828,
+    "sha256": "f8e954f74beb467333024a6e32e65107b71452fa92f14b45fc5f9f43947709a4",
+    "fetched_utc": "2026-12-02T21:40:36Z"
+  },
+  {
+    "file": "ecmwf_cams_regional.html",
+    "url": "https://confluence.ecmwf.int/display/CKB/CAMS+Regional%3A+European+air+quality+analysis+and+forecast+data+documentation",
+    "status": 200,
+    "bytes": 211563,
+    "sha256": "7b5c5e122cd2b9ca648a5e9abdac3fac416ba0f454e0c7d72bc22323ba82aa92",
+    "fetched_utc": "2026-12-02T21:40:41Z"
+  },
+  {
+    "file": "geonames_main.html",
+    "url": "https://www.geonames.org/",
+    "status": 200,
+    "bytes": 49236,
+    "sha256": "52fd09538b019d0dc9c41e90190d982eee200476bd5be8ed2e386b25b5b1161d",
+    "fetched_utc": "2026-12-02T21:40:43Z"
+  },
+  {
+    "file": "obsidian_submit.md",
+    "url": "https://publish-01.obsidian.md/access/caa27d6312fe5c26ebc657cc609543be/Plugins/Releasing/Submit%20your%20plugin.md",
+    "status": 200,
+    "bytes": 5054,
+    "sha256": "4e4308b75c293eaad00eb431accc45d46a676293a330fbeb833074ad6695c66a",
+    "fetched_utc": "2026-12-02T21:40:43Z"
+  },
+  {
+    "file": "obsidian_release_gha.md",
+    "url": "https://publish-01.obsidian.md/access/caa27d6312fe5c26ebc657cc609543be/Plugins/Releasing/Release%20your%20plugin%20with%20GitHub%20Actions.md",
+    "status": 200,
+    "bytes": 3484,
+    "sha256": "d4973bac33b6d18f9ecc854962d9cb5f631060a1a6319c324d5bcac17c8160e6",
+    "fetched_utc": "2026-12-02T21:40:43Z"
+  },
+  {
+    "file": "obsidian_guidelines.md",
+    "url": "https://publish-01.obsidian.md/access/caa27d6312fe5c26ebc657cc609543be/Plugins/Releasing/Plugin%20guidelines.md",
+    "status": 200,
+    "bytes": 13603,
+    "sha256": "94020df7f38c5404a4c3515cbdeac4629c45a7cd36819f8d08a1d0ae6948eaea",
+    "fetched_utc": "2026-12-02T21:40:44Z"
+  },
+  {
+    "file": "obsidian_manifest.md",
+    "url": "https://publish-01.obsidian.md/access/caa27d6312fe5c26ebc657cc609543be/Reference/Manifest.md",
+    "status": 200,
+    "bytes": 4186,
+    "sha256": "e0d73638bfaa707d64c09f9b5680e0067d36822c7ba51b2cc9355b9cde6c6f02",
+    "fetched_utc": "2026-12-02T21:40:44Z"
+  },
+  {
+    "file": "obsidian_versions.md",
+    "url": "https://publish-01.obsidian.md/access/caa27d6312fe5c26ebc657cc609543be/Reference/Versions.md",
+    "status": 200,
+    "bytes": 1414,
+    "sha256": "1ec9489ba7c6f86504f3e544b37edc248b87c06ddc06aa586a9e4965ca57c61e",
+    "fetched_utc": "2026-12-02T21:40:44Z"
+  },
+  {
+    "file": "obsidian_submission_reqs.md",
+    "url": "https://publish-01.obsidian.md/access/caa27d6312fe5c26ebc657cc609543be/Community%20directory/Submission%20requirements%20for%20plugins.md",
+    "status": 200,
+    "bytes": 2971,
+    "sha256": "025a5ee9228bbb6ac36bb3e02bd250fd12a6ef320010cc98726356163e4f044e",
+    "fetched_utc": "2026-12-02T21:40:45Z"
+  },
+  {
+    "file": "obsidian_dev_policies.md",
+    "url": "https://publish-01.obsidian.md/access/caa27d6312fe5c26ebc657cc609543be/Community%20directory/Developer%20policies.md",
+    "status": 200,
+    "bytes": 4571,
+    "sha256": "9c5766b4b55ca729c7cf8cd539313e040d87cc96890529e0b522aa1292616661",
+    "fetched_utc": "2026-12-02T21:40:45Z"
+  }
+]

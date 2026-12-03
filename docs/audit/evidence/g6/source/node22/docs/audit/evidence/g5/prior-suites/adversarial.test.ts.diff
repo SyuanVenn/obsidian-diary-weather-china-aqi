@@ -1,0 +1,36 @@
+--- /tmp/diary-g5-qa/docs/audit/evidence/p5-1/qa/prior-suites/adversarial.test.ts	2026-12-03 01:18:02.066064547 +0800
++++ /tmp/diary-g5-evidence/prior-suites/adversarial.test.ts	2026-12-03 01:23:01.039354200 +0800
+@@ -12,23 +12,23 @@
+ import {
+ 	autoUpdateWeatherNote,
+ 	fillNote,
+-} from "/tmp/diary-p51-qa/src/core/noteProcessor";
+-import type { FillDeps } from "/tmp/diary-p51-qa/src/core/noteProcessor";
++} from "/tmp/diary-g5-qa/src/core/noteProcessor";
++import type { FillDeps } from "/tmp/diary-g5-qa/src/core/noteProcessor";
+ import {
+ 	readProvenance,
+-} from "/tmp/diary-p51-qa/src/core/provenance";
+-import { sha256HexPure } from "/tmp/diary-p51-qa/src/core/provenanceHash";
+-import type { FieldProvenance } from "/tmp/diary-p51-qa/src/types";
+-import type { PluginSettings } from "/tmp/diary-p51-qa/src/settings";
+-import { FakeClock, installWindow } from "/tmp/diary-p51-qa/test/harness/clock";
++} from "/tmp/diary-g5-qa/src/core/provenance";
++import { sha256HexPure } from "/tmp/diary-g5-qa/src/core/provenanceHash";
++import type { FieldProvenance } from "/tmp/diary-g5-qa/src/types";
++import type { PluginSettings } from "/tmp/diary-g5-qa/src/settings";
++import { FakeClock, installWindow } from "/tmp/diary-g5-qa/test/harness/clock";
+ import {
+ 	TestRequests,
+ 	airQualityResponse,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-p51-qa/test/harness/fixtures";
+-import type { TestRequestHandler } from "/tmp/diary-p51-qa/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p51-qa/test/harness/syntheticVault";
++} from "/tmp/diary-g5-qa/test/harness/fixtures";
++import type { TestRequestHandler } from "/tmp/diary-g5-qa/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-g5-qa/test/harness/syntheticVault";
+ 
+ const DAY_MS = 86_400_000;
+ const CLOCK = Date.UTC(2024, 0, 2, 4, 0, 0);

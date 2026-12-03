@@ -1,0 +1,138 @@
+[
+  {
+    "name": "openmeteo_terms",
+    "url": "https://open-meteo.com/en/terms",
+    "final_url": "https://open-meteo.com/en/terms",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:34.575856+00:00",
+    "bytes": 39488
+  },
+  {
+    "name": "openmeteo_licence",
+    "url": "https://open-meteo.com/en/licence",
+    "final_url": "https://open-meteo.com/en/licence",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:34.898240+00:00",
+    "bytes": 41318
+  },
+  {
+    "name": "openmeteo_pricing",
+    "url": "https://open-meteo.com/en/pricing",
+    "final_url": "https://open-meteo.com/en/pricing",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:35.197895+00:00",
+    "bytes": 50175
+  },
+  {
+    "name": "openmeteo_docs",
+    "url": "https://open-meteo.com/en/docs",
+    "final_url": "https://open-meteo.com/en/docs",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:35.509958+00:00",
+    "bytes": 625022
+  },
+  {
+    "name": "openmeteo_geocoding",
+    "url": "https://open-meteo.com/en/docs/geocoding-api",
+    "final_url": "https://open-meteo.com/en/docs/geocoding-api",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:35.892247+00:00",
+    "bytes": 72887
+  },
+  {
+    "name": "openmeteo_archive",
+    "url": "https://open-meteo.com/en/docs/historical-weather-api",
+    "final_url": "https://open-meteo.com/en/docs/historical-weather-api",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:36.250077+00:00",
+    "bytes": 395434
+  },
+  {
+    "name": "openmeteo_air_quality",
+    "url": "https://open-meteo.com/en/docs/air-quality-api",
+    "final_url": "https://open-meteo.com/en/docs/air-quality-api",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:36.611945+00:00",
+    "bytes": 231383
+  },
+  {
+    "name": "ads_cams_global",
+    "url": "https://ads.atmosphere.copernicus.eu/datasets/cams-global-atmospheric-composition-forecasts?tab=overview",
+    "final_url": "https://ads.atmosphere.copernicus.eu/datasets/cams-global-atmospheric-composition-forecasts?tab=overview",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:37.020978+00:00",
+    "bytes": 387828
+  },
+  {
+    "name": "ecmwf_cams_regional",
+    "url": "https://confluence.ecmwf.int/display/CKB/CAMS+Regional%3A+European+air+quality+analysis+and+forecast+data+documentation",
+    "final_url": "https://confluence.ecmwf.int/spaces/CKB/pages/202173092/CAMS+Regional+European+air+quality+analysis+and+forecast+data+documentation",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:40.909049+00:00",
+    "bytes": 211569
+  },
+  {
+    "name": "geonames_main",
+    "url": "https://www.geonames.org/",
+    "final_url": "https://www.geonames.org/",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:44.670808+00:00",
+    "bytes": 49236
+  },
+  {
+    "name": "obsidian_submit_md",
+    "url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Plugins/Releasing/Submit+your+plugin.md",
+    "final_url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Plugins/Releasing/Submit+your+plugin.md",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:46.396584+00:00",
+    "bytes": 2746
+  },
+  {
+    "name": "obsidian_release_gha_md",
+    "url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Plugins/Releasing/Release+your+plugin+with+GitHub+Actions.md",
+    "final_url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Plugins/Releasing/Release+your+plugin+with+GitHub+Actions.md",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:47.495751+00:00",
+    "bytes": 2836
+  },
+  {
+    "name": "obsidian_guidelines_md",
+    "url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Plugins/Releasing/Plugin+guidelines.md",
+    "final_url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Plugins/Releasing/Plugin+guidelines.md",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:47.876189+00:00",
+    "bytes": 2740
+  },
+  {
+    "name": "obsidian_submission_reqs_md",
+    "url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Community+directory/Submission+requirements+for+plugins.md",
+    "final_url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Community+directory/Submission+requirements+for+plugins.md",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:48.613950+00:00",
+    "bytes": 2820
+  },
+  {
+    "name": "obsidian_dev_policies_md",
+    "url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Community+directory/Developer+policies.md",
+    "final_url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Community+directory/Developer+policies.md",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:49.290219+00:00",
+    "bytes": 2748
+  },
+  {
+    "name": "obsidian_manifest_md",
+    "url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Reference/Manifest.md",
+    "final_url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Reference/Manifest.md",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:50.157290+00:00",
+    "bytes": 2694
+  },
+  {
+    "name": "obsidian_versions_md",
+    "url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Reference/Versions.md",
+    "final_url": "https://publish.obsidian.md/serve?url=docs.obsidian.md/Reference/Versions.md",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:51:50.531190+00:00",
+    "bytes": 2694
+  }
+]

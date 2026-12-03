@@ -1,0 +1,1561 @@
+
+CAMS global atmospheric composition forecasts
+Login - Register
+Web portal menu
+Atmosphere Data Store
+User menu
+Datasets
+User guide
+Applications
+Forum
+Live status
+Login ‒ Register
+CAMS global atmospheric composition forecasts
+Overview
+Download
+Documentation
+CAMS produces global forecasts for atmospheric composition twice a day. The forecasts consist of more than 50 chemical species (e.g. ozone, nitrogen dioxide, carbon monoxide) and seven different types of aerosol (desert dust, sea salt, organic matter, black carbon, sulphate, nitrate and ammonium aerosol). In addition, several meteorological variables are available as well.
+The initial conditions of each forecast are obtained by combining a previous forecast with current satellite observations through a process called data assimilation. This best estimate of the state of the atmosphere at the initial forecast time step, called the analysis, provides a globally complete and consistent dataset allowing for estimates at locations where observation data coverage is low or for atmospheric pollutants for which no direct observations are available.
+The forecast itself uses a model of the atmosphere based on the laws of physics and chemistry to determine the evolution of the concentrations of all species over time for the next five days. Apart from the required initial state, it also uses inventory-based or observation-based emission estimates as a boundary condition at the surface.
+The CAMS global forecasting system is upgraded about once a year resulting in technical and scientific changes. The horizontal or vertical resolution can change, new species can be added, and more generally the accuracy of the forecasts can be improved. Details of these system changes can be found in the documentation. Users looking for a more consistent long-term data set should consider using the CAMS Global Reanalysis instead, which is available through the ADS and spans the period from 2003 onwards.
+Data description
+Data type
+Gridded
+Horizontal coverage
+Global
+Horizontal resolution
+0.4°x0.4°
+Vertical coverage
+Surface, total column, model levels and pressure levels.
+Vertical resolution
+60 model levels before July 7 2019 00UTC, then 137 model levels. Pressure levels: 1000, 950, 925, 900, 850, 800, 700, 600, 500, 400, 300, 250, 200, 150, 100, 70, 50, 30, 20, 10, 7, 5, 3, 2, 1 hPa
+Temporal coverage
+2015 to present
+Temporal resolution
+1-hourly (single-level), 3-hourly (multi-level)
+File format
+GRIB (optional conversion to netCDF)
+Versions
+Only one version, but with occasional model upgrades
+Update frequency
+New 00UTC and 12UTC forecasts added each day. Model upgrades made approximately once a year
+Main variables
+Name
+Units
+10m u-component of wind
+m s
+-1
+10m v-component of wind
+m s
+-1
+10m wind gust in the last 3 hours
+m s
+-1
+2m dewpoint temperature
+K
+2m temperature
+K
+Acetone
+kg kg
+-1
+Acetone product
+kg kg
+-1
+Acetonitrile
+kg kg
+-1
+Aerosol extinction coefficient at 1064 nm
+m
+-1
+Aerosol extinction coefficient at 355 nm
+m
+-1
+Aerosol extinction coefficient at 532 nm
+m
+-1
+Aldehydes
+kg kg
+-1
+Amine
+kg kg
+-1
+Ammonia
+kg kg
+-1
+Ammonium
+kg kg
+-1
+Ammonium aerosol mass mixing ratio
+kg kg
+-1
+Ammonium aerosol optical depth at 550 nm
+dimensionless
+Anthropogenic secondary organic aerosol mass mixing ratio
+kg kg
+-1
+Asymmetric chlorine dioxide radical
+kg kg
+-1
+Asymmetry factor at 1020 nm
+dimensionless
+Asymmetry factor at 1064 nm
+dimensionless
+Asymmetry factor at 1240 nm
+dimensionless
+Asymmetry factor at 1640 nm
+dimensionless
+Asymmetry factor at 2130 nm
+dimensionless
+Asymmetry factor at 340 nm
+dimensionless
+Asymmetry factor at 355 nm
+dimensionless
+Asymmetry factor at 380 nm
+dimensionless
+Asymmetry factor at 400 nm
+dimensionless
+Asymmetry factor at 440 nm
+dimensionless
+Asymmetry factor at 469 nm
+dimensionless
+Asymmetry factor at 500 nm
+dimensionless
+Asymmetry factor at 532 nm
+dimensionless
+Asymmetry factor at 550 nm
+dimensionless
+Asymmetry factor at 645 nm
+dimensionless
+Asymmetry factor at 670 nm
+dimensionless
+Asymmetry factor at 800 nm
+dimensionless
+Asymmetry factor at 858 nm
+dimensionless
+Asymmetry factor at 865 nm
+dimensionless
+Attenuated backscatter due to aerosol at 1064 nm (from ground)
+m
+-1
+ sr
+-1
+Attenuated backscatter due to aerosol at 1064 nm (from top of atmosphere)
+m
+-1
+ sr
+-1
+Attenuated backscatter due to aerosol at 355 nm (from ground)
+m
+-1
+ sr
+-1
+Attenuated backscatter due to aerosol at 355 nm (from top of atmosphere)
+m
+-1
+ sr
+-1
+Attenuated backscatter due to aerosol at 532 nm (from ground)
+m
+-1
+ sr
+-1
+Attenuated backscatter due to aerosol at 532 nm (from top of atmosphere)
+m
+-1
+ sr
+-1
+Biogenic secondary organic aerosol mass mixing ratio
+kg kg
+-1
+Black carbon aerosol optical depth at 550 nm
+dimensionless
+Boundary layer height
+m
+Bromine
+kg kg
+-1
+Bromine atom
+kg kg
+-1
+Bromine monochloride
+kg kg
+-1
+Bromine monoxide
+kg kg
+-1
+Bromine nitrate
+kg kg
+-1
+Bromochlorodifluoromethane
+kg kg
+-1
+Carbon monoxide
+kg kg
+-1
+Chlorine
+kg kg
+-1
+Chlorine atom
+kg kg
+-1
+Chlorine dioxide
+kg kg
+-1
+Chlorine monoxide
+kg kg
+-1
+Chlorine nitrate
+kg kg
+-1
+Chlorodifluoromethane
+kg kg
+-1
+Chloropentafluoroethane
+kg kg
+-1
+Clear sky surface photosynthetically active radiation
+J m
+-2
+Clear-sky direct solar radiation at surface
+J m
+-2
+Cloud base height
+m
+Convective available potential energy
+J kg
+-1
+Convective inhibition
+J kg
+-1
+Convective precipitation
+m
+Dibromomethane
+kg kg
+-1
+Dichlorine dioxide
+kg kg
+-1
+Dichlorodifluoromethane
+kg kg
+-1
+Dichlorotetrafluoroethane
+kg kg
+-1
+Dimethyl sulfide
+kg kg
+-1
+Dinitrogen pentoxide
+kg kg
+-1
+Direct solar radiation
+J m
+-2
+Downward UV radiation at the surface
+J m
+-2
+Dry deposition of ammonium aerosol
+kg m
+-2
+ s
+-1
+Dry deposition of coarse-mode nitrate aerosol
+kg m
+-2
+ s
+-1
+Dry deposition of dust aerosol (0.03 - 0.55 µm)
+kg m
+-2
+ s
+-1
+Dry deposition of dust aerosol (0.55 - 9 µm)
+kg m
+-2
+ s
+-1
+Dry deposition of dust aerosol (9 - 20 µm)
+kg m
+-2
+ s
+-1
+Dry deposition of fine-mode nitrate aerosol
+kg m
+-2
+ s
+-1
+Dry deposition of hydrophilic black carbon aerosol
+kg m
+-2
+ s
+-1
+Dry deposition of hydrophilic organic matter aerosol
+kg m
+-2
+ s
+-1
+Dry deposition of hydrophobic black carbon aerosol
+kg m
+-2
+ s
+-1
+Dry deposition of hydrophobic organic matter aerosol
+kg m
+-2
+ s
+-1
+Dry deposition of sea salt aerosol (0.03 - 0.5 µm)
+kg m
+-2
+ s
+-1
+Dry deposition of sea salt aerosol (0.5 - 5 µm)
+kg m
+-2
+ s
+-1
+Dry deposition of sea salt aerosol (5 - 20 µm)
+kg m
+-2
+ s
+-1
+Dry deposition of sulphate aerosol
+kg m
+-2
+ s
+-1
+Dust aerosol (0.03 - 0.55 µm) mixing ratio
+kg kg
+-1
+Dust aerosol (0.03 - 0.55 µm) optical depth at 550 nm
+dimensionless
+Dust aerosol (0.55 - 0.9 µm) mixing ratio
+kg kg
+-1
+Dust aerosol (0.55 - 9 µm) optical depth at 550 nm
+dimensionless
+Dust aerosol (0.9 - 20 µm) mixing ratio
+kg kg
+-1
+Dust aerosol (9 - 20 µm) optical depth at 550 nm
+dimensionless
+Dust aerosol optical depth at 550 nm
+dimensionless
+Ethane
+kg kg
+-1
+Ethanol
+kg kg
+-1
+Ethene
+kg kg
+-1
+Evaporation
+m of water equivalent
+Forecast albedo
+(0 - 1)
+Formaldehyde
+kg kg
+-1
+Formic acid
+kg kg
+-1
+Fraction of cloud cover
+(0 - 1)
+Friction velocity
+m s
+-1
+Geopotential
+m
+2
+ s
+-2
+Glyoxal
+kg kg
+-1
+Height of convective cloud top
+m
+High cloud cover
+(0 - 1)
+Hydrogen bromide
+kg kg
+-1
+Hydrogen chloride
+kg kg
+-1
+Hydrogen cyanide
+kg kg
+-1
+Hydrogen fluoride
+kg kg
+-1
+Hydrogen peroxide
+kg kg
+-1
+Hydroperoxy radical
+kg kg
+-1
+Hydrophilic black carbon aerosol mixing ratio
+kg kg
+-1
+Hydrophilic black carbon aerosol optical depth at 550 nm
+dimensionless
+Hydrophilic organic matter aerosol mixing ratio
+kg kg
+-1
+Hydrophilic organic matter aerosol optical depth at 550 nm
+dimensionless
+Hydrophobic black carbon aerosol mixing ratio
+kg kg
+-1
+Hydrophobic black carbon aerosol optical depth at 550 nm
+dimensionless
+Hydrophobic organic matter aerosol mixing ratio
+kg kg
+-1
+Hydrophobic organic matter aerosol optical depth at 550 nm
+dimensionless
+Hydroxyl radical
+kg kg
+-1
+Hypobromous acid
+kg kg
+-1
+Hypochlorous acid
+kg kg
+-1
+Isoprene
+kg kg
+-1
+Lake cover
+(0 - 1)
+Land-sea mask
+(0 - 1)
+Large-scale precipitation
+m
+Lead
+kg kg
+-1
+Leaf area index, high vegetation
+m
+2
+ m
+-2
+Leaf area index, low vegetation
+m
+2
+ m
+-2
+Logarithm of surface pressure
+~
+Low cloud cover
+(0 - 1)
+Mean sea level pressure
+Pa
+Medium cloud cover
+(0 - 1)
+Methacrolein MVK
+kg kg
+-1
+Methacrylic acid
+kg kg
+-1
+Methane
+kg kg
+-1
+Methane sulfonic acid
+kg kg
+-1
+Methanol
+kg kg
+-1
+Methyl bromide
+kg kg
+-1
+Methyl chloride
+kg kg
+-1
+Methyl chloroform
+kg kg
+-1
+Methyl glyoxal
+kg kg
+-1
+Methyl peroxide
+kg kg
+-1
+Methylperoxy radical
+kg kg
+-1
+Nitrate
+kg kg
+-1
+Nitrate aerosol optical depth at 550 nm
+dimensionless
+Nitrate coarse mode aerosol mass mixing ratio
+kg kg
+-1
+Nitrate coarse-mode aerosol optical depth at 550 nm
+dimensionless
+Nitrate fine mode aerosol mass mixing ratio
+kg kg
+-1
+Nitrate fine-mode aerosol optical depth at 550 nm
+dimensionless
+Nitrate radical
+kg kg
+-1
+Nitric acid
+kg kg
+-1
+Nitrogen dioxide
+kg kg
+-1
+Nitrogen monoxide
+kg kg
+-1
+Nitryl chloride
+kg kg
+-1
+Olefins
+kg kg
+-1
+Organic ethers
+kg kg
+-1
+Organic matter aerosol optical depth at 550 nm
+dimensionless
+Organic nitrates
+kg kg
+-1
+Ozone
+kg kg
+-1
+Paraffins
+kg kg
+-1
+Particulate matter d < 1 µm (PM1)
+kg m
+-3
+Particulate matter d < 10 µm (PM10)
+kg m
+-3
+Particulate matter d < 2.5 µm (PM2.5)
+kg m
+-3
+Pernitric acid
+kg kg
+-1
+Peroxides
+kg kg
+-1
+Peroxy acetyl radical
+kg kg
+-1
+Peroxyacetyl nitrate
+kg kg
+-1
+Photosynthetically active radiation at the surface
+J m
+-2
+Potential evaporation
+m
+Potential vorticity
+K m
+2
+ kg
+-1
+ s
+-1
+Precipitation type
+dimensionless
+Propane
+kg kg
+-1
+Propene
+kg kg
+-1
+Radon
+kg kg
+-1
+Relative humidity
+%
+Sea salt aerosol (0.03 - 0.5 µm) mixing ratio
+kg kg
+-1
+Sea salt aerosol (0.03 - 0.5 µm) optical depth at 550 nm
+dimensionless
+Sea salt aerosol (0.5 - 5 µm) mixing ratio
+kg kg
+-1
+Sea salt aerosol (0.5 - 5 µm) optical depth at 550 nm
+dimensionless
+Sea salt aerosol (5 - 20 µm) mixing ratio
+kg kg
+-1
+Sea salt aerosol (5 - 20 µm) optical depth at 550 nm
+dimensionless
+Sea salt aerosol optical depth at 550 nm
+dimensionless
+Sea surface temperature
+K
+Sea-ice cover
+(0 - 1)
+Secondary organic aerosol optical depth at 550 nm
+dimensionless
+Sedimentation of ammonium aerosol
+kg m
+-2
+ s
+-1
+Sedimentation of coarse-mode nitrate aerosol
+kg m
+-2
+ s
+-1
+Sedimentation of dust aerosol (0.03 - 0.55 µm)
+kg m
+-2
+ s
+-1
+Sedimentation of dust aerosol (0.55 - 9 µm)
+kg m
+-2
+ s
+-1
+Sedimentation of dust aerosol (9 - 20 µm)
+kg m
+-2
+ s
+-1
+Sedimentation of fine-mode nitrate aerosol
+kg m
+-2
+ s
+-1
+Sedimentation of hydrophilic black carbon aerosol
+kg m
+-2
+ s
+-1
+Sedimentation of hydrophilic organic matter aerosol
+kg m
+-2
+ s
+-1
+Sedimentation of hydrophobic black carbon aerosol
+kg m
+-2
+ s
+-1
+Sedimentation of hydrophobic organic matter aerosol
+kg m
+-2
+ s
+-1
+Sedimentation of sea salt aerosol (0.03 - 0.5 µm)
+kg m
+-2
+ s
+-1
+Sedimentation of sea salt aerosol (0.5 - 5 µm)
+kg m
+-2
+ s
+-1
+Sedimentation of sea salt aerosol (5 - 20 µm)
+kg m
+-2
+ s
+-1
+Sedimentation of sulphate aerosol
+kg m
+-2
+ s
+-1
+Single scattering albedo at 1020 nm
+(0 - 1)
+Single scattering albedo at 1064 nm
+(0 - 1)
+Single scattering albedo at 1240 nm
+(0 - 1)
+Single scattering albedo at 1640 nm
+(0 - 1)
+Single scattering albedo at 2130 nm
+(0 - 1)
+Single scattering albedo at 340 nm
+(0 - 1)
+Single scattering albedo at 355 nm
+(0 - 1)
+Single scattering albedo at 380 nm
+(0 - 1)
+Single scattering albedo at 400 nm
+(0 - 1)
+Single scattering albedo at 440 nm
+(0 - 1)
+Single scattering albedo at 469 nm
+(0 - 1)
+Single scattering albedo at 500 nm
+(0 - 1)
+Single scattering albedo at 532 nm
+(0 - 1)
+Single scattering albedo at 550 nm
+(0 - 1)
+Single scattering albedo at 645 nm
+(0 - 1)
+Single scattering albedo at 670 nm
+(0 - 1)
+Single scattering albedo at 800 nm
+(0 - 1)
+Single scattering albedo at 858 nm
+(0 - 1)
+Single scattering albedo at 865 nm
+(0 - 1)
+Skin reservoir content
+m of water equivalent
+Skin temperature
+K
+Snow albedo
+(0 - 1)
+Snow depth
+m of water equivalent
+Source/gain of ammonium aerosol
+kg m
+-2
+ s
+-1
+Source/gain of coarse-mode nitrate aerosol
+kg m
+-2
+ s
+-1
+Source/gain of dust aerosol (0.03 - 0.55 µm)
+kg m
+-2
+ s
+-1
+Source/gain of dust aerosol (0.55 - 9 µm)
+kg m
+-2
+ s
+-1
+Source/gain of dust aerosol (9 - 20 µm)
+kg m
+-2
+ s
+-1
+Source/gain of fine-mode nitrate aerosol
+kg m
+-2
+ s
+-1
+Source/gain of hydrophilic black carbon aerosol
+kg m
+-2
+ s
+-1
+Source/gain of hydrophilic organic matter aerosol
+kg m
+-2
+ s
+-1
+Source/gain of hydrophobic black carbon aerosol
+kg m
+-2
+ s
+-1
+Source/gain of hydrophobic organic matter aerosol
+kg m
+-2
+ s
+-1
+Source/gain of sea salt aerosol (0.03 - 0.5 µm)
+kg m
+-2
+ s
+-1
+Source/gain of sea salt aerosol (0.5 - 5 µm)
+kg m
+-2
+ s
+-1
+Source/gain of sea salt aerosol (5 - 20 µm)
+kg m
+-2
+ s
+-1
+Source/gain of sulphate aerosol
+kg m
+-2
+ s
+-1
+Specific cloud ice water content
+kg kg
+-1
+Specific cloud liquid water content
+kg kg
+-1
+Specific humidity
+kg kg
+-1
+Specific rain water content
+kg kg
+-1
+Specific snow water content
+kg kg
+-1
+Stratospheric ozone tracer
+kg kg
+-1
+Sulphate aerosol mixing ratio
+kg kg
+-1
+Sulphate aerosol optical depth at 550 nm
+dimensionless
+Sulphur dioxide
+kg kg
+-1
+Sunshine duration
+s
+Surface Geopotential
+m
+2
+ s
+-2
+Surface latent heat flux
+J m
+-2
+Surface net solar radiation
+J m
+-2
+Surface net solar radiation, clear sky
+J m
+-2
+Surface net thermal radiation
+J m
+-2
+Surface net thermal radiation, clear sky
+J m
+-2
+Surface pressure
+Pa
+Surface sensible heat flux
+J m
+-2
+Surface solar radiation downward, clear sky
+J m
+-2
+Surface solar radiation downwards
+J m
+-2
+Surface thermal radiation downward, clear sky
+J m
+-2
+Surface thermal radiation downwards
+J m
+-2
+TOA incident solar radiation
+J m
+-2
+Temperature
+K
+Terpenes
+kg kg
+-1
+Tetrachloromethane
+kg kg
+-1
+Time-integrated dry deposition mass flux of ammonia
+kg m**-2
+Time-integrated dry deposition mass flux of dinitrogen pentoxide
+kg m**-2
+Time-integrated dry deposition mass flux of nitric acid
+kg m**-2
+Time-integrated dry deposition mass flux of nitrogen dioxide
+kg m**-2
+Time-integrated dry deposition mass flux of nitrogen monoxide
+kg m**-2
+Time-integrated dry deposition mass flux of organic nitrates
+kg m**-2
+Time-integrated dry deposition mass flux of ozone
+kg m**-2
+Time-integrated dry deposition mass flux of peroxyacetyl nitrate
+kg m**-2
+Time-integrated dry deposition mass flux of sulphur dioxide
+kg m**-2
+Time-integrated wet deposition mass flux of ammonia
+kg m**-2
+Time-integrated wet deposition mass flux of dinitrogen pentoxide
+kg m**-2
+Time-integrated wet deposition mass flux of nitric acid
+kg m**-2
+Time-integrated wet deposition mass flux of nitrogen dioxide
+kg m**-2
+Time-integrated wet deposition mass flux of nitrogen monoxide
+kg m**-2
+Time-integrated wet deposition mass flux of organic nitrates
+kg m**-2
+Time-integrated wet deposition mass flux of peroxyacetyl nitrate
+kg m**-2
+Time-integrated wet deposition mass flux of sulphur dioxide
+kg m**-2
+Top net solar radiation
+J m
+-2
+Top net solar radiation, clear sky
+J m
+-2
+Top net thermal radiation
+J m
+-2
+Top net thermal radiation, clear sky
+J m
+-2
+Total absorption aerosol optical depth at 1020 nm
+dimensionless
+Total absorption aerosol optical depth at 1064 nm
+dimensionless
+Total absorption aerosol optical depth at 1240 nm
+dimensionless
+Total absorption aerosol optical depth at 1640 nm
+dimensionless
+Total absorption aerosol optical depth at 2130 nm
+dimensionless
+Total absorption aerosol optical depth at 340 nm
+dimensionless
+Total absorption aerosol optical depth at 355 nm
+dimensionless
+Total absorption aerosol optical depth at 380 nm
+dimensionless
+Total absorption aerosol optical depth at 400 nm
+dimensionless
+Total absorption aerosol optical depth at 440 nm
+dimensionless
+Total absorption aerosol optical depth at 469 nm
+dimensionless
+Total absorption aerosol optical depth at 500 nm
+dimensionless
+Total absorption aerosol optical depth at 532 nm
+dimensionless
+Total absorption aerosol optical depth at 550 nm
+dimensionless
+Total absorption aerosol optical depth at 645 nm
+dimensionless
+Total absorption aerosol optical depth at 670 nm
+dimensionless
+Total absorption aerosol optical depth at 800 nm
+dimensionless
+Total absorption aerosol optical depth at 858 nm
+dimensionless
+Total absorption aerosol optical depth at 865 nm
+dimensionless
+Total aerosol optical depth at 1020 nm
+dimensionless
+Total aerosol optical depth at 1064 nm
+dimensionless
+Total aerosol optical depth at 1240 nm
+dimensionless
+Total aerosol optical depth at 1640 nm
+dimensionless
+Total aerosol optical depth at 2130 nm
+dimensionless
+Total aerosol optical depth at 340 nm
+dimensionless
+Total aerosol optical depth at 355 nm
+dimensionless
+Total aerosol optical depth at 380 nm
+dimensionless
+Total aerosol optical depth at 400 nm
+dimensionless
+Total aerosol optical depth at 440 nm
+dimensionless
+Total aerosol optical depth at 469 nm
+dimensionless
+Total aerosol optical depth at 500 nm
+dimensionless
+Total aerosol optical depth at 532 nm
+dimensionless
+Total aerosol optical depth at 550 nm
+dimensionless
+Total aerosol optical depth at 645 nm
+dimensionless
+Total aerosol optical depth at 670 nm
+dimensionless
+Total aerosol optical depth at 800 nm
+dimensionless
+Total aerosol optical depth at 858 nm
+dimensionless
+Total aerosol optical depth at 865 nm
+dimensionless
+Total cloud cover
+(0 - 1)
+Total column HYPROPO2
+kg m
+-2
+Total column IC3H7O2
+kg m
+-2
+Total column NO to NO2 operator
+kg m
+-2
+Total column NO to alkyl nitrate operator
+kg m
+-2
+Total column acetone
+kg m
+-2
+Total column acetone product
+kg m
+-2
+Total column acetonitrile
+kg m
+-2
+Total column aldehydes
+kg m
+-2
+Total column amine
+kg m
+-2
+Total column ammonia
+kg m
+-2
+Total column ammonium
+kg m
+-2
+Total column asymmetric chlorine dioxide radical
+kg m
+-2
+Total column bromine
+kg m
+-2
+Total column bromine atom
+kg m
+-2
+Total column bromine monochloride
+kg m
+-2
+Total column bromine monoxide
+kg m
+-2
+Total column bromine nitrate
+kg m
+-2
+Total column bromochlorodifluoromethane
+kg m
+-2
+Total column carbon monoxide
+kg m
+-2
+Total column chlorine
+kg m
+-2
+Total column chlorine atom
+kg m
+-2
+Total column chlorine dioxide
+kg m
+-2
+Total column chlorine monoxide
+kg m
+-2
+Total column chlorine nitrate
+kg m
+-2
+Total column chlorodifluoromethane
+kg m
+-2
+Total column chloropentafluoroethane
+kg m
+-2
+Total column cloud ice water
+kg m
+-2
+Total column cloud liquid water
+kg m
+-2
+Total column dibromomethane
+kg m
+-2
+Total column dichlorine dioxide
+kg m
+-2
+Total column dichlorodifluoromethane
+kg m
+-2
+Total column dichlorotetrafluoroethane
+kg m
+-2
+Total column dimethyl sulfide
+kg m
+-2
+Total column dinitrogen pentoxide
+kg m
+-2
+Total column ethane
+kg m
+-2
+Total column ethanol
+kg m
+-2
+Total column ethene
+kg m
+-2
+Total column formaldehyde
+kg m
+-2
+Total column formic acid
+kg m
+-2
+Total column glyoxal
+kg m
+-2
+Total column hydrogen bromide
+kg m
+-2
+Total column hydrogen chloride
+kg m
+-2
+Total column hydrogen cyanide
+kg m
+-2
+Total column hydrogen fluoride
+kg m
+-2
+Total column hydrogen peroxide
+kg m
+-2
+Total column hydroperoxy radical
+kg m
+-2
+Total column hydroxyl radical
+kg m
+-2
+Total column hypobromous acid
+kg m
+-2
+Total column hypochlorous acid
+kg m
+-2
+Total column isoprene
+kg m
+-2
+Total column lead
+kg m
+-2
+Total column methacrolein MVK
+kg m
+-2
+Total column methacrylic acid
+kg m
+-2
+Total column methane
+kg m
+-2
+Total column methane sulfonic acid
+kg m
+-2
+Total column methanol
+kg m
+-2
+Total column methyl bromide
+kg m
+-2
+Total column methyl chloride
+kg m
+-2
+Total column methyl chloroform
+kg m
+-2
+Total column methyl glyoxal
+kg m
+-2
+Total column methyl peroxide
+kg m
+-2
+Total column methylperoxy radical
+kg m
+-2
+Total column nitrate
+kg m
+-2
+Total column nitrate radical
+kg m
+-2
+Total column nitric acid
+kg m
+-2
+Total column nitrogen dioxide
+kg m
+-2
+Total column nitrogen monoxide
+kg m
+-2
+Total column nitrogen oxides transp
+kg m
+-2
+Total column nitryl chloride
+kg m
+-2
+Total column olefins
+kg m
+-2
+Total column organic ethers
+kg m
+-2
+Total column organic nitrates
+kg m
+-2
+Total column ozone
+kg m
+-2
+Total column paraffins
+kg m
+-2
+Total column pernitric acid
+kg m
+-2
+Total column peroxides
+kg m
+-2
+Total column peroxy acetyl radical
+kg m
+-2
+Total column peroxyacetyl nitrate
+kg m
+-2
+Total column polar stratospheric cloud
+kg m
+-2
+Total column propane
+kg m
+-2
+Total column propene
+kg m
+-2
+Total column radon
+kg m
+-2
+Total column rain water
+kg m
+-2
+Total column snow water
+kg m
+-2
+Total column stratospheric ozone
+kg m
+-2
+Total column sulphur dioxide
+kg m
+-2
+Total column supercooled liquid water
+kg m
+-2
+Total column terpenes
+kg m
+-2
+Total column tetrachloromethane
+kg m
+-2
+Total column tribromomethane
+kg m
+-2
+Total column trichlorofluoromethane
+kg m
+-2
+Total column trichlorotrifluoroethane
+kg m
+-2
+Total column trifluorobromomethane
+kg m
+-2
+Total column water
+kg m
+-2
+Total column water vapour
+kg m
+-2
+Total column water vapour (chemistry)
+kg m
+-2
+Total fine mode (r < 0.5 µm) aerosol optical depth at 1020 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 1064 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 1240 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 1640 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 2130 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 340 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 355 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 380 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 400 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 440 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 469 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 500 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 532 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 550 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 645 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 670 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 800 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 858 nm
+dimensionless
+Total fine mode (r < 0.5 µm) aerosol optical depth at 865 nm
+dimensionless
+Total precipitation
+m
+Total sky direct solar radiation at surface
+J m
+-2
+Tribromomethane
+kg kg
+-1
+Trichlorofluoromethane
+kg kg
+-1
+Trichlorotrifluoroethane
+kg kg
+-1
+Trifluorobromomethane
+kg kg
+-1
+U-component of wind
+m s
+-1
+UV biologically effective dose
+W m
+-2
+UV biologically effective dose, clear sky
+W m
+-2
+V-component of wind
+m s
+-1
+Vertical velocity
+Pa s
+-1
+Vertically integrated mass of ammonium aerosol
+kg m
+-2
+Vertically integrated mass of coarse-mode nitrate aerosol
+kg m
+-2
+Vertically integrated mass of dust aerosol (0.03 - 0.55 µm)
+kg m
+-2
+Vertically integrated mass of dust aerosol (0.55 - 9 µm)
+kg m
+-2
+Vertically integrated mass of dust aerosol (9 - 20 µm)
+kg m
+-2
+Vertically integrated mass of fine-mode nitrate aerosol
+kg m
+-2
+Vertically integrated mass of hydrophilic black carbon aerosol
+kg m
+-2
+Vertically integrated mass of hydrophilic organic matter aerosol
+kg m
+-2
+Vertically integrated mass of hydrophobic black carbon aerosol
+kg m
+-2
+Vertically integrated mass of hydrophobic organic matter aerosol
+kg m
+-2
+Vertically integrated mass of sea salt aerosol (0.03 - 0.5 µm)
+kg m
+-2
+Vertically integrated mass of sea salt aerosol (0.5 - 5 µm)
+kg m
+-2
+Vertically integrated mass of sea salt aerosol (5 - 20 µm)
+kg m
+-2
+Vertically integrated mass of sulphate aerosol
+kg m
+-2
+Vertically integrated moisture divergence
+kg m
+-2
+Visibility
+km
+Water vapour (chemistry)
+kg kg
+-1
+Wet deposition of ammonium aerosol by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of ammonium aerosol by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of coarse-mode nitrate aerosol by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of coarse-mode nitrate aerosol by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of dust aerosol (0.03 - 0.55 µm) by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of dust aerosol (0.03 - 0.55 µm) by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of dust aerosol (0.55 - 9 µm) by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of dust aerosol (0.55 - 9 µm) by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of dust aerosol (9 - 20 µm) by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of dust aerosol (9 - 20 µm) by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of fine-mode nitrate aerosol by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of fine-mode nitrate aerosol by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of hydrophilic black carbon aerosol by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of hydrophilic black carbon aerosol by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of hydrophilic organic matter aerosol by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of hydrophilic organic matter aerosol by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of hydrophobic black carbon aerosol by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of hydrophobic black carbon aerosol by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of hydrophobic organic matter aerosol by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of hydrophobic organic matter aerosol by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of sea salt aerosol (0.03 - 0.5 µm) by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of sea salt aerosol (0.03 - 0.5 µm) by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of sea salt aerosol (0.5 - 5 µm) by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of sea salt aerosol (0.5 - 5 µm) by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of sea salt aerosol (5 - 20 µm) by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of sea salt aerosol (5 - 20 µm) by large-scale precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of sulphate aerosol by convective precipitation
+kg m
+-2
+ s
+-1
+Wet deposition of sulphate aerosol by large-scale precipitation
+kg m
+-2
+ s
+-1
+ Read more
+Support
+Get help
+References
+Citation and attribution
+DOI: 
+10.24381/04a0b097
+Licence
+CC-BY licence
+Publication date
+2021-03-25
+Standard metadata
+STAC
+CSW
+Related datasets
+Climate Data Store
+CEMS Early Warning Data Store
+About CAMS
+Help
+Privacy
+Terms of Use
+Cookies
+Background

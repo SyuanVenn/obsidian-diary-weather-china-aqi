@@ -1,0 +1,72 @@
+v22.23.5
+10.9.9
+child node: v22.23.5
+
+> diary-weather-china-aqi@0.1.0 typecheck
+> tsc -noEmit -skipLibCheck
+
+
+> diary-weather-china-aqi@0.1.0 test
+> node scripts/build-tests.mjs && node --test .test-dist && node --test test/release-tooling.test.mjs
+
+
+  .test-dist/note-provenance.test.cjs          2.1mb ⚠️
+  .test-dist/write-safety.test.cjs             2.1mb ⚠️
+  .test-dist/provenance-actions.test.cjs       2.0mb ⚠️
+  .test-dist/main-auto-fill.test.cjs           2.0mb ⚠️
+  .test-dist/city-cache.test.cjs               2.0mb ⚠️
+  .test-dist/main-batch.test.cjs               2.0mb ⚠️
+  .test-dist/main-lifecycle.test.cjs           2.0mb ⚠️
+  .test-dist/main-settings.test.cjs            2.0mb ⚠️
+  .test-dist/settings-version-race.test.cjs    2.0mb ⚠️
+  .test-dist/provenance-cancellation.test.cjs  2.0mb ⚠️
+  .test-dist/batch-resources.test.cjs          1.9mb ⚠️
+  .test-dist/main-provenance.test.cjs          1.9mb ⚠️
+  .test-dist/main-lock.test.cjs                1.9mb ⚠️
+  .test-dist/settings-migration.test.cjs       1.5mb ⚠️
+  .test-dist/settings-rollback-race.test.cjs   1.4mb ⚠️
+  .test-dist/batch-runner.test.cjs             1.4mb ⚠️
+  .test-dist/provenance-lifecycle.test.cjs     1.3mb ⚠️
+  .test-dist/note-cancellation.test.cjs        1.2mb ⚠️
+  .test-dist/batch-planner.test.cjs            1.2mb ⚠️
+  .test-dist/baseline.test.cjs                 1.2mb ⚠️
+  ...and 9 more output files...
+
+⚡ Done in 135ms
+TAP version 13
+# node:internal/modules/cjs/loader:1433
+#   throw err;
+#   ^
+# Error: Cannot find module '/tmp/diary-p62-r1/.test-dist'
+#     at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+#     at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+#     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+#     at Function._load (node:internal/modules/cjs/loader:1216:25)
+#     at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+#     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+#     at node:internal/main/run_main_module:36:49 {
+#   code: 'MODULE_NOT_FOUND',
+#   requireStack: []
+# }
+# Node.js v22.23.5
+# Subtest: .test-dist
+not ok 1 - .test-dist
+  ---
+  duration_ms: 23.767481
+  type: 'test'
+  location: '/tmp/diary-p62-r1/.test-dist:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28.429661

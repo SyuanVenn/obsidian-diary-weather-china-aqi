@@ -1,0 +1,98 @@
+✖ G4-E2E-1: full local-day timeline (morning forecast/provisional -> next day -> T-5 -> T-6 fail/pending retains -> T-6 archive success + AQI 2026-03-01) (20.633695ms)
+✖ G4-E2E-2: upgrade defaults OFF, legacy notes untouched & never inferred, partial batch only provenances newly written field (9.902596ms)
+✖ G4-E2E-3: exact-value whitespace edit prevents archive update, rollback, and removal; force explicitly overwrites without previous (2.955892ms)
+✔ G4-E2E-4: collision / foreign / damaged / future / v0 namespaces block BEFORE requests across all commands (10.808505ms)
+✖ G4-E2E-5: real command + Modal DOM preview/cancel/confirm, concurrent mutation conflicts, per-file lock, rollback suppression, and removal (1.874364ms)
+✔ G4-E2E-6: config migration failure, unknown/__proto__ preservation, queued rollback + concurrent saveCityChoice + saveSettings retry + D9 reload (5.908498ms)
+✖ G4-E2E-7: zero coordinate / raw API error / secret alias leaks in provenance, notices, and console logs; SHA-256 pure matches WebCrypto (8.358221ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 2
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.772258
+
+✖ failing tests:
+
+test at ../diary-g4-evidence/independent/.build/g4-e2e.cjs:18936:27
+✖ G4-E2E-1: full local-day timeline (morning forecast/provisional -> next day -> T-5 -> T-6 fail/pending retains -> T-6 archive success + AQI 2026-03-01) (20.633695ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '晴（1~10℃）'
+  
+      at TestContext.<anonymous> (/tmp/diary-g4-evidence/independent/.build/g4-e2e.cjs:18979:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '晴（1~10℃）',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-g4-evidence/independent/.build/g4-e2e.cjs:19073:27
+✖ G4-E2E-2: upgrade defaults OFF, legacy notes untouched & never inferred, partial batch only provenances newly written field (9.902596ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '晴（1~10℃）'
+  
+      at TestContext.<anonymous> (/tmp/diary-g4-evidence/independent/.build/g4-e2e.cjs:19103:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '晴（1~10℃）',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-g4-evidence/independent/.build/g4-e2e.cjs:19135:27
+✖ G4-E2E-3: exact-value whitespace edit prevents archive update, rollback, and removal; force explicitly overwrites without previous (2.955892ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '晴（1~10℃）'
+  
+      at TestContext.<anonymous> (/tmp/diary-g4-evidence/independent/.build/g4-e2e.cjs:19162:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '晴（1~10℃）',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-g4-evidence/independent/.build/g4-e2e.cjs:19240:27
+✖ G4-E2E-5: real command + Modal DOM preview/cancel/confirm, concurrent mutation conflicts, per-file lock, rollback suppression, and removal (1.874364ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/tmp/diary-g4-evidence/independent/.build/g4-e2e.cjs:19278:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-g4-evidence/independent/.build/g4-e2e.cjs:19492:27
+✖ G4-E2E-7: zero coordinate / raw API error / secret alias leaks in provenance, notices, and console logs; SHA-256 pure matches WebCrypto (8.358221ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'includes')
+      at TestContext.<anonymous> (/tmp/diary-g4-evidence/independent/.build/g4-e2e.cjs:19547:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

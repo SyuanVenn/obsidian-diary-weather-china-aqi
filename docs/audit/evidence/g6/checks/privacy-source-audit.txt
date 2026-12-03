@@ -1,0 +1,89 @@
+recorded_at=2026-12-03T06:36:44Z
+reviewed_sha=5d459ef31a10af62d3ec6f19d3823dc2911dc17b
+
+== fixed network endpoints (src) ==
+https://air-quality-api.open-meteo.com/v1/air-quality
+https://api.open-meteo.com/v1/forecast
+https://archive-api.open-meteo.com/v1/archive
+https://geocoding-api.open-meteo.com/v1/search
+
+== network API scan (src) ==
+no fetch/XHR/WebSocket/sendBeacon in src
+
+== vault body read scan (src, test, scripts, .github) ==
+no vault.read/cachedRead/adapter/readBinary in src/test/scripts/.github
+
+== note: docs/privacy.md contains the phrase 'app.vault.read' only as prose describing the absence; it is not executable code. ==
+
+== metadataCache changed handler ignores text ==
+482:	handleMetadataChanged(
+483-		file: TFile,
+484-		_data: string,
+485-		cache: CachedMetadata | null | undefined,
+486-	): void {
+
+== processFrontMatter call sites ==
+src/core/provenanceActions.ts:696:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/provenanceActions.ts:1138:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/provenanceActions.ts:1290:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/provenanceActions.ts:1414:		await deps.app.fileManager.processFrontMatter(file, (fm) => {
+src/core/noteProcessor.ts:252: * 解析日期、地点，拉取天气与 AQI，并通过 processFrontMatter 写回当前笔记。
+src/core/noteProcessor.ts:542:	// 所有 await（哈希）都在进入 processFrontMatter 之前完成；回调内不得 await。
+src/core/noteProcessor.ts:680:	// 预检查文件身份与配置版本，避免明显过期时进入 processFrontMatter。
+src/core/noteProcessor.ts:714:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/noteProcessor.ts:1437:	// 闭包（processFrontMatter 回调）不保留外层类型收窄，固定为已校验值。
+src/core/noteProcessor.ts:1619:		await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/noteProcessor.ts:1675:			await app.fileManager.processFrontMatter(file, (fm) => {
+src/core/batchRunner.ts:113: * - 每篇笔记独立生命周期子令牌 + TFile 对象锁 + 独立 processFrontMatter 事务；
+src/core/batchPlanner.ts:973: * 复验单行是否仍与预览计划快照一致（执行前 + processFrontMatter 事务内共同调用）。
+
+== request queue defaults ==
+134:	maxConcurrency: number;
+135:	maxAttempts: number;
+139:	maxRetryAfterMs: number;
+140:	cacheTtlMs: number;
+141:	cacheMaxEntries: number;
+142:	circuitFailureThreshold: number;
+143:	circuitCooldownMs: number;
+163:		maxConcurrency: 2,
+164:		maxAttempts: 4,
+168:		maxRetryAfterMs: 300_000,
+169:		cacheTtlMs: 300_000,
+170:		cacheMaxEntries: 64,
+
+== cache clear on unload ==
+src/main.ts:3:import { clearRequestQueueCache } from "./api/requestQueue";
+src/main.ts:588:		clearRequestQueueCache();
+src/api/requestQueue.ts:804:export function clearRequestQueueCache(): void {
+
+== logging/notice call sites (count) ==
+console/Notice calls: 52
+
+== endpoint parameter fields ==
+534:			latitude: location.lat,
+535:			longitude: location.lon,
+536:			daily: "weather_code,temperature_2m_max,temperature_2m_min",
+537:			temperature_unit: "celsius",
+538:			timezone: location.timezone,
+539:			start_date: dateISO,
+540:			end_date: dateISO,
+605:			latitude: location.lat,
+606:			longitude: location.lon,
+607:			hourly: POLLUTANT_KEYS.join(","),
+608:			timezone: location.timezone,
+609:			start_date: dateISO,
+610:			end_date: dateISO,
+
+== geocoding params ==
+451:		{ name, count: 5, language: "zh", format: "json" },
+452-		(data) => {
+453-			// GeoNames 无匹配时可以省略 results。
+
+== docs/source consistency summary ==
+privacy.md table endpoints: 4 fixed HTTPS Open-Meteo endpoints
+privacy.md sends: geocoding name/count/language/format; weather lat/lon/timezone/start/end/daily/temperature_unit; archive same; AQI lat/lon/timezone/start/end/hourly
+privacy.md no body/no telemetry claim: source scan above corroborates
+privacy.md connection metadata: IP/TCP/TLS/timestamps/User-Agent and Open-Meteo terms; official terms page HTTP 200 (checks/official-sources.txt)
+privacy.md batch risk: maxConcurrency 2, timeout 15s, maxAttempts 4, circuit 5 failures/30s, physical request not abortable; source matches
+privacy.md cache: TTL 300000ms, max 64 entries, clearCache on unload; source matches
+privacy.md logging limit: OpenMeteoError sanitizes; other exceptions use toErrorMessage; source call sites match

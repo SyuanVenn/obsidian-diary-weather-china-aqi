@@ -1,0 +1,15 @@
+✔ a required fetchedAt value that is not a timestamp is not a valid record (1.652268ms)
+✔ an optional valueSha256 of the wrong type is not a valid record (0.158177ms)
+✔ malformed known optional structures (pending/previous/adopted markers) are not valid (0.934332ms)
+✔ incoherent source/coverage/standard on a weather record is not valid (1.09326ms)
+✔ normal fill / force does not silently rewrite a damaged plain-object record (11.60061ms)
+✔ auto-update does not overwrite a weather record with a CAMS/incoherent source (18.85472ms)
+✔ auto-update does not overwrite a damaged matching record (2.728496ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.172475

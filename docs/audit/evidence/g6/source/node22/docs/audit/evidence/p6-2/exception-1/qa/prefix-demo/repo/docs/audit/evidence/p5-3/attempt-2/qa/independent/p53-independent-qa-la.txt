@@ -1,0 +1,16 @@
+✔ QA-M1: fill-diary-folder opens readonly preview with 0 network/queue/saveData/writes across pagination/selection/cancel and honors scope & legacy protection (28.893551ms)
+✔ QA-M2: frozen snapshot isolation, untrusted selection injection blocked, rename/move/replace stale detection, and allowedWriteKeys enforcement (17.269728ms)
+[Diary Weather] 日记/2024-01-03.md: AQI 获取失败：请求失败（HTTP 400）
+[Diary Weather] 日记/2024-01-05.md: 冲突：笔记日期属性自预览后已变化，未写入
+PROBE_GAP_OBS calls=0 urls=[] conflict=1 committed=0
+PROBE_CITY_MAP_OVERWRITE err="城市解析身份与批内已确立身份不一致，禁止静默重定位" mapVal=05ac153915f4d97fc69291900f547abe45ff589bf0e6b1592a967bb24d6d41c7
+✔ QA-M3: per-file turn revalidation, mid-batch edit on 2nd note while 1st blocked, metadata getter & async gaps fail closed without unplanned network/writes (14.698869ms)
+✔ QA-M4: cancel before/in-queue/inflight/between-files/after-commit, close progress modal, global cancelAll, and lock ownership (13.76109ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.809143

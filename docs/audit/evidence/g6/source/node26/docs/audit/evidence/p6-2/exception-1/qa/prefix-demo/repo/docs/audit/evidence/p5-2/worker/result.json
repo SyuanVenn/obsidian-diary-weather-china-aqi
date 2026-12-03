@@ -1,0 +1,133 @@
+{
+  "task_id": "P5.2",
+  "attempt": 1,
+  "role": "Worker",
+  "base_sha": "ec59eade361ea7b98553e0b2f73d9d98f1270d54",
+  "candidate_sha": "603bd71e874e9e0ff3e3d5ee25bf7a4c308ef080",
+  "branch": "audit/p5-2",
+  "worktree": "/tmp/diary-p52-worker",
+  "status": "CANDIDATE_READY",
+  "changed_files": [
+    "PRD.md",
+    "README.md",
+    "docs/auto-fill-readiness.md",
+    "docs/task-lifecycle.md",
+    "src/core/autoFillReadiness.ts",
+    "src/core/noteProcessor.ts",
+    "src/core/taskLifecycle.ts",
+    "src/main.ts",
+    "src/settings.ts",
+    "test/auto-fill-readiness.test.ts",
+    "test/harness/syntheticVault.ts",
+    "test/main-auto-fill.test.ts",
+    "test/main-lifecycle.test.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm run typecheck && npm test (pre-fix behavioral regressions)",
+      "exit_code": 1,
+      "result": "typecheck exit 0; 360 tests: 351 pass (348 baseline + 3), 9 new P5.2 regressions fail before code fix",
+      "evidence": "/tmp/diary-p52-evidence/tests-before.txt"
+    },
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS (19 packages)",
+      "evidence": "/tmp/diary-p52-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p52-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 373/373 tests pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p52-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS: 373/373 tests pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p52-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS (tsc -noEmit + production main.js)",
+      "evidence": "/tmp/diary-p52-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "3c52a11e8216cb29c51a87de8e3407f1df1f505fa94b3ff15df94a53d4f82d64  main.js",
+      "evidence": "/tmp/diary-p52-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p52-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:|from \"crypto\"|require\\(\"crypto\"\\)|require\\(\"fs\"\\)|require\\(\"path\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: exit 1 (0 Node runtime API matches)",
+      "evidence": "/tmp/diary-p52-evidence/bundle-node-scan.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p52-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault I/O, live Open-Meteo APIs, third-party Templater plugin",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance": [
+    {
+      "clause": "1. MetadataCache changed events, early listener registration, missing event/cache timeout skip",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/main.ts, src/core/autoFillReadiness.ts; verified by test/main-auto-fill.test.ts and test/auto-fill-readiness.test.ts"
+    },
+    {
+      "clause": "2. Exact readiness facts, safe filename/defaultCity fallbacks, unresolved templates/invalid types, no network for readiness, documented limits",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/core/autoFillReadiness.ts (assessNoteAutoFillReadiness), src/core/noteProcessor.ts, src/settings.ts, docs/auto-fill-readiness.md, README.md, PRD.md"
+    },
+    {
+      "clause": "3. autoFillDelayMs quiet window (500..5000/1500), bounded absolute deadline (8000..15000), deep canonical stability, dispatch revalidation",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/core/autoFillReadiness.ts, src/main.ts; verified by test/auto-fill-readiness.test.ts and test/main-auto-fill.test.ts"
+    },
+    {
+      "clause": "4. Per-TFile deduplication, weak/bounded history, non-retrigger on own writes, body/other-file isolation",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/core/autoFillReadiness.ts, src/core/taskLifecycle.ts (scheduleTimeout); verified by test/auto-fill-readiness.test.ts and test/main-auto-fill.test.ts"
+    },
+    {
+      "clause": "5. Strict folder/.md boundaries, rename/delete/replace/move protection, ambiguous city skip",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/core/autoFillReadiness.ts, src/main.ts; verified by test/main-auto-fill.test.ts and test/auto-fill-readiness.test.ts"
+    },
+    {
+      "clause": "6. P5.1 generation/cancel/unload/reload & config invalidation without resurrection; existing notes/manual/archive/provenance intact",
+      "status": "CANDIDATE_READY",
+      "evidence": "src/main.ts, src/core/autoFillReadiness.ts; verified by test/main-lifecycle.test.ts (373/373 pass in 2 TZ)"
+    }
+  ],
+  "scoped_out": [
+    "P5.3 batch dry-run preview UI, extended progress UI, and 1000-task batch scheduling bounds"
+  ],
+  "limits": [
+    "Quiet stability is bounded observation over metadataCache updates and does not guarantee arbitrary third-party templater completion",
+    "Verified offline with SyntheticVault, FakeClock, TestRequests, and test/stubs/obsidian.ts; real Obsidian, Templater, Sync, and live Open-Meteo APIs not executed"
+  ],
+  "rollback": "git revert 603bd71e874e9e0ff3e3d5ee25bf7a4c308ef080 (or reset audit/p5-2 to ec59eade361ea7b98553e0b2f73d9d98f1270d54); no settings schema or vault migration added."
+}

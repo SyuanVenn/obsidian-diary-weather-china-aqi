@@ -1,0 +1,24 @@
+DETAIL Q1 versionBeforeSave=1 versionAfterSaveCall=2 rolled=true saved=true status=conflict locationDuringGate=undefined weatherDuringGate=undefined finalLocation=undefined lastWriteDefaultCity="北京" writeCities=上海,上海,北京
+PROBE_RESULT candidateW3 Q1-pending-rollback-stale-note-write PASS :: ok
+✔ Q1 pending rollback barrier: stale fill writes the old default city (21.83585ms)
+DETAIL Q0 immediateAfterCall=2 saved=true status=conflict location=undefined weather=undefined
+PROBE_RESULT candidateW3 Q0-no-barrier-fill-aborts PASS :: ok
+✔ Q0 no barrier: same fill + settings save aborts the fill (3.986253ms)
+DETAIL Q2 rolled=true saved=true status=conflict location=undefined weather=undefined
+PROBE_RESULT candidateW3 Q2-one-tick-window PASS :: status=conflict locationWritten=false weatherWritten=false
+✔ Q2 pending rollback barrier, one-tick release: window characterization (3.859566ms)
+DETAIL Q3 rolled=true saved=true status=conflict locationDuringGate="广州" weatherDuringGate=undefined finalLocation="广州" guangzhouWrites=0
+PROBE_RESULT candidateW3 Q3-geocode-path-protected PASS :: ok
+✔ Q3 pending rollback barrier: geocoding fill stays protected (4.440556ms)
+DETAIL Q1b versionBeforeSave=1 versionAfterCall=2 rolled=true selected=true status=conflict locationDuringGate=undefined weatherDuringGate=undefined
+PROBE_RESULT candidateW3 Q1b-saveCityChoice-delays-invalidation PASS :: ok
+✔ Q1b pending rollback barrier: saveCityChoice also delays invalidation (4.079568ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.518073
+EXIT=0

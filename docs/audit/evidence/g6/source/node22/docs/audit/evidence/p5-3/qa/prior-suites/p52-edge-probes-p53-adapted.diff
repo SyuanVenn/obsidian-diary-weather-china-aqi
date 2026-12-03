@@ -1,0 +1,13 @@
+--- p52-edge-probes.test.ts	2026-12-02 21:47:36.326771392 +0800
++++ p52-edge-probes-p53-adapted.test.ts	2026-12-03 00:31:46.457429215 +0800
+@@ -152,8 +152,9 @@
+ 	for (let i = 0; i < 200; i++) {
+ 		cur = { child: cur };
+ 	}
++	// P5.3 (P52-NB1 closure): depth > SNAPSHOT_MAX_DEPTH (64) intentionally fails closed with null without throwing.
+ 	const deepSnap = canonicalFrontmatterSnapshot(cur);
+-	assert.equal(typeof deepSnap, "string");
++	assert.equal(deepSnap, null);
+ 
+ 	let stackThrew = false;
+ 	let veryDeep: Record<string, unknown> = { leaf: 1 };

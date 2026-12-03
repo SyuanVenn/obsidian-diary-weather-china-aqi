@@ -1,0 +1,103 @@
+✖ saveSettings invalidates a cached-city fill while a rollback is writing (20.109943ms)
+✖ saveCityChoice invalidates a cached-city fill while a rollback is writing (4.305352ms)
+✔ saveSettings without a rollback still invalidates a cached-city fill (3.538494ms)
+✔ geocoding fills stay protected by the settings queue during a rollback (1.672125ms)
+✖ a save registered during a blocked rollback still lands after the rollback (0.680105ms)
+✖ a save waiting on a failed rollback still lands before a successful retry (0.748313ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.652201
+
+✖ failing tests:
+
+test at probe-dist/race-baseline4025c84.cjs:8379:27
+✖ saveSettings invalidates a cached-city fill while a rollback is writing (20.109943ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'settingsVersion must be bumped synchronously even with a pending rollback: before=1 afterCall=1',
+  +   'stale fill wrote the old default city: "上海"',
+  +   'stale fill wrote weather: "晴（1~10℃）"',
+  +   'the stale fill must report conflict, got success',
+  +   'no stale location may remain in the note: "上海"',
+  +   'no stale weather may remain in the note: "晴（1~10℃）"'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa3-evidence/probe-dist/race-baseline4025c84.cjs:8431:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'settingsVersion must be bumped synchronously even with a pending rollback: before=1 afterCall=1', 'stale fill wrote the old default city: "上海"', 'stale fill wrote weather: "晴（1~10℃）"', 'the stale fill must report conflict, got success', 'no stale location may remain in the note: "上海"', 'no stale weather may remain in the note: "晴（1~10℃）"' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-baseline4025c84.cjs:8433:27
+✖ saveCityChoice invalidates a cached-city fill while a rollback is writing (4.305352ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'saveCityChoice must invalidate synchronously even with a pending rollback: before=1 afterCall=1',
+  +   'stale fill wrote the old default city: "上海"',
+  +   'stale fill wrote weather: "晴（1~10℃）"',
+  +   'the stale fill must report conflict, got success',
+  +   'no stale location may remain in the note: "上海"',
+  +   'no stale weather may remain in the note: "晴（1~10℃）"'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa3-evidence/probe-dist/race-baseline4025c84.cjs:8487:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'saveCityChoice must invalidate synchronously even with a pending rollback: before=1 afterCall=1', 'stale fill wrote the old default city: "上海"', 'stale fill wrote weather: "晴（1~10℃）"', 'the stale fill must report conflict, got success', 'no stale location may remain in the note: "上海"', 'no stale weather may remain in the note: "晴（1~10℃）"' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-baseline4025c84.cjs:8565:27
+✖ a save registered during a blocked rollback still lands after the rollback (0.680105ms)
+  AssertionError [ERR_ASSERTION]: the save bumps before waiting
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa3-evidence/probe-dist/race-baseline4025c84.cjs:8574:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race-baseline4025c84.cjs:8582:27
+✖ a save waiting on a failed rollback still lands before a successful retry (0.748313ms)
+  AssertionError [ERR_ASSERTION]: a failed rollback barrier must not defer the version bump
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa3-evidence/probe-dist/race-baseline4025c84.cjs:8590:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+NODE_EXIT=1

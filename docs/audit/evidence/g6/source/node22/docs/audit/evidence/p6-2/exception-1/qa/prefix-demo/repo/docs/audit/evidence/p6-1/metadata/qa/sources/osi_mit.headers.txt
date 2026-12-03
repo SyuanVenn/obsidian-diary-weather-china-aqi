@@ -1,0 +1,19 @@
+HTTP/2 200 
+date: Thu, 03 Dec 2026 03:39:31 GMT
+content-type: text/html; charset=UTF-8
+server: cloudflare
+strict-transport-security: max-age=31536000
+vary: Accept-Encoding
+vary: accept, content-type, cookie
+last-modified: Thu, 03 Dec 2026 03:35:10 GMT
+cache-control: max-age=130, must-revalidate
+x-nananana: Batcache-Hit
+host-header: wpcloud
+link: <https://opensource.org/wp-json/>; rel="https://api.w.org/"
+link: <https://opensource.org/wp-json/wp/v2/license/395>; rel="alternate"; title="JSON"; type="application/json"
+link: <https://opensource.org/?p=395>; rel=shortlink
+x-ac: 17.nrt _atomic_bur HIT
+server-timing: a8c-cdn, dc;desc=nrt, cache;desc=HIT;dur=133.0
+cf-cache-status: DYNAMIC
+cf-ray: a63f8b72991bd8cf-NRT
+

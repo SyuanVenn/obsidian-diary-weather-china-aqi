@@ -1,0 +1,59 @@
+# G3 static / ancestry checks (2026-12-02T11:11:55+08:00)
+
+## HEAD / branch
+d8a5ee003aa4a8487194c0189ac4338f557be613
+audit/phase-3-7
+
+## P3.3 diff scope vs P3.2 integration 800d337
+M	docs/audit/open-meteo-capabilities.md
+M	src/api/openMeteo.ts
+A	src/core/cityCache.ts
+M	src/core/noteProcessor.ts
+M	src/core/settingsValidation.ts
+M	src/main.ts
+M	src/settings.ts
+M	src/types.ts
+M	src/ui/citySearchModal.ts
+A	test/city-cache.test.ts
+M	test/main-settings.test.ts
+M	test/open-meteo.test.ts
+M	test/write-safety.test.ts
+
+## diff whitespace check
+diff-check-exit=0
+
+## ancestry: 800d337 ancestor of HEAD
+is-ancestor-exit=0
+commits since 800d337: 1
+
+## bundle external requires
+require("obsidian")
+main.js bytes: 117714
+
+## fixed HTTPS endpoints in source
+8:const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+9:const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+10:const ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive";
+11:const AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality";
+
+## arbitrary-URL / fetch / XHR survey
+src/api/openMeteo.ts:1:import { requestUrl } from "obsidian";
+src/api/openMeteo.ts:36:/** 可选的请求控制。signal 只取消逻辑任务；底层 requestUrl 不支持中止。 */
+src/api/openMeteo.ts:263:function requestUrlFor(url: Endpoint, params: Record<string, QueryValue>): string {
+src/api/openMeteo.ts:272:function responseJson(response: Awaited<ReturnType<typeof requestUrl>>): JsonObject {
+src/api/openMeteo.ts:306:	let started: Promise<Awaited<ReturnType<typeof requestUrl>>>;
+src/api/openMeteo.ts:309:			requestUrl({ url: requestUrlFor(url, params), method: "GET", throw: false }),
+src/api/openMeteo.ts:364:			requestUrlFor(url, params),
+src/api/requestQueue.ts:4: * 底层 Obsidian 的 requestUrl 不支持 AbortController，因此取消只针对逻辑等待者；
+
+## city-cache conflict/rollback wiring (observation B)
+src/main.ts:126:	private cityCacheMigrationConflicts: string[] = [];
+src/main.ts:460:		this.cityCacheMigrationConflicts = plan.conflicts;
+src/main.ts:483:	getCityCacheMigrationConflicts(): string[] {
+src/main.ts:484:		return [...this.cityCacheMigrationConflicts];
+src/main.ts:488:	async rollbackCityCacheMigration(): Promise<boolean> {
+test/city-cache.test.ts:446:	assert.equal(await plugin.rollbackCityCacheMigration(), true);
+
+## not executed: real network / real Vault / Obsidian runtime / mobile
+## final tracked status (STATE.json changed by upstream, not QA)
+ M docs/audit/orchestration/STATE.json

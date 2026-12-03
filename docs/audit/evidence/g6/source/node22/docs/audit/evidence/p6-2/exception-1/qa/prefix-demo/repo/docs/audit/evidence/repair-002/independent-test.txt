@@ -1,0 +1,98 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/main-lock.test.cjs            825.7kb
+  .test-dist/write-safety.test.cjs         799.3kb
+  .test-dist/baseline.test.cjs             779.8kb
+  .test-dist/main-settings.test.cjs        286.1kb
+  .test-dist/aqi-standards.test.cjs        139.0kb
+  .test-dist/settings-validation.test.cjs   91.6kb
+
+⚡ Done in 22ms
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (5.790526ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (0.360837ms)
+✔ breakpoint boundaries are inclusive and rounded up (1.325786ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.19755ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (2.785092ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (3.807408ms)
+✔ all interior breakpoints have correct below/above values (6.664756ms)
+✔ positive lower-edge and upper-edge concentrations use the expected IAQI (2.039774ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.233939ms)
+✔ legacy IAQI is rounded up, not to nearest (0.230833ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.160651ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.217197ms)
+✔ concentrations on either side of a decimal tie keep their rounding direction (0.196749ms)
+✔ new CO is rounded to one decimal before interpolation (0.164298ms)
+✔ daily pollutants require 20 valid hours (0.380313ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.298159ms)
+✔ all pollutants missing is AQI NA, not zero (0.176651ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.28852ms)
+✔ each O3 window needs at least 6 valid hours (0.155873ms)
+✔ negative and non-finite values are excluded from coverage (0.154299ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.16043ms)
+✔ fractional seconds only count as on the hour when they are all zero (0.236774ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (0.539381ms)
+✔ CO units are converted or rejected without guessing (0.460373ms)
+✔ supported mass-per-volume aliases retain their scale (1.402409ms)
+✔ malformed or dimensionally incorrect pollutant units are rejected (0.55968ms)
+✔ missing CO units exclude CO while other missing units preserve provider defaults (0.203401ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.141135ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.153467ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.22454ms)
+✔ dates before 2016-01-01 have no applicable standard (0.184796ms)
+✔ default mode preserves existing weather/AQI and sends no requests (15.941357ms)
+✔ default mode fills only the missing field (3.661154ms)
+✔ force refresh overwrites weather/AQI and preserves location (1.857403ms)
+✔ weather failure degrades independently and still writes AQI (3.934497ms)
+✔ AQI failure degrades independently and still writes weather (1.145969ms)
+✔ both upstream failures write nothing and report both notices (0.726101ms)
+✔ custom templates render weather and AQI placeholders (1.008ms)
+✔ filename date and default city are used, and location is completed (0.838191ms)
+✔ dates more than 15 days ahead are rejected before any request (0.856385ms)
+✔ an unparseable date aborts without requests (0.7093ms)
+✔ AQI NA does not write the AQI field but weather is still written (1.737137ms)
+✔ partial AQI is written with a missing-field notice (0.668173ms)
+✔ present non-string values are treated as user data and preserved (0.296906ms)
+✔ all entries for the same file share one mutex (16.734595ms)
+✔ malformed saved settings are reported and never overwritten (11.26462ms)
+✔ non-object saved settings are reported (0.751038ms)
+✔ invalid settings edits are not persisted; fixing them re-enables saving (4.348172ms)
+✔ a settings version bump is observable even when saving fails (0.209383ms)
+✔ default test settings are valid (15.7613ms)
+✔ rejects empty and duplicate Frontmatter keys (0.67215ms)
+✔ rejects dangerous object property names (0.281828ms)
+✔ rejects empty templates and invalid types (0.339667ms)
+✔ rejects unsafe or absolute diary folders (0.483316ms)
+✔ rejects malformed savedLocations and dangerous location keys (0.41087ms)
+✔ rejects invalid auto-fill configuration (0.527579ms)
+✔ accepts custom valid values and coordinate boundaries (0.318407ms)
+✔ dangerous location names are rejected before geocoding or caching (15.235955ms)
+✔ invalid settings abort before any request or write (0.968907ms)
+✔ default fill reports success and per-field writes (3.745042ms)
+✔ existing text values are unchanged and preserved (0.71481ms)
+✔ force overwrites text targets and preserves location (0.914895ms)
+✔ force does not overwrite a user edit made while the request is in flight (6.207488ms)
+✔ default mode keeps a user value added while weather is in flight (1.969081ms)
+✔ changing the date field during a request aborts all writes (0.888485ms)
+✔ adding a location while default city is in use aborts all writes (0.89588ms)
+✔ settings version is snapshotted before geocoding (1.198097ms)
+✔ a settings version change during a request aborts all writes (0.894207ms)
+✔ deleting the note during a request aborts with a conflict (0.738915ms)
+✔ renaming the note during a request aborts with a conflict (0.845284ms)
+✔ renaming a note that supplies the filename date aborts all writes (1.162069ms)
+✔ false and zero values are treated as user data, not blanks (0.371006ms)
+✔ force does not overwrite non-text or complex values (0.306775ms)
+✔ both API failures produce failed status and no writes (0.991088ms)
+✔ one API failure produces partial status and writes the other field (0.571331ms)
+✔ AQI NA is reported as missing, while weather is still written (0.584466ms)
+✔ special characters and body/unrelated fields survive the write (0.493766ms)
+✔ null and empty-string targets are writable (0.38922ms)
+✔ location is completed from the default city and reported as written (0.384621ms)
+ℹ tests 79
+ℹ suites 0
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.490273

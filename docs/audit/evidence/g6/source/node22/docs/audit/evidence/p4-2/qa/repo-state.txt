@@ -1,0 +1,8 @@
+4c3d65a1a239dd6590b0362f87d0a5872463d23f
+---
+7720b60350d37ffc9618790e630b3151fe87fb03
+---
+4c3d65a test(p4.2): cover default-city fixation and legacy-field skip
+7c8a002 feat(p4.2): implement field provenance and weather archive lifecycle
+---
+## HEAD (no branch)

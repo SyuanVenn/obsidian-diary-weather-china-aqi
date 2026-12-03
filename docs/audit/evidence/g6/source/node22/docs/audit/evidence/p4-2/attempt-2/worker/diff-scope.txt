@@ -1,0 +1,11 @@
+changed paths:
+src/core/noteProcessor.ts
+src/core/provenance.ts
+src/core/settingsValidation.ts
+src/settings.ts
+test/note-provenance.test.ts
+test/provenance-lifecycle.test.ts
+test/provenance.test.ts
+test/settings-validation.test.ts
+forbidden path check (docs/STATE/QUEUE/package/manifest):
+none

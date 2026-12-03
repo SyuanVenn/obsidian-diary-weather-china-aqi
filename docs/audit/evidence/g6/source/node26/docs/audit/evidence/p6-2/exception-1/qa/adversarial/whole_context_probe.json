@@ -1,0 +1,50 @@
+[
+  {
+    "expr": "${{ toJSON(github) }}",
+    "ok": true
+  },
+  {
+    "expr": "${{ toJSON(inputs) }}",
+    "ok": true
+  },
+  {
+    "expr": "${{ toJson(GITHUB) }}",
+    "ok": true
+  },
+  {
+    "expr": "${{ INPUTS }}",
+    "ok": true
+  },
+  {
+    "expr": "${{ inputs }}",
+    "ok": true
+  },
+  {
+    "expr": "${{ GITHUB }}",
+    "ok": true
+  },
+  {
+    "expr": "${{ github }}",
+    "ok": true
+  },
+  {
+    "expr": "${{ SECRETS }}",
+    "ok": false
+  },
+  {
+    "expr": "${{ secrets }}",
+    "ok": false
+  },
+  {
+    "expr": "${{ Inputs }}",
+    "ok": true
+  },
+  {
+    "expr": "${{ inputs.foo }}",
+    "ok": false
+  },
+  {
+    "expr": "${{ INPUTS.foo }}",
+    "ok": false
+  }
+]

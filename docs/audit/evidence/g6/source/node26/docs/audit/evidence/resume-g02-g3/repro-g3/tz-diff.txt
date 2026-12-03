@@ -1,0 +1,4 @@
+1c1
+< # G3 independent reproduction; TZ=America/Los_Angeles
+---
+> # G3 independent reproduction; TZ=Asia/Shanghai

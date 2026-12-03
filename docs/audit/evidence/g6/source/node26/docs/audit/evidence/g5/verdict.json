@@ -1,0 +1,172 @@
+{
+  "task_id": "G5",
+  "attempt": 1,
+  "verdict": "PASS",
+  "reviewed_sha": "deb897505b9627acc3f9eafaf382ab24c0609b48",
+  "phase5_base_sha": "646fde0a4dc3f90d933c52d7be00a47228364a90",
+  "checkout": "/tmp/diary-g5-qa",
+  "evidence_dir": "/tmp/diary-g5-evidence",
+  "checks": [
+    {
+      "command": "git rev-parse HEAD && git status --short",
+      "exit_code": 0,
+      "result": "PASS: clean detached checkout at deb897505b9627acc3f9eafaf382ab24c0609b48",
+      "evidence": "/tmp/diary-g5-evidence/repo-head-final.txt, /tmp/diary-g5-evidence/repo-status-final.txt"
+    },
+    {
+      "command": "git diff --name-only 646fde0a4dc3f90d933c52d7be00a47228364a90..HEAD -- ':!docs/audit/**'",
+      "exit_code": 0,
+      "result": "PASS: 33 changed product/doc/test paths; zero edits to src/core/{aqi,cityCache,provenance,noteProvenance,provenanceHash,settingsMigration,settingsValidation}.ts, package.json, package-lock.json, manifest.json, versions.json, or Phase 0-4 tests",
+      "evidence": "/tmp/diary-g5-evidence/phase5-product-files.txt, /tmp/diary-g5-evidence/phase5-product-diffstat.txt, /tmp/diary-g5-evidence/root-integration-diffs.patch"
+    },
+    {
+      "command": "git diff --check 646fde0a4dc3f90d933c52d7be00a47228364a90..HEAD -- ':!docs/audit/**'",
+      "exit_code": 0,
+      "result": "PASS: 0 whitespace/EOF errors across all product/doc/test files (full diff-check including historical docs/audit/evidence/** exits 2)",
+      "evidence": "/tmp/diary-g5-evidence/diff-check-product.txt, /tmp/diary-g5-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS: clean install of 19 packages, 0 vulnerabilities",
+      "evidence": "/tmp/diary-g5-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS: tsc --noEmit exited 0",
+      "evidence": "/tmp/diary-g5-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 393/393 tests pass in default timezone (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-g5-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS: 393/393 tests pass in America/Los_Angeles (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-g5-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit && esbuild production main.js",
+      "evidence": "/tmp/diary-g5-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS: 16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+      "evidence": "/tmp/diary-g5-evidence/main.js.sha256"
+    },
+    {
+      "command": "Bundle & Node runtime scan (main.js & src/) + npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: main.js only require(\"obsidian\"), 0 Node runtime requires/Buffer usages in main.js or code in src/, empty runtime dependency tree",
+      "evidence": "/tmp/diary-g5-evidence/bundle-requires.txt, /tmp/diary-g5-evidence/main-bundle-scan.txt, /tmp/diary-g5-evidence/src-node-buffer-scan.txt, /tmp/diary-g5-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "16 prior independent QA suites (G4, P4.2, P4.3, P5.1, P5.2, P5.3 QA1-QA3) in default TZ and TZ=America/Los_Angeles",
+      "exit_code": 0,
+      "result": "PASS: 15/16 unmodified import-adapted suites pass 100% in both TZs; p43-independent-corrected passes 17/19 unmodified (2 expected P5.1 cancelled-modal blocks) and 19/19 in p43-independent-corrected-p5-adapted (with exact diff)",
+      "evidence": "/tmp/diary-g5-evidence/prior-suites/"
+    },
+    {
+      "command": "node --test --test-timeout=30000 /tmp/diary-g5-evidence/independent/.build/g5-cross-adversarial.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 6/6 new G5 cross-component synthetic adversarial suites pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-g5-evidence/independent/g5-cross-adversarial.txt, /tmp/diary-g5-evidence/independent/g5-cross-adversarial-la.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, third-party Templater plugin, live Open-Meteo endpoints",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": {
+    "p5_clause_1_unified_scheduler_generation_cancel_unload": "PASS (synthetic + diff audit): All 8 registered commands (fill, force, batch, cancel, archive, adopt/rollback/remove), runMigrateProvenance, and auto-fill share TaskLifecycleManager & TaskToken generation/cancel; checked at entry, cache-hit, queue, geocode, cacheLocation, weather, AQI, async hash, before processFrontMatter, and inside processFrontMatter callback. onunload() invalidates generation before cancelling tokens/timers/modals/listeners and clearing RequestQueue cache. Physical slots retained until underlying requestUrl settles (no fake abort); post-commit writes retained and accurately reported; ownership-bound TFile locks block stale finally release. Verified by G5-1, p51-independent-qa, p43-qa3-adversarial-p51-adapted.",
+    "p5_clause_2_metadata_readiness_debounce_storms_boundaries": "PASS (synthetic + doc/code audit): AutoFillReadinessCoordinator requires real metadataCache 'changed' event + stable date/location/required fields + bounded quiet window (autoFillDelayMs clamped 500..5000ms) + bounded absolute deadline (clamp(quiet*3, 8000, 15000)ms). Handles slow multi-step templates, skips missing event/placeholders/invalid types/complex YAML, deduplicates create/changed storms and own writes, enforces folder/root/empty/non-md/sibling-prefix/rename/delete/replacement/existing-note boundaries, and cancels without resurrection on settings/city/rollback/unload. First-event body-only limit and no-templater-completion-guarantee truthfully documented in docs/auto-fill-readiness.md and src/settings.ts. Verified by G5-2, p52-independent-qa-p53-adapted, p52-edge-probes-p53-adapted.",
+    "p5_clause_3_batch_dry_run_immutability_revalidation": "PASS (synthetic + code audit): Registered fill-diary-folder command performs readonly planBatchFill and opens BatchPreviewModal with ZERO network calls, ZERO note writes, ZERO saveData/migration writes. Displays date/location/intended fields/side effects/request estimates/conflicts/skips; preserves 0/false/complex/legacy values; provenance OFF does not mutate metadata. Frozen BatchRowPrecondition checked before first network, after city resolution, before AQI, and inside processFrontMatter under TFile lock against settings/date/location/whitespace/namespace/rename/replace/move/city-identity changes; ambiguous city lookup skips; double confirm, replay, and cancelled sessions blocked. Verified by G5-3, p53-independent-qa, p53-guard-probes.",
+    "p5_clause_4_progress_cancel_and_cross_component_races": "PASS (synthetic): BatchProgressModal and BatchResult report exact success/partial/failed/conflict/skipped/unchanged/cancelled/notStarted and committedFiles/committedFields across cancel at every stage (including post-commit) and per-file partial failures; close/unload blocks late toasts/writes; batch cancel isolates unrelated manual tasks. Cross-component races verified: manual/auto fill while batch preview open yields old-plan conflict without overwrite; pending auto controller + batch write neither duplicates nor revives cancelled controller; Phase 4 explicit settings-save/retry/rollback interleaved with batch/auto cancel preserves user intents and generation protection. Verified by G5-4, p51-independent-qa, p53-independent-qa.",
+    "p5_clause_5_1000_writable_notes_and_bounded_serializer": "PASS (synthetic): 1000 writable synthetic notes executed end-to-end through DiaryWeatherPlugin/BatchPreviewModal/BatchProgressModal/runBatchPlan/fillNote at concurrency=1 (default) and concurrency=2 (max) plus mid-planning cancel and mid-execution cancel. Bounded O(rowcount) plan rows (1,778,891 UTF-8 bytes / 1,716,891 JS chars), nested task graph active tasks <= 2, paginated preview DOM (175 nodes), fixed progress DOM (11 nodes), bounded timers/listeners (0 after unload). Shared iterative boundedSnapshot (depth<=64, nodes<=4096, chars<=262144) fails closed without unhandled errors or constant sentinels on 15,000-depth, cycles, BigInt, NaN/Infinity, invalid Date, 10M sparse array, 200k wide object, 20M string, throwing getters, and drifting Proxy traps while preserving canonicalProvenanceJson parity. Verified by G5-5, p53-resources-and-stress, p53-rework1-adversarial, p53-rework2-adversarial.",
+    "p5_clause_6_privacy_ui_honesty_and_baseline_preservation": "PASS (synthetic + diff audit): Zero note body content, coordinates, raw URLs, credentials, hashes, or generation IDs in batch UI, notices, logs, or planning requests; no runtime Node APIs; no added runtime dependencies; Phase 0-4 source AQI/format/standards/provenance/settings intent algorithms and all 18 Phase 0-4 test files unchanged against 646fde0a4dc3f90d933c52d7be00a47228364a90. All prior independent fixtures preserved with exact diffs for documented P5.1/P5.3 adaptations. Verified by G5-6 and full prior suite matrix."
+  },
+  "resource_measurements": {
+    "source": "/tmp/diary-g5-evidence/resource-measurements.json",
+    "default_pool_1000": {
+      "concurrency": 1,
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "httpRequestsExecuted": 2000,
+      "planDurationMs": 249,
+      "execDurationMs": 2332,
+      "planRowsUtf8Bytes": 1778891,
+      "planRowsJsChars": 1716891,
+      "avgRowUtf8Bytes": 1779,
+      "previewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "peakActiveTasks": 2,
+      "peakPendingTimers": 0,
+      "peakHttpActive": 1
+    },
+    "max_pool_1000": {
+      "concurrency": 2,
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "httpRequestsExecuted": 2000,
+      "planDurationMs": 186,
+      "execDurationMs": 2185,
+      "planRowsUtf8Bytes": 1778891,
+      "planRowsJsChars": 1716891,
+      "avgRowUtf8Bytes": 1779,
+      "previewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "peakActiveTasks": 2,
+      "peakPendingTimers": 0,
+      "peakHttpActive": 2
+    },
+    "p53_resources_and_stress_delay1ms": {
+      "note": "Observed in p53-resources-and-stress.txt (delayMs=1): concurrency=1 peakPendingTimers=1 peakQueueConcurrency=1; concurrency=2 peakPendingTimers=2 peakQueueConcurrency=2; finalActiveTasks=0 finalPendingTimers=0 finalOpenModals=0"
+    },
+    "mid_planning_cancel_1000": {
+      "status": "cancelled",
+      "chunksBeforeCancel": 3
+    },
+    "mid_exec_cancel_1000": {
+      "status": "cancelled",
+      "committedFiles": 15,
+      "processed": 15,
+      "notStarted": 985
+    },
+    "boundedSnapshotConstants": {
+      "SNAPSHOT_MAX_DEPTH": 64,
+      "SNAPSHOT_MAX_NODES": 4096,
+      "SNAPSHOT_MAX_CHARS": 262144
+    }
+  },
+  "blocking_findings": [],
+  "non_blocking_findings": [
+    {
+      "id": "G5-NB-1",
+      "severity": "info",
+      "description": "git diff --check 646fde0a4dc3f90d933c52d7be00a47228364a90..HEAD exits 2 solely on historical docs/audit/evidence/** logs/diffs; product/doc/test diff-check (-- ':!docs/audit/**') exits 0 with zero whitespace or EOF issues.",
+      "evidence": "/tmp/diary-g5-evidence/diff-check.txt, /tmp/diary-g5-evidence/diff-check-product.txt"
+    },
+    {
+      "id": "G5-NB-2",
+      "severity": "info",
+      "description": "Unmodified P4.3 independent fixture p43-independent-corrected fails 2 assertions (3b, 4a) because P5.1 intentionally blocks onConfirm() on an already-cancelled modal session; p43-independent-corrected-p5-adapted passes 19/19 in both timezones with exact diff preserved.",
+      "evidence": "/tmp/diary-g5-evidence/prior-suites/p43-independent-corrected.txt, /tmp/diary-g5-evidence/prior-suites/p43-independent-corrected-p5-adapted.test.ts.diff"
+    }
+  ],
+  "limits": [
+    "All runtime and 1,000-note checks executed offline using SyntheticVault, FakeClock, TestRequests, SyntheticElement, and test/stubs/obsidian.ts; real Obsidian desktop/mobile UI and real Vault file I/O were not executed.",
+    "Live Open-Meteo geocoding, weather forecast/archive, and air-quality endpoints were not called.",
+    "Obsidian Sync conflict resolution across devices and third-party Templater plugin runtime execution were not executed.",
+    "Obsidian's requestUrl API does not expose AbortController; cancelling an in-flight physical request cancels only the logical caller while retaining its RequestQueue concurrency slot until the underlying promise settles.",
+    "Mid-batch and post-commit cancellation cannot roll back already-committed processFrontMatter transactions; committed file and field counts are preserved and reported accurately."
+  ]
+}

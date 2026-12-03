@@ -1,0 +1,10 @@
+recorded_at=2026-12-03T06:35:38Z
+gh_cli=not_found
+GITHUB_TOKEN=unset
+GH_TOKEN=unset
+api_repo=https://api.github.com/repos/SyuanVenn/obsidian-diary-weather-china-aqi -> HTTP 403
+api_commit_5d459ef -> HTTP 403
+api_runs_head_sha_5d459ef -> HTTP 403
+api_workflows -> HTTP 403
+api_403_body={"message":"API rate limit exceeded for 13.158.28.105. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)","documentation_url":"https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting"}
+interpretation=unauthenticated GitHub REST API rate limit for this egress IP; not an authorization of any run

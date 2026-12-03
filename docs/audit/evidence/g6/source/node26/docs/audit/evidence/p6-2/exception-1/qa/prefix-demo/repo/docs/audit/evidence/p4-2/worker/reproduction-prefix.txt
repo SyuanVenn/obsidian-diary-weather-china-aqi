@@ -1,0 +1,122 @@
+# Pre-fix reproduction using the real regression tests
+# Temporary emulation: snapshot captured after first hash; damaged plain-object namespace accepted.
+build_exit=0
+=== lifecycle (snapshot ordering) ===
+✖ hash-window settings change is a conflict, not a stale acceptance (28.69587ms)
+✖ hash-window note rename is a conflict, not a stale filename-date write (7.522123ms)
+✔ hash-window namespace change is a conflict, not an orphan record (4.438451ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.646703
+
+✖ failing tests:
+
+test at .test-dist/provenance-lifecycle.test.cjs:8326:27
+✖ hash-window settings change is a conflict, not a stale acceptance (28.69587ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'updated'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-worker/.test-dist/provenance-lifecycle.test.cjs:8336:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'updated',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/provenance-lifecycle.test.cjs:8343:27
+✖ hash-window note rename is a conflict, not a stale filename-date write (7.522123ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'updated'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-worker/.test-dist/provenance-lifecycle.test.cjs:8358:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'updated',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+lifecycle_exit=1
+=== provenance (damaged record classification) ===
+✖ readProvenance classifies absent, plugin, foreign, invalid, newer and collision (6.991098ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.202512
+
+✖ failing tests:
+
+test at .test-dist/provenance.test.cjs:708:27
+✖ readProvenance classifies absent, plugin, foreign, invalid, newer and collision (6.991098ms)
+  AssertionError [ERR_ASSERTION]: {"weather":{}}
+  + actual - expected
+  
+  + 'plugin'
+  - 'invalid'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-worker/.test-dist/provenance.test.cjs:767:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'plugin',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+provenance_exit=1
+=== fill (damaged record blocks whole note) ===
+✖ D4: damaged namespace or invalid schemaVersion blocks writes (30.548033ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.299527
+
+✖ failing tests:
+
+test at .test-dist/note-provenance.test.cjs:15536:27
+✖ D4: damaged namespace or invalid schemaVersion blocks writes (30.548033ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'success'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (/tmp/diary-p42-worker/.test-dist/note-provenance.test.cjs:15555:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+fill_exit=1

@@ -1,0 +1,64 @@
+--- /tmp/diary-g5-evidence/prior-suites/p43-independent-corrected.test.ts	2026-12-03 01:23:01.080354205 +0800
++++ /tmp/diary-g5-evidence/prior-suites/p43-independent-corrected-p5-adapted.test.ts	2026-12-03 01:23:52.139360458 +0800
+@@ -632,10 +632,26 @@
+ 	modal.onCancel?.();
+ 	await flushMicrotasks();
+ 	assert.deepEqual(h.vault.frontmatter("2024-01-01.md"), before, "cancel writes nothing");
+-
+-	// 2) Confirm via modal callback -> writes only weather adopted-match
++	// P5.1 contract: cancelled modal session blocks subsequent onConfirm on same session
+ 	await modal.onConfirm(["weather"]);
+ 	await flushMicrotasks();
++	assert.deepEqual(h.vault.frontmatter("2024-01-01.md"), before, "cancelled modal blocks confirm");
++
++	// 2) Reopen fresh modal and confirm -> writes only weather adopted-match
++	const reopened: ProvenancePreviewOptions[] = [];
++	const origOpen2 = Modal.prototype.open;
++	Modal.prototype.open = function (this: { options?: ProvenancePreviewOptions }) {
++		if (this.options) reopened.push(this.options);
++	};
++	try {
++		adoptCmd.checkCallback?.(false);
++		await flushMicrotasks();
++	} finally {
++		Modal.prototype.open = origOpen2;
++	}
++	assert.equal(reopened.length, 1);
++	await reopened[0].onConfirm(["weather"]);
++	await flushMicrotasks();
+ 
+ 	const after = h.vault.frontmatter("2024-01-01.md");
+ 	assert.equal(after.天气, WEATHER);
+@@ -654,7 +670,7 @@
+ 
+ 	// 3) Repeat confirmation (stale/single-use) -> conflict, zero writes
+ 	const snapshotAfterConfirm = structuredClone(after);
+-	await modal.onConfirm(["weather"]);
++	await reopened[0].onConfirm(["weather"]);
+ 	await flushMicrotasks();
+ 	assert.deepEqual(h.vault.frontmatter("2024-01-01.md"), snapshotAfterConfirm);
+ 	assert.ok(Notice.instances.some((n) => String(n.message).includes("已变化")));
+@@ -827,6 +843,14 @@
+ 	rbModals[0].onCancel?.();
+ 	await flushMicrotasks();
+ 	assert.deepEqual(h.vault.frontmatter("2024-01-01.md"), beforeRollback);
++	// P5.1 contract: cancelled modal blocks confirm; reopen fresh modal for lock-contention test
++	await rbModals[0].onConfirm(["weather"]);
++	await flushMicrotasks();
++	assert.deepEqual(h.vault.frontmatter("2024-01-01.md"), beforeRollback);
++	const rbModalsFresh = captureOpenedModals(() => {
++		rollbackCmd.checkCallback?.(false);
++	});
++	assert.equal(rbModalsFresh.length, 1);
+ 
+ 	// Concurrency lock test: while runFill is holding this.processing, confirmRollback cannot race
+ 	const fillGate = deferred<{ json: unknown }>();
+@@ -835,7 +859,7 @@
+ 	// Force fill on another field / note? Same file lock!
+ 	const fillRunning = h.internals.runFill(h.activeFile!, true);
+ 	await flushMicrotasks();
+-	await rbModals[0].onConfirm(["weather"]);
++	await rbModalsFresh[0].onConfirm(["weather"]);
+ 	await flushMicrotasks();
+ 	assert.ok(Notice.instances.some((n) => String(n.message).includes("正在处理中")));
+ 	assert.deepEqual(h.vault.frontmatter("2024-01-01.md"), beforeRollback);

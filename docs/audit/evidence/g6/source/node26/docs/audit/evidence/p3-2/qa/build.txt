@@ -1,0 +1,10 @@
+npm notice run diary-weather-china-aqi@0.1.0 build
+npm notice run npm run typecheck && node esbuild.config.mjs production
+npm notice run diary-weather-china-aqi@0.1.0 typecheck
+npm notice run tsc -noEmit -skipLibCheck
+EXIT=0
+--- main.js SHA256 ---
+ebc34259561f12266ac0aa11ee880712cec59274f6f71a2da0ce47e214671dfa  main.js
+--- git status ---
+--- HEAD ---
+8cb38c77b6aa6d3395a139f842de39d4c621a179

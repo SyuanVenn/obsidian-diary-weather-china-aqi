@@ -1,0 +1,286 @@
+diff --git a/src/api/openMeteo.ts b/src/api/openMeteo.ts
+index 6ff66af..c7ed434 100644
+--- a/src/api/openMeteo.ts
++++ b/src/api/openMeteo.ts
+@@ -2,6 +2,8 @@ import { requestUrl } from "obsidian";
+ import { describeWeatherCode } from "../core/weatherCodes";
+ import { POLLUTANT_KEYS } from "../types";
+ import type { AirQualityData, CityLocation, GeoCandidate, WeatherData } from "../types";
++import { defaultRequestQueue, RequestQueueError } from "./requestQueue";
++import type { Attempt, RetryDecision } from "./requestQueue";
+ 
+ const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+ const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+@@ -27,9 +29,19 @@ type ErrorKind =
+ 	| "invalid-response"
+ 	| "no-data"
+ 	| "date-out-of-range"
+-	| "unsupported-local-time";
++	| "unsupported-local-time"
++	| "cancelled"
++	| "circuit-open";
++
++/** 可选的请求控制。signal 只取消逻辑任务；底层 requestUrl 不支持中止。 */
++export interface OpenMeteoRequestOptions {
++	signal?: AbortSignal;
++}
+ 
+ export class OpenMeteoError extends Error {
++	/** Number of HTTP attempts made before this error was reported. */
++	attempts = 1;
++
+ 	constructor(
+ 		readonly kind: ErrorKind,
+ 		message: string,
+@@ -248,29 +260,16 @@ function httpError(status: number, headers: unknown): OpenMeteoError {
+ 	return new OpenMeteoError("http", `请求失败（HTTP ${status}）`, status, retryAfter);
+ }
+ 
+-/** 固定 HTTPS 端点，保留 HTTP 状态。错误不转发供应商正文或请求参数。 */
+-async function requestJson(url: Endpoint, params: Record<string, QueryValue>): Promise<JsonObject> {
++function requestUrlFor(url: Endpoint, params: Record<string, QueryValue>): string {
+ 	const query = new URLSearchParams();
+ 	for (const [key, value] of Object.entries(params)) {
+ 		query.set(key, String(value));
+ 	}
+-
+-	let response: Awaited<ReturnType<typeof requestUrl>>;
+-	try {
+-		response = await withTimeout(
+-			requestUrl({ url: `${url}?${query.toString()}`, method: "GET", throw: false }),
+-			REQUEST_TIMEOUT_MS,
+-		);
+-	} catch (error) {
+-		if (error instanceof OpenMeteoError) {
+-			throw error;
+-		}
+-		if (isObject(error) && numericRange(error.status, 100, 599) && Number.isInteger(error.status)) {
+-			throw httpError(error.status, error.headers);
+-		}
+-		throw new OpenMeteoError("network", "无法连接 Open-Meteo");
++	return `${url}?${query.toString()}`;
+ }
+ 
++/** 校验单次响应的 HTTP 状态和 JSON envelope；不转发供应商正文。 */
++function responseJson(response: Awaited<ReturnType<typeof requestUrl>>): JsonObject {
+ 	if (!numericRange(response.status, 100, 599) || !Number.isInteger(response.status)) {
+ 		return invalidResponse("HTTP 状态");
+ 	}
+@@ -294,6 +293,102 @@ async function requestJson(url: Endpoint, params: Record<string, QueryValue>): P
+ 	return data;
+ }
+ 
++/**
++ * 单次 HTTP 尝试。result 用于逻辑结果与超时；settled 只在底层网络真正结束时
++ * resolve，因此超时后的迟到响应会继续占用并发槽位。
++ */
++function networkAttempt<T>(
++	url: Endpoint,
++	params: Record<string, QueryValue>,
++	parse: (data: JsonObject) => T,
++): Attempt<T> {
++	// 同步发起请求，保持既有调用时序（队列派发后立即占用网络层）。
++	let started: Promise<Awaited<ReturnType<typeof requestUrl>>>;
++	try {
++		started = Promise.resolve(
++			requestUrl({ url: requestUrlFor(url, params), method: "GET", throw: false }),
++		);
++	} catch (error) {
++		started = Promise.reject(error);
++	}
++	const network = started.catch((error: unknown) => {
++		if (error instanceof OpenMeteoError) {
++			throw error;
++		}
++		if (isObject(error) && numericRange(error.status, 100, 599) && Number.isInteger(error.status)) {
++			throw httpError(error.status, error.headers);
++		}
++		throw new OpenMeteoError("network", "无法连接 Open-Meteo");
++	});
++	const settled = network.then(() => undefined, () => undefined);
++	const result = withTimeout(network, REQUEST_TIMEOUT_MS).then(responseJson).then(parse);
++	return { result, settled };
++}
++
++/** 429 优先使用 Retry-After；400 与其他 4xx 永不重试；5xx/网络错误有限重试。 */
++function classifyRequestError(error: unknown): RetryDecision {
++	if (!(error instanceof OpenMeteoError)) {
++		return { retry: false };
++	}
++	if (error.kind === "network") {
++		return { retry: true, countCircuit: true };
++	}
++	if (error.kind === "timeout") {
++		// 超时后底层请求可能仍在进行，重试会与占用中的槽位冲突。
++		return { retry: false, countCircuit: true };
++	}
++	if (error.kind !== "http" || error.status === undefined) {
++		return { retry: false };
++	}
++	if (error.status === 429) {
++		return { retry: true, retryAfter: error.retryAfter, pauseQuota: true };
++	}
++	if (error.status >= 500 && error.status <= 599) {
++		return { retry: true, retryAfter: error.retryAfter, countCircuit: true };
++	}
++	return { retry: false };
++}
++
++/**
++ * 固定 HTTPS 端点，保留 HTTP 状态。解析与结构校验在队列任务内执行，
++ * 因此只有验证成功的结果才会进入缓存。错误不转发供应商正文或请求参数。
++ */
++async function requestJson<T>(
++	url: Endpoint,
++	params: Record<string, QueryValue>,
++	parse: (data: JsonObject) => T,
++	options: OpenMeteoRequestOptions = {},
++): Promise<T> {
++	try {
++		return await defaultRequestQueue.run(
++			requestUrlFor(url, params),
++			() => networkAttempt(url, params, parse),
++			{
++				signal: options.signal,
++				classify: classifyRequestError,
++				annotateFailure: (error, attempts) => {
++					if (error instanceof OpenMeteoError) {
++						error.attempts = attempts;
++					}
++				},
++			},
++		);
++	} catch (error) {
++		if (error instanceof RequestQueueError) {
++			if (error.kind === "cancelled") {
++				throw new OpenMeteoError(
++					"cancelled",
++					"请求已取消（仅取消逻辑任务，底层网络请求无法中止）",
++				);
++			}
++			if (error.kind === "circuit-open") {
++				throw new OpenMeteoError("circuit-open", "Open-Meteo 请求连续失败，暂时熔断");
++			}
++		}
++		throw error;
++	}
++}
++
+ function validateResponseLocation(data: JsonObject, date: LocalDate, offset: number): void {
+ 	const timezone = formatterFor(data.timezone);
+ 	if (
+@@ -311,8 +406,14 @@ function validateResponseLocation(data: JsonObject, date: LocalDate, offset: num
+ 	}
+ }
+ 
+-export async function geocodeCity(name: string): Promise<GeoCandidate[]> {
+-	const data = await requestJson(GEOCODING_URL, { name, count: 5, language: "zh", format: "json" });
++export async function geocodeCity(
++	name: string,
++	options: OpenMeteoRequestOptions = {},
++): Promise<GeoCandidate[]> {
++	return requestJson(
++		GEOCODING_URL,
++		{ name, count: 5, language: "zh", format: "json" },
++		(data) => {
+ 			// GeoNames 无匹配时可以省略 results。
+ 			if (data.results === undefined) {
+ 				return [];
+@@ -342,6 +443,9 @@ export async function geocodeCity(name: string): Promise<GeoCandidate[]> {
+ 				candidates.push({ name, lat: latitude, lon: longitude, timezone, admin1, country });
+ 			}
+ 			return candidates;
++		},
++		options,
++	);
+ }
+ 
+ function timesField(value: unknown, label: string): readonly unknown[] {
+@@ -363,13 +467,19 @@ function finiteSeries(value: unknown, length: number, label: string): readonly (
+ 	return value;
+ }
+ 
+-export async function fetchWeather(location: CityLocation, dateISO: string): Promise<WeatherData> {
++export async function fetchWeather(
++	location: CityLocation,
++	dateISO: string,
++	options: OpenMeteoRequestOptions = {},
++): Promise<WeatherData> {
+ 	const date = localDate(location, dateISO);
+ 	checkDateRange(date, FIRST_ARCHIVE_DATE, WEATHER_FORECAST_DAYS, "天气预报");
+ 	const offset = localDayOffset(date);
+ 	// 保留既有五天归档分界，基于地点日历而非设备日历。
+ 	const url = date.day < date.today - FORECAST_PAST_DAYS * DAY_MS ? ARCHIVE_URL : FORECAST_URL;
+-	const data = await requestJson(url, {
++	return requestJson(
++		url,
++		{
+ 			latitude: location.lat,
+ 			longitude: location.lon,
+ 			daily: "weather_code,temperature_2m_max,temperature_2m_min",
+@@ -377,8 +487,8 @@ export async function fetchWeather(location: CityLocation, dateISO: string): Pro
+ 			timezone: location.timezone,
+ 			start_date: dateISO,
+ 			end_date: dateISO,
+-	});
+-
++		},
++		(data) => {
+ 			validateResponseLocation(data, date, offset);
+ 			const daily = objectField(data.daily, "天气日数据");
+ 			const units = objectField(data.daily_units, "天气日数据单位");
+@@ -402,7 +512,15 @@ export async function fetchWeather(location: CityLocation, dateISO: string): Pro
+ 			if (!Number.isInteger(code) || code < 0 || tmin > tmax) {
+ 				return invalidResponse("天气代码或温度范围");
+ 			}
+-	return { code, condition: describeWeatherCode(code), tmax: Math.round(tmax), tmin: Math.round(tmin) };
++			return {
++				code,
++				condition: describeWeatherCode(code),
++				tmax: Math.round(tmax),
++				tmin: Math.round(tmin),
++			};
++		},
++		options,
++	);
+ }
+ 
+ function hourlyTimes(value: unknown, dateISO: string): string[] {
+@@ -421,19 +539,25 @@ function hourlyTimes(value: unknown, dateISO: string): string[] {
+ 	return result;
+ }
+ 
+-export async function fetchAirQuality(location: CityLocation, dateISO: string): Promise<AirQualityData> {
++export async function fetchAirQuality(
++	location: CityLocation,
++	dateISO: string,
++	options: OpenMeteoRequestOptions = {},
++): Promise<AirQualityData> {
+ 	const date = localDate(location, dateISO);
+ 	checkDateRange(date, FIRST_AIR_QUALITY_DATE, AIR_QUALITY_FORECAST_DAYS, "空气质量");
+ 	const offset = localDayOffset(date);
+-	const data = await requestJson(AIR_QUALITY_URL, {
++	return requestJson(
++		AIR_QUALITY_URL,
++		{
+ 			latitude: location.lat,
+ 			longitude: location.lon,
+ 			hourly: POLLUTANT_KEYS.join(","),
+ 			timezone: location.timezone,
+ 			start_date: dateISO,
+ 			end_date: dateISO,
+-	});
+-
++		},
++		(data) => {
+ 			validateResponseLocation(data, date, offset);
+ 			const hourly = objectField(data.hourly, "空气质量小时数据");
+ 			const rawUnits = objectField(data.hourly_units, "空气质量小时单位");
+@@ -469,4 +593,7 @@ export async function fetchAirQuality(location: CityLocation, dateISO: string):
+ 				throw new OpenMeteoError("no-data", "该日期没有空气质量数据");
+ 			}
+ 			return { times, series, units };
++		},
++		options,
++	);
+ }

@@ -1,0 +1,251 @@
+{
+  "task_id": "REPAIR-004",
+  "attempt": 3,
+  "role": "independent_final_reviewer",
+  "verdict": "PASS",
+  "reviewed_sha": "85f7faf7cad1d0bc1d11f06a75ec6f42fc45c2ac",
+  "base_sha": "4025c842ad736e3014aeb3598cea9c2e0debe75c",
+  "original_base_sha": "9260790444ae243c19a6e48871ddee22cfcc083d",
+  "reviewed_branch": "detached HEAD",
+  "reviewed_worktree": "/tmp/diary-repair004-qa3",
+  "review_scope": {
+    "read_only_tracked": true,
+    "tracked_files_modified": false,
+    "commits_made": false,
+    "merge_or_push_performed": false,
+    "release_performed": false,
+    "real_vault_or_live_api_used": false,
+    "python_used": false,
+    "npm_dependencies_and_ignored_build_artifacts_used": true,
+    "independent_evidence_dir": "/tmp/diary-repair004-qa3-evidence"
+  },
+  "changed_files_under_review": [
+    "src/main.ts",
+    "test/settings-rollback-race.test.ts",
+    "test/settings-version-race.test.ts"
+  ],
+  "hashes": {
+    "src_main_ts_sha256": "c35442a90e0fecdc901679b81103e51d963d8674d0273b09557982ecb5239cc6",
+    "test_settings_rollback_race_ts_sha256": "4c4162005c1ed022d4c225b6c272eb1c887e2cbf41edfbae483fe3f8c144358b",
+    "test_settings_version_race_ts_sha256": "078cde26f2c50013767cb49a9bbf914f120cfbd7105e6a826bb246bf1e4d221e",
+    "diff_9260790_to_candidate_sha256": "3b020a0a8ba03df1e33081e34cd70f811a1ddee23085b45fb1738bb5b6eed064",
+    "diff_4025c84_to_candidate_sha256": "3872a9471d8ece5b6f943557200d00c10f5eb8a7151d0c2f6fbe0602d4380371",
+    "main_js_sha256": "af98c36e32a1f2089e6f08eee887555221a9721cb19a715c692f05bcdc79aec4"
+  },
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "19 packages installed; esbuild postinstall blocked by npm allowScripts; tests and build still work",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "190 tests / 190 pass / 0 fail / 0 skipped / 0 todo; repeated run identical",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/tests.txt and tests-second.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/build.txt and build-second.txt"
+    },
+    {
+      "command": "sha256sum main.js (two production builds)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "af98c36e32a1f2089e6f08eee887555221a9721cb19a715c692f05bcdc79aec4 in both builds; matches the worker-reported hash",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/main.js.sha256"
+    },
+    {
+      "command": "git diff --check 9260790..85f7faf",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "no whitespace errors; working tree clean",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/verdict.json#notes"
+    },
+    {
+      "command": "node --test (repackaged upstream 27-probe suite, candidate 85f7faf source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "27 PROBE_RESULT lines, 27 PASS / 0 FAIL. Node exit 0 was not used as acceptance; PROBE_RESULT lines were parsed.",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/probes-candidate85f7faf.txt"
+    },
+    {
+      "command": "node --test (27-probe suite, rework baseline 4025c84 source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "27 PROBE_RESULT lines, 27 PASS; confirms attempt-2 fixes are retained",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/probes-baseline4025c84.txt"
+    },
+    {
+      "command": "node --test (27-probe suite, original 9260790 source)",
+      "exit_code": 1,
+      "result": "FAILURES_RECORDED",
+      "detail": "26 PROBE_RESULT lines (P4e throws before recording), 13 FAIL; separates the original defect from the repair",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/probes-orig9260790.txt"
+    },
+    {
+      "command": "node --test (repackaged QA2 probe2-template, candidate 85f7faf source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "5 PROBE_RESULT lines, 5 PASS; Q1/Q1b now versionAfterSaveCall=2 and status=conflict, no stale note write. Node exit 0 was not used as acceptance.",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/probe2-candidate85f7faf.txt"
+    },
+    {
+      "command": "node --test (probe2-template, rework baseline 4025c84 source)",
+      "exit_code": 0,
+      "result": "EXPECTED_FAILURES_RECORDED",
+      "detail": "5 PROBE_RESULT lines, 2 FAIL: Q1 and Q1b reproduce QA2-R4-1",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/probe2-baseline4025c84.txt"
+    },
+    {
+      "command": "node --test (probe2-template, original 9260790 source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "5/5 PASS; the original synchronous version bump aborts the stale fill",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/probe2-orig9260790.txt"
+    },
+    {
+      "command": "node --test (candidate regression suite test/settings-version-race.test.ts)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "6/6 PASS on candidate; 4 fail / 2 pass on 4025c84 and on 9260790; repeated three times on candidate with identical results",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/race-candidate85f7faf.txt, race-baseline4025c84.txt, race-orig9260790.txt"
+    },
+    {
+      "command": "node (QA3 independent minimal counterexample suite, 8 probes)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "8/8 PASS on candidate; 3 FAIL on 4025c84 (I1/I1b/I2, stale note writes); 4 FAIL on 9260790 (I1/I2/I3/I4, missing queue ordering). Repeated three times on candidate: 8/8 each.",
+      "evidence": "/tmp/diary-repair004-qa3-evidence/indep-candidate85f7faf.txt, indep-baseline4025c84.txt, indep-orig9260790.txt"
+    }
+  ],
+  "focused_acceptance": [
+    {
+      "id": "QA2-R4-1-a",
+      "requirement": "With a pending rollback whose saveData is blocked, saveSettings() invalidates an in-flight cached-city fill immediately (settingsVersion bumped synchronously at call time).",
+      "status": "PASS",
+      "evidence": "probe2 Q1: versionAfterSaveCall=2, status=conflict, locationDuringGate=undefined, weatherDuringGate=undefined. Independent I1: version 1->2 immediately; disk.calls stayed 2 while the gate was held."
+    },
+    {
+      "id": "QA2-R4-1-b",
+      "requirement": "saveCityChoice() has the same immediate invalidation while a rollback is pending.",
+      "status": "PASS",
+      "evidence": "probe2 Q1b PASS (versionAfterCall=2, status=conflict). Independent I2 PASS: no stale 地点/天气, selection snapshot v=1 after rollback, alias persisted."
+    },
+    {
+      "id": "QA2-R4-1-c",
+      "requirement": "Even when the old weather response resolves first (before the save call), the old city/weather is not written.",
+      "status": "PASS",
+      "evidence": "Independent I1b: weather.resolve() then saveSettings() in the same turn; status=conflict; note has no 地点/天气. Candidate PASS; 4025c84 FAIL with 地点=上海 and 天气=晴（1~10℃）."
+    },
+    {
+      "id": "QA2-R4-1-d",
+      "requirement": "Snapshot persistence still waits for the rollback barrier; the rollback remains the last persisted migration state before the post-rollback save.",
+      "status": "PASS",
+      "evidence": "Independent I1/I2: while the gate is held disk.calls stays at 2 and no save snapshot starts; after release the write order is rollback v0 then save snapshot (I1 last cityCacheVersion=0; I2 selection snapshot v=1). 27-probe P1e/P1d/P2d/P2c PASS."
+    },
+    {
+      "id": "QA2-R4-1-e",
+      "requirement": "The earlier attempt-2 fixes are not broken by the earlier version invalidation.",
+      "status": "PASS",
+      "evidence": "Same-turn save->rollback (I3, P1a/P2a), reverse rollback->save (I4, P1d/P2c), failure/retry (I5, P4a/P4b/P4e), automatic cache (P3a-P3d, P0b), unknown keys (I6, P5b), non-cache edit protection (P4f, I6), consecutive/concurrent rollback (I7, P4c/P4d). All PASS on the candidate."
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "R1",
+      "requirement": "所有相关配置持久化串行，回滚与在途/排队快照有确定先后",
+      "status": "PASS",
+      "evidence": "27-probe P1a-P1e, P2a-P2d, P3a-P3d PASS; independent I3 (same-turn save->rollback: rollback last), I4 (rollback->save: snapshot after rollback), I1/I2 (save waits for the blocked rollback)."
+    },
+    {
+      "id": "R2",
+      "requirement": "旧快照不能在成功回滚后恢复旧 v1 状态",
+      "status": "PASS",
+      "evidence": "27-probe P1a/P2a PASS with rollback as the last pre-save write; independent I1 last write cityCacheVersion=0 and no backup, I2 last write v1 only because the save/selection is post-rollback. Baseline 4025c84 stale-fill defect no longer reproduces."
+    },
+    {
+      "id": "R3",
+      "requirement": "回滚后新发起的合法设置编辑/城市选择按现有语义保存；不静默丢失非缓存设置编辑",
+      "status": "PASS",
+      "evidence": "27-probe P1d/P2c/P5a PASS; independent I4/I5/I6 persist the edit; I1/I2 show the edited defaultCity=北京 in the last write."
+    },
+    {
+      "id": "R4",
+      "requirement": "回滚 saveData 失败恢复一致状态、无未捕获挂起 Promise",
+      "status": "PASS",
+      "evidence": "27-probe P4a/P4b/P4e/P4f/P7 PASS; independent I5 PASS (retry works, edit preserved, version +2). No unhandled rejection observed in any suite."
+    },
+    {
+      "id": "R5",
+      "requirement": "显式回滚仅仍有快照才有效",
+      "status": "PASS",
+      "evidence": "27-probe P4c/P4d PASS; independent I7 PASS (consecutive [true,false], concurrent [true,false], exactly one write)."
+    },
+    {
+      "id": "R6",
+      "requirement": "保持 REPAIR-003 同会话抑制迁移与现有重载行为，不引入未批准持久策略",
+      "status": "PASS",
+      "evidence": "27-probe P5c PASS; diff touches only src/main.ts and test files; src/core/cityCache.ts, settings format, provenance, reload, and orchestration are unchanged."
+    },
+    {
+      "id": "R7",
+      "requirement": "不削弱原测试断言",
+      "status": "PASS",
+      "evidence": "No existing test file modified; 184 original tests retained plus 6 new = 190/190."
+    },
+    {
+      "id": "R8",
+      "requirement": "新增 await 不得延迟过期任务对版本失效的感知（迟到地理编码/设置编辑同一事件）",
+      "status": "PASS",
+      "evidence": "probe2 Q0/Q1/Q1b/Q2/Q3 PASS; independent I1/I1b/I2; 27-probe P6a/P6b PASS. The barrier no longer defers settingsVersion."
+    }
+  ],
+  "blocking_findings": [],
+  "non_blocking_findings": [
+    {
+      "id": "QA3-NB-1",
+      "severity": "low",
+      "category": "scope / test-only",
+      "summary": "The candidate adds a second new test file, test/settings-version-race.test.ts, which is not one of the files enumerated in the contract's allowed_paths (the contract names a new test/settings-rollback-race.test.ts).",
+      "assessment": "Test-only addition that directly covers the required QA2-R4-1 behavior; no product code, forbidden area, format, or persistence policy changed. Not treated as a repair-blocking scope violation, but the orchestrator should acknowledge the whitelist deviation.",
+      "evidence": "git diff --stat 9260790..85f7faf"
+    },
+    {
+      "id": "QA3-NB-2",
+      "severity": "low",
+      "category": "behaviour nuance",
+      "summary": "saveCityChoice() now increments settingsVersion before withCitySelection()/validateSettings(), so an invalid city selection that returns false still invalidates in-flight fills; the original and 4025c84 bumped only after validation.",
+      "assessment": "Fails safe (it can only abort fills, never commit stale data) and no test or production caller depends on the old ordering; structural-corruption calls still return before the bump, preserving the documented '结构损坏时保持原版本' semantics.",
+      "evidence": "src/main.ts:684-708"
+    }
+  ],
+  "scope_violations": [],
+  "scope": {
+    "allowed_paths_compliance": "PASS_WITH_NOTE",
+    "note": "src/main.ts edits are confined to the settings queue / rollback / snapshot wiring. The only deviation is the extra test-only file described in QA3-NB-1. No changes to src/core/cityCache.ts, settings format, provenance, reload, AQI/API/requestQueue, note-write or scheduling lifecycle, docs/audit/orchestration, or release/push state."
+  },
+  "integration_notes": [
+    "No in-repo production caller invokes rollbackCityCacheMigration() yet; the Phase 4 controller is expected to. This is recorded as future integration, not as a failure condition for this repair."
+  ],
+  "notes": [
+    "Candidate SHA verified as 85f7faf7cad1d0bc1d11f06a75ec6f42fc45c2ac against rework baseline 4025c842ad736e3014aeb3598cea9c2e0debe75c and original baseline 9260790444ae243c19a6e48871ddee22cfcc083d.",
+    "Working tree is clean before and after review; only ignored artifacts (main.js, .test-dist, node_modules) were produced. All counterexamples, bundles and logs live under /tmp/diary-repair004-qa3-evidence/.",
+    "The upstream 27-probe and QA2 probe2 templates were copied from the prior independent evidence dirs and repackaged by this reviewer against freshly extracted source roots; PROBE_RESULT lines were parsed explicitly rather than relying on node exit status.",
+    "Independent counterexample I1b covers the 'old weather returns first' ordering: weather.resolved, then saveSettings in the same turn while the rollback disk write is blocked; candidate aborts with status=conflict and writes no note content.",
+    "The candidate combines the original synchronous settingsVersion bump (restored by attempt 3) with the attempt-2 queue barrier, which is why it passes both the version-timing probes (probe2) and the ordering probes (27-probe) that the original and 4025c84 each fail in complementary ways.",
+    "No byte-level YAML round-trip requirement was imposed; existing YAML tests pass unchanged.",
+    "Reviewer did not fix, commit, merge, push, release, or touch a real Vault/live API. Work stopped after acceptance evidence was written."
+  ]
+}

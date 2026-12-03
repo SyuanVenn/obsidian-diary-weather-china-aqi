@@ -1,0 +1,368 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/write-safety.test.cjs           1.7mb ⚠️
+  .test-dist/city-cache.test.cjs           999.1kb
+  .test-dist/main-settings.test.cjs        995.8kb
+  .test-dist/main-lock.test.cjs            955.7kb
+  .test-dist/baseline.test.cjs             902.4kb
+  .test-dist/open-meteo.test.cjs           757.3kb
+  .test-dist/open-meteo-requests.test.cjs  745.2kb
+  .test-dist/request-queue.test.cjs        624.9kb
+  .test-dist/settings-validation.test.cjs  188.4kb
+  .test-dist/aqi-standards.test.cjs        140.9kb
+
+⚡ Done in 34ms
+✔ 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints (3.799593ms)
+✔ PM2.5 75 maps to IAQI 114 under HJ 633-2026 (0.40568ms)
+✔ breakpoint boundaries are inclusive and rounded up (1.592716ms)
+✔ zero concentrations stay valid and produce AQI 0, not NA (0.246622ms)
+✔ all HJ 633-2026 breakpoints map to the table IAQI levels (3.225057ms)
+✔ all HJ 633-2012 breakpoints map to the legacy IAQI levels (3.357445ms)
+✔ all interior breakpoints have correct below/above values (12.488845ms)
+✔ positive lower-edge and upper-edge concentrations use the expected IAQI (3.239995ms)
+✔ 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints (0.374031ms)
+✔ legacy IAQI is rounded up, not to nearest (0.397936ms)
+✔ new IAQI is rounded up (PM10 121 -> 101) (0.492122ms)
+✔ new daily concentrations use GB/T 8170 round-half-even (0.353964ms)
+✔ concentrations on either side of a decimal tie keep their rounding direction (0.321343ms)
+✔ new CO is rounded to one decimal before interpolation (0.291757ms)
+✔ daily pollutants require 20 valid hours (0.65088ms)
+✔ missing pollutant at <=100 makes AQI unavailable (0.393237ms)
+✔ all pollutants missing is AQI NA, not zero (0.289683ms)
+✔ O3 needs 14 valid windows unless the exception applies (0.520907ms)
+✔ each O3 window needs at least 6 valid hours (0.273844ms)
+✔ negative and non-finite values are excluded from coverage (0.280706ms)
+✔ timezone-suffixed timestamps are rejected rather than guessed (0.28296ms)
+✔ fractional seconds only count as on the hour when they are all zero (0.240301ms)
+✔ duplicate, cross-day, out-of-order, and length-mismatch data are detected (0.771386ms)
+✔ CO units are converted or rejected without guessing (0.651441ms)
+✔ supported mass-per-volume aliases retain their scale (1.089552ms)
+✔ malformed or dimensionally incorrect pollutant units are rejected (0.581761ms)
+✔ missing CO units exclude CO while other missing units preserve provider defaults (0.315031ms)
+✔ new O3 above 800 is capped at IAQI 300 (0.228098ms)
+✔ legacy O3 above 800 falls back to the 1-hour index (0.176631ms)
+✔ legacy daily AQI includes both O3 indicators; the new one uses only 8h (0.270637ms)
+✔ dates before 2016-01-01 have no applicable standard (0.192952ms)
+✔ default mode preserves existing weather/AQI and sends no requests (14.591156ms)
+✔ default mode fills only the missing field (6.488695ms)
+✔ force refresh overwrites weather/AQI and preserves location (4.421811ms)
+✔ weather failure degrades independently and still writes AQI (10.637935ms)
+✔ AQI failure degrades independently and still writes weather (4.460403ms)
+✔ both upstream failures write nothing and report both notices (3.315076ms)
+✔ custom templates render weather and AQI placeholders (3.493981ms)
+✔ filename date and default city are used, and location is completed (2.371306ms)
+✔ dates beyond both forecast windows produce no data requests or writes (0.907311ms)
+✔ a date beyond every gateway is rejected before geocoding an uncached city (0.609322ms)
+✔ a date beyond every gateway does not complete a cached default location (0.439254ms)
+✔ a date exclusive to the weather forecast still fills weather (1.370229ms)
+✔ an unparseable date aborts without requests (0.909826ms)
+✔ AQI NA does not write the AQI field but weather is still written (2.67717ms)
+✔ partial AQI is written with a missing-field notice (2.098715ms)
+✔ present non-string values are treated as user data and preserved (0.413967ms)
+✖ same-name cities are cached by provider identity while one alias can be re-pointed (14.301524ms)
+✖ background fill skips a city with multiple geocoding candidates (5.846922ms)
+✖ background fill skips a city with no geocoding results (1.317911ms)
+✖ background fill skips a city whose geocoding payload cannot be parsed (0.940573ms)
+✖ location timezone comes from the selected provider record, not the device or legacy mirror (5.668988ms)
+✖ legacy cache migration is idempotent and leaves old keys readable (0.344887ms)
+✖ a migration conflict keeps the existing mapping instead of overwriting it (0.331522ms)
+✖ rollback restores the pre-migration snapshot (4.405299ms)
+✖ plugin load migrates legacy cache, stores a snapshot, and persists it once (0.786715ms)
+✖ a failed migration write rolls back in memory and reports the failure (1.520861ms)
+✔ all entries for the same file share one mutex (21.902343ms)
+[Diary Weather] 2024-01-02.md: 冲突：笔记已被删除或重命名，未写入
+✔ renaming a file preserves its mutex and leaves the original path reusable (11.108747ms)
+✔ malformed saved settings are reported and never overwritten (11.438566ms)
+✔ non-object saved settings are reported (0.775144ms)
+✔ invalid settings edits are not persisted; fixing them re-enables saving (0.283431ms)
+✔ a settings version bump is observable even when saving fails (0.262843ms)
+✔ path validation rejects absolute input even when surrounded by spaces (0.372428ms)
+✔ late automatic geocoding preserves a manually saved city (13.26538ms)
+✔ invalid geocoding and rejected cache saves leave live settings usable (11.957759ms)
+✔ concurrent cache saves publish only persisted locations in order (6.442469ms)
+✔ invalid or unpersisted manual city selections leave existing settings intact (1.838718ms)
+✔ a started auto-cache write stays published after a later invalid draft (1.074314ms)
+✔ a started manual choice reports persisted success after a later invalid draft (0.915647ms)
+✔ a later rejected manual choice leaves an earlier persisted choice published (1.04522ms)
+✔ successive manual choices retain both cities and apply the newer explicit default (0.769192ms)
+✔ a queued general save retains the persisted city and a newer explicit default (0.631574ms)
+✔ an automatic cache that became stale before starting skips persistence (2.200606ms)
+✔ manual city selection preserves malformed loaded cache null (0.334287ms)
+✔ manual city selection preserves malformed loaded cache [] (0.120717ms)
+✔ HTTP 400 and other 4xx responses are never retried (17.433946ms)
+✔ 429 Retry-After in seconds delays the retry and the whole queue (7.439619ms)
+✔ 429 Retry-After as an HTTP date is honoured (2.948528ms)
+✔ 429 Retry-After pauses other queued requests too (5.989089ms)
+✔ 429 retries are bounded and keep status, Retry-After and attempt count (3.097488ms)
+✔ 5xx responses are retried with bounded backoff and no jitter surprises (2.177733ms)
+✔ network failures are retried a finite number of times and report attempts (1.585763ms)
+✔ a timed-out request keeps its slot until the late response settles (3.835701ms)
+✔ simultaneous identical requests share one network call (3.115932ms)
+✔ successful validated responses are cached for a bounded TTL (9.584219ms)
+✔ failed responses are not cached (1.690119ms)
+✔ cancellation before dispatch makes no network call and says it is logical only (1.195902ms)
+✔ cancellation in flight rejects logically while the network call keeps its slot (2.548628ms)
+✔ consecutive transport failures open the circuit and recovery is gradual (3.846752ms)
+✔ weather and air quality enforce separate date ranges before requesting data (21.335942ms)
+✔ weather archive selection follows the current calendar date at the location (1.433067ms)
+✔ forecast dates must also fit the provider's UTC gateway window (1.755231ms)
+✔ fractional offset labels cannot verify the provider's whole-hour read window (1.378024ms)
+✔ a DST transition cannot be mistaken for a fixed 24-hour local day (2.390873ms)
+✔ a 25-hour day with a repeated midnight cannot be read as fixed 24 hours (1.4401ms)
+✔ a 25-hour day with a repeated final hour cannot be read as fixed 24 hours (1.357545ms)
+✔ 24-hour days next to a 25-hour transition still validate their local boundary (5.015213ms)
+✔ 24-hour days before a skipped local midnight still validate their boundary (4.727393ms)
+✔ a 24-hour day before a skipped calendar date still validates its boundary (1.04545ms)
+✔ a local date skipped by a date-line shift has no verifiable boundary (0.661601ms)
+✔ a fixed response offset for the wrong season cannot label the target day (2.404258ms)
+✔ non-2xx HTTP status survives without exposing provider content (1.009363ms)
+✔ JSON decoding, response objects and upstream envelopes have distinct safe failures (3.036282ms)
+✔ weather distinguishes a missing daily value from malformed dates, arrays and units (5.48321ms)
+✔ air-quality accepts partial and null samples while rejecting malformed time and units (6.44308ms)
+✖ geocoding validates result containers, coordinates and optional place metadata (1.268569ms)
+✔ queue never exceeds the configured concurrency (5.599719ms)
+✔ in-flight requests with the same key are merged (1.233773ms)
+✔ cache entries expire after their TTL and then refetch (1.050049ms)
+✔ cache evicts the least recently used entry at capacity (0.918172ms)
+✔ failures are not cached (1.616781ms)
+✔ bounded retries are dispatched and recorded (1.387131ms)
+✔ circuit breaker rejects new work, probes once, then closes (1.715085ms)
+✔ cancelling a waiter before dispatch performs no work (0.443542ms)
+✔ cancelling an in-flight waiter does not free its slot before the network settles (1.534998ms)
+✔ Retry-After accepts both delta seconds and HTTP dates (0.828163ms)
+✔ default test settings are valid (14.503021ms)
+✔ rejects empty and duplicate Frontmatter keys (0.823705ms)
+✔ rejects dangerous object property names (0.372518ms)
+✔ rejects empty templates and invalid types (1.422296ms)
+✔ rejects unsafe or absolute diary folders (0.81601ms)
+✔ rejects malformed savedLocations and dangerous location keys (0.607809ms)
+✔ rejects invalid auto-fill configuration (0.6935ms)
+✔ accepts custom valid values and coordinate boundaries (0.374823ms)
+✔ dangerous location names are rejected before geocoding or caching (18.585835ms)
+✔ invalid settings abort before any request or write (1.827216ms)
+✔ default fill reports success and per-field writes (8.796162ms)
+✔ existing text values are unchanged and preserved (0.871775ms)
+✔ force overwrites text targets and preserves location (3.06685ms)
+✔ force does not overwrite a user edit made while the request is in flight (7.803801ms)
+✔ default mode keeps a user value added while weather is in flight (2.872986ms)
+✔ changing the date field during a request aborts all writes (2.836718ms)
+✔ adding a location while default city is in use aborts all writes (2.110116ms)
+✔ settings version is snapshotted before geocoding (1.014172ms)
+✔ a settings version change during a request aborts all writes (1.763316ms)
+✔ deleting the note during a request aborts with a conflict (2.715892ms)
+✔ renaming the note during a request aborts with a conflict (1.751864ms)
+✔ renaming a note that supplies the filename date aborts all writes (1.708914ms)
+✔ false and zero values are treated as user data, not blanks (0.394189ms)
+✔ force does not overwrite non-text or complex values (0.327955ms)
+✔ both API failures produce failed status and no writes (2.072426ms)
+✔ one API failure produces partial status and writes the other field (1.309005ms)
+✔ AQI NA is reported as missing, while weather is still written (1.382071ms)
+✔ special characters and body/unrelated fields survive the write (1.586354ms)
+✔ null and empty-string targets are writable (1.19507ms)
+✔ location is completed from the default city and reported as written (1.160045ms)
+✔ force preserves an in-flight edit to undefined (2.706895ms)
+✔ force preserves an in-flight edit to "" (1.422587ms)
+✔ force preserves an in-flight edit to "  手写天气  " (1.39209ms)
+✔ blank targets are fillable only while their original value remains unchanged (1.702933ms)
+✔ a rename inside the frontmatter transaction aborts the write (1.373134ms)
+✔ a replace inside the frontmatter transaction aborts the write (1.128095ms)
+✔ two failed API requests still permit the baseline default-city write (1.202885ms)
+✔ a representative YAML round-trip preserves fields, special characters and Markdown body (8.254015ms)
+✔ a field conflict with no writable targets skips YAML serialization (3.246576ms)
+ℹ tests 156
+ℹ suites 0
+ℹ pass 145
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.614797
+
+✖ failing tests:
+
+test at .test-dist/city-cache.test.cjs:7724:27
+✖ same-name cities are cached by provider identity while one alias can be re-pointed (14.301524ms)
+  AssertionError [ERR_ASSERTION]: both provider records must survive re-pointing
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:7732:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/city-cache.test.cjs:7778:27
+✖ background fill skips a city with multiple geocoding candidates (5.846922ms)
+  Error [OpenMeteoError]: Open-Meteo 响应无效（地理编码候选字段）
+      at invalidResponse (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:4935:9)
+      at /tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:5214:18
+      at async RequestQueue.executeAttempt (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:4682:15) {
+    kind: 'invalid-response',
+    status: undefined,
+    retryAfter: undefined,
+    attempts: 1
+  }
+
+test at .test-dist/city-cache.test.cjs:7797:27
+✖ background fill skips a city with no geocoding results (1.317911ms)
+  Error: 未找到城市「不存在市」，请在设置中手动添加该地点
+      at resolveCityLocation (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:6545:11)
+      at async fillNote (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:6229:20)
+      at async TestContext.<anonymous> (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:7801:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at .test-dist/city-cache.test.cjs:7812:27
+✖ background fill skips a city whose geocoding payload cannot be parsed (0.940573ms)
+  Error [OpenMeteoError]: Open-Meteo 响应无效（地理编码候选字段）
+      at invalidResponse (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:4935:9)
+      at /tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:5214:18
+      at async RequestQueue.executeAttempt (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:4682:15) {
+    kind: 'invalid-response',
+    status: undefined,
+    retryAfter: undefined,
+    attempts: 1
+  }
+
+test at .test-dist/city-cache.test.cjs:7823:27
+✖ location timezone comes from the selected provider record, not the device or legacy mirror (5.668988ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'failed'
+  - 'success'
+  
+      at TestContext.<anonymous> (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:7893:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'success',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/city-cache.test.cjs:7904:27
+✖ legacy cache migration is idempotent and leaves old keys readable (0.344887ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:7914:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/city-cache.test.cjs:7930:27
+✖ a migration conflict keeps the existing mapping instead of overwriting it (0.331522ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:7957:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/city-cache.test.cjs:7964:27
+✖ rollback restores the pre-migration snapshot (4.405299ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(rolledBack)
+  
+      at TestContext.<anonymous> (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:7976:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at .test-dist/city-cache.test.cjs:7983:27
+✖ plugin load migrates legacy cache, stores a snapshot, and persists it once (0.786715ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:7996:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .test-dist/city-cache.test.cjs:8011:27
+✖ a failed migration write rolls back in memory and reports the failure (1.520861ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(
+  
+      at TestContext.<anonymous> (/tmp/diary-p33-w1.1IC9l2/.test-dist/city-cache.test.cjs:8034:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at .test-dist/open-meteo.test.cjs:5623:27
+✖ geocoding validates result containers, coordinates and optional place metadata (1.268569ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 1796236
+  
+      at TestContext.<anonymous> (/tmp/diary-p33-w1.1IC9l2/.test-dist/open-meteo.test.cjs:5630:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1796236,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT=1

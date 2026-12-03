@@ -1,0 +1,28 @@
+✔ rollback is not undone by an in-flight settings save (QA-NB-1) (17.722418ms)
+✔ rollback is not undone by an in-flight city selection (1.522775ms)
+✔ rollback is not undone by an in-flight automatic cache write (0.893305ms)
+✔ a settings edit made after rollback starts is persisted after the rollback (0.927398ms)
+✔ a settings edit made after rollback starts survives a queued city selection (1.555516ms)
+✔ consecutive rollbacks only apply while a snapshot still exists (0.684313ms)
+✔ a settings save queued during a failed rollback waits for a queued retry (0.870933ms)
+✔ concurrent rollback calls have a deterministic single winner (0.537938ms)
+✔ a failed rollback write restores state, then retry succeeds (0.941045ms)
+✔ rollback still applies after an in-flight settings save fails (1.051651ms)
+✔ rollback preserves unrelated and unknown settings keys (0.640521ms)
+✔ a same-turn settings save cannot be overtaken by a rollback (1.374376ms)
+✔ a same-turn city selection cannot be overtaken by a rollback (2.206737ms)
+✔ two same-turn rollbacks still win over a save started before them (0.617869ms)
+✔ a same-turn save after a rollback keeps its edit and lands after the rollback (0.595726ms)
+✔ a one-microtask-later rollback still lands after the earlier save (0.611967ms)
+✔ a same-turn save queued behind an in-flight write still precedes the rollback (0.745358ms)
+✔ a failed same-turn rollback still lets the earlier save land and a retry apply (0.64009ms)
+✔ a save without a pending rollback bumps the version synchronously (0.43739ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.490236
+NODE_EXIT=0

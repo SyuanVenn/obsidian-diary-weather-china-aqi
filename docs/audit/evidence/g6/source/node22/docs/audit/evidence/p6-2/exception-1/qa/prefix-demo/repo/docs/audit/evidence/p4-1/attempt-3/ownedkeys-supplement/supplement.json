@@ -1,0 +1,193 @@
+{
+  "schema": "diary-p41-ownedkeys-supplement/v1",
+  "task": "P4.1 attempt3 single-line ownedKeys supplement (no new rework)",
+  "role": "independent-reviewer-read-only",
+  "technical_verdict": "PASS",
+  "reviewed_sha": "d4bcb1deb53631d163c03262686b4b226bbaecfe",
+  "compared_to_sha": "8d3bf78d2990772f3e4dfa09e2f1312395041b74",
+  "same_parent_sha": "1a3acdd40112f15b1aab69a03b1703a7a10b7493",
+  "scope": "Only the single ownedKeys line difference at 4.7.4(c); no full re-review, no new requirements, no new Worker revision.",
+  "exact_diff": {
+    "file": "docs/audit/designs/phase-4-provenance-draft.md",
+    "stat": "docs/audit/designs/phase-4-provenance-draft.md | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "hunk_header": "@@ -510,7 +510,7 @@ type Ownership =",
+    "removed_line_8d": "- `ownedKeys`：该事务允许写的精确键集。非缓存用户键只由 `explicit-settings` 拥有；`cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases`/回滚抑制标记只由对应的城市选择、回滚或迁移操作拥有。任何条目不得写 `ownedKeys` 之外的键。",
+    "added_line_d4": "- `ownedKeys`：该事务允许写的精确键集。`explicit-settings` 拥有其用户补丁中的非缓存键；`explicit-city` 拥有其 payload 对应的别名/城市记录，以及仅当 `setAsDefault` 时的 `defaultCity`；`cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases`/回滚抑制标记只由对应的城市选择、回滚或迁移操作拥有。任何条目不得写 `ownedKeys` 之外的键。",
+    "unified_diff": "diff --git a/docs/audit/designs/phase-4-provenance-draft.md b/docs/audit/designs/phase-4-provenance-draft.md\nindex ee9fdd6..e432650 100644\n--- a/docs/audit/designs/phase-4-provenance-draft.md\n+++ b/docs/audit/designs/phase-4-provenance-draft.md\n@@ -510,7 +510,7 @@ type Ownership =\n - `kind`：`explicit-settings` | `explicit-city` | `auto-cache` | `barrier-rollback` | `barrier-migration`。\n - `payload`：`saveCityChoice`/`cacheLocation` 保存 `alias`/`location`/`setAsDefault`/`name` 等操作参数；不得靠“快照里有没有选择内容”推断选择是否存在。\n - `dirtyUserKeys`/`intentPatch`：调用时以 `lastCommittedSettings` 为基线计算；若同一键已有未执行的显式意图，则基线取该意图的值（投影），以便后续调用覆盖或改回已提交值也形成明确意图。保存冻结的值与删除标记；绝不读取 `liveSettings` 作为基线。这样用户 edit 已在 live 中不会使差异变空，也不会把旧草稿当新编辑。\n-- `ownedKeys`：该事务允许写的精确键集。非缓存用户键只由 `explicit-settings` 拥有；`cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases`/回滚抑制标记只由对应的城市选择、回滚或迁移操作拥有。任何条目不得写 `ownedKeys` 之外的键。\n+- `ownedKeys`：该事务允许写的精确键集。`explicit-settings` 拥有其用户补丁中的非缓存键；`explicit-city` 拥有其 payload 对应的别名/城市记录，以及仅当 `setAsDefault` 时的 `defaultCity`；`cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases`/回滚抑制标记只由对应的城市选择、回滚或迁移操作拥有。任何条目不得写 `ownedKeys` 之外的键。\n - `versionEligibility`：`saveCityChoice`/`cacheLocation` 都记录调用时版本。`auto-cache` 用它决定过期自动任务是否可跳过；`explicit-city` 只把它用于重放时的冲突诊断，**不**作为丢弃理由。显式 `saveSettings`/`saveCityChoice` 都不以版本或世代旧作为可丢弃条件。\n \n **(d) 执行、重放与分类。** 队列 FIFO 按 `seq` 执行；执行基底是当前 `lastCommittedSettings` 加此前已成功条目的效果，不是任何调用时快照。\n",
+    "only_changed_file": "docs/audit/designs/phase-4-provenance-draft.md"
+  },
+  "commands": [
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "stdout": "8d3bf78d2990772f3e4dfa09e2f1312395041b74\n",
+      "stderr": ""
+    },
+    {
+      "command": "git cat-file -t d4bcb1deb53631d163c03262686b4b226bbaecfe",
+      "exit_code": 0,
+      "stdout": "commit\n",
+      "stderr": ""
+    },
+    {
+      "command": "git cat-file -t 8d3bf78d2990772f3e4dfa09e2f1312395041b74",
+      "exit_code": 0,
+      "stdout": "commit\n",
+      "stderr": ""
+    },
+    {
+      "command": "git rev-parse d4bcb1deb53631d163c03262686b4b226bbaecfe^ 8d3bf78d2990772f3e4dfa09e2f1312395041b74^",
+      "exit_code": 0,
+      "stdout": "1a3acdd40112f15b1aab69a03b1703a7a10b7493\n1a3acdd40112f15b1aab69a03b1703a7a10b7493\n",
+      "stderr": ""
+    },
+    {
+      "command": "git rev-parse d4bcb1deb53631d163c03262686b4b226bbaecfe^{tree} 8d3bf78d2990772f3e4dfa09e2f1312395041b74^{tree}",
+      "exit_code": 0,
+      "stdout": "d0ec97cdd823d4ba8f4653ebc5b6898c8def2bc3\ndc5c4ea986728f25b7790e6098655226f92b807c\n",
+      "stderr": ""
+    },
+    {
+      "command": "git diff --name-only 8d3bf78d2990772f3e4dfa09e2f1312395041b74 d4bcb1deb53631d163c03262686b4b226bbaecfe",
+      "exit_code": 0,
+      "stdout": "docs/audit/designs/phase-4-provenance-draft.md\n",
+      "stderr": ""
+    },
+    {
+      "command": "git diff --stat 8d3bf78d2990772f3e4dfa09e2f1312395041b74 d4bcb1deb53631d163c03262686b4b226bbaecfe",
+      "exit_code": 0,
+      "stdout": " docs/audit/designs/phase-4-provenance-draft.md | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+      "stderr": ""
+    },
+    {
+      "command": "git diff --stat 8d3bf78d2990772f3e4dfa09e2f1312395041b74 d4bcb1deb53631d163c03262686b4b226bbaecfe -- src test package.json package-lock.json",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": "git diff --no-color 8d3bf78d2990772f3e4dfa09e2f1312395041b74 d4bcb1deb53631d163c03262686b4b226bbaecfe -- docs/audit/designs/phase-4-provenance-draft.md",
+      "exit_code": 0,
+      "stdout": "diff --git a/docs/audit/designs/phase-4-provenance-draft.md b/docs/audit/designs/phase-4-provenance-draft.md\nindex ee9fdd6..e432650 100644\n--- a/docs/audit/designs/phase-4-provenance-draft.md\n+++ b/docs/audit/designs/phase-4-provenance-draft.md\n@@ -510,7 +510,7 @@ type Ownership =\n - `kind`：`explicit-settings` | `explicit-city` | `auto-cache` | `barrier-rollback` | `barrier-migration`。\n - `payload`：`saveCityChoice`/`cacheLocation` 保存 `alias`/`location`/`setAsDefault`/`name` 等操作参数；不得靠“快照里有没有选择内容”推断选择是否存在。\n - `dirtyUserKeys`/`intentPatch`：调用时以 `lastCommittedSettings` 为基线计算；若同一键已有未执行的显式意图，则基线取该意图的值（投影），以便后续调用覆盖或改回已提交值也形成明确意图。保存冻结的值与删除标记；绝不读取 `liveSettings` 作为基线。这样用户 edit 已在 live 中不会使差异变空，也不会把旧草稿当新编辑。\n-- `ownedKeys`：该事务允许写的精确键集。非缓存用户键只由 `explicit-settings` 拥有；`cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases`/回滚抑制标记只由对应的城市选择、回滚或迁移操作拥有。任何条目不得写 `ownedKeys` 之外的键。\n+- `ownedKeys`：该事务允许写的精确键集。`explicit-settings` 拥有其用户补丁中的非缓存键；`explicit-city` 拥有其 payload 对应的别名/城市记录，以及仅当 `setAsDefault` 时的 `defaultCity`；`cityCacheVersion`/`cityCacheBackup`/`cityRecords`/`cityAliases`/回滚抑制标记只由对应的城市选择、回滚或迁移操作拥有。任何条目不得写 `ownedKeys` 之外的键。\n - `versionEligibility`：`saveCityChoice`/`cacheLocation` 都记录调用时版本。`auto-cache` 用它决定过期自动任务是否可跳过；`explicit-city` 只把它用于重放时的冲突诊断，**不**作为丢弃理由。显式 `saveSettings`/`saveCityChoice` 都不以版本或世代旧作为可丢弃条件。\n \n **(d) 执行、重放与分类。** 队列 FIFO 按 `seq` 执行；执行基底是当前 `lastCommittedSettings` 加此前已成功条目的效果，不是任何调用时快照。\n",
+      "stderr": ""
+    },
+    {
+      "command": "git show -s --format=%H%nparents=%P%nauthor_date=%aI%ncommitter_date=%cI%nsubject=%s 8d3bf78d2990772f3e4dfa09e2f1312395041b74 d4bcb1deb53631d163c03262686b4b226bbaecfe",
+      "exit_code": 0,
+      "stdout": "8d3bf78d2990772f3e4dfa09e2f1312395041b74\nparents=1a3acdd40112f15b1aab69a03b1703a7a10b7493\nauthor_date=2026-12-02T12:53:16+08:00\ncommitter_date=2026-12-02T12:53:16+08:00\nsubject=audit: close P4.1-B2-R1 with explicit-intent queue protocol\nd4bcb1deb53631d163c03262686b4b226bbaecfe\nparents=1a3acdd40112f15b1aab69a03b1703a7a10b7493\nauthor_date=2026-12-02T12:53:16+08:00\ncommitter_date=2026-12-02T12:53:39+08:00\nsubject=audit: close P4.1-B2-R1 with explicit-intent queue protocol\n",
+      "stderr": ""
+    }
+  ],
+  "tree_check": {
+    "src_test_package_identical": true,
+    "subtree_sha_comparison": {
+      "src": {
+        "sha_8d": "17861867ccd9b4dd0f6048e1f9652dca3295f169",
+        "sha_d4": "17861867ccd9b4dd0f6048e1f9652dca3295f169",
+        "identical": true
+      },
+      "test": {
+        "sha_8d": "09ae0306f062fc6343a295a767b3b785f364e2e2",
+        "sha_d4": "09ae0306f062fc6343a295a767b3b785f364e2e2",
+        "identical": true
+      },
+      "package.json": {
+        "sha_8d": "bcbe61f392158af05d8c29af8164070559147bb7",
+        "sha_d4": "bcbe61f392158af05d8c29af8164070559147bb7",
+        "identical": true
+      },
+      "package-lock.json": {
+        "sha_8d": "4490f6972eca5ed6a99302a79b65f9da131e817f",
+        "sha_d4": "4490f6972eca5ed6a99302a79b65f9da131e817f",
+        "identical": true
+      },
+      "tsconfig.json": {
+        "sha_8d": "daa7837560fc566adf9d47ae98c914580f1a20b2",
+        "sha_d4": "daa7837560fc566adf9d47ae98c914580f1a20b2",
+        "identical": true
+      }
+    },
+    "whole_tree_diff_files": [
+      "docs/audit/designs/phase-4-provenance-draft.md"
+    ],
+    "note": "git diff --stat for src/test/package.json/package-lock.json between the two candidates is empty; subtree object SHAs are identical."
+  },
+  "protocol_compatibility": {
+    "section": "4.7.4",
+    "checks": [
+      {
+        "id": "4.7.4(a)-intent-classes",
+        "expectation": "Explicit user intents are exactly the saveSettings user patch and the saveCityChoice {alias, location, setAsDefault} operation.",
+        "d4_text": "explicit-settings owns non-cache keys in its user patch; explicit-city owns payload-corresponding aliases/city records and defaultCity only when setAsDefault.",
+        "result": "COMPATIBLE"
+      },
+      {
+        "id": "4.7.4(c)-ownedKeys-invariant",
+        "expectation": "Each entry carries an exact ownedKeys set and may not write outside it.",
+        "d4_text": "The sentence '任何条目不得写 ownedKeys 之外的键。' is unchanged; the change only enumerates which explicit operations own which keys.",
+        "result": "COMPATIBLE"
+      },
+      {
+        "id": "4.7.4(c)-saveCityChoice-defaultCity",
+        "expectation": "City selection with setAsDefault=true must be able to write defaultCity legally.",
+        "d4_text": "explicit-city owns 'defaultCity' only when setAsDefault is set.",
+        "source_evidence": "src/core/cityCache.ts:380-387 withCitySelection writes savedLocations/cityRecords/cityAliases/cityCacheVersion and sets defaultCity: change.setAsDefault ? change.alias : settings.defaultCity; src/main.ts:644-669 saveCityChoice forwards {alias, location, setAsDefault}; design T1-3/T1-6 and F13 depend on this write.",
+        "result": "COMPATIBLE; d4 removes the 8d textual contradiction"
+      },
+      {
+        "id": "4.7.4(d)-replay-authority",
+        "expectation": "Explicit-city replay applies the frozen payload; cache/version/backup fields use the operation's own ownership or the queue's authoritative value.",
+        "d4_text": "The cache-key ownership sentence (cityCacheVersion/cityCacheBackup/cityRecords/cityAliases/rollback-suppression markers belong only to the corresponding city selection, rollback, or migration operation) is unchanged.",
+        "result": "COMPATIBLE"
+      },
+      {
+        "id": "4.7.4(e)-failure-recovery",
+        "expectation": "Failure recovery restores only T.ownedKeys keys whose live value still equals the staged value.",
+        "d4_text": "Because defaultCity is now inside explicit-city ownedKeys exactly when setAsDefault, failure recovery and retry match the source behavior; under 8d a literal implementation would either omit or illegally write defaultCity.",
+        "result": "COMPATIBLE"
+      },
+      {
+        "id": "4.7.4(f)-persistence-invariants",
+        "expectation": "Rollback/migration cache-version and backup invariants are unchanged.",
+        "d4_text": "No change to 4.7.4(f); the modified line does not touch cache-version/backup ownership.",
+        "result": "COMPATIBLE"
+      }
+    ],
+    "verdict": "The single-line change is compatible with the already-reviewed 4.7.4 protocol and corrects a literal contradiction in 8d."
+  },
+  "permission_scope": {
+    "unknown_keys_expanded": false,
+    "cache_keys_expanded": false,
+    "analysis": "d4 grants explicit-settings only non-cache keys in its own user patch and grants explicit-city only payload-corresponding aliases/city records plus defaultCity when setAsDefault. Unknown keys are not granted to any transaction; the unchanged sentence '任何条目不得写 ownedKeys 之外的键' still bounds every write. The cache-key ownership sentence is byte-identical to 8d. No expansion of unknown-key or cache write authority."
+  },
+  "attribution_correction": {
+    "prior_artifacts": [
+      "/tmp/diary-p41-review3-evidence/report.md:37",
+      "/tmp/diary-p41-review3-evidence/verdict.json:candidate_diff.note"
+    ],
+    "prior_claim": "The prior review said the reviewed candidate (8d3bf78) was 'the more specific one' and attributed the explicit-city/defaultCity wording to it.",
+    "actual_direction": "git diff 8d3bf78 d4bcb1d shows the more specific wording is in d4bcb1d (the Worker's final-result commit); 8d3bf78 contains the older, more restrictive sentence. The prior report/verdict reversed which candidate is more specific.",
+    "prior_conclusion_affected": false,
+    "prior_report_modified": false,
+    "note": "The prior report's overall technical PASS and its non-blocking OBS remain valid; only the attribution direction in the traceability sentence is corrected here."
+  },
+  "non_blocking_residuals": [
+    {
+      "id": "OBS-3-unchanged",
+      "summary": "The ownedKeys enumeration still does not explicitly name savedLocations (legacy mirror) or settingsSchemaVersion; this predates and survives the one-line change and remains the prior review's non-blocking OBS-3, not a new requirement.",
+      "blocking": false
+    }
+  ],
+  "blocking_findings": [],
+  "approval_gate": "AWAITING_USER",
+  "approval_scope": "Product decisions D1-D9 remain AWAITING_USER; this technical supplement does not constitute product approval and does not approve P4.1 as a whole.",
+  "evidence_boundaries": {
+    "repository_access": "Read-only git object and file inspection in /tmp/diary-p41-design-qa3; no tracked modifications, no commit, no push/publish, no real Vault, no live API.",
+    "tests": "No npm/build re-run; the two candidates' src/test/package trees are identical and the upstream integration source already passed 190 checks, so code-tree equivalence is established by git object SHAs.",
+    "python": "Only uv-managed Python was used to assemble this JSON; no pip/conda installs."
+  },
+  "notes": [
+    "This is a supplementary review of one line, not a new Worker revision and not an extra rework round.",
+    "The Worker final result commit d4bcb1d and the reviewed candidate 8d3bf78 share parent 1a3acdd40112f15b1aab69a03b1703a7a10b7493; d4's committer timestamp is 23 seconds later."
+  ]
+}

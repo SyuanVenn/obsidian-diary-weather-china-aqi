@@ -1,0 +1,6 @@
+recorded_at=2026-12-03T06:30:23Z
+node=v22.23.5 npm=10.9.9
+registry_http=200
+prod_exit=0
+all_exit=0
+ls_exit=0

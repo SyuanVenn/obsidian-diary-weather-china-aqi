@@ -1,0 +1,34 @@
+{
+  "ran_at_utc": "2026-12-03T05:55:49.060Z",
+  "node": "v26.13.1",
+  "results": [
+    {
+      "id": "Q3-F1-NESTED-JSON-AND-NONFILE",
+      "category": "F1-json-types",
+      "expectation": "FAIL_CLOSED_NO_UNCAUGHT",
+      "actual": "FAIL",
+      "detail": "validRepo=true, acceptedRepo=[], uncaughtRepo=[], acceptedStage=[], uncaughtStage=[\"license-is-dir: EISDIR: illegal operation on a directory, read\"]"
+    },
+    {
+      "id": "Q3-F2-COMMANDS-AND-PARTIAL-BOUNDARIES",
+      "category": "F2-commands",
+      "expectation": "PASS",
+      "actual": "PASS",
+      "detail": "reorderedOk=true, partialStrictOk=false, partialAllowOk=true, cliPartialExit=1, accepted=[]"
+    },
+    {
+      "id": "Q3-F3-RACE-BACKUP-AND-TRACKED",
+      "category": "F3-outDir-safety",
+      "expectation": "PASS",
+      "actual": "PASS",
+      "detail": "tamperExit=1, customCssPreserved=true, emptyRaceExit=1, emptyRacePreserved=true, decoyPreserved=true, ownedLeftovers=[], trackedAccepted=[]"
+    },
+    {
+      "id": "Q3-F4-EXPRESSION-MATRIX",
+      "category": "F4-workflows",
+      "expectation": "PASS",
+      "actual": "FAIL",
+      "detail": "missed=[\"step-if-mixed-expr-and-bare-secrets\"], falsePos=[]"
+    }
+  ]
+}

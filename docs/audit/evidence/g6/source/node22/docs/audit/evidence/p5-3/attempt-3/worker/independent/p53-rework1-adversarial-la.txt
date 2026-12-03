@@ -1,0 +1,22 @@
+[Diary Weather] 日记/2024-01-05.md: 冲突：笔记字段快照无效，已跳过写入
+[Diary Weather] 日记/2024-01-05.md: 冲突：来源属性自预览后已变化，未写入
+[Diary Weather] 日记/2024-01-05.md: 冲突：城市解析身份与批内已确立身份不一致，禁止静默重定位
+✔ ADV-B1: exact captured frontmatter drift, mutable reference, cacheLocation/weather/hash async drift, cancelled guard, and nonbatch resolveCityLocation (40.452532ms)
+[Diary Weather] 日记/2024-01-06.md: 冲突：城市解析身份与批内已确立身份不一致，禁止静默重定位
+✔ ADV-B2: validateBatchCityResolution alias/providerId/coords/timezone isolation & timezone-only geocode conflict (6.483736ms)
+✔ ADV-NB1: wide object prefix enumeration budget before sort, UTF-16 vs UTF-8 accounting, and canonical compatibility (2.499817ms)
+✔ ADV-NB2a: boundedSnapshot root/nested Proxy traps fail closed (0.242435ms)
+✔ ADV-NB2b: assessNoteAutoFillReadiness fails closed on root Proxy getPrototypeOf trap (0.335409ms)
+✔ ADV-NB2c: AutoFillReadinessCoordinator handleMetadataChanged fails closed on root Proxy & throwing cache getter (2.077886ms)
+✔ ADV-NB2d: planBatchFill (assessBatchRow) fails closed on throwing cache.frontmatter getter (0.413125ms)
+✔ ADV-NB2e: planBatchFill (assessBatchRow) fails closed on 2nd-call Proxy getPrototypeOf / getter trap (0.360356ms)
+✔ ADV-NB2f: assessNoteAutoFillReadiness fails closed on 2nd-call throwing field getter (0.201137ms)
+✔ ADV-NB2g: planBatchFill (assessBatchRow) fails closed on 2nd-call throwing field getter (0.386374ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.461434

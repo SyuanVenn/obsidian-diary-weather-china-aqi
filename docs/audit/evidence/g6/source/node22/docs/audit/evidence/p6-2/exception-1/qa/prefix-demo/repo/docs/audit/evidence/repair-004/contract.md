@@ -1,0 +1,12 @@
+# REPAIR-004 · Phase 4 配置迁移前置：回滚写入竞态
+- role/attempt: Worker / 1。只执行本合同，不调度下游、不改上游状态。
+- base/branch/worktree: 9260790 / audit/repair-004 / /tmp/diary-repair004-worker。
+- prerequisites: G02–G3 与 REPAIR-003 PASS，当前复核见 docs/audit/evidence/resume-g02-g3/verdict.json。
+- objective: 修复 REPAIR-003 QA-NB-1 的已确认回滚写入竞态：rollbackCityCacheMigration 绕过 settingsWrites，已排队/在途 saveSettings 或 saveCityChoice 可在回滚后落盘，导致内存/磁盘不同并抵消回滚。属于既有数据保护修复，不改变尚未批准的 provenance/自动更新产品语义。
+- evidence/repro: docs/audit/evidence/repair-003/qa/verdict.json QA-NB-1；qa-probe.ts + qa-probe-output.txt。合法旧上海加载后迁移v1+backup；block下一次saveData，调用saveSettings；期间调用rollbackCityCacheMigration；release；旧实现rollback先写v0后被旧snapshot写v1，内存却v0。
+- allowed_paths: src/main.ts 的设置队列/回滚/快照接线；test/city-cache.test.ts、test/main-settings.test.ts，必要新建 test/settings-rollback-race.test.ts。不要改 cityCache 算法/格式，除非先明确上报范围不足。
+- forbidden: provenance 字段/配置、新默认值、持久回滚标志或 reload 行为变更、AQI/API/requestQueue/note写入/调度生命周期、docs/audit/orchestration、集成分支、真实Vault、实时API、push/发布。Python仅uv。
+- required behavior: 所有相关配置持久化串行，回滚与在途/排队快照有确定先后；旧快照不能在成功回滚后恢复旧v1状态，用户在回滚后新发起的合法设置编辑/城市选择应按现有正常语义可保存。不得静默丢掉用户的非缓存设置编辑。回滚saveData失败恢复一致状态、无未捕获挂起Promise；显式回滚仅仍有快照才有效。保持 REPAIR-003 的同会话抑制迁移与现有重载行为，不引入尚未批准的持久策略。
+- steps: 先添加最小失败回归保存 before；设计队列/generation边界，再最小修复；避免不必要重构。覆盖回滚与saveSettings/saveCityChoice/自动缓存写入的交错、连续回滚、失败+重试、旧snapshot与新编辑、原有字段/unknown键保留。不要削弱原测试断言。
+- validation: npm ci; npm run typecheck; npm test; npm run build，合成数据，保存退出码及 main.js SHA256。
+- deliverables: /tmp/diary-repair004-evidence/{tests-before.txt,npm-ci.txt,typecheck.txt,tests.txt,build.txt,main.js.sha256,report.md,result.json}。在 audit/repair-004 仅提交允许文件；result.json task_id/base_sha/candidate_sha/status CANDIDATE_READY|FAILED|BLOCKED/changed_files/checks/acceptance/findings/decisions_required。未执行exit_code=null，Worker不可自判最终PASS。完成后停止。

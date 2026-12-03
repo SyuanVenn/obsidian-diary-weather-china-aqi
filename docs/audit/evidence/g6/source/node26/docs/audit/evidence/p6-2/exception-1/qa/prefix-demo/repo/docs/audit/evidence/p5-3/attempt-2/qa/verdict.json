@@ -1,0 +1,192 @@
+{
+  "task_id": "P5.3",
+  "attempt": 2,
+  "verdict": "FAIL",
+  "reviewed_sha": "1503719cdca0d2d42608e3e2c616489eb4beeb00",
+  "base_sha": "91db16189ac0ca4852619522a15c25f8da4433fd",
+  "rework_base_sha": "d19540f2a6e0219b5f6b3c4e1839dfef6cc98691",
+  "checkout": "/tmp/diary-p53-qa2",
+  "evidence_dir": "/tmp/diary-p53-qa2-evidence",
+  "checks": [
+    {
+      "command": "git -C /tmp/diary-p53-qa2 rev-parse HEAD && git status --short && git diff --name-only 91db16189ac0ca4852619522a15c25f8da4433fd..1503719cdca0d2d42608e3e2c616489eb4beeb00 && git diff --name-only d19540f2a6e0219b5f6b3c4e1839dfef6cc98691..1503719cdca0d2d42608e3e2c616489eb4beeb00",
+      "exit_code": 0,
+      "result": "Clean detached HEAD at 1503719cdca0d2d42608e3e2c616489eb4beeb00; 21 allowlisted changed paths across full phase; 10 allowlisted changed paths in rework1",
+      "evidence": "/tmp/diary-p53-qa2-evidence/diff-scope-r1.txt"
+    },
+    {
+      "command": "git -C /tmp/diary-p53-qa2 diff --check 91db16189ac0ca4852619522a15c25f8da4433fd..1503719cdca0d2d42608e3e2c616489eb4beeb00",
+      "exit_code": 0,
+      "result": "PASS (P53-NB3 EOF blank line fixed; 0 whitespace errors)",
+      "evidence": "/tmp/diary-p53-qa2-evidence/diff-check.txt"
+    },
+    {
+      "command": "npm --prefix /tmp/diary-p53-qa2 ci --offline",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p53-qa2-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm --prefix /tmp/diary-p53-qa2 run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p53-qa2-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm --prefix /tmp/diary-p53-qa2 test",
+      "exit_code": 0,
+      "result": "390/390 pass (0 fail, 0 skipped; 387 prior baseline assertions retained + 3 rework1 regressions)",
+      "evidence": "/tmp/diary-p53-qa2-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm --prefix /tmp/diary-p53-qa2 test",
+      "exit_code": 0,
+      "result": "390/390 pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-p53-qa2-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm --prefix /tmp/diary-p53-qa2 run build",
+      "exit_code": 0,
+      "result": "PASS; main.js sha256 72f64707d03e3a2daa55c5a4c373e140ec97fa5ebaca47beaff8243239f8945a",
+      "evidence": "/tmp/diary-p53-qa2-evidence/build.txt"
+    },
+    {
+      "command": "Bundle requires / Node runtime scan / Buffer scan / npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "Only require(\"obsidian\"), 0 Node runtime module requires (grep exit 1), 0 Buffer usage in src/, 0 runtime dependencies",
+      "evidence": "/tmp/diary-p53-qa2-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-qa2-evidence/prior-suites/.build/g4-e2e-corrected.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "8/8 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-qa2-evidence/prior-suites/g4-e2e-corrected.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-qa2-evidence/prior-suites/.build/p51-independent-qa.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "8/8 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-qa2-evidence/prior-suites/p51-independent-qa.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-qa2-evidence/prior-suites/.build/p52-independent-qa-p53-adapted.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "6/6 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-qa2-evidence/prior-suites/p52-independent-qa-p53-adapted.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-qa2-evidence/prior-suites/.build/p52-edge-probes-p53-adapted.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "4/4 pass in both default TZ and America/Los_Angeles",
+      "evidence": "/tmp/diary-p53-qa2-evidence/prior-suites/p52-edge-probes-p53-adapted.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-qa2-evidence/independent/.build/p53-independent-qa.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "4/4 pass in both default TZ and America/Los_Angeles (QA-M3 closed: calls=0, conflict=1, committed=0)",
+      "evidence": "/tmp/diary-p53-qa2-evidence/independent/p53-independent-qa.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-qa2-evidence/independent/.build/p53-guard-probes.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "4/4 pass in both default TZ and America/Los_Angeles (PROBE-G1..G4 all pass; G2 geo=1 weather=0 air=0)",
+      "evidence": "/tmp/diary-p53-qa2-evidence/independent/p53-guard-probes.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-qa2-evidence/independent/.build/p53-resources-and-stress.cjs (default + LA TZ)",
+      "exit_code": 0,
+      "result": "2/2 pass in both default TZ and America/Los_Angeles (1000 writable commits at pool=1 and pool=2, mid-batch cancel 10/990, planRowsBytes=1632891 UTF-8 B / 1633 B/row, proxyUncaught=none)",
+      "evidence": "/tmp/diary-p53-qa2-evidence/independent/p53-resources-and-stress.txt"
+    },
+    {
+      "command": "node --test /tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs (default + LA TZ)",
+      "exit_code": 1,
+      "result": "5/10 pass (ADV-B1, ADV-B2, ADV-NB1, ADV-NB2a, ADV-NB2e pass); 5 fail (ADV-NB2b, ADV-NB2c, ADV-NB2d, ADV-NB2f, ADV-NB2g throw uncaught Errors in autoFillReadiness.ts and batchPlanner.ts)",
+      "evidence": "/tmp/diary-p53-qa2-evidence/independent/p53-rework1-adversarial.txt"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and live Open-Meteo APIs",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "per_finding_closure": {
+    "P53-B1": "CLOSED — fillNote validates the exact rawFrontmatter and captured relevant fields before any request, re-checks before cacheLocation, after resolveCityLocation, before fetchAirQuality (when weatherFetch ran), and before/inside processFrontMatter; cancelled BatchNoteGuard never treated as valid; non-batch resolveCityLocation behavior confirmed intact.",
+    "P53-B2": "CLOSED — validateBatchCityResolution rejects alias != precondition.locationName for all city statuses, enforces full SHA-256 identity+timezone immutability in batchResolvedCities, preserves alias independence and idempotency, and catches external cache tampering before/after awaits.",
+    "P53-NB1": "CLOSED — createBoundedValueSnapshot uses bounded prefix for..in enumeration up to maxNodes/char lower bound before sort, checks string/key/array budgets before JSON.stringify and frame expansion, preserves normal canonical compatibility, documents UTF-16 code units vs UTF-8 bytes, and keeps src/ free of Buffer.",
+    "P53-NB2": "OPEN (RESIDUAL BLOCKER P53-R1-B1) — createBoundedFrontmatterSnapshot guards root getPrototypeOf, but assessNoteAutoFillReadiness, AutoFillReadinessCoordinator.handleMetadataChanged/onTimerWake, and planBatchFill (assessBatchRow) still throw uncaught on root Proxy getPrototypeOf traps, throwing cache.frontmatter getters, and 2nd-call throwing field getters.",
+    "P53-NB3": "CLOSED — trailing blank EOF line removed from test/main-batch.test.ts; git diff --check exits 0."
+  },
+  "acceptance_mapping": {
+    "1_readonly_preview_and_scope": "PASS (QA-M1 verified on 1503719)",
+    "2_frozen_snapshot_and_selection_safety": "PASS (QA-M2 verified on 1503719)",
+    "3_per_file_revalidation_and_guards": "PASS (P53-B1 and P53-B2 closed via QA-M3, PROBE-G1..G3, ADV-B1, ADV-B2)",
+    "4_progress_ui_cancel_and_locks": "PASS (QA-M4 verified on 1503719)",
+    "5_bounded_1000_note_resources": "PASS (QA-R1 verified on 1503719 at pool=1, pool=2, mid-batch cancel 10/990, actual UTF-8 planRowsBytes=1,632,891 / 1,633 B/row)",
+    "6_p52_nb1_bounded_snapshot_closure": "FAIL (P53-NB1 closed via QA-R2/ADV-NB1, but P53-NB2/P53-R1-B1 fails in autoFillReadiness.ts and batchPlanner.ts: ADV-NB2b/c/d/f/g throw uncaught exceptions)",
+    "7_ui_xss_privacy_and_docs": "PASS (QA-M1, PROBE-G4, docs/batch-fill.md verified on 1503719)"
+  },
+  "resource_measurements": {
+    "source": "/tmp/diary-p53-qa2-evidence/resource-measurements.json",
+    "concurrency1": {
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 236,
+      "executionDurationMs": 2323,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 1,
+      "peakQueueConcurrency": 1,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "concurrency2": {
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 203,
+      "executionDurationMs": 2277,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 2,
+      "peakQueueConcurrency": 2,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "midBatchCancel1000": {
+      "committedFiles": 10,
+      "processed": 10,
+      "notStarted": 990
+    }
+  },
+  "blocking_findings": [
+    {
+      "id": "P53-R1-B1",
+      "severity": "medium",
+      "owning_paths": [
+        "src/core/autoFillReadiness.ts",
+        "src/core/batchPlanner.ts"
+      ],
+      "rootcause": "1) src/core/autoFillReadiness.ts: assessNoteAutoFillReadiness() calls isPlainObject(cache.frontmatter) at line 189 (which invokes Object.getPrototypeOf outside try/catch) BEFORE createBoundedFrontmatterSnapshot(cache.frontmatter) at line 192, and later reads frontmatter[key] / readProvenance(frontmatter, ...) at lines 199-288 without try/catch. AutoFillReadinessCoordinator.handleMetadataChanged() (lines 461-467) and onTimerWake() (lines 600-609) also access getFileCache() / cache?.frontmatter and call assessNoteAutoFillReadiness() without try/catch, allowing uncaught exceptions to escape metadata event handlers and readiness timers. 2) src/core/batchPlanner.ts: assessBatchRow() reads app.metadataCache.getFileCache(file) and cache?.frontmatter (lines 352-353), calls unguarded isPlainObject(rawFrontmatter) (line 368), and reads frontmatter[key] in compactFieldSnapshot / lines 400-419 / readProvenance / boundedValueDigest without try/catch (and revalidateBatchRowFrontmatter lines 894-924 also read frontmatter[key] outside try/catch).",
+      "repro": "Run /tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs: ADV-NB2b (assessNoteAutoFillReadiness with root Proxy getPrototypeOf trap), ADV-NB2c (AutoFillReadinessCoordinator.handleMetadataChanged with root Proxy), ADV-NB2d (planBatchFill with throwing cache.frontmatter getter), ADV-NB2f (assessNoteAutoFillReadiness with 2nd-call throwing field getter), ADV-NB2g (planBatchFill with 2nd-call throwing field getter).",
+      "actual": "ADV-NB2b/c throw uncaught 'Error: root proto boom' from isPlainObject in assessNoteAutoFillReadiness; ADV-NB2d throws uncaught 'Error: cache.frontmatter getter boom' from assessBatchRow; ADV-NB2f throws uncaught 'Error: second date getter boom' from assessNoteAutoFillReadiness; ADV-NB2g throws uncaught 'Error: planner second date getter boom' from compactFieldSnapshot/assessBatchRow.",
+      "expected": "All root/nested Proxy traps, throwing getFileCache/cache.frontmatter getters, and throwing field getters fail closed without throwing: assessNoteAutoFillReadiness returns { status: 'not-ready', reason: 'unsafe-frontmatter' | 'missing-frontmatter' }, AutoFillReadinessCoordinator metadata/timer handlers never throw uncaught, and planBatchFill/assessBatchRow marks the affected note row as disposition='conflict' (reasonCode='unsafe-frontmatter').",
+      "evidence": "/tmp/diary-p53-qa2-evidence/independent/p53-rework1-adversarial.txt"
+    }
+  ],
+  "non_blocking_findings": [],
+  "limits": [
+    "Offline synthetic verification only (SyntheticVault, FakeClock, TestRequests, test/stubs/obsidian.ts). Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and live Open-Meteo endpoints were not executed.",
+    "Mid-batch cancellation preserves and reports already-committed processFrontMatter transactions rather than rolling them back."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "docs_checked": [
+    "README.md",
+    "docs/attribution.md",
+    "docs/auto-fill-readiness.md",
+    "docs/batch-fill.md",
+    "docs/ci.md",
+    "docs/maintainer-decisions.md",
+    "docs/privacy.md",
+    "docs/provenance.md",
+    "docs/python-maintenance.md",
+    "docs/release-checklist.md",
+    "docs/release-provenance.md",
+    "docs/task-lifecycle.md"
+  ],
+  "total_internal_links": 63,
+  "broken_links": [],
+  "sensitive_hits": []
+}

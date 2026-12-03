@@ -1,0 +1,57 @@
+--- /tmp/diary-p53-qa-evidence/prior-suites/g4-e2e-corrected.test.ts
++++ /tmp/diary-p53-qa2-evidence/prior-suites/g4-e2e-corrected.test.ts
+@@ -13,41 +13,41 @@
+ import type { TFile } from "obsidian";
+ import * as yaml from "yaml";
+ 
+-import DiaryWeatherPlugin from "/tmp/diary-p53-qa/src/main";
+-import { CURRENT_SETTINGS_SCHEMA } from "/tmp/diary-p53-qa/src/settings";
+-import type { PluginSettings } from "/tmp/diary-p53-qa/src/settings";
++import DiaryWeatherPlugin from "/tmp/diary-p53-qa2/src/main";
++import { CURRENT_SETTINGS_SCHEMA } from "/tmp/diary-p53-qa2/src/settings";
++import type { PluginSettings } from "/tmp/diary-p53-qa2/src/settings";
+ import {
+ 	ProvenancePreviewModal,
+ 	type ProvenancePreviewOptions,
+-} from "/tmp/diary-p53-qa/src/ui/provenancePreviewModal";
++} from "/tmp/diary-p53-qa2/src/ui/provenancePreviewModal";
+ import {
+ 	isFieldProvenance,
+ 	ownershipOf,
+ 	readProvenance,
+-} from "/tmp/diary-p53-qa/src/core/provenance";
++} from "/tmp/diary-p53-qa2/src/core/provenance";
+ import {
+ 	previewLegacyAdoption,
+ 	previewProvenanceRemoval,
+ 	removeProvenanceFields,
+-} from "/tmp/diary-p53-qa/src/core/provenanceActions";
+-import { sha256Hex, sha256HexPure } from "/tmp/diary-p53-qa/src/core/provenanceHash";
++} from "/tmp/diary-p53-qa2/src/core/provenanceActions";
++import { sha256Hex, sha256HexPure } from "/tmp/diary-p53-qa2/src/core/provenanceHash";
+ import {
+ 	CURRENT_PROVENANCE_SCHEMA,
+ 	PROVENANCE_WRITER,
+ 	type CityLocation,
+ 	type ProvenanceNamespace,
+-} from "/tmp/diary-p53-qa/src/types";
+-
+-import { FakeClock, installWindow } from "/tmp/diary-p53-qa/test/harness/clock";
+-import { deferred, type Deferred } from "/tmp/diary-p53-qa/test/harness/deferred";
++} from "/tmp/diary-p53-qa2/src/types";
++
++import { FakeClock, installWindow } from "/tmp/diary-p53-qa2/test/harness/clock";
++import { deferred, type Deferred } from "/tmp/diary-p53-qa2/test/harness/deferred";
+ import {
+ 	SHANGHAI,
+ 	TestRequests,
+ 	airQualityResponse,
+ 	startDateOf,
+ 	weatherResponse,
+-} from "/tmp/diary-p53-qa/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-p53-qa/test/harness/syntheticVault";
++} from "/tmp/diary-p53-qa2/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-p53-qa2/test/harness/syntheticVault";
+ 
+ const DAY_MS = 86_400_000;
+ const META = "diary_weather_meta";

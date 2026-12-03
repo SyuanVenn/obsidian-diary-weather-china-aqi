@@ -1,0 +1,237 @@
+✖ rollback is not undone by an in-flight settings save (QA-NB-1) (15.373343ms)
+✖ rollback is not undone by an in-flight city selection (1.430983ms)
+✖ rollback is not undone by an in-flight automatic cache write (1.328881ms)
+✖ a settings edit made after rollback starts is persisted after the rollback (1.41326ms)
+✔ a settings edit made after rollback starts survives a queued city selection (1.631018ms)
+✔ consecutive rollbacks only apply while a snapshot still exists (0.540544ms)
+✖ a settings save queued during a failed rollback waits for a queued retry (0.877305ms)
+✔ concurrent rollback calls have a deterministic single winner (0.535965ms)
+✔ a failed rollback write restores state, then retry succeeds (1.006267ms)
+✖ rollback still applies after an in-flight settings save fails (0.942367ms)
+✔ rollback preserves unrelated and unknown settings keys (0.610304ms)
+✖ a same-turn settings save cannot be overtaken by a rollback (0.612238ms)
+✖ a same-turn city selection cannot be overtaken by a rollback (1.204949ms)
+✖ two same-turn rollbacks still win over a save started before them (1.339251ms)
+✖ a same-turn save after a rollback keeps its edit and lands after the rollback (0.659486ms)
+✔ a one-microtask-later rollback still lands after the earlier save (0.5868ms)
+✖ a same-turn save queued behind an in-flight write still precedes the rollback (0.70914ms)
+✖ a failed same-turn rollback still lets the earlier save land and a retry apply (0.599845ms)
+✔ a save without a pending rollback bumps the version synchronously (0.467867ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 7
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.664358
+
+✖ failing tests:
+
+test at probe-dist/race2-orig9260790.cjs:4003:27
+✖ rollback is not undone by an in-flight settings save (QA-NB-1) (15.373343ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3996:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4013:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4019:27
+✖ rollback is not undone by an in-flight city selection (1.430983ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3996:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4029:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4036:27
+✖ rollback is not undone by an in-flight automatic cache write (1.328881ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   lat: 23.1291,
+  -   lon: 113.2644,
+  -   name: '广州',
+  -   timezone: 'Asia/Shanghai'
+  - }
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4049:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { name: '广州', lat: 23.1291, lon: 113.2644, timezone: 'Asia/Shanghai' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4055:27
+✖ a settings edit made after rollback starts is persisted after the rollback (1.41326ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3996:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4068:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4107:27
+✖ a settings save queued during a failed rollback waits for a queued retry (0.877305ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4118:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4153:27
+✖ rollback still applies after an in-flight settings save fails (0.942367ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4161:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /mock disk failure/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4186:27
+✖ a same-turn settings save cannot be overtaken by a rollback (0.612238ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3996:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4192:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4197:27
+✖ a same-turn city selection cannot be overtaken by a rollback (1.204949ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3996:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4203:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4208:27
+✖ two same-turn rollbacks still win over a save started before them (1.339251ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3996:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4218:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4221:27
+✖ a same-turn save after a rollback keeps its edit and lands after the rollback (0.659486ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3996:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4227:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4241:27
+✖ a same-turn save queued behind an in-flight write still precedes the rollback (0.70914ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3996:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:4254:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-orig9260790.cjs:4262:27
+✖ a failed same-turn rollback still lets the earlier save land and a retry apply (0.599845ms)
+  Error: mock disk failure
+      at Object.save (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3935:15)
+      at internals.saveData (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3946:39)
+      at /tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3670:18
+      at /tmp/diary-repair004-qa2-evidence/probe-dist/race2-orig9260790.cjs:3701:14
+NODE_EXIT=1

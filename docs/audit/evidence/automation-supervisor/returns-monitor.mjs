@@ -236,7 +236,7 @@ export function inspectCompletionReceipt(watch) {
   const candidateFields =
     watch.role === 'worker'
       ? [parsed.status, parsed.result, parsed.outcome, parsed.verdict]
-      : [parsed.verdict, parsed.technical_verdict, parsed.status, parsed.outcome];
+      : [parsed.overall_verdict, parsed.verdict, parsed.status, parsed.outcome, parsed.technical_verdict];
 
   const statusValue = candidateFields.find(
     (v) => typeof v === 'string' && v.trim().length > 0

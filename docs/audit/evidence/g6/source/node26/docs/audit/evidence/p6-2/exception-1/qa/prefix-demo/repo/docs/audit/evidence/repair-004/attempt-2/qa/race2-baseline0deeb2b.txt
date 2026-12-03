@@ -1,0 +1,127 @@
+✔ rollback is not undone by an in-flight settings save (QA-NB-1) (13.690979ms)
+✔ rollback is not undone by an in-flight city selection (1.475547ms)
+✔ rollback is not undone by an in-flight automatic cache write (0.840556ms)
+✔ a settings edit made after rollback starts is persisted after the rollback (0.905097ms)
+✔ a settings edit made after rollback starts survives a queued city selection (1.536671ms)
+✔ consecutive rollbacks only apply while a snapshot still exists (0.575249ms)
+✔ a settings save queued during a failed rollback waits for a queued retry (0.817332ms)
+✔ concurrent rollback calls have a deterministic single winner (0.496541ms)
+✔ a failed rollback write restores state, then retry succeeds (0.927158ms)
+✔ rollback still applies after an in-flight settings save fails (1.092158ms)
+✔ rollback preserves unrelated and unknown settings keys (0.64031ms)
+✖ a same-turn settings save cannot be overtaken by a rollback (3.886347ms)
+✖ a same-turn city selection cannot be overtaken by a rollback (2.360676ms)
+✖ two same-turn rollbacks still win over a save started before them (0.621185ms)
+✔ a same-turn save after a rollback keeps its edit and lands after the rollback (0.562084ms)
+✔ a one-microtask-later rollback still lands after the earlier save (0.658795ms)
+✖ a same-turn save queued behind an in-flight write still precedes the rollback (0.76294ms)
+✖ a failed same-turn rollback still lets the earlier save land and a retry apply (0.56547ms)
+✖ a save without a pending rollback bumps the version synchronously (0.600927ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 13
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.298031
+
+✖ failing tests:
+
+test at probe-dist/race2-baseline0deeb2b.cjs:4222:27
+✖ a same-turn settings save cannot be overtaken by a rollback (3.886347ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:4032:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:4228:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-baseline0deeb2b.cjs:4233:27
+✖ a same-turn city selection cannot be overtaken by a rollback (2.360676ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:4032:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:4239:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-baseline0deeb2b.cjs:4244:27
+✖ two same-turn rollbacks still win over a save started before them (0.621185ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:4032:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:4254:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-baseline0deeb2b.cjs:4277:27
+✖ a same-turn save queued behind an in-flight write still precedes the rollback (0.76294ms)
+  AssertionError [ERR_ASSERTION]: the rollback must be the last persisted state
+  
+  1 !== 0
+  
+      at assertPersistedRollback (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:4032:10)
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:4290:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at probe-dist/race2-baseline0deeb2b.cjs:4298:27
+✖ a failed same-turn rollback still lets the earlier save land and a retry apply (0.56547ms)
+  Error: mock disk failure
+      at Object.save (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:3971:15)
+      at internals.saveData (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:3982:39)
+      at /tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:3705:18
+      at /tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:3737:14
+
+test at probe-dist/race2-baseline0deeb2b.cjs:4312:27
+✖ a save without a pending rollback bumps the version synchronously (0.600927ms)
+  AssertionError [ERR_ASSERTION]: no rollback barrier means no deferral before enqueueing the snapshot
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/tmp/diary-repair004-qa2-evidence/probe-dist/race2-baseline0deeb2b.cjs:4317:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+NODE_EXIT=1

@@ -1,0 +1,22 @@
+✔ QA3-1: invalid draft validation in saveSettings and saveCityChoice does NOT stage pendingRetryPatch into live prematurely (29.097824ms)
+✔ QA3-2: failing retry with concurrent newer owner / unrelated commit preserves newer owner and clears no unrelated retry (3.8027ms)
+✔ QA3-3: stale defaultCity retries never resurrect behind fresh saveCityChoice(true) or concurrent defaultCity edit (21.34027ms)
+✔ QA3-4: multi-key pendingRetryPatch partial explicit revert + unsaved revert + rollback preIntent failure (8.0435ms)
+✖ QA3-5: real registered command callbacks + Modal UI cancel/partial-confirm/rollback + reference isolation (34.575755ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 223.791548
+
+✖ failing tests:
+
+test at ../diary-p51-qa-evidence/prior-suites/.build/p43-qa3-adversarial.cjs:12942:27
+✖ QA3-5: real registered command callbacks + Modal UI cancel/partial-confirm/rollback + reference isolation (34.575755ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'weather')
+      at TestContext.<anonymous> (/tmp/diary-p51-qa-evidence/prior-suites/.build/p43-qa3-adversarial.cjs:12996:29)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

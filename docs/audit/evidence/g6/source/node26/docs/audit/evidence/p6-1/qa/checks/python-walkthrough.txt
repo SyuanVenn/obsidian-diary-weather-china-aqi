@@ -1,0 +1,197 @@
+{
+  "attempt2_original_failure": {
+    "protocol": "attempt-2",
+    "final_disk": {
+      "cityCacheVersion": 0,
+      "cityCacheBackup": null,
+      "dateKey": "D0",
+      "defaultCity": "A"
+    },
+    "results": [
+      [
+        1,
+        "barrier-rollback",
+        "true"
+      ],
+      [
+        2,
+        "explicit-settings",
+        "skipped"
+      ],
+      [
+        3,
+        "explicit-city",
+        "skipped"
+      ]
+    ],
+    "dateKey_persisted": false,
+    "city_persisted": false
+  },
+  "attempt3_T1": {
+    "protocol": "attempt-3",
+    "final_disk": {
+      "cityCacheVersion": 0,
+      "cityCacheBackup": null,
+      "dateKey": "D1",
+      "defaultCity": "B",
+      "theme": "T0",
+      "cityCacheMarker": "B"
+    },
+    "results": [
+      [
+        2,
+        "explicit-settings",
+        "true"
+      ],
+      [
+        1,
+        "barrier-rollback",
+        "true"
+      ],
+      [
+        3,
+        "explicit-city",
+        "true"
+      ]
+    ],
+    "dateKey_persisted": true,
+    "city_persisted": true,
+    "v1_revived_after_successful_rollback": false,
+    "barrier_failed": false
+  },
+  "attempt3_T1_save_before_barrier": {
+    "protocol": "attempt-3",
+    "final_disk": {
+      "cityCacheVersion": 0,
+      "cityCacheBackup": null,
+      "dateKey": "D1",
+      "defaultCity": "B",
+      "theme": "T0",
+      "cityCacheMarker": "B"
+    },
+    "results": [
+      [
+        1,
+        "explicit-settings",
+        "true"
+      ],
+      [
+        2,
+        "barrier-rollback",
+        "true"
+      ],
+      [
+        3,
+        "explicit-city",
+        "true"
+      ]
+    ],
+    "dateKey_persisted": true,
+    "city_persisted": true,
+    "v1_revived_after_successful_rollback": false,
+    "barrier_failed": false
+  },
+  "attempt3_T1_barrier_fails": {
+    "protocol": "attempt-3",
+    "final_disk": {
+      "cityCacheVersion": 1,
+      "cityCacheBackup": {
+        "legacy": 1
+      },
+      "dateKey": "D1",
+      "defaultCity": "B",
+      "theme": "T0",
+      "cityCacheMarker": "B"
+    },
+    "results": [
+      [
+        2,
+        "explicit-settings",
+        "true"
+      ],
+      [
+        1,
+        "barrier-rollback",
+        "false"
+      ],
+      [
+        3,
+        "explicit-city",
+        "true"
+      ]
+    ],
+    "dateKey_persisted": true,
+    "city_persisted": true,
+    "v1_revived_after_successful_rollback": false,
+    "barrier_failed": true
+  },
+  "attempt3_T2": {
+    "final_disk": {
+      "dateKey": "D2",
+      "theme": "T1"
+    },
+    "s1_result": "false",
+    "s2_result": "true",
+    "live_after_failure_and_retry": {
+      "dateKey": "D2",
+      "theme": "T1"
+    },
+    "new_edit_preserved": true
+  },
+  "randomized": {
+    "trials": 20000,
+    "explicit_dropped": 0,
+    "explicit_written_not_persisted": 0,
+    "hollow_success_relying_on_failed_projection": 1216,
+    "hollow_success_examples": [
+      {
+        "seq": 7,
+        "source_seq": 6,
+        "source_result": "false",
+        "requested": {
+          "dateKey": "D1"
+        },
+        "final_disk": "D2"
+      },
+      {
+        "seq": 3,
+        "source_seq": 2,
+        "source_result": "false",
+        "requested": {
+          "dateKey": "D1"
+        },
+        "final_disk": "D0"
+      },
+      {
+        "seq": 3,
+        "source_seq": 2,
+        "source_result": "false",
+        "requested": {
+          "theme": "T1"
+        },
+        "final_disk": "T0"
+      },
+      {
+        "seq": 2,
+        "source_seq": 1,
+        "source_result": "false",
+        "requested": {
+          "dateKey": "D2"
+        },
+        "final_disk": "D1"
+      },
+      {
+        "seq": 3,
+        "source_seq": 1,
+        "source_result": "false",
+        "requested": {
+          "dateKey": "D2"
+        },
+        "final_disk": "D1"
+      }
+    ],
+    "stale_branch_executions": 0,
+    "committed_gt_epoch_assertions": 0
+  }
+}
+EXIT:0

@@ -1,0 +1,9 @@
+{
+  "provider": "claude-code",
+  "session": "007da02a",
+  "timestamp": "2026-12-02T07:12:40.730Z",
+  "http_status": 402,
+  "error": "Insufficient Balance",
+  "verdict_delivered": false,
+  "action": "AGY reviewer fallback, same code attempt"
+}

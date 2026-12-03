@@ -1,0 +1,12 @@
+{"QA_RESOURCE_SUMMARY":{"concurrency1":{"concurrency":1,"syntheticNotes":1000,"committedFiles":1000,"committedFields":2000,"planDurationMs":239,"executionDurationMs":2398,"planRowsBytes":1632891,"avgRowBytes":1633,"peakActiveTasks":1,"peakPendingTimers":1,"peakQueueConcurrency":1,"peakPreviewDomNodes":175,"peakProgressDomNodes":11,"peakOpenModals":1,"httpRequestsExecuted":2000,"finalActiveTasks":0,"finalPendingTimers":0,"finalOpenModals":0},"concurrency2":{"concurrency":2,"syntheticNotes":1000,"committedFiles":1000,"committedFields":2000,"planDurationMs":199,"executionDurationMs":2263,"planRowsBytes":1632891,"avgRowBytes":1633,"peakActiveTasks":1,"peakPendingTimers":2,"peakQueueConcurrency":2,"peakPreviewDomNodes":175,"peakProgressDomNodes":11,"peakOpenModals":1,"httpRequestsExecuted":2000,"finalActiveTasks":0,"finalPendingTimers":0,"finalOpenModals":0},"midBatchCancel1000":{"committedFiles":10,"processed":10,"notStarted":990}}}
+PROBE_BOUNDED_STRESS sparse10MMs=0.12 wide200kMs=44.14 long20MMs=0.03 proxyUncaught=none
+✔ QA-R1: 1000 eligible writable notes planning & execution (concurrency=1 and concurrency=2) + mid-execution cancel (5356.399494ms)
+✔ QA-R2: P52-NB1 boundedSnapshot stress (wide sparse array, wide object, very long string, throwing accessor/Proxy) + AutoFillReadiness recovery (186.958982ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5626.589803

@@ -1,0 +1,20 @@
+✔ rollback is not undone by an in-flight settings save (QA-NB-1) (13.520228ms)
+✔ rollback is not undone by an in-flight city selection (1.489763ms)
+✔ rollback is not undone by an in-flight automatic cache write (0.889878ms)
+✔ a settings edit made after rollback starts is persisted after the rollback (0.882324ms)
+✔ a settings edit made after rollback starts survives a queued city selection (1.548834ms)
+✔ consecutive rollbacks only apply while a snapshot still exists (0.70387ms)
+✔ a settings save queued during a failed rollback waits for a queued retry (1.59498ms)
+✔ concurrent rollback calls have a deterministic single winner (0.594304ms)
+✔ a failed rollback write restores state, then retry succeeds (0.982882ms)
+✔ rollback still applies after an in-flight settings save fails (1.079755ms)
+✔ rollback preserves unrelated and unknown settings keys (0.581751ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.774871
+EXIT=0

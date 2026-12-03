@@ -1,0 +1,18 @@
+✔ busy or unknown root (including long-turn tail excluding task_started) never queues; appended task_complete wakes once (8.037189ms)
+✔ user interrupt turn_aborted(interrupted) stops sidecar without queuing; superseded historical interrupt does not stop (1.982797ms)
+✔ idle + fresh well-formed worker/reviewer receipt wakes once with required message content and SHA dedup (3.244513ms)
+✔ stale or malformed/incomplete receipt does not queue while downstream agent is busy or absent (2.3577ms)
+✔ quota activeArm or primary/secondary >= 100 (even past reset timestamp) blocks wakeup until fresh < 100 (2.378278ms)
+✔ STATE.json READY_FOR_RELEASE, human gate, and all-blocked stop sidecar; malformed/unknown STATE fails safe (4.363481ms)
+✔ config replacement clears pending retry for obsolete watchId and only wakes new watch (3.550937ms)
+✔ idle/done/error downstream Claude agent without receipt resolves exact ID and deduplicates via transcript assistant UUID (3.083551ms)
+✔ queue warnings, uncertain enqueue, crash dedup, and <=3 bounded retry backoff behave safely (10.912599ms)
+✔ CLI arg parsing and --once execution work cleanly with isolated files without starting daemon (42.026644ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.161784

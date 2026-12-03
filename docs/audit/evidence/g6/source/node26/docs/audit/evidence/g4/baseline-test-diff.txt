@@ -1,0 +1,39 @@
+diff --git a/test/settings-validation.test.ts b/test/settings-validation.test.ts
+index 9cb98bc..921039b 100644
+--- a/test/settings-validation.test.ts
++++ b/test/settings-validation.test.ts
+@@ -157,3 +157,10 @@ test("accepts custom valid values and coordinate boundaries", () => {
+ 	);
+ 	assert.deepEqual(result, []);
+ });
++
++test("the property-key length cap applies only to the provenance key", () => {
++	const longKey = "k".repeat(129);
++	assert.deepEqual(validateSettings(testSettings({ dateKey: longKey })), []);
++	assert.deepEqual(validateSettings(testSettings({ weatherKey: longKey })), []);
++	assert.ok(issues({ provenanceKey: longKey }).includes("provenanceKey"));
++});
+diff --git a/test/stubs/obsidian.ts b/test/stubs/obsidian.ts
+index c5e93a4..5bf0f63 100644
+--- a/test/stubs/obsidian.ts
++++ b/test/stubs/obsidian.ts
+@@ -71,6 +71,8 @@ export class Notice {
+ export class Plugin {
+ 	app: unknown;
+ 	manifest: unknown;
++	/** 测试用：记录已注册命令，便于验证新入口实际接线。 */
++	commands: Array<Record<string, unknown>> = [];
+ 
+ 	constructor(app?: unknown, manifest?: unknown) {
+ 		this.app = app;
+@@ -78,7 +80,9 @@ export class Plugin {
+ 	}
+ 
+ 	addSettingTab(): void {}
+-	addCommand(): void {}
++	addCommand(command: Record<string, unknown>): void {
++		this.commands.push(command);
++	}
+ 	registerEvent(): void {}
+ 	register(): void {}
+ 

@@ -1,0 +1,10 @@
+docs/batch-fill.md
+src/core/batchPlanner.ts
+src/core/batchRunner.ts
+src/core/boundedSnapshot.ts
+src/core/noteProcessor.ts
+test/auto-fill-readiness.test.ts
+test/batch-planner.test.ts
+test/batch-resources.test.ts
+test/batch-runner.test.ts
+test/main-batch.test.ts

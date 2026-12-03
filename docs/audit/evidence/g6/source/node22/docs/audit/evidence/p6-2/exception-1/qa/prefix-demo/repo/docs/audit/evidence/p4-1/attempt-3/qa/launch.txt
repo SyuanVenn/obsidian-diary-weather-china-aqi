@@ -1,0 +1,5 @@
+backgrounded · 8cadac13
+  claude agents             list sessions
+  claude attach 8cadac13    open in this terminal
+  claude logs 8cadac13      show recent output
+  claude stop 8cadac13      stop this session

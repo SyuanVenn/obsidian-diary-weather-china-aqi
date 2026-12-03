@@ -1,0 +1,190 @@
+{
+  "task_id": "G4",
+  "verdict": "PASS",
+  "reviewed_sha": "1e4b5ca972df19694859a79fc935b3bce751b863",
+  "baseline_sha": "7720b60350d37ffc9618790e630b3151fe87fb03",
+  "checkout": "/tmp/diary-g4-qa",
+  "checks": [
+    {
+      "command": "git rev-parse HEAD && git status --short --branch",
+      "exit_code": 0,
+      "result": "PASS: detached HEAD at 1e4b5ca972df19694859a79fc935b3bce751b863, clean working tree",
+      "evidence": "/tmp/diary-g4-evidence/repo-state.txt"
+    },
+    {
+      "command": "git diff --name-status 7720b60350d37ffc9618790e630b3151fe87fb03..HEAD -- . ':!docs/audit'; forbidden paths; diff a91af30..HEAD -- . ':!docs/audit'; git diff --check non-audit",
+      "exit_code": 0,
+      "result": "PASS: 24 non-audit changed paths within Phase 4 scope; 0 forbidden paths (src/core/aqi.ts, src/api/requestQueue.ts, package.json, package-lock.json, manifest.json, versions.json, scripts/ untouched); 0 non-audit diff from a91af30 to HEAD; 0 non-audit whitespace errors (full-repo diff --check exited 2 solely on historical docs/audit evidence txt files)",
+      "evidence": "/tmp/diary-g4-evidence/diff-scope.txt, /tmp/diary-g4-evidence/diff-stat.txt, /tmp/diary-g4-evidence/forbidden-paths.txt, /tmp/diary-g4-evidence/diff-a91af30-non-audit.txt, /tmp/diary-g4-evidence/diff-check-non-audit.txt, /tmp/diary-g4-evidence/baseline-test-diff.txt"
+    },
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS: clean install of 19 dev packages",
+      "evidence": "/tmp/diary-g4-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-g4-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 316/316 tests pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-g4-evidence/tests.txt"
+    },
+    {
+      "command": "TZ=America/Los_Angeles npm test",
+      "exit_code": 0,
+      "result": "PASS: 316/316 tests pass (0 fail, 0 skipped)",
+      "evidence": "/tmp/diary-g4-evidence/tests-la.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: tsc -noEmit + esbuild production main.js",
+      "evidence": "/tmp/diary-g4-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "a97d441bc6f568a569ff317b6aa6edc3a23c148ec2df5bbc432a70c793381997  main.js",
+      "evidence": "/tmp/diary-g4-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-g4-evidence/bundle-requires.txt, /tmp/diary-g4-evidence/bundle-node-scan.txt"
+    },
+    {
+      "command": "grep -nE 'node:crypto|from \"crypto\"|require\\(\"crypto\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: exit 1 (no matches; zero Node crypto runtime imports)",
+      "evidence": "/tmp/diary-g4-evidence/node-crypto-check.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-g4-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "node --test .test-dist/{baseline,aqi-standards,write-safety,main-lock,main-settings,city-cache,request-queue,open-meteo,open-meteo-requests,settings-validation,settings-rollback-race,settings-version-race}.test.cjs",
+      "exit_code": 0,
+      "result": "PASS: 12 baseline/G02/G3/REPAIR-003/REPAIR-004 regression suites (191/191 tests pass)",
+      "evidence": "/tmp/diary-g4-evidence/regressions.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/acceptance.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 13/13 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/acceptance.txt, /tmp/diary-g4-evidence/prior-independent/acceptance-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/adversarial.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 7/7 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/adversarial.txt, /tmp/diary-g4-evidence/prior-independent/adversarial-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/rework-verification.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 1,
+      "result": "17/18 pass; 1 expected pre-NB1 fixture failure (old adopted-match fixture with matchedAgainst.identity mismatch)",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/rework-verification.txt, /tmp/diary-g4-evidence/prior-independent/rework-verification-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/rework-verification-nb1-fixed.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 18/18 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/rework-verification-nb1-fixed.txt, /tmp/diary-g4-evidence/prior-independent/rework-verification-nb1-fixed-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/semantic-coherence-probe.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 1/1 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/semantic-coherence-probe.txt, /tmp/diary-g4-evidence/prior-independent/semantic-coherence-probe-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/p43-independent.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 1,
+      "result": "18/19 pass; 1 expected contract-correction failure on 2b ('日期' !== 'D2', live reverts to pre-tx baseline per 4.7.4(e)/T2 while pendingRetryPatch retains D2)",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/p43-independent.txt, /tmp/diary-g4-evidence/prior-independent/p43-independent-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/p43-independent-corrected.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 19/19 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/p43-independent-corrected.txt, /tmp/diary-g4-evidence/prior-independent/p43-independent-corrected-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/p43-qa2-adversarial.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 1,
+      "result": "8/9 pass; 1 expected fixture distinction on QA2-2 Case B (calling saveSettings() without reassigning dateKey after retry staged into live is a no-op save)",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/p43-qa2-adversarial.txt, /tmp/diary-g4-evidence/prior-independent/p43-qa2-adversarial-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/p43-qa2-adversarial-caseb-explicit.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 9/9 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/p43-qa2-adversarial-caseb-explicit.txt, /tmp/diary-g4-evidence/prior-independent/p43-qa2-adversarial-caseb-explicit-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/prior-independent/.build/p43-qa3-adversarial.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 5/5 pass in both default TZ and TZ=America/Los_Angeles",
+      "evidence": "/tmp/diary-g4-evidence/prior-independent/p43-qa3-adversarial.txt, /tmp/diary-g4-evidence/prior-independent/p43-qa3-adversarial-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/independent/.build/g4-e2e.cjs (original unmodified, pre-recovery)",
+      "exit_code": 1,
+      "result": "2/7 pass (5 early async checks read frontmatter before native crypto.subtle.digest settled on macrotask/libuv turns)",
+      "evidence": "/tmp/diary-g4-evidence/independent/root-g4-e2e.txt, /tmp/diary-g4-evidence/independent/root-g4-e2e-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/independent/.build/g4-e2e-root-yield.cjs (root helper-only setImmediate+15ms copy)",
+      "exit_code": 1,
+      "result": "6/7 pass; G4-E2E-3 removal preview returned 'previewed' instead of 'skipped' because unchanged AQI remained plugin-owned after weather whitespace edit",
+      "evidence": "/tmp/diary-g4-evidence/independent/root-g4-yield.txt, /tmp/diary-g4-evidence/independent/root-g4-yield-la.txt"
+    },
+    {
+      "command": "node --test --test-timeout=10000 /tmp/diary-g4-evidence/independent/.build/g4-e2e-corrected.cjs (default + TZ=America/Los_Angeles)",
+      "exit_code": 0,
+      "result": "PASS: 8/8 pass in both default TZ and TZ=America/Los_Angeles (async drain + per-field removal protection + E2E-8 edges)",
+      "evidence": "/tmp/diary-g4-evidence/independent/g4-e2e-corrected.txt, /tmp/diary-g4-evidence/independent/g4-e2e-corrected-la.txt, /tmp/diary-g4-evidence/independent/g4-e2e-corrected.diff"
+    },
+    {
+      "command": "Real Obsidian desktop/mobile UI, real Vault I/O, live Open-Meteo APIs, Obsidian Sync, npm audit, remote CI",
+      "exit_code": null,
+      "result": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ],
+  "acceptance_mapping": {
+    "TASKS_P4_1_per_field_provenance_and_namespace": "PASS (synthetic): per-field value, valueSha256, date, location identity digest (with timezone, no plaintext coords), source endpoint/dataset/model=null, standard, fetchedAt, state, coverage, templateSha256; configurable diary_weather_meta namespace; collision/damaged/future fail closed before requests.",
+    "TASKS_P4_2_lifecycle_states_and_honest_model": "PASS (synthetic): forecast/provisional/historical-model per-field states separated from manual/legacy-unknown; weather endpoint forecast/archive vs T-6 policy; AQI CAMS instantaneous-model and HJ 633-2012/2026 standards; model=null.",
+    "TASKS_P4_3_defaults_off_auto_update_and_pending": "PASS (synthetic): provenanceEnabled=false, autoUpdateWeatherArchive=false, autoUpdateAqiArchive=false & UI disabled; weather updates only plugin-owned exact-matching records at D<=T-6; archive failure retains values & records sanitized pending (since/lastAttemptAt/reasonKind); AQI auto-update inert.",
+    "TASKS_P4_4_legacy_protection_and_explicit_adoption": "PASS (synthetic): legacy notes untouched & never inferred in single/batch fill; explicit single-file adoption command + ProvenancePreviewModal preview/cancel/confirm; non-matching skipped; adopted-match + adoptedAt + matchedAgainst written only on confirm; original author/source documented and noticed as unknown.",
+    "TASKS_P4_5_privacy_logs_and_config_schema": "PASS (synthetic + source review): zero coords/raw error bodies/alias leaks in provenance, pending, archive notices, or console logs; settingsSchemaVersion 0->1 independent of cityCacheVersion, idempotent reload, unknown/__proto__ keys preserved, failed migration retains disk & recovers owned keys, D9 session-scoped city-cache rollback/reload preserved.",
+    "TASKS_P4_6_cams_and_non_official_aqi_docs": "PASS (source review): docs/provenance.md, README.md, PRD.md accurately state CAMS model estimates, non-official monitoring station AQI, defaults OFF, T-6 weather policy, adopted-match original UNKNOWN, D9 boundary, and unverified scope.",
+    "TASKS_P4_acceptance_timeline_and_protections": "PASS (synthetic): morning forecast/provisional -> next day -> T-5 -> T-6 archive failure retaining value -> T-6 archive success + 1-layer previous verified in both default TZ and TZ=America/Los_Angeles; whitespace/user edits prevent overwrite/rollback/removal; config rollback/retry/reload verified.",
+    "matrix_A1_to_A7": "PASS (synthetic): A1-A7 verified across prior acceptance + G4-E2E-1/2/7.",
+    "matrix_B1_to_B10": "PASS (synthetic): B1-B10 verified across prior acceptance + G4-E2E-1 + LA TZ runs.",
+    "matrix_C1_to_C12": "PASS (synthetic): C1-C12 verified across prior acceptance + G4-E2E-1/2/3/5.",
+    "matrix_D1_to_D9": "PASS (synthetic): D1-D9 verified across prior adversarial + rework-verification-nb1-fixed + G4-E2E-2/4/5/6.",
+    "matrix_E1_to_E11": "PASS (synthetic): E1-E11 verified across p43-independent-corrected + G4-E2E-2/4/5/8.",
+    "matrix_F1_to_F14": "PASS (synthetic): F1-F14 verified across p43-independent-corrected + p43-qa2-adversarial-caseb-explicit + p43-qa3-adversarial + G4-E2E-5/6/8.",
+    "scope_and_regression_isolation": "PASS: 0 unauthorized changes to AQI algorithm, requestQueue, dependencies, or Phase 5 scheduling; 191/191 baseline/G02/G3/REPAIR-003/REPAIR-004 tests pass; bundle requires only obsidian."
+  },
+  "blocking_findings": [],
+  "non_blocking_findings": [],
+  "limits": [
+    "Real Obsidian desktop/mobile UI, property panel rendering, and real Vault file IO were not executed; SettingTab toggle DOM callbacks were verified by source inspection rather than live Obsidian UI.",
+    "Live Open-Meteo forecast, archive, air-quality, and geocoding endpoints were not called; all network responses and timings are synthetic.",
+    "Obsidian Sync conflict merging, byte-level YAML formatting preservation, and real processFrontMatter atomicity were not executed.",
+    "AQI archive availability/finalization policy remains unverified and disabled.",
+    "npm audit and remote CI workflows were not executed."
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "task_id": "P6.1",
+  "stage": "approved_metadata_application",
+  "attempt": 2,
+  "rework_round": 1,
+  "role": "Worker",
+  "branch": "audit/p6-1-metadata",
+  "worktree": "/tmp/diary-p61-metadata",
+  "evidence_dir": "/tmp/diary-p61-metadata-evidence",
+  "base_sha": "07de908770b3d5ee586c2566e20c4983c15facca",
+  "candidate_sha": "270cb7000c885ae9f43dc800cf699848a6a39df3",
+  "status": "CANDIDATE_READY",
+  "formal_acceptance_status": "NOT_PASS_PENDING_INDEPENDENT_QA_AND_INTEGRATION",
+  "changed_files": [
+    "LICENSE",
+    "README.md",
+    "docs/attribution.md",
+    "docs/maintainer-decisions.md",
+    "docs/release-checklist.md",
+    "manifest.json",
+    "package.json"
+  ],
+  "protected_paths_unchanged": [
+    "src/**",
+    "test/**",
+    "scripts/**",
+    "styles.css",
+    "versions.json",
+    "package-lock.json",
+    "PRD.md",
+    "docs/audit/**",
+    ".github/**"
+  ],
+  "checks": [
+    {
+      "command": "uv run python (fetch https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt and https://opensource.org/license/mit read-only)",
+      "exit_code": 0,
+      "result": "PASS (SPDX MIT.txt 1078 bytes sha256=b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5; OSI page 200577 bytes saved)",
+      "evidence": [
+        "/tmp/diary-p61-metadata-evidence/sources/spdx_MIT.txt",
+        "/tmp/diary-p61-metadata-evidence/sources/osi_mit.html"
+      ]
+    },
+    {
+      "command": "uv run python (verify LICENSE canonical SPDX integrity, manifest/package/versions/lockfile JSON asserts, main.js requires, 56 internal doc links, current claims, checklist boxes)",
+      "exit_code": 0,
+      "result": "PASS (LICENSE sha256=20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788 1066 bytes; manifest desc len=115; author=SyuanVenn; license=MIT; versions={'0.1.0':'1.5.0'}; requires=['obsidian']; 11 docs, 56 internal links, 0 broken)",
+      "evidence": "/tmp/diary-p61-metadata-evidence/checks/metadata-license-doc-verify.txt"
+    },
+    {
+      "command": "npm ci --offline",
+      "exit_code": 0,
+      "result": "PASS (added 19 packages, 0 vulnerabilities reported; esbuild allowScripts notice logged)",
+      "evidence": "/tmp/diary-p61-metadata-evidence/checks/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS (tsc -noEmit -skipLibCheck exited 0)",
+      "evidence": "/tmp/diary-p61-metadata-evidence/checks/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS (393/393 tests pass, 0 fail, 0 cancelled, 0 skipped in 3139.776509ms)",
+      "evidence": "/tmp/diary-p61-metadata-evidence/checks/test.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS (typecheck + esbuild production exited 0)",
+      "evidence": "/tmp/diary-p61-metadata-evidence/checks/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS (16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 matches baseline)",
+      "evidence": "/tmp/diary-p61-metadata-evidence/checks/main.js.sha256"
+    },
+    {
+      "command": "git diff --stat 07de908770b3d5ee586c2566e20c4983c15facca..HEAD && git diff --check 07de908770b3d5ee586c2566e20c4983c15facca..HEAD",
+      "exit_code": 0,
+      "result": "PASS (exactly 7 allowed paths changed, 0 whitespace/EOF errors, 0 protected path edits)",
+      "evidence": [
+        "/tmp/diary-p61-metadata-evidence/checks/candidate-sha.txt",
+        "/tmp/diary-p61-metadata-evidence/checks/git-diff-stat.txt",
+        "/tmp/diary-p61-metadata-evidence/checks/git-diff-check.txt"
+      ]
+    }
+  ],
+  "approval_application_mapping": [
+    {
+      "item": "D-P6-1 Root MIT License & Copyright",
+      "approval_source": [
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/orchestration/STATE.json#product_decisions.phase6"
+      ],
+      "approved_input": "MIT license, Copyright (c) 2026 SyuanVenn",
+      "applied_targets": [
+        "LICENSE (SPDX canonical MIT text with Copyright (c) 2026 SyuanVenn)",
+        "package.json (preserved license: MIT)",
+        "package-lock.json (already consistent root license: MIT; no edit needed)",
+        "README.md (linked LICENSE and recorded MIT + Copyright (c) 2026 SyuanVenn)",
+        "docs/attribution.md (distinguished plugin MIT code license from Open-Meteo CC BY 4.0 data & AGPLv3+ server terms)",
+        "docs/maintainer-decisions.md (recorded D-P6-1 resolved)",
+        "docs/release-checklist.md (recorded LICENSE created and D-P6-1 resolved pending QA)"
+      ]
+    },
+    {
+      "item": "D-P6-2 Public Author Identity & Optional URLs",
+      "approval_source": [
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/orchestration/STATE.json#product_decisions.phase6"
+      ],
+      "approved_input": "public author SyuanVenn; authorUrl/fundingUrl omitted",
+      "applied_targets": [
+        "manifest.json (author set to 'SyuanVenn'; no authorUrl/fundingUrl added)",
+        "package.json (author set to 'SyuanVenn')",
+        "README.md, docs/attribution.md, docs/maintainer-decisions.md, docs/release-checklist.md (updated to reflect SyuanVenn)"
+      ]
+    },
+    {
+      "item": "Version, minAppVersion, and Platform Preservation",
+      "approval_source": [
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/orchestration/STATE.json#product_decisions.phase6"
+      ],
+      "approved_input": "Preserve version 0.1.0, minAppVersion 1.5.0, isDesktopOnly false",
+      "applied_targets": [
+        "manifest.json (0.1.0 / 1.5.0 / isDesktopOnly: false preserved)",
+        "package.json (version 0.1.0 preserved)",
+        "versions.json ({'0.1.0': '1.5.0'} unchanged)",
+        "src/types.ts (PROVENANCE_WRITER_VERSION = '0.1.0' unchanged)",
+        "docs/maintainer-decisions.md (clarified preserving 0.1.0 / 1.5.0 needs no invented approval gate; D-P6-3 applies only if future version bump is chosen)"
+      ]
+    },
+    {
+      "item": "Factual Description Sync",
+      "approval_source": "Routine factual metadata cleanup documented in docs/maintainer-decisions.md section 2",
+      "approved_input": "Accurate dual HJ 633-2026 / HJ 633-2012, <= 250 chars, English sentence ending with period, no unsupported claims",
+      "applied_targets": [
+        "manifest.json (description synced to 'Fill diary notes with daily weather and China AQI (HJ 633-2026 / HJ 633-2012) from Open-Meteo. No API key required.', 115 chars)",
+        "package.json (description synced to identical 115-char string)"
+      ]
+    }
+  ],
+  "acceptance": [
+    "Root LICENSE matches official SPDX canonical MIT text with Copyright (c) 2026 SyuanVenn",
+    "manifest.json and package.json have author='SyuanVenn', version='0.1.0', synced 115-char dual-standard description, and no authorUrl/fundingUrl",
+    "versions.json remains {'0.1.0': '1.5.0'} and src/types.ts remains untouched",
+    "README.md links LICENSE; docs/attribution.md distinguishes plugin MIT from Open-Meteo CC BY 4.0 data / AGPLv3+ server terms",
+    "docs/maintainer-decisions.md and docs/release-checklist.md record D-P6-1/D-P6-2 resolved while preserving remaining future gates unchecked",
+    "Offline npm ci, typecheck, 393/393 tests, production build, and main.js SHA256 16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 all pass on committed HEAD"
+  ],
+  "findings": [],
+  "decisions_required": [
+    "D-P6-4 (Phase 7 / G7): Real-device Desktop sign-off (mandatory for desktop release) and iOS/Android sign-offs (or explicit decision to set isDesktopOnly: true)",
+    "D-P6-5 (Post-READY): Explicit maintainer release authorization after G7 READY_FOR_RELEASE for git tag, GitHub Release, and community.obsidian.md submission",
+    "D-P6-3 (Future-only): Applies only if maintainer later decides to bump version beyond 0.1.0 or change minAppVersion beyond 1.5.0"
+  ],
+  "remaining_future_gates": [
+    "Fresh independent QA/review of candidate 270cb7000c885ae9f43dc800cf699848a6a39df3 and safe integration by Root before P6.1 PASS => P6.2",
+    "P6.2 / G6: GitHub Actions CI workflow (minimal permissions, pinned action SHAs, isolated release workflow), actual remote CI pass, online npm audit, clean build provenance/attestations",
+    "Phase 7 / G7: Independent A01-A17 audit closure, synthetic Vault upgrade/cancel/rollback/downgrade drills, and D-P6-4 Desktop/iOS/Android real-device sign-offs -> READY_FOR_RELEASE",
+    "Post-READY: D-P6-5 explicit maintainer release authorization before any tag, GitHub Release, or community directory submission"
+  ],
+  "rollback": "git revert 270cb7000c885ae9f43dc800cf699848a6a39df3 (or discard isolated branch audit/p6-1-metadata before integration); zero source, runtime, test, or dependency changes occurred."
+}

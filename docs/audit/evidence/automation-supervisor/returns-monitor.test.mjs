@@ -943,3 +943,21 @@ test('CLI arg parsing and --once execution work cleanly with isolated files with
   assert.equal(fs.existsSync(env.statePath), true);
   assert.equal(fs.existsSync(env.pidPath), false, '--once must not leave a daemon.pid');
 });
+
+test('reviewer overall verdict takes precedence over technical PASS', async (t) => {
+  const env = makeEnv(t);
+  const config = JSON.parse(fs.readFileSync(env.returnsConfigPath, 'utf8'));
+  config.role = 'reviewer'; config.watchId = 'overall-verdict-priority';
+  fs.writeFileSync(env.returnsConfigPath, JSON.stringify(config));
+  writeReceiptWithMtime(path.join(env.evidenceDir, 'verdict.json'),
+    { overall_verdict: 'BLOCKED', technical_verdict: 'PASS' }, env.createdAtMs + 10000);
+  const calls = [];
+  const monitor = new ReturnsMonitor(env.monitorOptions, {
+    nowMs: () => env.createdAtMs + 60000,
+    runQueueCommand: async (cmd, args) => { calls.push(args); return {exitCode:0,stdout:'queued',stderr:'',error:null}; },
+  });
+  const result = await monitor.tick();
+  assert.equal(result.action, 'enqueued');
+  assert.match(calls[0][4], /status=BLOCKED/);
+  assert.doesNotMatch(calls[0][4], /status=PASS/);
+});

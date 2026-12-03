@@ -1,0 +1,16 @@
+[Diary Weather] 日记/2026-03-02.md: 元数据在超时上限内未稳定，跳过自动填充，请手动重试
+✔ Probe-1: exact deadline boundary (quietAt === deadlineAt dispatches; quietAt > deadlineAt skips) (29.063269ms)
+✔ Probe-2: rollbackCityCacheMigration invalidates pending auto-fill entries (2.510677ms)
+[Diary Weather] 日记/2026-03-04.md: AQI 获取失败：Open-Meteo 响应无效（空气质量小时数据）
+[Diary Weather] 日记/2026-03-04.md: 冲突：笔记地点属性在请求期间被修改，未写入
+PROBE_OBS bigIntThrew=false deep200Ok=false deep15000StackThrew=false
+✔ Probe-3: mutation during pending network gate prevents stale write (5.695348ms)
+✔ Probe-4: canonicalFrontmatterSnapshot adversarial values (BigInt, deep DAG, deep nesting, throwing getter) (0.985317ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.757578

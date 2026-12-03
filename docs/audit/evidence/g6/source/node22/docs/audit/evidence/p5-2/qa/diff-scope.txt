@@ -1,0 +1,13 @@
+M	PRD.md
+M	README.md
+A	docs/auto-fill-readiness.md
+M	docs/task-lifecycle.md
+A	src/core/autoFillReadiness.ts
+M	src/core/noteProcessor.ts
+M	src/core/taskLifecycle.ts
+M	src/main.ts
+M	src/settings.ts
+A	test/auto-fill-readiness.test.ts
+M	test/harness/syntheticVault.ts
+A	test/main-auto-fill.test.ts
+M	test/main-lifecycle.test.ts

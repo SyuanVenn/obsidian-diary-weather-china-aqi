@@ -1,0 +1,1861 @@
+diff --git a/docs/auto-fill-readiness.md b/docs/auto-fill-readiness.md
+index 1a6fa82..72f3c89 100644
+--- a/docs/auto-fill-readiness.md
++++ b/docs/auto-fill-readiness.md
+@@ -30,7 +30,7 @@ This document defines the metadata-driven automatic-create readiness contract in
+ Readiness uses **no network or geocoding** and requires **all** of the following:
+ 
+ 1. **Actual `metadataCache` `"changed"` event**: A non-null `getFileCache(file)` without at least one observed `"changed"` event for that newly created `TFile` never triggers dispatch and times out at `deadlineAt`.
+-2. **Valid Frontmatter metadata object**: `cache` and `cache.frontmatter` must be present and a plain object (`missing-frontmatter` otherwise).
++2. **Valid Frontmatter metadata object**: `cache` and `cache.frontmatter` must be present (`missing-frontmatter` when absent/`null`/`undefined`) and a safe, bounded plain object (`unsafe-frontmatter` if non-plain, Proxy/getter throws, reread drift occurs, or snapshot bounds are exceeded).
+ 3. **Date fact**:
+    - If `frontmatter[dateKey]` is non-blank: must not match unresolved template markers (`{{`, `}}`, `<%`, `%>`, `${`) and must parse via `parseDateValue()` (`YYYY-MM-DD`, `ISO_8601`, or valid `Date`). Invalid/unresolved `dateKey` **never** falls back to `file.basename`.
+    - If `frontmatter[dateKey]` is blank/absent: `file.basename` must strictly parse under `settings.dateFormat`.
+diff --git a/src/core/autoFillReadiness.ts b/src/core/autoFillReadiness.ts
+index 7e6947f..a7d5469 100644
+--- a/src/core/autoFillReadiness.ts
++++ b/src/core/autoFillReadiness.ts
+@@ -3,7 +3,9 @@ import type { App, CachedMetadata, TAbstractFile } from "obsidian";
+ import type { PluginSettings } from "../settings";
+ import {
+ 	createBoundedFrontmatterSnapshot,
++	createBoundedFrontmatterSnapshotWithFields,
+ 	createBoundedValueSnapshot,
++	readVerifiedFrontmatterField,
+ } from "./boundedSnapshot";
+ import {
+ 	isFieldBlank,
+@@ -69,18 +71,6 @@ interface PendingAutoFillEntry {
+ 	unsubscribeCancel: () => void;
+ }
+ 
+-function isPlainObject(value: unknown): value is Record<string, unknown> {
+-	if (typeof value !== "object" || value === null || Array.isArray(value)) {
+-		return false;
+-	}
+-	const prototype = Object.getPrototypeOf(value);
+-	return prototype === Object.prototype || prototype === null;
+-}
+-
+-function hasOwn(target: object, key: string): boolean {
+-	return Object.prototype.hasOwnProperty.call(target, key);
+-}
+-
+ /** 将 autoFillDelayMs 钳位到受支持的静默观测窗口范围 [500, 5000]。 */
+ export function clampAutoFillQuietWindowMs(delayMs: number): number {
+ 	if (typeof delayMs !== "number" || !Number.isFinite(delayMs)) {
+@@ -186,132 +176,188 @@ export function assessNoteAutoFillReadiness(
+ 	if (file.extension !== "md") {
+ 		return { status: "not-ready", reason: "not-markdown" };
+ 	}
+-	if (!cache || !isPlainObject(cache.frontmatter)) {
++	if (!cache) {
+ 		return { status: "not-ready", reason: "missing-frontmatter" };
+ 	}
+-	const snap = createBoundedFrontmatterSnapshot(cache.frontmatter);
+-	if (!snap.ok) {
++	let rawFrontmatter: unknown;
++	try {
++		rawFrontmatter = cache.frontmatter;
++	} catch {
+ 		return { status: "not-ready", reason: "unsafe-frontmatter" };
+ 	}
+-	const frontmatter = cache.frontmatter;
+-
+-	// 1. 日期事实：若 dateKey 非空，必须本身合法且不含模板标记，绝不静默回退文件名。
+-	const rawDate = hasOwn(frontmatter, settings.dateKey)
+-		? frontmatter[settings.dateKey]
+-		: undefined;
+-	let dateISO: string;
+-	let dateSource: "frontmatter" | "filename";
+-	if (!isFieldBlank(rawDate)) {
+-		if (hasUnresolvedTemplateMarker(rawDate)) {
+-			return { status: "not-ready", reason: "unresolved-template-date" };
+-		}
+-		const parsedDate = parseDateValue(rawDate);
+-		if (!parsedDate) {
+-			return { status: "not-ready", reason: "invalid-date-field" };
+-		}
+-		dateISO = parsedDate;
+-		dateSource = "frontmatter";
+-	} else {
+-		const fromFilename = resolveFilenameDate(
+-			file.basename,
+-			settings.dateFormat,
+-		);
+-		if (!fromFilename) {
+-			return { status: "not-ready", reason: "missing-or-invalid-date" };
+-		}
+-		dateISO = fromFilename;
+-		dateSource = "filename";
++	if (rawFrontmatter === undefined || rawFrontmatter === null) {
++		return { status: "not-ready", reason: "missing-frontmatter" };
++	}
++	const snap = createBoundedFrontmatterSnapshotWithFields(rawFrontmatter);
++	if (!snap.ok || !snap.topLevelCanonicals) {
++		return { status: "not-ready", reason: "unsafe-frontmatter" };
+ 	}
+ 
+-	// 2. 地点事实：若 locationKey 非空，必须是合法非模板字符串；仅空白时允许 defaultCity。
+-	const rawLocation = hasOwn(frontmatter, settings.locationKey)
+-		? frontmatter[settings.locationKey]
+-		: undefined;
+-	let locationName: string;
+-	let locationSource: "note" | "default";
+-	if (!isFieldBlank(rawLocation)) {
+-		if (typeof rawLocation !== "string") {
+-			return { status: "not-ready", reason: "invalid-location-type" };
+-		}
+-		if (hasUnresolvedTemplateMarker(rawLocation)) {
+-			return { status: "not-ready", reason: "unresolved-template-location" };
+-		}
+-		const trimmed = rawLocation.trim();
+-		if (!trimmed || isForbiddenObjectKey(trimmed)) {
+-			return { status: "not-ready", reason: "invalid-location" };
+-		}
+-		locationName = trimmed;
+-		locationSource = "note";
+-	} else {
+-		const defaultCity = settings.defaultCity.trim();
+-		if (!defaultCity) {
+-			return { status: "not-ready", reason: "missing-location" };
+-		}
++	try {
++		const frontmatter = rawFrontmatter as Record<string, unknown>;
++		const topLevelCanonicals = snap.topLevelCanonicals;
++
++		const dateRead = readVerifiedFrontmatterField(
++			frontmatter,
++			settings.dateKey,
++			topLevelCanonicals,
++		);
++		const locationRead = readVerifiedFrontmatterField(
++			frontmatter,
++			settings.locationKey,
++			topLevelCanonicals,
++		);
++		const weatherRead = readVerifiedFrontmatterField(
++			frontmatter,
++			settings.weatherKey,
++			topLevelCanonicals,
++		);
++		const aqiRead = readVerifiedFrontmatterField(
++			frontmatter,
++			settings.aqiKey,
++			topLevelCanonicals,
++		);
++		const provFieldRead = settings.provenanceEnabled
++			? readVerifiedFrontmatterField(
++					frontmatter,
++					settings.provenanceKey,
++					topLevelCanonicals,
++			  )
++			: null;
++
+ 		if (
+-			hasUnresolvedTemplateMarker(defaultCity) ||
+-			isForbiddenObjectKey(defaultCity)
++			!dateRead.ok ||
++			!locationRead.ok ||
++			!weatherRead.ok ||
++			!aqiRead.ok ||
++			(provFieldRead !== null && !provFieldRead.ok)
+ 		) {
+-			return { status: "not-ready", reason: "invalid-default-location" };
++			return { status: "not-ready", reason: "unsafe-frontmatter" };
+ 		}
+-		locationName = defaultCity;
+-		locationSource = "default";
+-	}
+ 
+-	// 3. 目标字段与来源字段：未解析模板标记或损坏来源不得就绪。
+-	const rawWeather = hasOwn(frontmatter, settings.weatherKey)
+-		? frontmatter[settings.weatherKey]
+-		: undefined;
+-	if (hasUnresolvedTemplateMarker(rawWeather)) {
+-		return { status: "not-ready", reason: "unresolved-template-weather" };
+-	}
++		// 1. 日期事实：若 dateKey 非空，必须本身合法且不含模板标记，绝不静默回退文件名。
++		const rawDate = dateRead.value;
++		let dateISO: string;
++		let dateSource: "frontmatter" | "filename";
++		if (!isFieldBlank(rawDate)) {
++			if (hasUnresolvedTemplateMarker(rawDate)) {
++				return { status: "not-ready", reason: "unresolved-template-date" };
++			}
++			const parsedDate = parseDateValue(rawDate);
++			if (!parsedDate) {
++				return { status: "not-ready", reason: "invalid-date-field" };
++			}
++			dateISO = parsedDate;
++			dateSource = "frontmatter";
++		} else {
++			const fromFilename = resolveFilenameDate(
++				file.basename,
++				settings.dateFormat,
++			);
++			if (!fromFilename) {
++				return { status: "not-ready", reason: "missing-or-invalid-date" };
++			}
++			dateISO = fromFilename;
++			dateSource = "filename";
++		}
+ 
+-	const rawAqi = hasOwn(frontmatter, settings.aqiKey)
+-		? frontmatter[settings.aqiKey]
+-		: undefined;
+-	if (hasUnresolvedTemplateMarker(rawAqi)) {
+-		return { status: "not-ready", reason: "unresolved-template-aqi" };
+-	}
++		// 2. 地点事实：若 locationKey 非空，必须是合法非模板字符串；仅空白时允许 defaultCity。
++		const rawLocation = locationRead.value;
++		let locationName: string;
++		let locationSource: "note" | "default";
++		if (!isFieldBlank(rawLocation)) {
++			if (typeof rawLocation !== "string") {
++				return { status: "not-ready", reason: "invalid-location-type" };
++			}
++			if (hasUnresolvedTemplateMarker(rawLocation)) {
++				return { status: "not-ready", reason: "unresolved-template-location" };
++			}
++			const trimmed = rawLocation.trim();
++			if (!trimmed || isForbiddenObjectKey(trimmed)) {
++				return { status: "not-ready", reason: "invalid-location" };
++			}
++			locationName = trimmed;
++			locationSource = "note";
++		} else {
++			const defaultCity = settings.defaultCity.trim();
++			if (!defaultCity) {
++				return { status: "not-ready", reason: "missing-location" };
++			}
++			if (
++				hasUnresolvedTemplateMarker(defaultCity) ||
++				isForbiddenObjectKey(defaultCity)
++			) {
++				return { status: "not-ready", reason: "invalid-default-location" };
++			}
++			locationName = defaultCity;
++			locationSource = "default";
++		}
++
++		// 3. 目标字段与来源字段：未解析模板标记或损坏来源不得就绪。
++		const rawWeather = weatherRead.value;
++		if (hasUnresolvedTemplateMarker(rawWeather)) {
++			return { status: "not-ready", reason: "unresolved-template-weather" };
++		}
++
++		const rawAqi = aqiRead.value;
++		if (hasUnresolvedTemplateMarker(rawAqi)) {
++			return { status: "not-ready", reason: "unresolved-template-aqi" };
++		}
+ 
+-	if (settings.provenanceEnabled) {
+-		const rawProv = hasOwn(frontmatter, settings.provenanceKey)
+-			? frontmatter[settings.provenanceKey]
+-			: undefined;
+-		if (hasUnresolvedTemplateMarker(rawProv)) {
+-			return { status: "not-ready", reason: "unresolved-template-provenance" };
+-		}
+-		if (rawProv !== undefined) {
+-			const provRead = readProvenance(frontmatter, settings.provenanceKey);
+-			if (provRead.kind !== "absent" && provRead.kind !== "plugin") {
+-				return { status: "not-ready", reason: "invalid-provenance" };
++		if (provFieldRead !== null) {
++			const rawProv = provFieldRead.value;
++			if (hasUnresolvedTemplateMarker(rawProv)) {
++				return {
++					status: "not-ready",
++					reason: "unresolved-template-provenance",
++				};
++			}
++			if (rawProv !== undefined) {
++				const detachedProvContainer: Record<string, unknown> = {};
++				Object.defineProperty(detachedProvContainer, settings.provenanceKey, {
++					value: rawProv,
++					enumerable: true,
++					configurable: true,
++					writable: true,
++				});
++				const provRead = readProvenance(
++					detachedProvContainer,
++					settings.provenanceKey,
++				);
++				if (provRead.kind !== "absent" && provRead.kind !== "plugin") {
++					return { status: "not-ready", reason: "invalid-provenance" };
++				}
+ 			}
+ 		}
+-	}
+ 
+-	const needsWeather = isFieldBlank(rawWeather);
+-	const needsAqi = isFieldBlank(rawAqi);
+-	if (!needsWeather && !needsAqi) {
++		const needsWeather = isFieldBlank(rawWeather);
++		const needsAqi = isFieldBlank(rawAqi);
++		if (!needsWeather && !needsAqi) {
++			return {
++				status: "already-filled",
++				reason: "already-filled",
++				dateISO,
++				dateSource,
++				locationName,
++				locationSource,
++				needsWeather: false,
++				needsAqi: false,
++			};
++		}
++
+ 		return {
+-			status: "already-filled",
+-			reason: "already-filled",
++			status: "ready",
++			reason: "ready",
+ 			dateISO,
+ 			dateSource,
+ 			locationName,
+ 			locationSource,
+-			needsWeather: false,
+-			needsAqi: false,
++			needsWeather,
++			needsAqi,
+ 		};
++	} catch {
++		return { status: "not-ready", reason: "unsafe-frontmatter" };
+ 	}
+-
+-	return {
+-		status: "ready",
+-		reason: "ready",
+-		dateISO,
+-		dateSource,
+-		locationName,
+-		locationSource,
+-		needsWeather,
+-		needsAqi,
+-	};
+ }
+ 
+ export function describeAutoFillSkipReason(reason: string): string {
+@@ -458,13 +504,29 @@ export class AutoFillReadinessCoordinator {
+ 			return;
+ 		}
+ 
+-		const snap = createBoundedFrontmatterSnapshot(cache?.frontmatter);
+-		const canonical = snap.ok ? snap.canonical : null;
+-		const assessment = assessNoteAutoFillReadiness(
+-			file,
+-			cache,
+-			this.deps.getSettings(),
+-		);
++		let canonical: string | null = null;
++		let assessment: AutoFillReadinessAssessment;
++		try {
++			const settings = this.deps.getSettings();
++			if (!cache) {
++				assessment = assessNoteAutoFillReadiness(file, cache, settings);
++			} else {
++				const rawFm = cache.frontmatter;
++				const snap = createBoundedFrontmatterSnapshot(rawFm);
++				assessment = assessNoteAutoFillReadiness(
++					file,
++					{ frontmatter: rawFm } as CachedMetadata,
++					settings,
++				);
++				canonical =
++					snap.ok && assessment.reason !== "unsafe-frontmatter"
++						? snap.canonical
++						: null;
++			}
++		} catch {
++			canonical = null;
++			assessment = { status: "not-ready", reason: "unsafe-frontmatter" };
++		}
+ 		const isFirstEvent = !entry.hasSeenMetadataChanged;
+ 		const factsChanged =
+ 			isFirstEvent ||
+@@ -597,18 +659,37 @@ export class AutoFillReadinessCoordinator {
+ 			return;
+ 		}
+ 
+-		const latestCache = this.deps.app.metadataCache.getFileCache(entry.file);
+-		const latestSnap = createBoundedFrontmatterSnapshot(
+-			latestCache?.frontmatter,
+-		);
+-		const latestCanonical = latestSnap.ok ? latestSnap.canonical : null;
+-		const latestAssessment = assessNoteAutoFillReadiness(
+-			entry.file,
+-			latestCache,
+-			this.deps.getSettings(),
+-		);
++		let latestSnapOk = false;
++		let latestCanonical: string | null = null;
++		let latestAssessment: AutoFillReadinessAssessment;
++		try {
++			const settings = this.deps.getSettings();
++			const latestCache = this.deps.app.metadataCache.getFileCache(entry.file);
++			if (!latestCache) {
++				latestAssessment = assessNoteAutoFillReadiness(
++					entry.file,
++					latestCache,
++					settings,
++				);
++			} else {
++				const latestRawFm = latestCache.frontmatter;
++				const latestSnap = createBoundedFrontmatterSnapshot(latestRawFm);
++				latestAssessment = assessNoteAutoFillReadiness(
++					entry.file,
++					{ frontmatter: latestRawFm } as CachedMetadata,
++					settings,
++				);
++				latestSnapOk =
++					latestSnap.ok && latestAssessment.reason !== "unsafe-frontmatter";
++				latestCanonical = latestSnapOk ? latestSnap.canonical : null;
++			}
++		} catch {
++			latestSnapOk = false;
++			latestCanonical = null;
++			latestAssessment = { status: "not-ready", reason: "unsafe-frontmatter" };
++		}
+ 
+-		if (!latestSnap.ok || latestCanonical === null) {
++		if (!latestSnapOk || latestCanonical === null) {
+ 			entry.lastFrontmatterCanonical = null;
+ 			entry.lastRelevantChangeAt = now;
+ 			entry.lastStatus = latestAssessment.status;
+diff --git a/src/core/batchPlanner.ts b/src/core/batchPlanner.ts
+index f3b463f..950ce72 100644
+--- a/src/core/batchPlanner.ts
++++ b/src/core/batchPlanner.ts
+@@ -14,7 +14,10 @@ import {
+ import {
+ 	boundedValueDigest,
+ 	createBoundedFrontmatterSnapshot,
++	createBoundedFrontmatterSnapshotWithFields,
++	readVerifiedFrontmatterField,
+ } from "./boundedSnapshot";
++import type { VerifiedFieldRead } from "./boundedSnapshot";
+ import {
+ 	cityIdentityKey,
+ 	resolveCachedCityRecord,
+@@ -168,18 +171,12 @@ export type BatchPlanResult =
+ 
+ let nextPlanId = 1;
+ 
++const EMPTY_TOP_LEVEL_CANONICALS: ReadonlyMap<string, string> = new Map();
++
+ function hasOwn(target: object, key: string): boolean {
+ 	return Object.prototype.hasOwnProperty.call(target, key);
+ }
+ 
+-function isPlainObject(value: unknown): value is Record<string, unknown> {
+-	if (typeof value !== "object" || value === null || Array.isArray(value)) {
+-		return false;
+-	}
+-	const prototype = Object.getPrototypeOf(value);
+-	return prototype === Object.prototype || prototype === null;
+-}
+-
+ function defaultYield(): Promise<void> {
+ 	if (typeof globalThis.setTimeout === "function") {
+ 		return new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+@@ -218,12 +215,59 @@ function estimateCachedDateCapabilities(
+ 	return { weatherAvailable, aqiAvailable };
+ }
+ 
++function compactSnapshotFromVerifiedRead(
++	read: VerifiedFieldRead,
++): CompactFieldSnapshot | null {
++	if (!read.ok || read.digest === null) {
++		return null;
++	}
++	const raw = read.value;
++	if (!read.present || raw === undefined || raw === null) {
++		return { kind: "blank", text: null, rawDigest: read.digest };
++	}
++	if (typeof raw === "string") {
++		const text = raw.trim();
++		return text.length > 0
++			? { kind: "text", text, rawDigest: read.digest }
++			: { kind: "blank", text: null, rawDigest: read.digest };
++	}
++	if (typeof raw === "number") {
++		return { kind: "number", text: null, rawDigest: read.digest };
++	}
++	if (typeof raw === "boolean") {
++		return { kind: "boolean", text: null, rawDigest: read.digest };
++	}
++	return { kind: "complex", text: null, rawDigest: read.digest };
++}
++
++function readDetachedProvenance(
++	rawProv: unknown,
++	provenanceKey: string,
++): ReturnType<typeof readProvenance> {
++	const detachedContainer: Record<string, unknown> = {};
++	if (rawProv !== undefined) {
++		Object.defineProperty(detachedContainer, provenanceKey, {
++			value: rawProv,
++			enumerable: true,
++			configurable: true,
++			writable: true,
++		});
++	}
++	return readProvenance(detachedContainer, provenanceKey);
++}
++
+ export function compactFieldSnapshot(
+ 	frontmatter: Record<string, unknown>,
+ 	key: string,
+ ): CompactFieldSnapshot | null {
+-	const hasKey = hasOwn(frontmatter, key);
+-	const raw = hasKey ? frontmatter[key] : undefined;
++	let hasKey = false;
++	let raw: unknown = undefined;
++	try {
++		hasKey = hasOwn(frontmatter, key);
++		raw = hasKey ? frontmatter[key] : undefined;
++	} catch {
++		return null;
++	}
+ 	const digestRes = boundedValueDigest(raw);
+ 	if (!digestRes.ok || digestRes.digest === null) {
+ 		return null;
+@@ -348,12 +392,28 @@ function assessBatchRow(params: {
+ 		});
+ 	}
+ 
+-	// 2. 元数据缓存检查 + 有界快照校验（绝不读正文、绝不因畸形/超大元数据抛错）。
+-	const cache = app.metadataCache.getFileCache(file);
+-	const rawFrontmatter = cache?.frontmatter;
++	// 2. 元数据缓存检查 + 有界快照校验（绝不读正文、绝不因畸形/超大元数据或陷阱抛错）。
++	let rawFrontmatter: unknown = undefined;
++	try {
++		const cache = app.metadataCache.getFileCache(file);
++		rawFrontmatter = cache?.frontmatter;
++	} catch {
++		return makeNonEligibleRow({
++			rowId,
++			file,
++			disposition: "conflict",
++			reasonCode: "unsafe-frontmatter",
++			reasonText: "读取 Frontmatter 元数据时发生异常",
++			dateISO: filenameDate,
++			dateSource: "filename",
++		});
++	}
++
++	let frontmatter: Record<string, unknown> = {};
++	let topLevelCanonicals: ReadonlyMap<string, string> = EMPTY_TOP_LEVEL_CANONICALS;
+ 	if (rawFrontmatter !== undefined) {
+-		const fmSnap = createBoundedFrontmatterSnapshot(rawFrontmatter);
+-		if (!fmSnap.ok) {
++		const fmSnap = createBoundedFrontmatterSnapshotWithFields(rawFrontmatter);
++		if (!fmSnap.ok || !fmSnap.topLevelCanonicals) {
+ 			return makeNonEligibleRow({
+ 				rowId,
+ 				file,
+@@ -364,10 +424,9 @@ function assessBatchRow(params: {
+ 				dateSource: "filename",
+ 			});
+ 		}
++		frontmatter = rawFrontmatter as Record<string, unknown>;
++		topLevelCanonicals = fmSnap.topLevelCanonicals;
+ 	}
+-	const frontmatter: Record<string, unknown> = isPlainObject(rawFrontmatter)
+-		? rawFrontmatter
+-		: {};
+ 
+ 	if (isFileBusy?.(file)) {
+ 		return makeNonEligibleRow({
+@@ -381,128 +440,149 @@ function assessBatchRow(params: {
+ 		});
+ 	}
+ 
+-	// 3. 解析并冻结相关字段快照（date/location/weather/aqi/provenance）。
+-	const dateField = compactFieldSnapshot(frontmatter, settings.dateKey);
+-	const locationField = compactFieldSnapshot(frontmatter, settings.locationKey);
+-	const weatherField = compactFieldSnapshot(frontmatter, settings.weatherKey);
+-	const aqiField = compactFieldSnapshot(frontmatter, settings.aqiKey);
+-	if (!dateField || !locationField || !weatherField || !aqiField) {
+-		return makeNonEligibleRow({
+-			rowId,
+-			file,
+-			disposition: "conflict",
+-			reasonCode: "unsafe-frontmatter",
+-			reasonText: "关键字段超出快照安全限制或包含不支持的值",
+-		});
+-	}
+-
+-	// 4. 检测未解析模板标记。
+-	const rawDate = hasOwn(frontmatter, settings.dateKey)
+-		? frontmatter[settings.dateKey]
+-		: undefined;
+-	const rawLocation = hasOwn(frontmatter, settings.locationKey)
+-		? frontmatter[settings.locationKey]
+-		: undefined;
+-	const rawWeather = hasOwn(frontmatter, settings.weatherKey)
+-		? frontmatter[settings.weatherKey]
+-		: undefined;
+-	const rawAqi = hasOwn(frontmatter, settings.aqiKey)
+-		? frontmatter[settings.aqiKey]
+-		: undefined;
+-
+-	if (
+-		hasUnresolvedTemplateMarker(rawDate) ||
+-		hasUnresolvedTemplateMarker(rawLocation) ||
+-		hasUnresolvedTemplateMarker(rawWeather) ||
+-		hasUnresolvedTemplateMarker(rawAqi) ||
+-		(settings.provenanceEnabled &&
+-			hasUnresolvedTemplateMarker(frontmatter[settings.provenanceKey]))
+-	) {
+-		return makeNonEligibleRow({
+-			rowId,
+-			file,
+-			disposition: "conflict",
+-			reasonCode: "unresolved-template",
+-			reasonText: "存在未解析模板占位符，跳过写入",
+-		});
+-	}
+-
+-	// 5. 日期事实解析（dateKey 非空但无效时阻断，不回退文件名）。
+-	let dateISO: string;
+-	let dateSource: "frontmatter" | "filename";
+-	if (!isFieldBlank(rawDate)) {
+-		const parsed = parseDateValue(rawDate);
+-		if (!parsed) {
++	try {
++		// 3. 解析并冻结相关字段快照（date/location/weather/aqi/provenance），消除重读变化与可变对象间隙。
++		const dateRead = readVerifiedFrontmatterField(
++			frontmatter,
++			settings.dateKey,
++			topLevelCanonicals,
++		);
++		const locationRead = readVerifiedFrontmatterField(
++			frontmatter,
++			settings.locationKey,
++			topLevelCanonicals,
++		);
++		const weatherRead = readVerifiedFrontmatterField(
++			frontmatter,
++			settings.weatherKey,
++			topLevelCanonicals,
++		);
++		const aqiRead = readVerifiedFrontmatterField(
++			frontmatter,
++			settings.aqiKey,
++			topLevelCanonicals,
++		);
++		const provFieldRead = settings.provenanceEnabled
++			? readVerifiedFrontmatterField(
++					frontmatter,
++					settings.provenanceKey,
++					topLevelCanonicals,
++			  )
++			: null;
++
++		const dateField = compactSnapshotFromVerifiedRead(dateRead);
++		const locationField = compactSnapshotFromVerifiedRead(locationRead);
++		const weatherField = compactSnapshotFromVerifiedRead(weatherRead);
++		const aqiField = compactSnapshotFromVerifiedRead(aqiRead);
++		if (
++			!dateField ||
++			!locationField ||
++			!weatherField ||
++			!aqiField ||
++			(provFieldRead !== null &&
++				(!provFieldRead.ok || provFieldRead.digest === null))
++		) {
+ 			return makeNonEligibleRow({
+ 				rowId,
+ 				file,
+ 				disposition: "conflict",
+-				reasonCode: "invalid-date",
+-				reasonText: `日期属性「${settings.dateKey}」无效`,
++				reasonCode: "unsafe-frontmatter",
++				reasonText: "关键字段超出快照安全限制或包含不支持的值",
++				dateISO: filenameDate,
++				dateSource: "filename",
+ 			});
+ 		}
+-		dateISO = parsed;
+-		dateSource = "frontmatter";
+-	} else {
+-		dateISO = filenameDate;
+-		dateSource = "filename";
+-	}
+ 
+-	// 6. 检查目标字段（默认非强刷：保留已填写/0/false/复杂/用户旧值）。
+-	const willWriteWeather = weatherField.kind === "blank";
+-	const willWriteAqi = aqiField.kind === "blank";
+-	if (!willWriteWeather && !willWriteAqi) {
+-		const hasProtectedNonText =
+-			weatherField.kind === "number" ||
+-			weatherField.kind === "boolean" ||
+-			weatherField.kind === "complex" ||
+-			aqiField.kind === "number" ||
+-			aqiField.kind === "boolean" ||
+-			aqiField.kind === "complex";
+-		return makeNonEligibleRow({
+-			rowId,
+-			file,
+-			disposition: "skip",
+-			reasonCode: "already-filled",
+-			reasonText: hasProtectedNonText
+-				? "天气与 AQI 已有内容或受保护的复杂/非文本值（保留原值）"
+-				: "天气与 AQI 已有内容（默认模式不覆盖）",
+-			dateISO,
+-			dateSource,
+-		});
+-	}
++		// 4. 检测未解析模板标记。
++		const rawDate = dateRead.value;
++		const rawLocation = locationRead.value;
++		const rawWeather = weatherRead.value;
++		const rawAqi = aqiRead.value;
+ 
+-	// 7. 来源命名空间校验（开启时冲突/外来/损坏/高版本 fail-closed；关闭时不读写元数据）。
+-	let provenanceDigest: string | null = null;
+-	let provenanceReadKind: "absent" | "plugin" | "ignored" = "ignored";
+-	if (settings.provenanceEnabled) {
+-		const provRead = readProvenance(frontmatter, settings.provenanceKey);
+-		if (provRead.kind !== "absent" && provRead.kind !== "plugin") {
++		if (
++			hasUnresolvedTemplateMarker(rawDate) ||
++			hasUnresolvedTemplateMarker(rawLocation) ||
++			hasUnresolvedTemplateMarker(rawWeather) ||
++			hasUnresolvedTemplateMarker(rawAqi) ||
++			(provFieldRead !== null &&
++				hasUnresolvedTemplateMarker(provFieldRead.value))
++		) {
+ 			return makeNonEligibleRow({
+ 				rowId,
+ 				file,
+ 				disposition: "conflict",
+-				reasonCode: "provenance-conflict",
+-				reasonText: `来源属性「${settings.provenanceKey}」${provRead.reason}`,
+-				dateISO,
+-				dateSource,
++				reasonCode: "unresolved-template",
++				reasonText: "存在未解析模板占位符，跳过写入",
+ 			});
+ 		}
+-		const provDigestRes = boundedValueDigest(frontmatter[settings.provenanceKey]);
+-		if (!provDigestRes.ok || provDigestRes.digest === null) {
++
++		// 5. 日期事实解析（dateKey 非空但无效时阻断，不回退文件名）。
++		let dateISO: string;
++		let dateSource: "frontmatter" | "filename";
++		if (!isFieldBlank(rawDate)) {
++			const parsed = parseDateValue(rawDate);
++			if (!parsed) {
++				return makeNonEligibleRow({
++					rowId,
++					file,
++					disposition: "conflict",
++					reasonCode: "invalid-date",
++					reasonText: `日期属性「${settings.dateKey}」无效`,
++				});
++			}
++			dateISO = parsed;
++			dateSource = "frontmatter";
++		} else {
++			dateISO = filenameDate;
++			dateSource = "filename";
++		}
++
++		// 6. 检查目标字段（默认非强刷：保留已填写/0/false/复杂/用户旧值）。
++		const willWriteWeather = weatherField.kind === "blank";
++		const willWriteAqi = aqiField.kind === "blank";
++		if (!willWriteWeather && !willWriteAqi) {
++			const hasProtectedNonText =
++				weatherField.kind === "number" ||
++				weatherField.kind === "boolean" ||
++				weatherField.kind === "complex" ||
++				aqiField.kind === "number" ||
++				aqiField.kind === "boolean" ||
++				aqiField.kind === "complex";
+ 			return makeNonEligibleRow({
+ 				rowId,
+ 				file,
+-				disposition: "conflict",
+-				reasonCode: "unsafe-frontmatter",
+-				reasonText: "来源属性超出安全限制或包含不支持的值",
++				disposition: "skip",
++				reasonCode: "already-filled",
++				reasonText: hasProtectedNonText
++					? "天气与 AQI 已有内容或受保护的复杂/非文本值（保留原值）"
++					: "天气与 AQI 已有内容（默认模式不覆盖）",
+ 				dateISO,
+ 				dateSource,
+ 			});
+ 		}
+-		provenanceDigest = provDigestRes.digest;
+-		provenanceReadKind = provRead.kind;
+-	}
++
++		// 7. 来源命名空间校验（开启时冲突/外来/损坏/高版本 fail-closed；关闭时不读写元数据）。
++		let provenanceDigest: string | null = null;
++		let provenanceReadKind: "absent" | "plugin" | "ignored" = "ignored";
++		if (provFieldRead !== null) {
++			const provRead = readDetachedProvenance(
++				provFieldRead.value,
++				settings.provenanceKey,
++			);
++			if (provRead.kind !== "absent" && provRead.kind !== "plugin") {
++				return makeNonEligibleRow({
++					rowId,
++					file,
++					disposition: "conflict",
++					reasonCode: "provenance-conflict",
++					reasonText: `来源属性「${settings.provenanceKey}」${provRead.reason}`,
++					dateISO,
++					dateSource,
++				});
++			}
++			provenanceDigest = provFieldRead.digest;
++			provenanceReadKind = provRead.kind;
++		}
+ 
+ 	// 8. 地点事实与只读缓存查询。
+ 	let locationName: string;
+@@ -714,6 +794,17 @@ function assessBatchRow(params: {
+ 			willWriteProvenance,
+ 		},
+ 	};
++	} catch {
++		return makeNonEligibleRow({
++			rowId,
++			file,
++			disposition: "conflict",
++			reasonCode: "unsafe-frontmatter",
++			reasonText: "读取或校验 Frontmatter 元数据时发生异常",
++			dateISO: filenameDate,
++			dateSource: "filename",
++		});
++	}
+ }
+ 
+ export function computeBatchEstimateSummary(
+@@ -886,52 +977,79 @@ export function revalidateBatchRowFrontmatter(
+ 	config: BatchConfigSnapshot,
+ 	precondition: BatchRowPrecondition,
+ ): string | null {
+-	const fmSnap = createBoundedFrontmatterSnapshot(frontmatter);
+-	if (!fmSnap.ok) {
+-		return "笔记 Frontmatter 超出安全限制或包含不支持的值，已跳过写入";
+-	}
+-
+-	const currentDate = compactFieldSnapshot(frontmatter, config.dateKey);
+-	const currentLocation = compactFieldSnapshot(frontmatter, config.locationKey);
+-	const currentWeather = compactFieldSnapshot(frontmatter, config.weatherKey);
+-	const currentAqi = compactFieldSnapshot(frontmatter, config.aqiKey);
+-	if (!currentDate || !currentLocation || !currentWeather || !currentAqi) {
+-		return "笔记字段快照无效，已跳过写入";
+-	}
++	try {
++		const fmSnap = createBoundedFrontmatterSnapshotWithFields(frontmatter);
++		if (!fmSnap.ok || !fmSnap.topLevelCanonicals) {
++			return "笔记 Frontmatter 超出安全限制或包含不支持的值，已跳过写入";
++		}
+ 
+-	if (!sameCompactFieldSnapshot(currentDate, precondition.dateField)) {
+-		return "笔记日期属性自预览后已变化，未写入";
+-	}
+-	if (!sameCompactFieldSnapshot(currentLocation, precondition.locationField)) {
+-		return "笔记地点属性自预览后已变化，未写入";
+-	}
+-	if (!sameCompactFieldSnapshot(currentWeather, precondition.weatherField)) {
+-		return "天气字段自预览后已变化，未写入";
+-	}
+-	if (!sameCompactFieldSnapshot(currentAqi, precondition.aqiField)) {
+-		return "AQI 字段自预览后已变化，未写入";
+-	}
++		const topLevelCanonicals = fmSnap.topLevelCanonicals;
++		const currentDate = compactSnapshotFromVerifiedRead(
++			readVerifiedFrontmatterField(frontmatter, config.dateKey, topLevelCanonicals),
++		);
++		const currentLocation = compactSnapshotFromVerifiedRead(
++			readVerifiedFrontmatterField(
++				frontmatter,
++				config.locationKey,
++				topLevelCanonicals,
++			),
++		);
++		const currentWeather = compactSnapshotFromVerifiedRead(
++			readVerifiedFrontmatterField(
++				frontmatter,
++				config.weatherKey,
++				topLevelCanonicals,
++			),
++		);
++		const currentAqi = compactSnapshotFromVerifiedRead(
++			readVerifiedFrontmatterField(frontmatter, config.aqiKey, topLevelCanonicals),
++		);
++		if (!currentDate || !currentLocation || !currentWeather || !currentAqi) {
++			return "笔记字段快照无效，已跳过写入";
++		}
+ 
+-	if (config.provenanceEnabled) {
+-		const provRead = readProvenance(frontmatter, config.provenanceKey);
+-		const readKind =
+-			provRead.kind === "absent" || provRead.kind === "plugin"
+-				? provRead.kind
+-				: "conflict";
+-		if (readKind !== precondition.provenanceReadKind) {
+-			return "来源命名空间自预览后已冲突或变化，未写入";
++		if (!sameCompactFieldSnapshot(currentDate, precondition.dateField)) {
++			return "笔记日期属性自预览后已变化，未写入";
+ 		}
+-		const provDigest = boundedValueDigest(frontmatter[config.provenanceKey]);
+-		if (
+-			!provDigest.ok ||
+-			provDigest.digest === null ||
+-			provDigest.digest !== precondition.provenanceDigest
+-		) {
+-			return "来源属性自预览后已变化，未写入";
++		if (!sameCompactFieldSnapshot(currentLocation, precondition.locationField)) {
++			return "笔记地点属性自预览后已变化，未写入";
++		}
++		if (!sameCompactFieldSnapshot(currentWeather, precondition.weatherField)) {
++			return "天气字段自预览后已变化，未写入";
++		}
++		if (!sameCompactFieldSnapshot(currentAqi, precondition.aqiField)) {
++			return "AQI 字段自预览后已变化，未写入";
+ 		}
+-	}
+ 
+-	return null;
++		if (config.provenanceEnabled) {
++			const provFieldRead = readVerifiedFrontmatterField(
++				frontmatter,
++				config.provenanceKey,
++				topLevelCanonicals,
++			);
++			if (!provFieldRead.ok || provFieldRead.digest === null) {
++				return "来源属性超出安全限制或包含不支持的值，已跳过写入";
++			}
++			const provRead = readDetachedProvenance(
++				provFieldRead.value,
++				config.provenanceKey,
++			);
++			const readKind =
++				provRead.kind === "absent" || provRead.kind === "plugin"
++					? provRead.kind
++					: "conflict";
++			if (readKind !== precondition.provenanceReadKind) {
++				return "来源命名空间自预览后已冲突或变化，未写入";
++			}
++			if (provFieldRead.digest !== precondition.provenanceDigest) {
++				return "来源属性自预览后已变化，未写入";
++			}
++		}
++
++		return null;
++	} catch {
++		return "笔记 Frontmatter 读取或校验失败，已跳过写入";
++	}
+ }
+ 
+ function batchCityFullIdentity(record: CityRecord): string {
+diff --git a/src/core/boundedSnapshot.ts b/src/core/boundedSnapshot.ts
+index 15d54bd..a7ad61a 100644
+--- a/src/core/boundedSnapshot.ts
++++ b/src/core/boundedSnapshot.ts
+@@ -43,14 +43,43 @@ export interface BoundedDigestResult {
+ 	maxDepthObserved: number;
+ }
+ 
++export interface BoundedFrontmatterFieldsResult extends BoundedSnapshotResult {
++	topLevelCanonicals: ReadonlyMap<string, string> | null;
++}
++
++export interface BoundedCapturedValueResult extends BoundedSnapshotResult {
++	value: unknown;
++	digest: string | null;
++}
++
++export interface VerifiedFieldRead {
++	ok: boolean;
++	present: boolean;
++	value: unknown;
++	canonical: string | null;
++	digest: string | null;
++}
++
+ type Frame =
+-	| { kind: "value"; value: unknown; depth: number }
++	| {
++			kind: "value";
++			value: unknown;
++			depth: number;
++			assign?: (cloned: unknown) => void;
++	  }
+ 	| { kind: "array-sep" }
+ 	| { kind: "array-end"; obj: object }
+ 	| { kind: "object-key"; key: string }
++	| { kind: "top-key-start"; key: string }
++	| { kind: "top-key-end"; key: string }
+ 	| { kind: "object-sep" }
+ 	| { kind: "object-end"; obj: object };
+ 
++interface InternalSnapshotResult extends BoundedSnapshotResult {
++	topLevelCanonicals: Map<string, string> | null;
++	detachedValue: unknown;
++}
++
+ function isPlainObject(value: unknown): value is Record<string, unknown> {
+ 	if (typeof value !== "object" || value === null || Array.isArray(value)) {
+ 		return false;
+@@ -74,10 +103,11 @@ function clampPositiveInt(value: number | undefined, fallback: number): number {
+  * - 对正常合法值输出与既有规范形式完全一致的字符串；
+  * - 绝不返回冒充有效快照的常量哨兵，也不抛出未捕获异常。
+  */
+-export function createBoundedValueSnapshot(
++function runBoundedSnapshot(
+ 	root: unknown,
+-	options: BoundedSnapshotOptions = {},
+-): BoundedSnapshotResult {
++	options: BoundedSnapshotOptions,
++	mode: { collectTopLevel: boolean; cloneValue: boolean },
++): InternalSnapshotResult {
+ 	const maxDepth = clampPositiveInt(options.maxDepth, SNAPSHOT_MAX_DEPTH);
+ 	const maxNodes = clampPositiveInt(options.maxNodes, SNAPSHOT_MAX_NODES);
+ 	const maxChars = clampPositiveInt(options.maxChars, SNAPSHOT_MAX_CHARS);
+@@ -86,14 +116,34 @@ export function createBoundedValueSnapshot(
+ 	let charCount = 0;
+ 	let nodesVisited = 0;
+ 	let maxDepthObserved = 0;
++	let detachedValue: unknown = undefined;
++	const topLevelCanonicals = mode.collectTopLevel
++		? new Map<string, string>()
++		: null;
++	let pendingTopKeyStart = 0;
+ 	const ancestors = new Set<object>();
+-	const stack: Frame[] = [{ kind: "value", value: root, depth: 0 }];
++	const stack: Frame[] = [
++		{
++			kind: "value",
++			value: root,
++			depth: 0,
++			...(mode.cloneValue
++				? {
++						assign: (cloned: unknown) => {
++							detachedValue = cloned;
++						},
++				  }
++				: {}),
++		},
++	];
+ 
+ 	const fail = (
+ 		status: Exclude<BoundedSnapshotStatus, "ok">,
+ 		reason: string,
+-	): BoundedSnapshotResult => {
++	): InternalSnapshotResult => {
+ 		ancestors.clear();
++		topLevelCanonicals?.clear();
++		detachedValue = undefined;
+ 		return {
+ 			ok: false,
+ 			status,
+@@ -101,6 +151,8 @@ export function createBoundedValueSnapshot(
+ 			reason,
+ 			nodesVisited,
+ 			maxDepthObserved,
++			topLevelCanonicals: null,
++			detachedValue: undefined,
+ 		};
+ 	};
+ 
+@@ -146,8 +198,19 @@ export function createBoundedValueSnapshot(
+ 				}
+ 				continue;
+ 			}
++			if (frame.kind === "top-key-start") {
++				pendingTopKeyStart = parts.length;
++				continue;
++			}
++			if (frame.kind === "top-key-end") {
++				topLevelCanonicals?.set(
++					frame.key,
++					parts.slice(pendingTopKeyStart).join(""),
++				);
++				continue;
++			}
+ 
+-			const { value, depth } = frame;
++			const { value, depth, assign } = frame;
+ 			nodesVisited += 1;
+ 			if (nodesVisited > maxNodes) {
+ 				return fail("node-limit", "快照遍历节点数超出预算");
+@@ -163,12 +226,14 @@ export function createBoundedValueSnapshot(
+ 				if (!append("__undefined__")) {
+ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 				}
++				assign?.(undefined);
+ 				continue;
+ 			}
+ 			if (value === null) {
+ 				if (!append("null")) {
+ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 				}
++				assign?.(null);
+ 				continue;
+ 			}
+ 			const valueType = typeof value;
+@@ -176,6 +241,7 @@ export function createBoundedValueSnapshot(
+ 				if (!append(value ? "true" : "false")) {
+ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 				}
++				assign?.(Boolean(value));
+ 				continue;
+ 			}
+ 			if (valueType === "string") {
+@@ -186,6 +252,7 @@ export function createBoundedValueSnapshot(
+ 				if (encoded === undefined || !append(encoded)) {
+ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 				}
++				assign?.(value as string);
+ 				continue;
+ 			}
+ 			if (valueType === "number") {
+@@ -196,6 +263,7 @@ export function createBoundedValueSnapshot(
+ 				if (!append(JSON.stringify(normalized))) {
+ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 				}
++				assign?.(normalized);
+ 				continue;
+ 			}
+ 			if (
+@@ -214,6 +282,7 @@ export function createBoundedValueSnapshot(
+ 				if (!append(JSON.stringify(value.toISOString()))) {
+ 					return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 				}
++				assign?.(new Date(ts));
+ 				continue;
+ 			}
+ 
+@@ -228,6 +297,7 @@ export function createBoundedValueSnapshot(
+ 						if (!append("[]")) {
+ 							return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 						}
++						assign?.([]);
+ 						continue;
+ 					}
+ 					if (depth >= maxDepth) {
+@@ -242,13 +312,30 @@ export function createBoundedValueSnapshot(
+ 					if (!append("[")) {
+ 						return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 					}
++					const clonedArr = mode.cloneValue ? new Array<unknown>(obj.length) : null;
++					assign?.(clonedArr);
+ 					ancestors.add(obj);
+ 					stack.push({ kind: "array-end", obj });
+ 					for (let i = obj.length - 1; i >= 0; i--) {
++						const elemAssign = clonedArr
++							? (cloned: unknown) => {
++									clonedArr[i] = cloned;
++							  }
++							: undefined;
+ 						if (!Object.prototype.hasOwnProperty.call(obj, i)) {
+-							stack.push({ kind: "value", value: undefined, depth: depth + 1 });
++							stack.push({
++								kind: "value",
++								value: undefined,
++								depth: depth + 1,
++								assign: elemAssign,
++							});
+ 						} else {
+-							stack.push({ kind: "value", value: obj[i], depth: depth + 1 });
++							stack.push({
++								kind: "value",
++								value: obj[i],
++								depth: depth + 1,
++								assign: elemAssign,
++							});
+ 						}
+ 						if (i > 0) {
+ 							stack.push({ kind: "array-sep" });
+@@ -281,21 +368,43 @@ export function createBoundedValueSnapshot(
+ 						if (!append("{}")) {
+ 							return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 						}
++						assign?.({});
+ 						continue;
+ 					}
+ 					keys.sort();
+ 					if (!append("{")) {
+ 						return fail("size-limit", "快照序列化输出超出最大字符预算");
+ 					}
++					const clonedObj: Record<string, unknown> | null = mode.cloneValue
++						? {}
++						: null;
++					assign?.(clonedObj);
++					const recordTopKeys = mode.collectTopLevel && depth === 0;
+ 					ancestors.add(obj);
+ 					stack.push({ kind: "object-end", obj });
+ 					for (let i = keys.length - 1; i >= 0; i--) {
+ 						const key = keys[i];
++						if (recordTopKeys) {
++							stack.push({ kind: "top-key-end", key });
++						}
+ 						stack.push({
+ 							kind: "value",
+ 							value: obj[key],
+ 							depth: depth + 1,
++							assign: clonedObj
++								? (cloned: unknown) => {
++										Object.defineProperty(clonedObj, key, {
++											value: cloned,
++											enumerable: true,
++											configurable: true,
++											writable: true,
++										});
++								  }
++								: undefined,
+ 						});
++						if (recordTopKeys) {
++							stack.push({ kind: "top-key-start", key });
++						}
+ 						stack.push({ kind: "object-key", key });
+ 						if (i > 0) {
+ 							stack.push({ kind: "object-sep" });
+@@ -316,6 +425,8 @@ export function createBoundedValueSnapshot(
+ 			canonical: parts.join(""),
+ 			nodesVisited,
+ 			maxDepthObserved,
++			topLevelCanonicals,
++			detachedValue,
+ 		};
+ 	} catch {
+ 		return fail("unsupported-value", "快照读取值时发生异常");
+@@ -324,6 +435,32 @@ export function createBoundedValueSnapshot(
+ 	}
+ }
+ 
++/**
++ * 迭代式有界规范化序列化器：
++ * - 使用显式帧栈代替递归，15,000 层嵌套也不会触发 RangeError；
++ * - 对循环引用、BigInt、Symbol、Function、非有限数（NaN/Infinity/-Infinity）、
++ *   无效 Date、非普通对象及超出深度/节点/字符预算的值一律快速失败（fail-closed）；
++ * - 对正常合法值输出与既有规范形式完全一致的字符串；
++ * - 绝不返回冒充有效快照的常量哨兵，也不抛出未捕获异常。
++ */
++export function createBoundedValueSnapshot(
++	root: unknown,
++	options: BoundedSnapshotOptions = {},
++): BoundedSnapshotResult {
++	const res = runBoundedSnapshot(root, options, {
++		collectTopLevel: false,
++		cloneValue: false,
++	});
++	return {
++		ok: res.ok,
++		status: res.status,
++		canonical: res.canonical,
++		...(res.reason !== undefined ? { reason: res.reason } : {}),
++		nodesVisited: res.nodesVisited,
++		maxDepthObserved: res.maxDepthObserved,
++	};
++}
++
+ /**
+  * 仅接受普通 Frontmatter 对象并生成有界规范化快照。
+  * 非普通对象、循环引用、超限或不支持的值一律返回 ok=false，绝不抛错或返回假匹配哨兵。
+@@ -356,6 +493,149 @@ export function createBoundedFrontmatterSnapshot(
+ 	return createBoundedValueSnapshot(frontmatter, options);
+ }
+ 
++/**
++ * 在验证普通 Frontmatter 对象时同步记录各顶层键的规范快照，
++ * 以便调用方在后续提取字段时检测重读变化或抛出异常并消除可变引用间隙。
++ */
++export function createBoundedFrontmatterSnapshotWithFields(
++	frontmatter: unknown,
++	options: BoundedSnapshotOptions = {},
++): BoundedFrontmatterFieldsResult {
++	try {
++		if (!isPlainObject(frontmatter)) {
++			return {
++				ok: false,
++				status: "not-plain-object",
++				canonical: null,
++				reason: "Frontmatter 不是普通对象",
++				nodesVisited: 0,
++				maxDepthObserved: 0,
++				topLevelCanonicals: null,
++			};
++		}
++	} catch {
++		return {
++			ok: false,
++			status: "unsupported-value",
++			canonical: null,
++			reason: "读取 Frontmatter 对象时发生异常",
++			nodesVisited: 0,
++			maxDepthObserved: 0,
++			topLevelCanonicals: null,
++		};
++	}
++	const res = runBoundedSnapshot(frontmatter, options, {
++		collectTopLevel: true,
++		cloneValue: false,
++	});
++	return {
++		ok: res.ok,
++		status: res.status,
++		canonical: res.canonical,
++		...(res.reason !== undefined ? { reason: res.reason } : {}),
++		nodesVisited: res.nodesVisited,
++		maxDepthObserved: res.maxDepthObserved,
++		topLevelCanonicals: res.topLevelCanonicals,
++	};
++}
++
++/**
++ * 有界验证单个值并生成脱离原对象引用的纯 JS 副本与 SHA-256 摘要。
++ */
++export function captureBoundedValue(
++	value: unknown,
++	options: BoundedSnapshotOptions = {},
++): BoundedCapturedValueResult {
++	const res = runBoundedSnapshot(value, options, {
++		collectTopLevel: false,
++		cloneValue: true,
++	});
++	if (!res.ok || res.canonical === null) {
++		return {
++			ok: false,
++			status: res.status,
++			canonical: null,
++			...(res.reason !== undefined ? { reason: res.reason } : {}),
++			nodesVisited: res.nodesVisited,
++			maxDepthObserved: res.maxDepthObserved,
++			value: undefined,
++			digest: null,
++		};
++	}
++	return {
++		ok: true,
++		status: "ok",
++		canonical: res.canonical,
++		nodesVisited: res.nodesVisited,
++		maxDepthObserved: res.maxDepthObserved,
++		value: res.detachedValue,
++		digest: sha256HexPure(res.canonical),
++	};
++}
++
++/**
++ * 安全读取单个 Frontmatter 字段：捕获 getter/Proxy 异常、比对顶层规范快照，
++ * 并返回脱离原始对象引用的纯 JS 副本与摘要，失败时一律 fail-closed。
++ */
++export function readVerifiedFrontmatterField(
++	frontmatter: Record<string, unknown>,
++	key: string,
++	topLevelCanonicals: ReadonlyMap<string, string>,
++	options: BoundedSnapshotOptions = {},
++): VerifiedFieldRead {
++	try {
++		const present = Object.prototype.hasOwnProperty.call(frontmatter, key);
++		if (present !== topLevelCanonicals.has(key)) {
++			return {
++				ok: false,
++				present: false,
++				value: undefined,
++				canonical: null,
++				digest: null,
++			};
++		}
++		const raw = present ? frontmatter[key] : undefined;
++		const captured = captureBoundedValue(raw, options);
++		if (
++			!captured.ok ||
++			captured.canonical === null ||
++			captured.digest === null
++		) {
++			return {
++				ok: false,
++				present: false,
++				value: undefined,
++				canonical: null,
++				digest: null,
++			};
++		}
++		if (present && topLevelCanonicals.get(key) !== captured.canonical) {
++			return {
++				ok: false,
++				present: false,
++				value: undefined,
++				canonical: null,
++				digest: null,
++			};
++		}
++		return {
++			ok: true,
++			present,
++			value: captured.value,
++			canonical: captured.canonical,
++			digest: captured.digest,
++		};
++	} catch {
++		return {
++			ok: false,
++			present: false,
++			value: undefined,
++			canonical: null,
++			digest: null,
++		};
++	}
++}
++
+ /**
+  * 为单个字段或对象计算固定长度 SHA-256 摘要（O(1) 体积），用于批量计划与重验。
+  */
+diff --git a/test/auto-fill-readiness.test.ts b/test/auto-fill-readiness.test.ts
+index 1e6cdcd..16d3195 100644
+--- a/test/auto-fill-readiness.test.ts
++++ b/test/auto-fill-readiness.test.ts
+@@ -1,6 +1,7 @@
+ import { test } from "node:test";
+ import * as assert from "node:assert/strict";
+ import type { CachedMetadata, TFile } from "obsidian";
++import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER, PROVENANCE_WRITER_VERSION } from "../src/types";
+ import {
+ 	AUTO_FILL_MAX_ABSOLUTE_DEADLINE_MS,
+ 	AUTO_FILL_MIN_ABSOLUTE_DEADLINE_MS,
+@@ -492,3 +493,241 @@ test("boundedSnapshot covers root Proxy traps without throwing and enforces budg
+ 	assert.equal(createBoundedValueSnapshot("abc", { maxChars: 5 }).ok, true);
+ 	assert.equal(createBoundedValueSnapshot("abcd", { maxChars: 5 }).status, "size-limit");
+ });
++
++test("assessNoteAutoFillReadiness fails closed on root/nested Proxy traps, throwing getters, and 2nd-read drift", () => {
++	const clock = new FakeClock(Date.UTC(2024, 0, 2, 12, 0, 0));
++	installWindow(clock);
++	const vault = new SyntheticVault();
++	const f1 = vault.createFile("日记/2024-01-05.md", {});
++	const settings = testSettings({ diaryFolder: "日记", provenanceEnabled: true });
++
++	// Absent frontmatter keeps missing-frontmatter
++	assert.equal(assessNoteAutoFillReadiness(f1, null, settings).reason, "missing-frontmatter");
++	assert.equal(
++		assessNoteAutoFillReadiness(f1, { frontmatter: undefined } as CachedMetadata, settings).reason,
++		"missing-frontmatter",
++	);
++
++	// Throwing cache.frontmatter getter
++	const throwingCache = {} as CachedMetadata;
++	Object.defineProperty(throwingCache, "frontmatter", {
++		enumerable: true,
++		get() {
++			throw new Error("cache.frontmatter getter boom");
++		},
++	});
++	const getterRes = assessNoteAutoFillReadiness(f1, throwingCache, settings);
++	assert.equal(getterRes.status, "not-ready");
++	assert.equal(getterRes.reason, "unsafe-frontmatter");
++
++	// Root Proxy traps (getPrototypeOf, ownKeys, get)
++	for (const proxyFm of [
++		new Proxy({}, { getPrototypeOf() { throw new Error("root proto boom"); } }),
++		new Proxy({}, { ownKeys() { throw new Error("root ownKeys boom"); } }),
++		new Proxy({ 日期: "2024-01-05" }, { get() { throw new Error("root get boom"); } }),
++	]) {
++		const res = assessNoteAutoFillReadiness(f1, { frontmatter: proxyFm } as CachedMetadata, settings);
++		assert.equal(res.status, "not-ready");
++		assert.equal(res.reason, "unsafe-frontmatter");
++	}
++
++	// Nested Proxy inside provenance object
++	const nestedProvProxy = new Proxy(
++		{
++			schemaVersion: CURRENT_PROVENANCE_SCHEMA,
++			writer: PROVENANCE_WRITER,
++			writerVersion: PROVENANCE_WRITER_VERSION,
++		},
++		{
++			getPrototypeOf() {
++				throw new Error("nested prov proto boom");
++			},
++		},
++	);
++	const nestedRes = assessNoteAutoFillReadiness(
++		f1,
++		{ frontmatter: { 日期: "2024-01-05", 地点: "上海", diary_weather_meta: nestedProvProxy } } as CachedMetadata,
++		settings,
++	);
++	assert.equal(nestedRes.status, "not-ready");
++	assert.equal(nestedRes.reason, "unsafe-frontmatter");
++
++	// Field getter throwing on 2nd read (after snapshot succeeds on 1st read)
++	let secondReadGets = 0;
++	const secondBoomFm: Record<string, unknown> = { 地点: "上海" };
++	Object.defineProperty(secondBoomFm, "日期", {
++		enumerable: true,
++		get() {
++			secondReadGets++;
++			if (secondReadGets > 1) {
++				throw new Error("second date getter boom");
++			}
++			return "2024-01-05";
++		},
++	});
++	const secondBoomRes = assessNoteAutoFillReadiness(f1, { frontmatter: secondBoomFm } as CachedMetadata, settings);
++	assert.equal(secondBoomRes.status, "not-ready");
++	assert.equal(secondBoomRes.reason, "unsafe-frontmatter");
++
++	// Non-throwing 2nd-read value drift (no reread-after-validation gap)
++	let driftGets = 0;
++	const driftFm: Record<string, unknown> = { 地点: "上海" };
++	Object.defineProperty(driftFm, "日期", {
++		enumerable: true,
++		get() {
++			driftGets++;
++			return driftGets === 1 ? "2024-01-05" : "2024-01-06";
++		},
++	});
++	const driftRes = assessNoteAutoFillReadiness(f1, { frontmatter: driftFm } as CachedMetadata, settings);
++	assert.equal(driftRes.status, "not-ready");
++	assert.equal(driftRes.reason, "unsafe-frontmatter");
++});
++
++test("AutoFillReadinessCoordinator handles unsafe metadata/timer throws, recovers on valid metadata, and cleans up on cancel/timeout", async () => {
++	const clock = new FakeClock(Date.UTC(2024, 0, 10, 12, 0, 0));
++	installWindow(clock);
++	const settings = testSettings({ diaryFolder: "日记", autoFillOnCreate: true, autoFillDelayMs: 1000 });
++	const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
++
++	// 1. Unsafe metadata event recovers on subsequent valid metadata event before deadline
++	{
++		const vault = new SyntheticVault();
++		const f1 = vault.createFile("日记/2024-01-05.md", {});
++		const app = vault.createApp();
++		const lifecycle = new TaskLifecycleManager();
++		lifecycle.startGeneration();
++		const dispatched: string[] = [];
++		const skipped: Array<{ path: string; reason: string }> = [];
++		const coordinator = new AutoFillReadinessCoordinator({
++			app,
++			lifecycle,
++			getSettings: () => settings,
++			getSettingsVersion: () => 1,
++			hasSettingsIssues: () => false,
++			getDiaryFolderPath: () => "日记",
++			onDispatch: async (file) => {
++				dispatched.push(file.path);
++			},
++			onSkip: (file, reason) => {
++				skipped.push({ path: file.path, reason });
++			},
++		});
++
++		const rootProtoProxy = new Proxy({}, { getPrototypeOf() { throw new Error("root proto boom"); } });
++		coordinator.handleCreate(f1);
++		coordinator.handleMetadataChanged(f1, "", { frontmatter: rootProtoProxy } as CachedMetadata);
++		assert.equal(coordinator.pendingCount(), 1);
++
++		// Now valid metadata arrives before deadline
++		clock.advance(500);
++		vault.setFrontmatter(f1.path, { 日期: "2024-01-05", 地点: "上海" });
++		coordinator.handleMetadataChanged(f1, "", vault.getFileCache(f1));
++		clock.advance(1000);
++		await tick();
++		assert.deepEqual(dispatched, ["日记/2024-01-05.md"]);
++		assert.deepEqual(skipped, []);
++		assert.equal(coordinator.pendingCount(), 0);
++		assert.equal(clock.pendingTimers(), 0);
++		assert.equal(lifecycle.activeTaskCount(), 0);
++		coordinator.reset();
++	}
++
++	// 2. Timer wake after previously valid event when getFileCache / cache.frontmatter throws -> skips cleanly at deadline
++	{
++		const vault = new SyntheticVault();
++		const f1 = vault.createFile("日记/2024-01-06.md", { 日期: "2024-01-06", 地点: "上海" });
++		const app = vault.createApp();
++		const lifecycle = new TaskLifecycleManager();
++		lifecycle.startGeneration();
++		const dispatched: string[] = [];
++		const skipped: Array<{ path: string; reason: string }> = [];
++		const coordinator = new AutoFillReadinessCoordinator({
++			app,
++			lifecycle,
++			getSettings: () => settings,
++			getSettingsVersion: () => 1,
++			hasSettingsIssues: () => false,
++			getDiaryFolderPath: () => "日记",
++			onDispatch: async (file) => {
++				dispatched.push(file.path);
++			},
++			onSkip: (file, reason) => {
++				skipped.push({ path: file.path, reason });
++			},
++		});
++
++		coordinator.handleCreate(f1);
++		coordinator.handleMetadataChanged(f1, "", vault.getFileCache(f1));
++
++		// Before quiet wake fires, metadataCache.getFileCache throws
++		app.metadataCache.getFileCache = () => {
++			throw new Error("getFileCache boom on wake");
++		};
++		clock.advance(1000);
++		await tick();
++		assert.deepEqual(dispatched, []);
++		assert.equal(coordinator.pendingCount(), 1);
++
++		// Swap to throwing cache.frontmatter getter and advance to absolute deadline -> must skip with unsafe-frontmatter
++		const throwingCache = {} as CachedMetadata;
++		Object.defineProperty(throwingCache, "frontmatter", {
++			enumerable: true,
++			get() {
++				throw new Error("wake frontmatter getter boom");
++			},
++		});
++		app.metadataCache.getFileCache = () => throwingCache;
++		clock.advance(AUTO_FILL_MAX_ABSOLUTE_DEADLINE_MS);
++		await tick();
++		assert.deepEqual(dispatched, []);
++		assert.deepEqual(skipped, [{ path: f1.path, reason: "unsafe-frontmatter" }]);
++		assert.equal(coordinator.pendingCount(), 0);
++		assert.equal(clock.pendingTimers(), 0);
++		assert.equal(lifecycle.activeTaskCount(), 0);
++		coordinator.reset();
++	}
++
++	// 3. Cancellation/unload cleanup while pending after unsafe metadata event
++	{
++		const vault = new SyntheticVault();
++		const f1 = vault.createFile("日记/2024-01-07.md", {});
++		const app = vault.createApp();
++		const lifecycle = new TaskLifecycleManager();
++		lifecycle.startGeneration();
++		const dispatched: string[] = [];
++		const coordinator = new AutoFillReadinessCoordinator({
++			app,
++			lifecycle,
++			getSettings: () => settings,
++			getSettingsVersion: () => 1,
++			hasSettingsIssues: () => false,
++			getDiaryFolderPath: () => "日记",
++			onDispatch: async (file) => {
++				dispatched.push(file.path);
++			},
++		});
++
++		const throwingCache = {} as CachedMetadata;
++		Object.defineProperty(throwingCache, "frontmatter", {
++			enumerable: true,
++			get() {
++				throw new Error("event frontmatter getter boom");
++			},
++		});
++		coordinator.handleCreate(f1);
++		coordinator.handleMetadataChanged(f1, "", throwingCache);
++		assert.equal(coordinator.pendingCount(), 1);
++		assert.equal(clock.pendingTimers(), 1);
++
++		coordinator.invalidatePending("user-cancelled");
++		lifecycle.invalidateAndUnload();
++		coordinator.reset();
++		clock.advance(AUTO_FILL_MAX_ABSOLUTE_DEADLINE_MS + 1000);
++		await tick();
++		assert.deepEqual(dispatched, []);
++		assert.equal(coordinator.pendingCount(), 0);
++		assert.equal(clock.pendingTimers(), 0);
++		assert.equal(lifecycle.activeTaskCount(), 0);
++	}
++});
+diff --git a/test/batch-planner.test.ts b/test/batch-planner.test.ts
+index 4df5f23..29bb1c6 100644
+--- a/test/batch-planner.test.ts
++++ b/test/batch-planner.test.ts
+@@ -1,14 +1,16 @@
+ import { test } from "node:test";
+ import * as assert from "node:assert/strict";
++import type { CachedMetadata } from "obsidian";
+ import {
+ 	computeBatchEstimateSummary,
+ 	planBatchFill,
++	revalidateBatchRowFrontmatter,
+ 	revalidateBatchRowPrecondition,
+ 	validateBatchCityResolution,
+ } from "../src/core/batchPlanner";
+ import type { BatchRowPrecondition } from "../src/core/batchPlanner";
+ import { TaskLifecycleManager } from "../src/core/taskLifecycle";
+-import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER } from "../src/types";
++import { CURRENT_PROVENANCE_SCHEMA, PROVENANCE_WRITER, PROVENANCE_WRITER_VERSION } from "../src/types";
+ import { FakeClock, installWindow } from "./harness/clock";
+ import { SHANGHAI, TestRequests, testSettings } from "./harness/fixtures";
+ import { SyntheticVault } from "./harness/syntheticVault";
+@@ -455,3 +457,169 @@ test("validateBatchCityResolution enforces alias match, full identity+timezone i
+ 		null,
+ 	);
+ });
++
++test("planBatchFill and revalidator fail closed on Proxy traps, throwing cache/field getters, and 2nd-read drift while continuing valid rows", async () => {
++	const clock = new FakeClock(Date.UTC(2024, 0, 10, 12, 0, 0));
++	installWindow(clock);
++	const requests = new TestRequests();
++	requests.install();
++	requests.handler = async () => {
++		throw new Error("Network must never be called during planning");
++	};
++
++	const vault = new SyntheticVault();
++	const good1 = vault.createFile("日记/2024-01-01.md", { 日期: "2024-01-01", 地点: "上海" });
++	const badGetCache = vault.createFile("日记/2024-01-02.md", {});
++	const badCacheGetter = vault.createFile("日记/2024-01-03.md", {});
++	const badRootProxy = vault.createFile("日记/2024-01-04.md", {});
++	const badSecondRead = vault.createFile("日记/2024-01-05.md", {});
++	const badNestedProv = vault.createFile("日记/2024-01-06.md", {});
++	const badValueDrift = vault.createFile("日记/2024-01-07.md", {});
++	const good2 = vault.createFile("日记/2024-01-08.md", { 日期: "2024-01-08", 地点: "上海" });
++
++	const app = vault.createApp();
++	let processCalls = 0;
++	const origProcess = app.fileManager.processFrontMatter;
++	app.fileManager.processFrontMatter = async (...args) => {
++		processCalls++;
++		return origProcess(...args);
++	};
++
++	const throwingCacheGetter = {} as CachedMetadata;
++	Object.defineProperty(throwingCacheGetter, "frontmatter", {
++		enumerable: true,
++		get() {
++			throw new Error("cache.frontmatter getter boom");
++		},
++	});
++	const rootProtoProxy = new Proxy({}, { getPrototypeOf() { throw new Error("root proto boom"); } });
++
++	let secondGets = 0;
++	const secondBoomFm: Record<string, unknown> = { 地点: "上海" };
++	Object.defineProperty(secondBoomFm, "日期", {
++		enumerable: true,
++		get() {
++			secondGets++;
++			if (secondGets > 1) {
++				throw new Error("planner second date getter boom");
++			}
++			return "2024-01-05";
++		},
++	});
++
++	const nestedProvProxy = new Proxy(
++		{
++			schemaVersion: CURRENT_PROVENANCE_SCHEMA,
++			writer: PROVENANCE_WRITER,
++			writerVersion: PROVENANCE_WRITER_VERSION,
++		},
++		{
++			ownKeys() {
++				throw new Error("nested provenance ownKeys boom");
++			},
++		},
++	);
++
++	let driftGets = 0;
++	const driftFm: Record<string, unknown> = { 地点: "上海" };
++	Object.defineProperty(driftFm, "日期", {
++		enumerable: true,
++		get() {
++			driftGets++;
++			return driftGets === 1 ? "2024-01-07" : "2024-01-09";
++		},
++	});
++
++	const origGetFileCache = app.metadataCache.getFileCache.bind(app.metadataCache);
++	app.metadataCache.getFileCache = (file) => {
++		if (file === badGetCache) {
++			throw new Error("getFileCache boom");
++		}
++		if (file === badCacheGetter) {
++			return throwingCacheGetter;
++		}
++		if (file === badRootProxy) {
++			return { frontmatter: rootProtoProxy } as CachedMetadata;
++		}
++		if (file === badSecondRead) {
++			return { frontmatter: secondBoomFm } as CachedMetadata;
++		}
++		if (file === badNestedProv) {
++			return {
++				frontmatter: { 日期: "2024-01-06", 地点: "上海", diary_weather_meta: nestedProvProxy },
++			} as CachedMetadata;
++		}
++		if (file === badValueDrift) {
++			return { frontmatter: driftFm } as CachedMetadata;
++		}
++		return origGetFileCache(file);
++	};
++
++	const settings = testSettings({ diaryFolder: "日记", provenanceEnabled: true });
++	const lifecycle = new TaskLifecycleManager();
++	const gen = lifecycle.startGeneration();
++	const res = await planBatchFill({
++		app,
++		settings,
++		getSettingsVersion: () => 1,
++		generation: gen,
++	});
++
++	assert.equal(res.status, "ready");
++	if (res.status !== "ready") return;
++	assert.equal(requests.calls.length, 0);
++	assert.equal(processCalls, 0);
++	assert.equal(res.plan.rows.length, 8);
++
++	const byPath = new Map(res.plan.rows.map((r) => [r.path, r]));
++	assert.equal(byPath.get(good1.path)?.disposition, "eligible");
++	assert.equal(byPath.get(good2.path)?.disposition, "eligible");
++	for (const badFile of [badGetCache, badCacheGetter, badRootProxy, badSecondRead, badNestedProv, badValueDrift]) {
++		const row = byPath.get(badFile.path);
++		assert.equal(row?.disposition, "conflict");
++		assert.equal(row?.eligible, false);
++		assert.equal(row?.reasonCode, "unsafe-frontmatter");
++	}
++
++	// Revalidator fail-closed checks on dynamic Proxy / throwing getter frontmatter
++	const goodPre = byPath.get(good1.path)!.precondition!;
++	assert.notEqual(
++		revalidateBatchRowFrontmatter(rootProtoProxy as Record<string, unknown>, res.plan.config, goodPre),
++		null,
++	);
++	let revalSecondGets = 0;
++	const revalSecondBoomFm: Record<string, unknown> = { 地点: "上海" };
++	Object.defineProperty(revalSecondBoomFm, "日期", {
++		enumerable: true,
++		get() {
++			revalSecondGets++;
++			if (revalSecondGets > 1) {
++				throw new Error("revalidator second getter boom");
++			}
++			return "2024-01-01";
++		},
++	});
++	assert.notEqual(
++		revalidateBatchRowFrontmatter(revalSecondBoomFm, res.plan.config, goodPre),
++		null,
++	);
++	assert.notEqual(
++		revalidateBatchRowFrontmatter(
++			{ 日期: "2024-01-01", 地点: "上海", diary_weather_meta: nestedProvProxy },
++			res.plan.config,
++			goodPre,
++		),
++		null,
++	);
++	assert.notEqual(
++		revalidateBatchRowPrecondition({
++			app,
++			settings,
++			settingsVersion: 1,
++			config: res.plan.config,
++			precondition: { ...goodPre, file: badGetCache, path: badGetCache.path, basename: badGetCache.basename },
++			batchResolvedCities: new Map(),
++		}),
++		null,
++	);
++});

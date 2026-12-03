@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "attestationType": "local-build-metadata-only",
+  "cryptographicAttestation": false,
+  "note": "Build metadata generated from a clean git archive checkout. Not a cryptographic or Sigstore build provenance attestation.",
+  "generatedAt": "2026-12-03T06:32:17.749Z",
+  "repository": "SyuanVenn/obsidian-diary-weather-china-aqi",
+  "source": {
+    "commitSha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "treeSha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "workingTreeClean": true,
+    "expectedShaVerified": true
+  },
+  "environment": {
+    "nodeVersion": "v22.23.5",
+    "npmVersion": "10.9.9",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "lockfile": {
+    "path": "package-lock.json",
+    "lockfileVersion": 3,
+    "sha256": "381963374cc8a3de72f0f180b30778ab321eb344ef9fdde64a75dea6a239b8b6"
+  },
+  "pluginMetadata": {
+    "id": "diary-weather-china-aqi",
+    "name": "Diary Weather & China AQI",
+    "version": "0.1.0",
+    "minAppVersion": "1.5.0",
+    "author": "SyuanVenn",
+    "license": "MIT",
+    "isDesktopOnly": false,
+    "provenanceWriter": "diary-weather-china-aqi",
+    "provenanceWriterVersion": "0.1.0"
+  },
+  "verificationComplete": false,
+  "skippedSteps": [
+    "npm test",
+    "verifyWorkflowsInRepo"
+  ],
+  "skips": {
+    "tests": true,
+    "workflows": true
+  },
+  "commands": [
+    {
+      "command": "npm ci",
+      "exitCode": 0,
+      "durationMs": 822,
+      "status": "PASS"
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "durationMs": 1669,
+      "status": "PASS"
+    },
+    {
+      "command": "npm test",
+      "exitCode": null,
+      "durationMs": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "durationMs": 2732,
+      "status": "PASS"
+    },
+    {
+      "command": "verifyRepoRelease",
+      "exitCode": 0,
+      "durationMs": 5,
+      "status": "PASS"
+    },
+    {
+      "command": "verifyWorkflowsInRepo",
+      "exitCode": null,
+      "durationMs": 0,
+      "status": "SKIPPED"
+    }
+  ],
+  "ci": null,
+  "artifacts": {
+    "LICENSE": {
+      "sha256": "20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788",
+      "bytes": 1066
+    },
+    "main.js": {
+      "sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+      "bytes": 367137
+    },
+    "manifest.json": {
+      "sha256": "32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df",
+      "bytes": 314
+    },
+    "styles.css": {
+      "sha256": "7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1",
+      "bytes": 2507
+    }
+  }
+}

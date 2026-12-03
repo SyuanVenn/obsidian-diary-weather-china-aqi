@@ -1,0 +1,8 @@
+changed paths 9a7ce04..8cb38c7:
+M	docs/audit/open-meteo-capabilities.md
+M	src/api/openMeteo.ts
+A	src/api/requestQueue.ts
+M	test/harness/fixtures.ts
+M	test/main-lock.test.ts
+A	test/open-meteo-requests.test.ts
+A	test/request-queue.test.ts

@@ -1,0 +1,16 @@
+✔ G4-E2E-1: full local-day timeline (morning forecast/provisional -> next day -> T-5 -> T-6 fail/pending retains -> T-6 archive success + AQI 2026-03-01) (216.343533ms)
+✔ G4-E2E-2: upgrade defaults OFF, legacy notes untouched & never inferred, partial batch only provenances newly written field (143.200701ms)
+✔ G4-E2E-3: exact-value whitespace edit prevents archive update, rollback, and per-field removal while protecting edited field (79.84596ms)
+✔ G4-E2E-4: collision / foreign / damaged / future / v0 namespaces block BEFORE requests across all commands (245.093826ms)
+✔ G4-E2E-5: real command + Modal DOM preview/cancel/confirm, concurrent mutation conflicts, per-file lock, rollback suppression, and removal (363.876136ms)
+✔ G4-E2E-6: config migration failure, unknown/__proto__ preservation, queued rollback + concurrent saveCityChoice + saveSettings retry + D9 reload (8.855914ms)
+✔ G4-E2E-7: zero coordinate / raw API error / secret alias leaks in provenance, notices, and console logs; SHA-256 pure matches WebCrypto (24.39098ms)
+✔ G4-E2E-8: config reload idempotency, future/invalid schema fail-closed, non-matching adoption skip, and namespace mutation during modal (42.572067ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1203.971407

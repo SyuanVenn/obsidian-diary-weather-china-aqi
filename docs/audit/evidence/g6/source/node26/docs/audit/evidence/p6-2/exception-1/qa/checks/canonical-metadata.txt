@@ -1,0 +1,18 @@
+{
+  "manifest": {
+    "id": "diary-weather-china-aqi",
+    "version": "0.1.0",
+    "minAppVersion": "1.5.0",
+    "author": "SyuanVenn",
+    "isDesktopOnly": false
+  },
+  "package": {
+    "name": "diary-weather-china-aqi",
+    "version": "0.1.0",
+    "author": "SyuanVenn",
+    "license": "MIT"
+  }
+}
+MIT License
+
+Copyright (c) 2026 SyuanVenn

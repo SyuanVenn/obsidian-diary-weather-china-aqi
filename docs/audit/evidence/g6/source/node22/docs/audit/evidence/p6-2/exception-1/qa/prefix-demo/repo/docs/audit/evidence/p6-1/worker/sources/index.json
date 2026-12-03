@@ -1,0 +1,82 @@
+[
+  {
+    "name": "openmeteo_terms",
+    "url": "https://open-meteo.com/en/terms",
+    "final_url": "https://open-meteo.com/en/terms",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:29.082091+00:00",
+    "bytes": 39421
+  },
+  {
+    "name": "openmeteo_licence",
+    "url": "https://open-meteo.com/en/licence",
+    "final_url": "https://open-meteo.com/en/licence",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:29.951540+00:00",
+    "bytes": 41302
+  },
+  {
+    "name": "openmeteo_docs",
+    "url": "https://open-meteo.com/en/docs",
+    "final_url": "https://open-meteo.com/en/docs",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:30.245778+00:00",
+    "bytes": 624830
+  },
+  {
+    "name": "openmeteo_geocoding",
+    "url": "https://open-meteo.com/en/docs/geocoding-api",
+    "final_url": "https://open-meteo.com/en/docs/geocoding-api",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:30.598366+00:00",
+    "bytes": 72882
+  },
+  {
+    "name": "openmeteo_archive",
+    "url": "https://open-meteo.com/en/docs/historical-weather-api",
+    "final_url": "https://open-meteo.com/en/docs/historical-weather-api",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:30.978672+00:00",
+    "bytes": 395305
+  },
+  {
+    "name": "openmeteo_air_quality",
+    "url": "https://open-meteo.com/en/docs/air-quality-api",
+    "final_url": "https://open-meteo.com/en/docs/air-quality-api",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:31.325673+00:00",
+    "bytes": 231313
+  },
+  {
+    "name": "openmeteo_pricing",
+    "url": "https://open-meteo.com/en/pricing",
+    "final_url": "https://open-meteo.com/en/pricing",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:31.671826+00:00",
+    "bytes": 50063
+  },
+  {
+    "name": "obsidian_submit",
+    "url": "https://docs.obsidian.md/plugins/releasing/submit-plugin",
+    "final_url": "https://docs.obsidian.md/plugins/releasing/submit-plugin",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:31.987138+00:00",
+    "bytes": 2746
+  },
+  {
+    "name": "obsidian_release_gha",
+    "url": "https://docs.obsidian.md/plugins/releasing/release-your-plugin-with-github-actions",
+    "final_url": "https://docs.obsidian.md/plugins/releasing/release-your-plugin-with-github-actions",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:33.063941+00:00",
+    "bytes": 2826
+  },
+  {
+    "name": "obsidian_guidelines",
+    "url": "https://docs.obsidian.md/plugins/releasing/plugin-guidelines",
+    "final_url": "https://docs.obsidian.md/plugins/releasing/plugin-guidelines",
+    "status": 200,
+    "retrieved_utc": "2026-12-02T17:36:33.776569+00:00",
+    "bytes": 2738
+  }
+]

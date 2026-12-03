@@ -1,0 +1,25 @@
+ docs/audit/open-meteo-capabilities.md |  12 ++-
+ src/api/openMeteo.ts                  |  13 +++-
+ src/core/noteProcessor.ts             | 128 ++++++++++++++++++++++--------
+ src/core/settingsValidation.ts        | 106 +++++++++++++++++++++++++
+ src/main.ts                           | 142 +++++++++++++++++++++++++++++++---
+ src/settings.ts                       |  21 ++++-
+ src/types.ts                          |  30 ++++++-
+ src/ui/citySearchModal.ts             |  12 ++-
+ test/main-settings.test.ts            |  33 ++++++--
+ test/open-meteo.test.ts               |   6 +-
+ test/write-safety.test.ts             |   1 +
+ 11 files changed, 446 insertions(+), 58 deletions(-)
+ M docs/audit/open-meteo-capabilities.md
+ M src/api/openMeteo.ts
+ M src/core/noteProcessor.ts
+ M src/core/settingsValidation.ts
+ M src/main.ts
+ M src/settings.ts
+ M src/types.ts
+ M src/ui/citySearchModal.ts
+ M test/main-settings.test.ts
+ M test/open-meteo.test.ts
+ M test/write-safety.test.ts
+?? src/core/cityCache.ts
+?? test/city-cache.test.ts

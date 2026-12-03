@@ -1,0 +1,60 @@
+✔ 1. settingsSchemaVersion 0->1 is independent of cityCacheVersion, pure, idempotent, preserves deep/dangerous keys (5.460057ms)
+✔ 1b. deferred load migration failure keeps disk/lastCommitted/drafts intact and no premature conflict notices (12.408564ms)
+✔ 1c. future and invalid settingsSchemaVersion fail safe without downgrade (1.477891ms)
+✔ 2a. lastCommittedSettings distinct from live; no shared refs with nested objects or city selection (2.014096ms)
+✔ 2b. failure of 1st and 2nd queue entries + newer same-key draft + retry writes latest (2.339476ms)
+✔ 2c. D9 session-scoped city-cache rollback + reload + post-rollback saveCityChoice boundary (2.246562ms)
+✔ PROBE 2d [ADVERSARIAL]: saveSettings() during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (2.418254ms)
+✔ PROBE 2g [ADVERSARIAL]: saveCityChoice(GUANGZHOU, false) during in-flight saveCityChoice(BEIJING, true) MUST NOT revert defaultCity (3.310647ms)
+✔ PROBE 2e-1 [ADVERSARIAL]: rollbackCityCacheMigration() with unsaved draft + revert in live (1.991244ms)
+✔ PROBE 2e-2 [ADVERSARIAL]: invalid non-cache draft in live must not block city cache rollback (0.972974ms)
+✔ 3a. zero implicit adoption at load, normal fill, autoUpdateWeatherNote, and runBatch (6.758922ms)
+✖ 3b. adoption via real registered command & Modal UI: cancel zero writes, confirm writes adopted-match, repeat confirm conflicts (70.76278ms)
+✔ 3c. adoption blocks on modal-window changes (date/location/template/settings/file/field/namespace) and processFrontMatter throw (14.745236ms)
+✔ PROBE 3d [ADVERSARIAL]: settingsVersion/provenanceEnabled/template change DURING fetch/hash in previewLegacyAdoption (17.486585ms)
+✖ 4a. rollback & removal via real registered commands, Modal cancel/confirm, lock serialization (64.456366ms)
+✔ 4b. rollback & removal refuse whitespace edits and foreign/corrupt/newer namespaces (10.866333ms)
+✔ PROBE 4c [ADVERSARIAL]: rollback MUST reject date/location/identity changes before or after preview (7.147852ms)
+✔ 5a. provenance migration schema1 unchanged/unknown preserved; foreign/future/damaged fail closed; bare legacy untouched (4.193001ms)
+✔ 5b. NB1 coherence: malformed fails closed, adopted->archive & adopted->force emit clean observed, YAML & no-WebCrypto valid (18.562191ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 17
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 322.517585
+
+✖ failing tests:
+
+test at ../diary-g5-evidence/prior-suites/.build/p43-independent-corrected.cjs:23461:27
+✖ 3b. adoption via real registered command & Modal UI: cancel zero writes, confirm writes adopted-match, repeat confirm conflicts (70.76278ms)
+  AssertionError [ERR_ASSERTION]: expected diary_weather_meta to be written, notices=[]
+      at TestContext.<anonymous> (/tmp/diary-g5-evidence/prior-suites/.build/p43-independent-corrected.cjs:23511:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../diary-g5-evidence/prior-suites/.build/p43-independent-corrected.cjs:23634:27
+✖ 4a. rollback & removal via real registered commands, Modal cancel/confirm, lock serialization (64.456366ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Notice.instances.some((n) => String(n.message).includes("\u6B63\u5728\u5904\u7406\u4E2D")))
+  
+      at TestContext.<anonymous> (/tmp/diary-g5-evidence/prior-suites/.build/p43-independent-corrected.cjs:23677:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

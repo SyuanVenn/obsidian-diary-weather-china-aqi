@@ -1,0 +1,2508 @@
+
+> diary-weather-china-aqi@0.1.0 test
+> node scripts/build-tests.mjs && node --test ".test-dist/**/*.cjs" && node --test test/release-tooling.test.mjs
+
+
+  .test-dist/note-provenance.test.cjs          2.1mb ⚠️
+  .test-dist/write-safety.test.cjs             2.1mb ⚠️
+  .test-dist/provenance-actions.test.cjs       2.0mb ⚠️
+  .test-dist/main-auto-fill.test.cjs           2.0mb ⚠️
+  .test-dist/city-cache.test.cjs               2.0mb ⚠️
+  .test-dist/main-batch.test.cjs               2.0mb ⚠️
+  .test-dist/main-lifecycle.test.cjs           2.0mb ⚠️
+  .test-dist/main-settings.test.cjs            2.0mb ⚠️
+  .test-dist/settings-version-race.test.cjs    2.0mb ⚠️
+  .test-dist/provenance-cancellation.test.cjs  2.0mb ⚠️
+  .test-dist/batch-resources.test.cjs          1.9mb ⚠️
+  .test-dist/main-provenance.test.cjs          1.9mb ⚠️
+  .test-dist/main-lock.test.cjs                1.9mb ⚠️
+  .test-dist/settings-migration.test.cjs       1.5mb ⚠️
+  .test-dist/settings-rollback-race.test.cjs   1.4mb ⚠️
+  .test-dist/batch-runner.test.cjs             1.4mb ⚠️
+  .test-dist/provenance-lifecycle.test.cjs     1.3mb ⚠️
+  .test-dist/note-cancellation.test.cjs        1.2mb ⚠️
+  .test-dist/batch-planner.test.cjs            1.2mb ⚠️
+  .test-dist/baseline.test.cjs                 1.2mb ⚠️
+  ...and 9 more output files...
+
+⚡ Done in 274ms
+TAP version 13
+# Subtest: 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints
+ok 1 - 2026-03-01 selects HJ 633-2026 and its PM2.5/PM10 breakpoints
+  ---
+  duration_ms: 13.983066
+  type: 'test'
+  ...
+# Subtest: PM2.5 75 maps to IAQI 114 under HJ 633-2026
+ok 2 - PM2.5 75 maps to IAQI 114 under HJ 633-2026
+  ---
+  duration_ms: 2.006331
+  type: 'test'
+  ...
+# Subtest: breakpoint boundaries are inclusive and rounded up
+ok 3 - breakpoint boundaries are inclusive and rounded up
+  ---
+  duration_ms: 8.5071
+  type: 'test'
+  ...
+# Subtest: zero concentrations stay valid and produce AQI 0, not NA
+ok 4 - zero concentrations stay valid and produce AQI 0, not NA
+  ---
+  duration_ms: 1.598537
+  type: 'test'
+  ...
+# Subtest: all HJ 633-2026 breakpoints map to the table IAQI levels
+ok 5 - all HJ 633-2026 breakpoints map to the table IAQI levels
+  ---
+  duration_ms: 23.638138
+  type: 'test'
+  ...
+# Subtest: all HJ 633-2012 breakpoints map to the legacy IAQI levels
+ok 6 - all HJ 633-2012 breakpoints map to the legacy IAQI levels
+  ---
+  duration_ms: 16.024674
+  type: 'test'
+  ...
+# Subtest: all interior breakpoints have correct below/above values
+ok 7 - all interior breakpoints have correct below/above values
+  ---
+  duration_ms: 45.395279
+  type: 'test'
+  ...
+# Subtest: positive lower-edge and upper-edge concentrations use the expected IAQI
+ok 8 - positive lower-edge and upper-edge concentrations use the expected IAQI
+  ---
+  duration_ms: 6.714719
+  type: 'test'
+  ...
+# Subtest: 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints
+ok 9 - 2026-02-28 still selects HJ 633-2012 and keeps legacy breakpoints
+  ---
+  duration_ms: 0.925705
+  type: 'test'
+  ...
+# Subtest: legacy IAQI is rounded up, not to nearest
+ok 10 - legacy IAQI is rounded up, not to nearest
+  ---
+  duration_ms: 0.878557
+  type: 'test'
+  ...
+# Subtest: new IAQI is rounded up (PM10 121 -> 101)
+ok 11 - new IAQI is rounded up (PM10 121 -> 101)
+  ---
+  duration_ms: 0.524293
+  type: 'test'
+  ...
+# Subtest: new daily concentrations use GB/T 8170 round-half-even
+ok 12 - new daily concentrations use GB/T 8170 round-half-even
+  ---
+  duration_ms: 0.606628
+  type: 'test'
+  ...
+# Subtest: concentrations on either side of a decimal tie keep their rounding direction
+ok 13 - concentrations on either side of a decimal tie keep their rounding direction
+  ---
+  duration_ms: 0.600736
+  type: 'test'
+  ...
+# Subtest: new CO is rounded to one decimal before interpolation
+ok 14 - new CO is rounded to one decimal before interpolation
+  ---
+  duration_ms: 0.539281
+  type: 'test'
+  ...
+# Subtest: daily pollutants require 20 valid hours
+ok 15 - daily pollutants require 20 valid hours
+  ---
+  duration_ms: 0.881132
+  type: 'test'
+  ...
+# Subtest: missing pollutant at <=100 makes AQI unavailable
+ok 16 - missing pollutant at <=100 makes AQI unavailable
+  ---
+  duration_ms: 0.622277
+  type: 'test'
+  ...
+# Subtest: all pollutants missing is AQI NA, not zero
+ok 17 - all pollutants missing is AQI NA, not zero
+  ---
+  duration_ms: 0.397435
+  type: 'test'
+  ...
+# Subtest: O3 needs 14 valid windows unless the exception applies
+ok 18 - O3 needs 14 valid windows unless the exception applies
+  ---
+  duration_ms: 0.98145
+  type: 'test'
+  ...
+# Subtest: each O3 window needs at least 6 valid hours
+ok 19 - each O3 window needs at least 6 valid hours
+  ---
+  duration_ms: 0.377538
+  type: 'test'
+  ...
+# Subtest: negative and non-finite values are excluded from coverage
+ok 20 - negative and non-finite values are excluded from coverage
+  ---
+  duration_ms: 0.453169
+  type: 'test'
+  ...
+# Subtest: timezone-suffixed timestamps are rejected rather than guessed
+ok 21 - timezone-suffixed timestamps are rejected rather than guessed
+  ---
+  duration_ms: 0.517942
+  type: 'test'
+  ...
+# Subtest: fractional seconds only count as on the hour when they are all zero
+ok 22 - fractional seconds only count as on the hour when they are all zero
+  ---
+  duration_ms: 0.744185
+  type: 'test'
+  ...
+# Subtest: duplicate, cross-day, out-of-order, and length-mismatch data are detected
+ok 23 - duplicate, cross-day, out-of-order, and length-mismatch data are detected
+  ---
+  duration_ms: 1.318211
+  type: 'test'
+  ...
+# Subtest: CO units are converted or rejected without guessing
+ok 24 - CO units are converted or rejected without guessing
+  ---
+  duration_ms: 0.962325
+  type: 'test'
+  ...
+# Subtest: supported mass-per-volume aliases retain their scale
+ok 25 - supported mass-per-volume aliases retain their scale
+  ---
+  duration_ms: 3.074524
+  type: 'test'
+  ...
+# Subtest: malformed or dimensionally incorrect pollutant units are rejected
+ok 26 - malformed or dimensionally incorrect pollutant units are rejected
+  ---
+  duration_ms: 1.100122
+  type: 'test'
+  ...
+# Subtest: missing CO units exclude CO while other missing units preserve provider defaults
+ok 27 - missing CO units exclude CO while other missing units preserve provider defaults
+  ---
+  duration_ms: 0.768741
+  type: 'test'
+  ...
+# Subtest: new O3 above 800 is capped at IAQI 300
+ok 28 - new O3 above 800 is capped at IAQI 300
+  ---
+  duration_ms: 0.633948
+  type: 'test'
+  ...
+# Subtest: legacy O3 above 800 falls back to the 1-hour index
+ok 29 - legacy O3 above 800 falls back to the 1-hour index
+  ---
+  duration_ms: 0.539702
+  type: 'test'
+  ...
+# Subtest: legacy daily AQI includes both O3 indicators; the new one uses only 8h
+ok 30 - legacy daily AQI includes both O3 indicators; the new one uses only 8h
+  ---
+  duration_ms: 0.806051
+  type: 'test'
+  ...
+# Subtest: dates before 2016-01-01 have no applicable standard
+ok 31 - dates before 2016-01-01 have no applicable standard
+  ---
+  duration_ms: 0.418004
+  type: 'test'
+  ...
+# Subtest: quiet window clamping and bounded absolute deadline math
+ok 32 - quiet window clamping and bounded absolute deadline math
+  ---
+  duration_ms: 2.813124
+  type: 'test'
+  ...
+# Subtest: directory normalization and path eligibility enforce folder/extension boundaries
+ok 33 - directory normalization and path eligibility enforce folder/extension boundaries
+  ---
+  duration_ms: 1.158292
+  type: 'test'
+  ...
+# Subtest: unresolved template detection and canonical frontmatter snapshot
+ok 34 - unresolved template detection and canonical frontmatter snapshot
+  ---
+  duration_ms: 3.114059
+  type: 'test'
+  ...
+# Subtest: assessNoteAutoFillReadiness covers date/location fallbacks, invalid types, templates, and already-filled
+ok 35 - assessNoteAutoFillReadiness covers date/location fallbacks, invalid types, templates, and already-filled
+  ---
+  duration_ms: 24.350294
+  type: 'test'
+  ...
+# Subtest: TaskToken.scheduleTimeout cleans up FakeClock timers on cancel, dispose, and manual clear
+ok 36 - TaskToken.scheduleTimeout cleans up FakeClock timers on cancel, dispose, and manual clear
+  ---
+  duration_ms: 1.509099
+  type: 'test'
+  ...
+# Subtest: AutoFillReadinessCoordinator catches implicit in-place cache mutation at wake and keeps bounded state across 1000 notes
+ok 37 - AutoFillReadinessCoordinator catches implicit in-place cache mutation at wake and keeps bounded state across 1000 notes
+  ---
+  duration_ms: 535.522869
+  type: 'test'
+  ...
+# Subtest: boundedSnapshot handles depth/node/size limits, cycles, BigInt, non-finite, invalid Date, and unsupported values without throwing or sentinel collisions
+ok 38 - boundedSnapshot handles depth/node/size limits, cycles, BigInt, non-finite, invalid Date, and unsupported values without throwing or sentinel collisions
+  ---
+  duration_ms: 21.123734
+  type: 'test'
+  ...
+# Subtest: boundedSnapshot covers root Proxy traps without throwing and enforces budgets before sort/stringify
+ok 39 - boundedSnapshot covers root Proxy traps without throwing and enforces budgets before sort/stringify
+  ---
+  duration_ms: 11.696329
+  type: 'test'
+  ...
+# Subtest: assessNoteAutoFillReadiness fails closed on root/nested Proxy traps, throwing getters, and 2nd-read drift
+ok 40 - assessNoteAutoFillReadiness fails closed on root/nested Proxy traps, throwing getters, and 2nd-read drift
+  ---
+  duration_ms: 1.916032
+  type: 'test'
+  ...
+# Subtest: AutoFillReadinessCoordinator handles unsafe metadata/timer throws, recovers on valid metadata, and cleans up on cancel/timeout
+ok 41 - AutoFillReadinessCoordinator handles unsafe metadata/timer throws, recovers on valid metadata, and cleans up on cancel/timeout
+  ---
+  duration_ms: 13.012006
+  type: 'test'
+  ...
+# Subtest: default mode preserves existing weather/AQI and sends no requests
+ok 42 - default mode preserves existing weather/AQI and sends no requests
+  ---
+  duration_ms: 35.860454
+  type: 'test'
+  ...
+# Subtest: default mode fills only the missing field
+ok 43 - default mode fills only the missing field
+  ---
+  duration_ms: 16.978763
+  type: 'test'
+  ...
+# Subtest: force refresh overwrites weather/AQI and preserves location
+ok 44 - force refresh overwrites weather/AQI and preserves location
+  ---
+  duration_ms: 10.259265
+  type: 'test'
+  ...
+# Subtest: weather failure degrades independently and still writes AQI
+ok 45 - weather failure degrades independently and still writes AQI
+  ---
+  duration_ms: 22.603037
+  type: 'test'
+  ...
+# Subtest: AQI failure degrades independently and still writes weather
+ok 46 - AQI failure degrades independently and still writes weather
+  ---
+  duration_ms: 8.911427
+  type: 'test'
+  ...
+# Subtest: both upstream failures write nothing and report both notices
+ok 47 - both upstream failures write nothing and report both notices
+  ---
+  duration_ms: 6.238797
+  type: 'test'
+  ...
+# Subtest: custom templates render weather and AQI placeholders
+ok 48 - custom templates render weather and AQI placeholders
+  ---
+  duration_ms: 8.419195
+  type: 'test'
+  ...
+# Subtest: filename date and default city are used, and location is completed
+ok 49 - filename date and default city are used, and location is completed
+  ---
+  duration_ms: 9.429589
+  type: 'test'
+  ...
+# Subtest: dates beyond both forecast windows produce no data requests or writes
+ok 50 - dates beyond both forecast windows produce no data requests or writes
+  ---
+  duration_ms: 2.626294
+  type: 'test'
+  ...
+# Subtest: a date beyond every gateway is rejected before geocoding an uncached city
+ok 51 - a date beyond every gateway is rejected before geocoding an uncached city
+  ---
+  duration_ms: 1.704516
+  type: 'test'
+  ...
+# Subtest: a date beyond every gateway does not complete a cached default location
+ok 52 - a date beyond every gateway does not complete a cached default location
+  ---
+  duration_ms: 1.117746
+  type: 'test'
+  ...
+# Subtest: a date exclusive to the weather forecast still fills weather
+ok 53 - a date exclusive to the weather forecast still fills weather
+  ---
+  duration_ms: 4.644899
+  type: 'test'
+  ...
+# Subtest: an unparseable date aborts without requests
+ok 54 - an unparseable date aborts without requests
+  ---
+  duration_ms: 2.038913
+  type: 'test'
+  ...
+# Subtest: AQI NA does not write the AQI field but weather is still written
+ok 55 - AQI NA does not write the AQI field but weather is still written
+  ---
+  duration_ms: 6.654506
+  type: 'test'
+  ...
+# Subtest: partial AQI is written with a missing-field notice
+ok 56 - partial AQI is written with a missing-field notice
+  ---
+  duration_ms: 8.196247
+  type: 'test'
+  ...
+# Subtest: present non-string values are treated as user data and preserved
+ok 57 - present non-string values are treated as user data and preserved
+  ---
+  duration_ms: 1.450129
+  type: 'test'
+  ...
+# Subtest: planBatchFill performs zero network/writes/body-reads and classifies folder/field/provenance/city states
+ok 58 - planBatchFill performs zero network/writes/body-reads and classifies folder/field/provenance/city states
+  ---
+  duration_ms: 67.464086
+  type: 'test'
+  ...
+# Subtest: planBatchFill supports root '/', rejects empty folder, preserves metadata when provenance OFF, and yields cooperatively
+ok 59 - planBatchFill supports root '/', rejects empty folder, preserves metadata when provenance OFF, and yields cooperatively
+  ---
+  duration_ms: 6.089337
+  type: 'test'
+  ...
+# Subtest: revalidateBatchRowPrecondition detects stale file, whitespace, settings, provenance, and city identity changes
+ok 60 - revalidateBatchRowPrecondition detects stale file, whitespace, settings, provenance, and city identity changes
+  ---
+  duration_ms: 11.67544
+  type: 'test'
+  ...
+# Subtest: validateBatchCityResolution enforces alias match, full identity+timezone immutability, and alias independence
+ok 61 - validateBatchCityResolution enforces alias match, full identity+timezone immutability, and alias independence
+  ---
+  duration_ms: 10.349103
+  type: 'test'
+  ...
+# Subtest: planBatchFill and revalidator fail closed on Proxy traps, throwing cache/field getters, and 2nd-read drift while continuing valid rows
+ok 62 - planBatchFill and revalidator fail closed on Proxy traps, throwing cache/field getters, and 2nd-read drift while continuing valid rows
+  ---
+  duration_ms: 17.375386
+  type: 'test'
+  ...
+# Subtest: 1000 synthetic eligible writable notes plan and execute with bounded tasks, timers, queue slots, and paginated DOM
+ok 63 - 1000 synthetic eligible writable notes plan and execute with bounded tasks, timers, queue slots, and paginated DOM
+  ---
+  duration_ms: 3981.795666
+  type: 'test'
+  ...
+# Subtest: cooperative yield allows cancel and unload mid-planning across 1000 notes without opening modal
+ok 64 - cooperative yield allows cancel and unload mid-planning across 1000 notes without opening modal
+  ---
+  duration_ms: 25.863901
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-02.md: AQI 获取失败：请求失败（HTTP 400）
+# [Diary Weather] 日记/2024-01-03.md: 天气获取失败：请求失败（HTTP 400）
+# [Diary Weather] 日记/2024-01-03.md: AQI 获取失败：请求失败（HTTP 400）
+# Subtest: runBatchPlan enforces bounded worker pool, independent per-file transactions, and truthful committed counts
+ok 65 - runBatchPlan enforces bounded worker pool, independent per-file transactions, and truthful committed counts
+  ---
+  duration_ms: 123.681685
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-05.md: 冲突：笔记日期属性自预览后已变化，未写入
+# Subtest: runBatchPlan cancel before start, in-flight, and post-commit reports honest stats and preserves committed writes
+ok 66 - runBatchPlan cancel before start, in-flight, and post-commit reports honest stats and preserves committed writes
+  ---
+  duration_ms: 27.340359
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-05.md: 冲突：天气字段自预览后已变化，未写入
+# [Diary Weather] 日记/2024-01-05.md: 冲突：AQI 字段自预览后已变化，未写入
+# [Diary Weather] 日记/2024-01-06.md: 冲突：城市解析身份与批内已确立身份不一致，禁止静默重定位
+# Subtest: runBatchPlan + fillNote emit zero unplanned requests on getter drift, mid-geocode edit, mid-weather edit, or cancelled guard
+ok 67 - runBatchPlan + fillNote emit zero unplanned requests on getter drift, mid-geocode edit, mid-weather edit, or cancelled guard
+  ---
+  duration_ms: 43.250248
+  type: 'test'
+  ...
+# Subtest: same-name cities are cached by provider identity while one alias can be re-pointed
+ok 68 - same-name cities are cached by provider identity while one alias can be re-pointed
+  ---
+  duration_ms: 38.266284
+  type: 'test'
+  ...
+# Subtest: background fill skips a city with multiple geocoding candidates
+ok 69 - background fill skips a city with multiple geocoding candidates
+  ---
+  duration_ms: 8.972442
+  type: 'test'
+  ...
+# Subtest: background fill skips a city with no geocoding results
+ok 70 - background fill skips a city with no geocoding results
+  ---
+  duration_ms: 2.251832
+  type: 'test'
+  ...
+# Subtest: background fill skips a city whose geocoding payload cannot be parsed
+ok 71 - background fill skips a city whose geocoding payload cannot be parsed
+  ---
+  duration_ms: 1.978109
+  type: 'test'
+  ...
+# Subtest: location timezone comes from the selected provider record, not the device or legacy mirror
+ok 72 - location timezone comes from the selected provider record, not the device or legacy mirror
+  ---
+  duration_ms: 14.053048
+  type: 'test'
+  ...
+# Subtest: legacy cache migration is idempotent and leaves old keys readable
+ok 73 - legacy cache migration is idempotent and leaves old keys readable
+  ---
+  duration_ms: 1.415765
+  type: 'test'
+  ...
+# Subtest: a migration conflict keeps the existing mapping instead of overwriting it
+ok 74 - a migration conflict keeps the existing mapping instead of overwriting it
+  ---
+  duration_ms: 0.973234
+  type: 'test'
+  ...
+# Subtest: rollback restores the pre-migration snapshot
+ok 75 - rollback restores the pre-migration snapshot
+  ---
+  duration_ms: 0.570189
+  type: 'test'
+  ...
+# Subtest: plugin load migrates legacy cache, stores a snapshot, and persists it once
+ok 76 - plugin load migrates legacy cache, stores a snapshot, and persists it once
+  ---
+  duration_ms: 4.739566
+  type: 'test'
+  ...
+# Subtest: migration leaves data.json untouched while another setting is invalid
+ok 77 - migration leaves data.json untouched while another setting is invalid
+  ---
+  duration_ms: 1.586634
+  type: 'test'
+  ...
+# Subtest: a failed migration write rolls back in memory and reports the failure
+ok 78 - a failed migration write rolls back in memory and reports the failure
+  ---
+  duration_ms: 2.040907
+  type: 'test'
+  ...
+# Subtest: same-session settings fix migrates before a city selection (NB-1)
+ok 79 - same-session settings fix migrates before a city selection (NB-1)
+  ---
+  duration_ms: 12.476361
+  type: 'test'
+  ...
+# Subtest: a settings save after the fix completes the deferred migration
+ok 80 - a settings save after the fix completes the deferred migration
+  ---
+  duration_ms: 9.577577
+  type: 'test'
+  ...
+# Subtest: deferred migration keeps conflicting mappings and reports them
+ok 81 - deferred migration keeps conflicting mappings and reports them
+  ---
+  duration_ms: 5.290109
+  type: 'test'
+  ...
+# Subtest: a failed deferred-migration write keeps the legacy cache recoverable
+ok 82 - a failed deferred-migration write keeps the legacy cache recoverable
+  ---
+  duration_ms: 11.281552
+  type: 'test'
+  ...
+# Subtest: rollback is not undone by a later settings save or city selection
+ok 83 - rollback is not undone by a later settings save or city selection
+  ---
+  duration_ms: 8.051035
+  type: 'test'
+  ...
+# Subtest: concurrent deferred save and city selection never persist a backup-less version 1
+ok 84 - concurrent deferred save and city selection never persist a backup-less version 1
+  ---
+  duration_ms: 5.871959
+  type: 'test'
+  ...
+# Subtest: a queued settings save picks up a concurrent deferred migration and city write
+ok 85 - a queued settings save picks up a concurrent deferred migration and city write
+  ---
+  duration_ms: 7.202945
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-01.md: 未收到元数据更新事件（metadataCache changed），跳过自动填充，请手动重试
+# Subtest: no metadataCache changed event with non-null cache skips without network or writes
+ok 86 - no metadataCache changed event with non-null cache skips without network or writes
+  ---
+  duration_ms: 48.928394
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-01.md: 检测到未解析的模板占位符，跳过自动填充，请手动重试
+# Subtest: slow multi-event template write (date first, unresolved placeholder, city later) completes after quiet window
+ok 87 - slow multi-event template write (date first, unresolved placeholder, city later) completes after quiet window
+  ---
+  duration_ms: 38.240366
+  type: 'test'
+  ...
+# Subtest: unresolved template date does not silently fall back to filename date
+ok 88 - unresolved template date does not silently fall back to filename date
+  ---
+  duration_ms: 7.361933
+  type: 'test'
+  ...
+# Subtest: duplicate create and change storms collapse to one controller, one timer, and one fill
+ok 89 - duplicate create and change storms collapse to one controller, one timer, and one fill
+  ---
+  duration_ms: 12.866704
+  type: 'test'
+  ...
+# Subtest: nested/in-place frontmatter mutation resets quiet window while identical body-only events do not dispatch early
+ok 90 - nested/in-place frontmatter mutation resets quiet window while identical body-only events do not dispatch early
+  ---
+  duration_ms: 19.426572
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-01.md: 元数据在超时上限内未稳定，跳过自动填充，请手动重试
+# Subtest: continuous frontmatter changes hit bounded absolute deadline and clean up timers
+ok 91 - continuous frontmatter changes hit bounded absolute deadline and clean up timers
+  ---
+  duration_ms: 30.624987
+  type: 'test'
+  ...
+# Subtest: disabling autoFillOnCreate or changing config invalidates pending readiness with no resurrection on re-enable
+ok 92 - disabling autoFillOnCreate or changing config invalidates pending readiness with no resurrection on re-enable
+  ---
+  duration_ms: 19.01485
+  type: 'test'
+  ...
+# Subtest: rename, delete, path replacement, and move outside folder while waiting prevent stale writes
+ok 93 - rename, delete, path replacement, and move outside folder while waiting prevent stale writes
+  ---
+  duration_ms: 25.282601
+  type: 'test'
+  ...
+# Subtest: metadata changed events on existing notes without create never trigger auto-fill
+ok 94 - metadata changed events on existing notes without create never trigger auto-fill
+  ---
+  duration_ms: 6.127188
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-01.md: AQI 获取失败：Open-Meteo 响应无效（空气质量小时数据）
+# [Diary Weather] 日记/2024-01-01.md: 冲突：笔记日期属性在请求期间被修改，未写入
+# Subtest: fresh metadata arriving while in-flight network/busy is guarded and does not reschedule
+ok 95 - fresh metadata arriving while in-flight network/busy is guarded and does not reschedule
+  ---
+  duration_ms: 17.198134
+  type: 'test'
+  ...
+# Subtest: directory boundaries: excludes sibling prefix, non-md, empty folder, and preserves root folder
+ok 96 - directory boundaries: excludes sibling prefix, non-md, empty folder, and preserves root folder
+  ---
+  duration_ms: 25.767902
+  type: 'test'
+  ...
+# Subtest: onunload detaches metadataCache changed/deleted and vault listeners cleanly
+ok 97 - onunload detaches metadataCache changed/deleted and vault listeners cleanly
+  ---
+  duration_ms: 2.903574
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-01.md: 未收到元数据更新事件（metadataCache changed），跳过自动填充，请手动重试
+# Subtest: metadataCache changed for another file never dispatches pending file
+ok 98 - metadataCache changed for another file never dispatches pending file
+  ---
+  duration_ms: 5.732358
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-01.md: 元数据在超时上限内未稳定，跳过自动填充，请手动重试
+# Subtest: max autoFillDelayMs (5000ms) respects bounded 15s deadline despite continuous changes
+ok 99 - max autoFillDelayMs (5000ms) respects bounded 15s deadline despite continuous changes
+  ---
+  duration_ms: 29.476284
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-02.md: 冲突：笔记日期属性在请求期间被修改，未写入
+# [Diary Weather] 日记/2024-01-01.md: 已跳过城市「朝阳」：地理编码返回 2 个候选，请在设置中手动选择城市
+# Subtest: auto-fill respects per-file busy lock and guards metadata mutation during provenance hashing
+ok 100 - auto-fill respects per-file busy lock and guards metadata mutation during provenance hashing
+  ---
+  duration_ms: 80.403936
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-02.md: 未收到元数据更新事件（metadataCache changed），跳过自动填充，请手动重试
+# Subtest: ambiguous city after readiness skips without silent first-candidate selection
+ok 101 - ambiguous city after readiness skips without silent first-candidate selection
+  ---
+  duration_ms: 6.297356
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-01.md: 天气与 AQI 已有内容，跳过自动填充
+# Subtest: same-instance reload and manual retry after readiness timeout skip behave cleanly
+ok 102 - same-instance reload and manual retry after readiness timeout skip behave cleanly
+  ---
+  duration_ms: 17.04157
+  type: 'test'
+  ...
+# Subtest: already-filled note skips with zero requests while partially filled note fills only blank target
+ok 103 - already-filled note skips with zero requests while partially filled note fills only blank target
+  ---
+  duration_ms: 15.47828
+  type: 'test'
+  ...
+# Subtest: fresh-instance reload isolates pending auto-fill controllers and late changed events
+ok 104 - fresh-instance reload isolates pending auto-fill controllers and late changed events
+  ---
+  duration_ms: 14.636401
+  type: 'test'
+  ...
+# Subtest: fill-diary-folder command opens dry-run preview with zero network and zero writes
+ok 105 - fill-diary-folder command opens dry-run preview with zero network and zero writes
+  ---
+  duration_ms: 48.3505
+  type: 'test'
+  ...
+# Subtest: bounded snapshot serializer fails closed without throwing on deep 15000 nesting, BigInt, non-finite, invalid Date, and cycles
+ok 106 - bounded snapshot serializer fails closed without throwing on deep 15000 nesting, BigInt, non-finite, invalid Date, and cycles
+  ---
+  duration_ms: 2.876273
+  type: 'test'
+  ...
+# Subtest: real BatchPreviewModal renders plaintext DOM without hashes/coords/URLs, honors selection and cancel, and executes via BatchProgressModal
+ok 107 - real BatchPreviewModal renders plaintext DOM without hashes/coords/URLs, honors selection and cancel, and executes via BatchProgressModal
+  ---
+  duration_ms: 85.619575
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-05.md: 冲突：天气字段自预览后已变化，未写入
+# Subtest: stale preview files/settings/whitespace/cacheidentity/delete/replace/user-edit callback race all fail closed
+ok 108 - stale preview files/settings/whitespace/cacheidentity/delete/replace/user-edit callback race all fail closed
+  ---
+  duration_ms: 65.638873
+  type: 'test'
+  ...
+# Subtest: progress modal cancel stops batch without cancelling unrelated manual task; onunload closes modals and blocks old confirm
+ok 109 - progress modal cancel stops batch without cancelling unrelated manual task; onunload closes modals and blocks old confirm
+  ---
+  duration_ms: 79.111763
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-02.md: 已跳过城市「朝阳」：地理编码返回 2 个候选，请在设置中手动选择城市
+# Subtest: fill-diary-folder enforces empty/root/sibling boundaries, defaultCity disclosure, and ambiguous city skip
+ok 110 - fill-diary-folder enforces empty/root/sibling boundaries, defaultCity disclosure, and ambiguous city skip
+  ---
+  duration_ms: 34.551199
+  type: 'test'
+  ...
+# Subtest: onunload clears auto-fill timers and detaches create listener without touching notes
+ok 111 - onunload clears auto-fill timers and detaches create listener without touching notes
+  ---
+  duration_ms: 42.861008
+  type: 'test'
+  ...
+# Subtest: onunload during batch sleep cancels remaining files and clears sleep timer
+ok 112 - onunload during batch sleep cancels remaining files and clears sleep timer
+  ---
+  duration_ms: 48.71266
+  type: 'test'
+  ...
+# Subtest: stale old generation finally does not unlock new generation file lock on same instance reload
+ok 113 - stale old generation finally does not unlock new generation file lock on same instance reload
+  ---
+  duration_ms: 22.260495
+  type: 'test'
+  ...
+# Subtest: cancelled-running-tasks command is registered and cancels active tasks cleanly
+ok 114 - cancelled-running-tasks command is registered and cancels active tasks cleanly
+  ---
+  duration_ms: 9.017527
+  type: 'test'
+  ...
+# Subtest: onunload during metadata wait and in-flight network clears all timers and prevents writes
+ok 115 - onunload during metadata wait and in-flight network clears all timers and prevents writes
+  ---
+  duration_ms: 12.634628
+  type: 'test'
+  ...
+# Subtest: fresh instance reload respects unsettled physical queue slot and isolates request cache
+ok 116 - fresh instance reload respects unsettled physical queue slot and isolates request cache
+  ---
+  duration_ms: 33.603942
+  type: 'test'
+  ...
+# Subtest: unloaded automatic cacheLocation never leaks while explicit settings intents stay intact
+ok 117 - unloaded automatic cacheLocation never leaks while explicit settings intents stay intact
+  ---
+  duration_ms: 9.566916
+  type: 'test'
+  ...
+# [Diary Weather] 日记/2024-01-02.md: 天气获取失败：请求失败（HTTP 400）
+# [Diary Weather] 日记/2024-01-02.md: AQI 获取失败：请求失败（HTTP 400）
+# Subtest: batch cancellation distinguishes completed writes, failures, cancelled, and notStarted
+ok 118 - batch cancellation distinguishes completed writes, failures, cancelled, and notStarted
+  ---
+  duration_ms: 54.122352
+  type: 'test'
+  ...
+# Subtest: cancelling batch during inter-file sleep preserves completed writes and reports notStarted
+ok 119 - cancelling batch during inter-file sleep preserves completed writes and reports notStarted
+  ---
+  duration_ms: 24.831877
+  type: 'test'
+  ...
+# Subtest: duplicate create events keep file lock intact and cancelActiveTasks clears all timers
+ok 120 - duplicate create events keep file lock intact and cancelActiveTasks clears all timers
+  ---
+  duration_ms: 10.754974
+  type: 'test'
+  ...
+# Subtest: onunload during onload aborts command and create listener registration
+ok 121 - onunload during onload aborts command and create listener registration
+  ---
+  duration_ms: 2.67763
+  type: 'test'
+  ...
+# Subtest: all entries for the same file share one mutex
+ok 122 - all entries for the same file share one mutex
+  ---
+  duration_ms: 46.850879
+  type: 'test'
+  ...
+# Subtest: renaming a file preserves its mutex and leaves the original path reusable
+ok 123 - renaming a file preserves its mutex and leaves the original path reusable
+  ---
+  duration_ms: 23.419058
+  type: 'test'
+  ...
+# [Diary Weather] 2024-01-02.md: 冲突：笔记已被删除或重命名，未写入
+# Subtest: the archive command is registered without changing existing command ids
+ok 124 - the archive command is registered without changing existing command ids
+  ---
+  duration_ms: 4.855874
+  type: 'test'
+  ...
+# Subtest: the command is wired to the single-note archive path
+ok 125 - the command is wired to the single-note archive path
+  ---
+  duration_ms: 9.095653
+  type: 'test'
+  ...
+# Subtest: invoking the command updates only a matching archived record
+ok 126 - invoking the command updates only a matching archived record
+  ---
+  duration_ms: 70.111739
+  type: 'test'
+  ...
+# Subtest: provenance settings default off and persist with unknown keys intact
+ok 127 - provenance settings default off and persist with unknown keys intact
+  ---
+  duration_ms: 4.244789
+  type: 'test'
+  ...
+# Subtest: invalid provenance settings are rejected and never persisted
+ok 128 - invalid provenance settings are rejected and never persisted
+  ---
+  duration_ms: 2.088055
+  type: 'test'
+  ...
+# Subtest: the archive path is a no-op when the feature switches are off
+ok 129 - the archive path is a no-op when the feature switches are off
+  ---
+  duration_ms: 8.431868
+  type: 'test'
+  ...
+# Subtest: malformed saved settings are reported and never overwritten
+ok 130 - malformed saved settings are reported and never overwritten
+  ---
+  duration_ms: 27.352312
+  type: 'test'
+  ...
+# Subtest: non-object saved settings are reported
+ok 131 - non-object saved settings are reported
+  ---
+  duration_ms: 7.630246
+  type: 'test'
+  ...
+# Subtest: invalid settings edits are not persisted; fixing them re-enables saving
+ok 132 - invalid settings edits are not persisted; fixing them re-enables saving
+  ---
+  duration_ms: 2.308919
+  type: 'test'
+  ...
+# Subtest: a settings version bump is observable even when saving fails
+ok 133 - a settings version bump is observable even when saving fails
+  ---
+  duration_ms: 1.39203
+  type: 'test'
+  ...
+# Subtest: path validation rejects absolute input even when surrounded by spaces
+ok 134 - path validation rejects absolute input even when surrounded by spaces
+  ---
+  duration_ms: 0.859792
+  type: 'test'
+  ...
+# Subtest: late automatic geocoding preserves a manually saved city
+ok 135 - late automatic geocoding preserves a manually saved city
+  ---
+  duration_ms: 29.070874
+  type: 'test'
+  ...
+# Subtest: invalid geocoding and rejected cache saves leave live settings usable
+ok 136 - invalid geocoding and rejected cache saves leave live settings usable
+  ---
+  duration_ms: 21.892986
+  type: 'test'
+  ...
+# Subtest: concurrent cache saves publish only persisted locations in order
+ok 137 - concurrent cache saves publish only persisted locations in order
+  ---
+  duration_ms: 24.891658
+  type: 'test'
+  ...
+# Subtest: invalid or unpersisted manual city selections leave existing settings intact
+ok 138 - invalid or unpersisted manual city selections leave existing settings intact
+  ---
+  duration_ms: 9.575603
+  type: 'test'
+  ...
+# Subtest: a started auto-cache write stays published after a later invalid draft
+ok 139 - a started auto-cache write stays published after a later invalid draft
+  ---
+  duration_ms: 5.419982
+  type: 'test'
+  ...
+# Subtest: a started manual choice reports persisted success after a later invalid draft
+ok 140 - a started manual choice reports persisted success after a later invalid draft
+  ---
+  duration_ms: 4.578754
+  type: 'test'
+  ...
+# Subtest: a later rejected manual choice leaves an earlier persisted choice published
+ok 141 - a later rejected manual choice leaves an earlier persisted choice published
+  ---
+  duration_ms: 8.321742
+  type: 'test'
+  ...
+# Subtest: successive manual choices retain both cities and apply the newer explicit default
+ok 142 - successive manual choices retain both cities and apply the newer explicit default
+  ---
+  duration_ms: 6.502041
+  type: 'test'
+  ...
+# Subtest: a queued general save retains the persisted city and a newer explicit default
+ok 143 - a queued general save retains the persisted city and a newer explicit default
+  ---
+  duration_ms: 7.979069
+  type: 'test'
+  ...
+# Subtest: an automatic cache that became stale before starting skips persistence
+ok 144 - an automatic cache that became stale before starting skips persistence
+  ---
+  duration_ms: 22.953044
+  type: 'test'
+  ...
+# Subtest: manual city selection preserves malformed loaded cache null
+ok 145 - manual city selection preserves malformed loaded cache null
+  ---
+  duration_ms: 0.844333
+  type: 'test'
+  ...
+# Subtest: manual city selection preserves malformed loaded cache []
+ok 146 - manual city selection preserves malformed loaded cache []
+  ---
+  duration_ms: 0.551123
+  type: 'test'
+  ...
+# Subtest: settings writes preserve unknown top-level keys
+ok 147 - settings writes preserve unknown top-level keys
+  ---
+  duration_ms: 4.37874
+  type: 'test'
+  ...
+# Subtest: fillNote cancelled before start performs zero requests and zero writes
+ok 148 - fillNote cancelled before start performs zero requests and zero writes
+  ---
+  duration_ms: 27.122601
+  type: 'test'
+  ...
+# Subtest: fillNote cancelled during geocode skips cacheLocation and weather/AQI without writing defaultCity
+ok 149 - fillNote cancelled during geocode skips cacheLocation and weather/AQI without writing defaultCity
+  ---
+  duration_ms: 36.254041
+  type: 'test'
+  ...
+# Subtest: fillNote cancelled during fetchWeather never starts AQI and never writes defaultCity fallback
+ok 150 - fillNote cancelled during fetchWeather never starts AQI and never writes defaultCity fallback
+  ---
+  duration_ms: 8.267521
+  type: 'test'
+  ...
+# Subtest: fillNote cancelled between weather and AQI skips AQI and writes nothing
+ok 151 - fillNote cancelled between weather and AQI skips AQI and writes nothing
+  ---
+  duration_ms: 6.100918
+  type: 'test'
+  ...
+# Subtest: fillNote cancelled during fetchAirQuality writes neither weather nor defaultCity
+ok 152 - fillNote cancelled during fetchAirQuality writes neither weather nor defaultCity
+  ---
+  duration_ms: 10.915194
+  type: 'test'
+  ...
+# Subtest: fillNote cancelled during provenance hash skips processFrontMatter and writes nothing
+ok 153 - fillNote cancelled during provenance hash skips processFrontMatter and writes nothing
+  ---
+  duration_ms: 14.809545
+  type: 'test'
+  ...
+# Subtest: fillNote cancelled before or inside processFrontMatter callback aborts before any mutation
+ok 154 - fillNote cancelled before or inside processFrontMatter callback aborts before any mutation
+  ---
+  duration_ms: 27.760897
+  type: 'test'
+  ...
+# Subtest: cancellation AFTER actual processFrontMatter commit retains and reports actual written fields
+ok 155 - cancellation AFTER actual processFrontMatter commit retains and reports actual written fields
+  ---
+  duration_ms: 16.803063
+  type: 'test'
+  ...
+# Subtest: fillNote cancelled on RequestQueue cache hit does not return stale cached data
+ok 156 - fillNote cancelled on RequestQueue cache hit does not return stale cached data
+  ---
+  duration_ms: 9.467901
+  type: 'test'
+  ...
+# Subtest: autoUpdateWeatherNote cancelled during fetch or failure never writes pending or overwrites weather
+ok 157 - autoUpdateWeatherNote cancelled during fetch or failure never writes pending or overwrites weather
+  ---
+  duration_ms: 49.881381
+  type: 'test'
+  ...
+# Subtest: A1: provenance disabled keeps the exact baseline note shape
+ok 158 - A1: provenance disabled keeps the exact baseline note shape
+  ---
+  duration_ms: 46.906663
+  type: 'test'
+  ...
+# Subtest: A2: enabled provenance records exact values and honest source facts
+ok 159 - A2: enabled provenance records exact values and honest source facts
+  ---
+  duration_ms: 30.097539
+  type: 'test'
+  ...
+# Subtest: A3: custom field keys and templates are reflected in provenance
+ok 160 - A3: custom field keys and templates are reflected in provenance
+  ---
+  duration_ms: 16.170107
+  type: 'test'
+  ...
+# Subtest: A4: unknown template placeholders stay literal and match provenance
+ok 161 - A4: unknown template placeholders stay literal and match provenance
+  ---
+  duration_ms: 14.552113
+  type: 'test'
+  ...
+# Subtest: A5: provenance survives a YAML round-trip and Date normalization
+ok 162 - A5: provenance survives a YAML round-trip and Date normalization
+  ---
+  duration_ms: 51.168724
+  type: 'test'
+  ...
+# Subtest: A6/A7: provenance stays strongly hashed without WebCrypto and leaks no coordinates
+ok 163 - A6/A7: provenance stays strongly hashed without WebCrypto and leaks no coordinates
+  ---
+  duration_ms: 9.071357
+  type: 'test'
+  ...
+# Subtest: B1-B3: weather state follows the actual route and local day boundary
+ok 164 - B1-B3: weather state follows the actual route and local day boundary
+  ---
+  duration_ms: 47.654535
+  type: 'test'
+  ...
+# Subtest: B4: AQI states classify future/today/past without claiming final observations
+ok 165 - B4: AQI states classify future/today/past without claiming final observations
+  ---
+  duration_ms: 32.855108
+  type: 'test'
+  ...
+# Subtest: B5: AQI standard boundary matches the computed standard
+ok 166 - B5: AQI standard boundary matches the computed standard
+  ---
+  duration_ms: 19.033205
+  type: 'test'
+  ...
+# Subtest: B6: fetchedAt is UTC and state uses the location timezone, not the device
+ok 167 - B6: fetchedAt is UTC and state uses the location timezone, not the device
+  ---
+  duration_ms: 20.90839
+  type: 'test'
+  ...
+# Subtest: B7: legacy, manual and default-city resolutions keep stable identities
+ok 168 - B7: legacy, manual and default-city resolutions keep stable identities
+  ---
+  duration_ms: 34.707782
+  type: 'test'
+  ...
+# Subtest: B8: coverage is copied from the real result without invented values
+ok 169 - B8: coverage is copied from the real result without invented values
+  ---
+  duration_ms: 31.642716
+  type: 'test'
+  ...
+# Subtest: D2: array namespace is a collision and blocks every write
+ok 170 - D2: array namespace is a collision and blocks every write
+  ---
+  duration_ms: 2.13903
+  type: 'test'
+  ...
+# Subtest: D2: number namespace is a collision and blocks every write
+ok 171 - D2: number namespace is a collision and blocks every write
+  ---
+  duration_ms: 1.181645
+  type: 'test'
+  ...
+# Subtest: D2: string namespace is a collision and blocks every write
+ok 172 - D2: string namespace is a collision and blocks every write
+  ---
+  duration_ms: 1.511955
+  type: 'test'
+  ...
+# Subtest: D3: a foreign writer namespace blocks writes
+ok 173 - D3: a foreign writer namespace blocks writes
+  ---
+  duration_ms: 1.399093
+  type: 'test'
+  ...
+# Subtest: D4: damaged namespace or invalid schemaVersion blocks writes
+ok 174 - D4: damaged namespace or invalid schemaVersion blocks writes
+  ---
+  duration_ms: 6.184335
+  type: 'test'
+  ...
+# Subtest: D5: a newer schemaVersion is never downgraded
+ok 175 - D5: a newer schemaVersion is never downgraded
+  ---
+  duration_ms: 1.324073
+  type: 'test'
+  ...
+# Subtest: D6: unknown namespace and record keys survive updates
+ok 176 - D6: unknown namespace and record keys survive updates
+  ---
+  duration_ms: 25.504677
+  type: 'test'
+  ...
+# Subtest: D7: provenanceKey may not equal a field key
+ok 177 - D7: provenanceKey may not equal a field key
+  ---
+  duration_ms: 2.812352
+  type: 'test'
+  ...
+# Subtest: D8: invalid provenance keys are rejected and keep the original settings
+ok 178 - D8: invalid provenance keys are rejected and keep the original settings
+  ---
+  duration_ms: 6.305793
+  type: 'test'
+  ...
+# Subtest: D9: provenance disabled leaves an existing namespace completely untouched
+ok 179 - D9: provenance disabled leaves an existing namespace completely untouched
+  ---
+  duration_ms: 7.347306
+  type: 'test'
+  ...
+# Subtest: F1: a namespace change during the request aborts every write
+ok 180 - F1: a namespace change during the request aborts every write
+  ---
+  duration_ms: 17.045217
+  type: 'test'
+  ...
+# Subtest: F2: a failing processFrontMatter commits neither value nor namespace
+ok 181 - F2: a failing processFrontMatter commits neither value nor namespace
+  ---
+  duration_ms: 17.772862
+  type: 'test'
+  ...
+# Subtest: partial failure records only the field that was actually written
+ok 182 - partial failure records only the field that was actually written
+  ---
+  duration_ms: 22.619047
+  type: 'test'
+  ...
+# Subtest: a whitespace edit during a force refresh is preserved and gets no record
+ok 183 - a whitespace edit during a force refresh is preserved and gets no record
+  ---
+  duration_ms: 9.918296
+  type: 'test'
+  ...
+# Subtest: a settings version change during a provenance fill writes nothing
+ok 184 - a settings version change during a provenance fill writes nothing
+  ---
+  duration_ms: 12.263121
+  type: 'test'
+  ...
+# Subtest: damaged known provenance fields block normal and force fill without rewriting
+ok 185 - damaged known provenance fields block normal and force fill without rewriting
+  ---
+  duration_ms: 25.173227
+  type: 'test'
+  ...
+# Subtest: HTTP 400 and other 4xx responses are never retried
+ok 186 - HTTP 400 and other 4xx responses are never retried
+  ---
+  duration_ms: 52.532612
+  type: 'test'
+  ...
+# Subtest: 429 Retry-After in seconds delays the retry and the whole queue
+ok 187 - 429 Retry-After in seconds delays the retry and the whole queue
+  ---
+  duration_ms: 14.764571
+  type: 'test'
+  ...
+# Subtest: 429 Retry-After as an HTTP date is honoured
+ok 188 - 429 Retry-After as an HTTP date is honoured
+  ---
+  duration_ms: 10.325659
+  type: 'test'
+  ...
+# Subtest: 429 Retry-After pauses other queued requests too
+ok 189 - 429 Retry-After pauses other queued requests too
+  ---
+  duration_ms: 22.761715
+  type: 'test'
+  ...
+# Subtest: 429 retries are bounded and keep status, Retry-After and attempt count
+ok 190 - 429 retries are bounded and keep status, Retry-After and attempt count
+  ---
+  duration_ms: 18.096589
+  type: 'test'
+  ...
+# Subtest: 5xx responses are retried with bounded backoff and no jitter surprises
+ok 191 - 5xx responses are retried with bounded backoff and no jitter surprises
+  ---
+  duration_ms: 6.564528
+  type: 'test'
+  ...
+# Subtest: network failures are retried a finite number of times and report attempts
+ok 192 - network failures are retried a finite number of times and report attempts
+  ---
+  duration_ms: 5.346644
+  type: 'test'
+  ...
+# Subtest: a timed-out request keeps its slot until the late response settles
+ok 193 - a timed-out request keeps its slot until the late response settles
+  ---
+  duration_ms: 51.960439
+  type: 'test'
+  ...
+# Subtest: simultaneous identical requests share one network call
+ok 194 - simultaneous identical requests share one network call
+  ---
+  duration_ms: 21.366709
+  type: 'test'
+  ...
+# Subtest: successful validated responses are cached for a bounded TTL
+ok 195 - successful validated responses are cached for a bounded TTL
+  ---
+  duration_ms: 66.698581
+  type: 'test'
+  ...
+# Subtest: failed responses are not cached
+ok 196 - failed responses are not cached
+  ---
+  duration_ms: 16.943727
+  type: 'test'
+  ...
+# Subtest: cancellation before dispatch makes no network call and says it is logical only
+ok 197 - cancellation before dispatch makes no network call and says it is logical only
+  ---
+  duration_ms: 4.892793
+  type: 'test'
+  ...
+# Subtest: cancellation in flight rejects logically while the network call keeps its slot
+ok 198 - cancellation in flight rejects logically while the network call keeps its slot
+  ---
+  duration_ms: 10.729847
+  type: 'test'
+  ...
+# Subtest: consecutive transport failures open the circuit and recovery is gradual
+ok 199 - consecutive transport failures open the circuit and recovery is gradual
+  ---
+  duration_ms: 21.438404
+  type: 'test'
+  ...
+# Subtest: weather and air quality enforce separate date ranges before requesting data
+ok 200 - weather and air quality enforce separate date ranges before requesting data
+  ---
+  duration_ms: 34.730715
+  type: 'test'
+  ...
+# Subtest: weather archive selection follows the current calendar date at the location
+ok 201 - weather archive selection follows the current calendar date at the location
+  ---
+  duration_ms: 6.797685
+  type: 'test'
+  ...
+# Subtest: forecast dates must also fit the provider's UTC gateway window
+ok 202 - forecast dates must also fit the provider's UTC gateway window
+  ---
+  duration_ms: 4.633638
+  type: 'test'
+  ...
+# Subtest: fractional offset labels cannot verify the provider's whole-hour read window
+ok 203 - fractional offset labels cannot verify the provider's whole-hour read window
+  ---
+  duration_ms: 6.492222
+  type: 'test'
+  ...
+# Subtest: a DST transition cannot be mistaken for a fixed 24-hour local day
+ok 204 - a DST transition cannot be mistaken for a fixed 24-hour local day
+  ---
+  duration_ms: 4.32588
+  type: 'test'
+  ...
+# Subtest: a 25-hour day with a repeated midnight cannot be read as fixed 24 hours
+ok 205 - a 25-hour day with a repeated midnight cannot be read as fixed 24 hours
+  ---
+  duration_ms: 3.739982
+  type: 'test'
+  ...
+# Subtest: a 25-hour day with a repeated final hour cannot be read as fixed 24 hours
+ok 206 - a 25-hour day with a repeated final hour cannot be read as fixed 24 hours
+  ---
+  duration_ms: 3.31756
+  type: 'test'
+  ...
+# Subtest: 24-hour days next to a 25-hour transition still validate their local boundary
+ok 207 - 24-hour days next to a 25-hour transition still validate their local boundary
+  ---
+  duration_ms: 12.49159
+  type: 'test'
+  ...
+# Subtest: 24-hour days before a skipped local midnight still validate their boundary
+ok 208 - 24-hour days before a skipped local midnight still validate their boundary
+  ---
+  duration_ms: 11.938383
+  type: 'test'
+  ...
+# Subtest: a 24-hour day before a skipped calendar date still validates its boundary
+ok 209 - a 24-hour day before a skipped calendar date still validates its boundary
+  ---
+  duration_ms: 5.354288
+  type: 'test'
+  ...
+# Subtest: a local date skipped by a date-line shift has no verifiable boundary
+ok 210 - a local date skipped by a date-line shift has no verifiable boundary
+  ---
+  duration_ms: 1.731497
+  type: 'test'
+  ...
+# Subtest: a fixed response offset for the wrong season cannot label the target day
+ok 211 - a fixed response offset for the wrong season cannot label the target day
+  ---
+  duration_ms: 5.935858
+  type: 'test'
+  ...
+# Subtest: non-2xx HTTP status survives without exposing provider content
+ok 212 - non-2xx HTTP status survives without exposing provider content
+  ---
+  duration_ms: 3.23773
+  type: 'test'
+  ...
+# Subtest: JSON decoding, response objects and upstream envelopes have distinct safe failures
+ok 213 - JSON decoding, response objects and upstream envelopes have distinct safe failures
+  ---
+  duration_ms: 11.884622
+  type: 'test'
+  ...
+# Subtest: weather distinguishes a missing daily value from malformed dates, arrays and units
+ok 214 - weather distinguishes a missing daily value from malformed dates, arrays and units
+  ---
+  duration_ms: 24.978962
+  type: 'test'
+  ...
+# Subtest: air-quality accepts partial and null samples while rejecting malformed time and units
+ok 215 - air-quality accepts partial and null samples while rejecting malformed time and units
+  ---
+  duration_ms: 41.555981
+  type: 'test'
+  ...
+# Subtest: geocoding validates result containers, coordinates and optional place metadata
+ok 216 - geocoding validates result containers, coordinates and optional place metadata
+  ---
+  duration_ms: 6.809427
+  type: 'test'
+  ...
+# Subtest: adoption preview is read-only and exact-match adoption writes adopted-match
+ok 217 - adoption preview is read-only and exact-match adoption writes adopted-match
+  ---
+  duration_ms: 72.144801
+  type: 'test'
+  ...
+# Subtest: non-matching and whitespace-only values are never adopted
+ok 218 - non-matching and whitespace-only values are never adopted
+  ---
+  duration_ms: 26.710959
+  type: 'test'
+  ...
+# Subtest: adoption refuses default-city, cache-miss and non-text-only notes without requests
+ok 219 - adoption refuses default-city, cache-miss and non-text-only notes without requests
+  ---
+  duration_ms: 2.454401
+  type: 'test'
+  ...
+# Subtest: a user edit between preview and confirm is a conflict with zero writes
+ok 220 - a user edit between preview and confirm is a conflict with zero writes
+  ---
+  duration_ms: 9.738087
+  type: 'test'
+  ...
+# Subtest: a namespace change between preview and confirm is a conflict
+ok 221 - a namespace change between preview and confirm is a conflict
+  ---
+  duration_ms: 8.065672
+  type: 'test'
+  ...
+# Subtest: foreign, damaged and newer namespaces refuse adoption
+ok 222 - foreign, damaged and newer namespaces refuse adoption
+  ---
+  duration_ms: 2.623017
+  type: 'test'
+  ...
+# Subtest: a throwing processFrontMatter leaves the note unchanged and reports failure
+ok 223 - a throwing processFrontMatter leaves the note unchanged and reports failure
+  ---
+  duration_ms: 11.230375
+  type: 'test'
+  ...
+# Subtest: adopting one field preserves an existing valid record and unknown keys
+ok 224 - adopting one field preserves an existing valid record and unknown keys
+  ---
+  duration_ms: 17.186372
+  type: 'test'
+  ...
+# Subtest: a file rename or settings version change after preview is a conflict
+ok 225 - a file rename or settings version change after preview is a conflict
+  ---
+  duration_ms: 15.414801
+  type: 'test'
+  ...
+# Subtest: rollback restores one-layer previous, suppresses auto update and keeps values guarded
+ok 226 - rollback restores one-layer previous, suppresses auto update and keeps values guarded
+  ---
+  duration_ms: 40.538774
+  type: 'test'
+  ...
+# Subtest: rollback refuses a user edit or namespace change since preview
+ok 227 - rollback refuses a user edit or namespace change since preview
+  ---
+  duration_ms: 41.755876
+  type: 'test'
+  ...
+# Subtest: rollback refuses a namespace change since preview
+ok 228 - rollback refuses a namespace change since preview
+  ---
+  duration_ms: 30.14662
+  type: 'test'
+  ...
+# Subtest: rollback requires a valid one-layer previous; force refresh has none
+ok 229 - rollback requires a valid one-layer previous; force refresh has none
+  ---
+  duration_ms: 16.303517
+  type: 'test'
+  ...
+# Subtest: removal deletes only the selected record and never touches values or other data
+ok 230 - removal deletes only the selected record and never touches values or other data
+  ---
+  duration_ms: 12.269072
+  type: 'test'
+  ...
+# Subtest: removal refuses when the user has edited the value
+ok 231 - removal refuses when the user has edited the value
+  ---
+  duration_ms: 10.516207
+  type: 'test'
+  ...
+# Subtest: NB1: actual produced observed records are coherent and carry no adoption markers
+ok 232 - NB1: actual produced observed records are coherent and carry no adoption markers
+  ---
+  duration_ms: 8.798236
+  type: 'test'
+  ...
+# Subtest: NB1: adopted markers never leak into a new observed archive record; previous keeps the truth
+ok 233 - NB1: adopted markers never leak into a new observed archive record; previous keeps the truth
+  ---
+  duration_ms: 13.097536
+  type: 'test'
+  ...
+# Subtest: P4.3 commands are registered as single-active-file entry points
+ok 234 - P4.3 commands are registered as single-active-file entry points
+  ---
+  duration_ms: 2.276067
+  type: 'test'
+  ...
+# Subtest: B3: previewLegacyAdoption freezes settings/enabled/templates before first await and blocks hash/fetch/modal races
+ok 235 - B3: previewLegacyAdoption freezes settings/enabled/templates before first await and blocks hash/fetch/modal races
+  ---
+  duration_ms: 10.174115
+  type: 'test'
+  ...
+# Subtest: B4: rollback validates date, location, cache identity, template, file, and YAMLDate/default-city fixation without geocoding
+ok 236 - B4: rollback validates date, location, cache identity, template, file, and YAMLDate/default-city fixation without geocoding
+  ---
+  duration_ms: 46.111542
+  type: 'test'
+  ...
+# Subtest: old modal confirm callback cannot write after onunload and reload
+ok 237 - old modal confirm callback cannot write after onunload and reload
+  ---
+  duration_ms: 76.66701
+  type: 'test'
+  ...
+# Subtest: runAdoptionPreview cancelled during fetch returns cancelled and never opens modal
+ok 238 - runAdoptionPreview cancelled during fetch returns cancelled and never opens modal
+  ---
+  duration_ms: 10.20314
+  type: 'test'
+  ...
+# Subtest: cancelActiveTasks closes open ProvenancePreviewModal and blocks confirm callback
+ok 239 - cancelActiveTasks closes open ProvenancePreviewModal and blocks confirm callback
+  ---
+  duration_ms: 13.13185
+  type: 'test'
+  ...
+# Subtest: adopt, rollback, removal, and migration abort cleanly when cancelled before or inside callback
+ok 240 - adopt, rollback, removal, and migration abort cleanly when cancelled before or inside callback
+  ---
+  duration_ms: 70.802054
+  type: 'test'
+  ...
+# Subtest: C1: a legacy handwritten field with no provenance is skipped
+ok 241 - C1: a legacy handwritten field with no provenance is skipped
+  ---
+  duration_ms: 29.440817
+  type: 'test'
+  ...
+# Subtest: B9: a default-city note stays fixed after defaultCity changes
+ok 242 - B9: a default-city note stays fixed after defaultCity changes
+  ---
+  duration_ms: 54.796185
+  type: 'test'
+  ...
+# Subtest: B10: after default-city fixation, editing the note location skips without geocoding
+ok 243 - B10: after default-city fixation, editing the note location skips without geocoding
+  ---
+  duration_ms: 20.30004
+  type: 'test'
+  ...
+# Subtest: C3: a matching forecast record is archived with one-layer previous
+ok 244 - C3: a matching forecast record is archived with one-layer previous
+  ---
+  duration_ms: 38.720055
+  type: 'test'
+  ...
+# Subtest: C4: archive failure keeps the old value and records only a sanitized pending
+ok 245 - C4: archive failure keeps the old value and records only a sanitized pending
+  ---
+  duration_ms: 53.097981
+  type: 'test'
+  ...
+# Subtest: C5: a user edit is never overwritten and its provenance is not rewritten
+ok 246 - C5: a user edit is never overwritten and its provenance is not rewritten
+  ---
+  duration_ms: 21.748195
+  type: 'test'
+  ...
+# Subtest: C5b: a whitespace-only edit also blocks automatic overwrite
+ok 247 - C5b: a whitespace-only edit also blocks automatic overwrite
+  ---
+  duration_ms: 34.954114
+  type: 'test'
+  ...
+# Subtest: C6: a changed location skips without geocoding or overwriting
+ok 248 - C6: a changed location skips without geocoding or overwriting
+  ---
+  duration_ms: 23.634221
+  type: 'test'
+  ...
+# Subtest: C7: a date edit during the archive request aborts with a conflict
+ok 249 - C7: a date edit during the archive request aborts with a conflict
+  ---
+  duration_ms: 19.283063
+  type: 'test'
+  ...
+# Subtest: C8: a changed template skips automatic updates
+ok 250 - C8: a changed template skips automatic updates
+  ---
+  duration_ms: 12.48611
+  type: 'test'
+  ...
+# Subtest: C10: eligibility flips exactly at T-5 / T-6
+ok 251 - C10: eligibility flips exactly at T-5 / T-6
+  ---
+  duration_ms: 16.241501
+  type: 'test'
+  ...
+# Subtest: C11: a settings version change during the archive request aborts
+ok 252 - C11: a settings version change during the archive request aborts
+  ---
+  duration_ms: 12.122058
+  type: 'test'
+  ...
+# Subtest: hash-window settings change is a conflict, not a stale acceptance
+ok 253 - hash-window settings change is a conflict, not a stale acceptance
+  ---
+  duration_ms: 8.568705
+  type: 'test'
+  ...
+# Subtest: hash-window note rename is a conflict, not a stale filename-date write
+ok 254 - hash-window note rename is a conflict, not a stale filename-date write
+  ---
+  duration_ms: 8.026128
+  type: 'test'
+  ...
+# Subtest: hash-window namespace change is a conflict, not an orphan record
+ok 255 - hash-window namespace change is a conflict, not an orphan record
+  ---
+  duration_ms: 9.260321
+  type: 'test'
+  ...
+# Subtest: C12: a future forecast updates only after reaching archive eligibility
+ok 256 - C12: a future forecast updates only after reaching archive eligibility
+  ---
+  duration_ms: 12.407021
+  type: 'test'
+  ...
+# Subtest: rollback suppression and untrusted adopted records block automatic updates
+ok 257 - rollback suppression and untrusted adopted records block automatic updates
+  ---
+  duration_ms: 13.297371
+  type: 'test'
+  ...
+# Subtest: a disabled switch performs no request and touches nothing
+ok 258 - a disabled switch performs no request and touches nothing
+  ---
+  duration_ms: 6.533149
+  type: 'test'
+  ...
+# Subtest: a non-matching cached identity skips without rewriting metadata
+ok 259 - a non-matching cached identity skips without rewriting metadata
+  ---
+  duration_ms: 7.114829
+  type: 'test'
+  ...
+# Subtest: a note without provenance is left alone
+ok 260 - a note without provenance is left alone
+  ---
+  duration_ms: 3.40868
+  type: 'test'
+  ...
+# Subtest: damaged known weather records block automatic archive updates without requests
+ok 261 - damaged known weather records block automatic archive updates without requests
+  ---
+  duration_ms: 16.807572
+  type: 'test'
+  ...
+# Subtest: a whitespace-only location uses the blank/default-city rule
+ok 262 - a whitespace-only location uses the blank/default-city rule
+  ---
+  duration_ms: 5.964062
+  type: 'test'
+  ...
+# Subtest: current schema migrates as a pure no-op and preserves every unknown key
+ok 263 - current schema migrates as a pure no-op and preserves every unknown key
+  ---
+  duration_ms: 6.396553
+  type: 'test'
+  ...
+# Subtest: future, foreign, damaged and unsupported versions are refused
+ok 264 - future, foreign, damaged and unsupported versions are refused
+  ---
+  duration_ms: 1.400796
+  type: 'test'
+  ...
+# Subtest: migrateNoteProvenance leaves bare legacy fields untouched
+ok 265 - migrateNoteProvenance leaves bare legacy fields untouched
+  ---
+  duration_ms: 1.196293
+  type: 'test'
+  ...
+# Subtest: a current valid namespace migration is unchanged and writes nothing
+ok 266 - a current valid namespace migration is unchanged and writes nothing
+  ---
+  duration_ms: 1.584912
+  type: 'test'
+  ...
+# Subtest: a future namespace is refused without touching the note
+ok 267 - a future namespace is refused without touching the note
+  ---
+  duration_ms: 0.693991
+  type: 'test'
+  ...
+# Subtest: a throwing transaction leaves the original namespace unchanged
+ok 268 - a throwing transaction leaves the original namespace unchanged
+  ---
+  duration_ms: 7.256295
+  type: 'test'
+  ...
+# Subtest: a namespace changed after the snapshot is a conflict, not an overwrite
+ok 269 - a namespace changed after the snapshot is a conflict, not an overwrite
+  ---
+  duration_ms: 1.696661
+  type: 'test'
+  ...
+# Subtest: a valid synthetic migration transaction writes once and stays valid
+ok 270 - a valid synthetic migration transaction writes once and stays valid
+  ---
+  duration_ms: 1.367985
+  type: 'test'
+  ...
+# Subtest: pure SHA-256 matches NIST vectors and the WebCrypto implementation
+ok 271 - pure SHA-256 matches NIST vectors and the WebCrypto implementation
+  ---
+  duration_ms: 31.18644
+  type: 'test'
+  ...
+# Subtest: SHA-256 falls back to the pure implementation without WebCrypto
+ok 272 - SHA-256 falls back to the pure implementation without WebCrypto
+  ---
+  duration_ms: 2.428343
+  type: 'test'
+  ...
+# Subtest: city identity digest includes timezone and never exposes coordinates
+ok 273 - city identity digest includes timezone and never exposes coordinates
+  ---
+  duration_ms: 4.539581
+  type: 'test'
+  ...
+# Subtest: readProvenance classifies absent, plugin, foreign, invalid, newer and collision
+ok 274 - readProvenance classifies absent, plugin, foreign, invalid, newer and collision
+  ---
+  duration_ms: 9.903968
+  type: 'test'
+  ...
+# Subtest: timestamp and date parsers fail closed on garbage
+ok 275 - timestamp and date parsers fail closed on garbage
+  ---
+  duration_ms: 2.900689
+  type: 'test'
+  ...
+# Subtest: readProvenance rejects malformed known fields and incoherent records
+ok 276 - readProvenance rejects malformed known fields and incoherent records
+  ---
+  duration_ms: 8.058188
+  type: 'test'
+  ...
+# Subtest: strict validation accepts coherent AQI records and one-layer previous
+ok 277 - strict validation accepts coherent AQI records and one-layer previous
+  ---
+  duration_ms: 1.473091
+  type: 'test'
+  ...
+# Subtest: ownership requires exact value, matching field key and a trusted origin
+ok 278 - ownership requires exact value, matching field key and a trusted origin
+  ---
+  duration_ms: 1.430331
+  type: 'test'
+  ...
+# Subtest: adopted-match without markers is valid but cannot authorize ownership or rollback
+ok 279 - adopted-match without markers is valid but cannot authorize ownership or rollback
+  ---
+  duration_ms: 2.532559
+  type: 'test'
+  ...
+# Subtest: a whitespace-only edit is never treated as plugin-owned
+ok 280 - a whitespace-only edit is never treated as plugin-owned
+  ---
+  duration_ms: 1.567869
+  type: 'test'
+  ...
+# Subtest: merge preserves unknown namespace and record keys while overwriting known ones
+ok 281 - merge preserves unknown namespace and record keys while overwriting known ones
+  ---
+  duration_ms: 2.745547
+  type: 'test'
+  ...
+# Subtest: weather and AQI states use the location-local day boundary
+ok 282 - weather and AQI states use the location-local day boundary
+  ---
+  duration_ms: 0.721032
+  type: 'test'
+  ...
+# Subtest: Date and ISO round-trips normalize without losing ownership
+ok 283 - Date and ISO round-trips normalize without losing ownership
+  ---
+  duration_ms: 8.360044
+  type: 'test'
+  ...
+# Subtest: one-layer previous and rollback suppression are pure and value-guarded
+ok 284 - one-layer previous and rollback suppression are pure and value-guarded
+  ---
+  duration_ms: 2.711483
+  type: 'test'
+  ...
+# Subtest: NB1: weather endpoint/state and adoption markers must be semantically coherent
+ok 285 - NB1: weather endpoint/state and adoption markers must be semantically coherent
+  ---
+  duration_ms: 1.193517
+  type: 'test'
+  ...
+# Subtest: NB1: an AQI adoption marker must match its own air-quality record
+ok 286 - NB1: an AQI adoption marker must match its own air-quality record
+  ---
+  duration_ms: 0.46392
+  type: 'test'
+  ...
+# Subtest: canonical JSON is order-insensitive and safe for dangerous keys
+ok 287 - canonical JSON is order-insensitive and safe for dangerous keys
+  ---
+  duration_ms: 0.304411
+  type: 'test'
+  ...
+# Subtest: queue never exceeds the configured concurrency
+ok 288 - queue never exceeds the configured concurrency
+  ---
+  duration_ms: 16.742871
+  type: 'test'
+  ...
+# Subtest: in-flight requests with the same key are merged
+ok 289 - in-flight requests with the same key are merged
+  ---
+  duration_ms: 11.383813
+  type: 'test'
+  ...
+# Subtest: cache entries expire after their TTL and then refetch
+ok 290 - cache entries expire after their TTL and then refetch
+  ---
+  duration_ms: 2.481412
+  type: 'test'
+  ...
+# Subtest: cache evicts the least recently used entry at capacity
+ok 291 - cache evicts the least recently used entry at capacity
+  ---
+  duration_ms: 2.271799
+  type: 'test'
+  ...
+# Subtest: failures are not cached
+ok 292 - failures are not cached
+  ---
+  duration_ms: 4.066103
+  type: 'test'
+  ...
+# Subtest: bounded retries are dispatched and recorded
+ok 293 - bounded retries are dispatched and recorded
+  ---
+  duration_ms: 3.214407
+  type: 'test'
+  ...
+# Subtest: circuit breaker rejects new work, probes once, then closes
+ok 294 - circuit breaker rejects new work, probes once, then closes
+  ---
+  duration_ms: 4.561903
+  type: 'test'
+  ...
+# Subtest: cancelling a waiter before dispatch performs no work
+ok 295 - cancelling a waiter before dispatch performs no work
+  ---
+  duration_ms: 1.132834
+  type: 'test'
+  ...
+# Subtest: cancelling an in-flight waiter does not free its slot before the network settles
+ok 296 - cancelling an in-flight waiter does not free its slot before the network settles
+  ---
+  duration_ms: 4.042039
+  type: 'test'
+  ...
+# Subtest: Retry-After accepts both delta seconds and HTTP dates
+ok 297 - Retry-After accepts both delta seconds and HTTP dates
+  ---
+  duration_ms: 1.836543
+  type: 'test'
+  ...
+# Subtest: cancelled signal on cache hit rejects as cancelled instead of returning cached value
+ok 298 - cancelled signal on cache hit rejects as cancelled instead of returning cached value
+  ---
+  duration_ms: 0.99189
+  type: 'test'
+  ...
+# Subtest: stale physical settlement after resetState does not corrupt new epoch concurrency slots or cache
+ok 299 - stale physical settlement after resetState does not corrupt new epoch concurrency slots or cache
+  ---
+  duration_ms: 3.202985
+  type: 'test'
+  ...
+# Subtest: planSettingsMigration is pure and idempotent
+ok 300 - planSettingsMigration is pure and idempotent
+  ---
+  duration_ms: 5.605801
+  type: 'test'
+  ...
+# Subtest: load migrates an old config once and reload writes nothing
+ok 301 - load migrates an old config once and reload writes nothing
+  ---
+  duration_ms: 4.916738
+  type: 'test'
+  ...
+# Subtest: city and settings migrations share one write and preserve unknown keys
+ok 302 - city and settings migrations share one write and preserve unknown keys
+  ---
+  duration_ms: 29.571593
+  type: 'test'
+  ...
+# Subtest: a future or invalid settings schema is reported, not downgraded or written
+ok 303 - a future or invalid settings schema is reported, not downgraded or written
+  ---
+  duration_ms: 3.670522
+  type: 'test'
+  ...
+# Subtest: failed load migration keeps the original config and retries on the next save
+ok 304 - failed load migration keeps the original config and retries on the next save
+  ---
+  duration_ms: 7.383964
+  type: 'test'
+  ...
+# Subtest: migration conflicts are not published until the write succeeds (F11)
+ok 305 - migration conflicts are not published until the write succeeds (F11)
+  ---
+  duration_ms: 10.490929
+  type: 'test'
+  ...
+# Subtest: a failed save keeps newer live edits and retries with them (F14)
+ok 306 - a failed save keeps newer live edits and retries with them (F14)
+  ---
+  duration_ms: 3.212613
+  type: 'test'
+  ...
+# Subtest: editing a key back to the committed value while an intent is pending stays explicit
+ok 307 - editing a key back to the committed value while an intent is pending stays explicit
+  ---
+  duration_ms: 2.801162
+  type: 'test'
+  ...
+# Subtest: failed migration restores owned staged keys when no newer live edit exists and retries via pending intent (4.7.4(e))
+ok 308 - failed migration restores owned staged keys when no newer live edit exists and retries via pending intent (4.7.4(e))
+  ---
+  duration_ms: 12.419635
+  type: 'test'
+  ...
+# Subtest: failed save reverts owned keys without newer edits while preserving unrelated and newer drafts (4.7.4(e)/T2)
+ok 309 - failed save reverts owned keys without newer edits while preserving unrelated and newer drafts (4.7.4(e)/T2)
+  ---
+  duration_ms: 3.943173
+  type: 'test'
+  ...
+# Subtest: a pending rollback barrier does not drop a later save or city choice
+ok 310 - a pending rollback barrier does not drop a later save or city choice
+  ---
+  duration_ms: 12.853709
+  type: 'test'
+  ...
+# Subtest: a city selection freezes its nested location at synchronous call time
+ok 311 - a city selection freezes its nested location at synchronous call time
+  ---
+  duration_ms: 9.551758
+  type: 'test'
+  ...
+# Subtest: unknown object-valued settings are stored by value, not aliased to live drafts
+ok 312 - unknown object-valued settings are stored by value, not aliased to live drafts
+  ---
+  duration_ms: 3.898609
+  type: 'test'
+  ...
+# Subtest: unknown keys are preserved from the committed baseline; known-key deletion is rejected
+ok 313 - unknown keys are preserved from the committed baseline; known-key deletion is rejected
+  ---
+  duration_ms: 2.190006
+  type: 'test'
+  ...
+# Subtest: stale automatic cache work may skip; explicit choices never do
+ok 314 - stale automatic cache work may skip; explicit choices never do
+  ---
+  duration_ms: 11.771941
+  type: 'test'
+  ...
+# Subtest: settings migration only changes config and never scans or rewrites notes
+ok 315 - settings migration only changes config and never scans or rewrites notes
+  ---
+  duration_ms: 2.350748
+  type: 'test'
+  ...
+# Subtest: B1: concurrent saveSettings or saveCityChoice(false) never reverts in-flight setAsDefault=true
+ok 316 - B1: concurrent saveSettings or saveCityChoice(false) never reverts in-flight setAsDefault=true
+  ---
+  duration_ms: 30.385057
+  type: 'test'
+  ...
+# Subtest: B2: rollback barrier owns only CITY_SYSTEM_KEYS; valid pre-rollback drafts are separate explicit intents and invalid drafts do not block rollback
+ok 317 - B2: rollback barrier owns only CITY_SYSTEM_KEYS; valid pre-rollback drafts are separate explicit intents and invalid drafts do not block rollback
+  ---
+  duration_ms: 6.001512
+  type: 'test'
+  ...
+# Subtest: NB2: cacheLocation fallback returns a deep clone isolated from lastCommittedSettings
+ok 318 - NB2: cacheLocation fallback returns a deep clone isolated from lastCommittedSettings
+  ---
+  duration_ms: 1.495685
+  type: 'test'
+  ...
+# Subtest: QA2-B1: concurrent unrelated saveSettings, no-op save, and saveCityChoice(false) during pendingRetryPatch retry preserve retried key
+ok 319 - QA2-B1: concurrent unrelated saveSettings, no-op save, and saveCityChoice(false) during pendingRetryPatch retry preserve retried key
+  ---
+  duration_ms: 11.415763
+  type: 'test'
+  ...
+# Subtest: QA2-B1: explicit user revert assignment during pendingRetryPatch retry wins and never resurrects retried value
+ok 320 - QA2-B1: explicit user revert assignment during pendingRetryPatch retry wins and never resurrects retried value
+  ---
+  duration_ms: 6.136806
+  type: 'test'
+  ...
+# Subtest: QA2-B1: saveCityChoice(false/true) retry staging, concurrent saves, and defaultCity protection
+ok 321 - QA2-B1: saveCityChoice(false/true) retry staging, concurrent saves, and defaultCity protection
+  ---
+  duration_ms: 20.64154
+  type: 'test'
+  ...
+# Subtest: QA2-B1: multiple failed transactions, concurrent failure/newer-edit, and retry failure recovery
+ok 322 - QA2-B1: multiple failed transactions, concurrent failure/newer-edit, and retry failure recovery
+  ---
+  duration_ms: 5.864425
+  type: 'test'
+  ...
+# Subtest: QA2-B1: rollback/migration barriers and unknown/deep/deleted keys with pendingRetryPatch
+ok 323 - QA2-B1: rollback/migration barriers and unknown/deep/deleted keys with pendingRetryPatch
+  ---
+  duration_ms: 17.433886
+  type: 'test'
+  ...
+# Subtest: rollback is not undone by an in-flight settings save (QA-NB-1)
+ok 324 - rollback is not undone by an in-flight settings save (QA-NB-1)
+  ---
+  duration_ms: 46.251626
+  type: 'test'
+  ...
+# Subtest: rollback is not undone by an in-flight city selection
+ok 325 - rollback is not undone by an in-flight city selection
+  ---
+  duration_ms: 8.902651
+  type: 'test'
+  ...
+# Subtest: rollback is not undone by an in-flight automatic cache write
+ok 326 - rollback is not undone by an in-flight automatic cache write
+  ---
+  duration_ms: 5.42971
+  type: 'test'
+  ...
+# Subtest: a settings edit made after rollback starts is persisted after the rollback
+ok 327 - a settings edit made after rollback starts is persisted after the rollback
+  ---
+  duration_ms: 8.593031
+  type: 'test'
+  ...
+# Subtest: a settings edit made after rollback starts survives a queued city selection
+ok 328 - a settings edit made after rollback starts survives a queued city selection
+  ---
+  duration_ms: 15.414159
+  type: 'test'
+  ...
+# Subtest: consecutive rollbacks only apply while a snapshot still exists
+ok 329 - consecutive rollbacks only apply while a snapshot still exists
+  ---
+  duration_ms: 3.54733
+  type: 'test'
+  ...
+# Subtest: a settings save queued during a failed rollback waits for a queued retry
+ok 330 - a settings save queued during a failed rollback waits for a queued retry
+  ---
+  duration_ms: 5.950316
+  type: 'test'
+  ...
+# Subtest: concurrent rollback calls have a deterministic single winner
+ok 331 - concurrent rollback calls have a deterministic single winner
+  ---
+  duration_ms: 3.135769
+  type: 'test'
+  ...
+# Subtest: a failed rollback write restores state, then retry succeeds
+ok 332 - a failed rollback write restores state, then retry succeeds
+  ---
+  duration_ms: 5.231689
+  type: 'test'
+  ...
+# Subtest: rollback still applies after an in-flight settings save fails
+ok 333 - rollback still applies after an in-flight settings save fails
+  ---
+  duration_ms: 6.188673
+  type: 'test'
+  ...
+# Subtest: rollback preserves unrelated and unknown settings keys
+ok 334 - rollback preserves unrelated and unknown settings keys
+  ---
+  duration_ms: 3.402068
+  type: 'test'
+  ...
+# Subtest: a same-turn settings save cannot be overtaken by a rollback
+ok 335 - a same-turn settings save cannot be overtaken by a rollback
+  ---
+  duration_ms: 3.354709
+  type: 'test'
+  ...
+# Subtest: a same-turn city selection cannot be overtaken by a rollback
+ok 336 - a same-turn city selection cannot be overtaken by a rollback
+  ---
+  duration_ms: 4.468849
+  type: 'test'
+  ...
+# Subtest: two same-turn rollbacks still win over a save started before them
+ok 337 - two same-turn rollbacks still win over a save started before them
+  ---
+  duration_ms: 3.276142
+  type: 'test'
+  ...
+# Subtest: a same-turn save after a rollback keeps its edit and lands after the rollback
+ok 338 - a same-turn save after a rollback keeps its edit and lands after the rollback
+  ---
+  duration_ms: 4.165901
+  type: 'test'
+  ...
+# Subtest: a one-microtask-later rollback still lands after the earlier save
+ok 339 - a one-microtask-later rollback still lands after the earlier save
+  ---
+  duration_ms: 3.700197
+  type: 'test'
+  ...
+# Subtest: a same-turn save queued behind an in-flight write still precedes the rollback
+ok 340 - a same-turn save queued behind an in-flight write still precedes the rollback
+  ---
+  duration_ms: 5.163691
+  type: 'test'
+  ...
+# Subtest: a failed same-turn rollback still lets the earlier save land and a retry apply
+ok 341 - a failed same-turn rollback still lets the earlier save land and a retry apply
+  ---
+  duration_ms: 4.836899
+  type: 'test'
+  ...
+# Subtest: a save without a pending rollback bumps the version synchronously
+ok 342 - a save without a pending rollback bumps the version synchronously
+  ---
+  duration_ms: 2.45897
+  type: 'test'
+  ...
+# Subtest: default test settings are valid
+ok 343 - default test settings are valid
+  ---
+  duration_ms: 25.710103
+  type: 'test'
+  ...
+# Subtest: rejects empty and duplicate Frontmatter keys
+ok 344 - rejects empty and duplicate Frontmatter keys
+  ---
+  duration_ms: 1.936982
+  type: 'test'
+  ...
+# Subtest: rejects dangerous object property names
+ok 345 - rejects dangerous object property names
+  ---
+  duration_ms: 0.935584
+  type: 'test'
+  ...
+# Subtest: rejects empty templates and invalid types
+ok 346 - rejects empty templates and invalid types
+  ---
+  duration_ms: 4.983283
+  type: 'test'
+  ...
+# Subtest: rejects unsafe or absolute diary folders
+ok 347 - rejects unsafe or absolute diary folders
+  ---
+  duration_ms: 1.816135
+  type: 'test'
+  ...
+# Subtest: rejects malformed savedLocations and dangerous location keys
+ok 348 - rejects malformed savedLocations and dangerous location keys
+  ---
+  duration_ms: 1.07213
+  type: 'test'
+  ...
+# Subtest: rejects invalid auto-fill configuration
+ok 349 - rejects invalid auto-fill configuration
+  ---
+  duration_ms: 1.157901
+  type: 'test'
+  ...
+# Subtest: accepts custom valid values and coordinate boundaries
+ok 350 - accepts custom valid values and coordinate boundaries
+  ---
+  duration_ms: 0.460323
+  type: 'test'
+  ...
+# Subtest: the property-key length cap applies only to the provenance key
+ok 351 - the property-key length cap applies only to the provenance key
+  ---
+  duration_ms: 1.209267
+  type: 'test'
+  ...
+# Subtest: saveSettings invalidates a cached-city fill while a rollback is writing
+ok 352 - saveSettings invalidates a cached-city fill while a rollback is writing
+  ---
+  duration_ms: 54.031071
+  type: 'test'
+  ...
+# Subtest: saveCityChoice invalidates a cached-city fill while a rollback is writing
+ok 353 - saveCityChoice invalidates a cached-city fill while a rollback is writing
+  ---
+  duration_ms: 14.476923
+  type: 'test'
+  ...
+# Subtest: saveSettings without a rollback still invalidates a cached-city fill
+ok 354 - saveSettings without a rollback still invalidates a cached-city fill
+  ---
+  duration_ms: 11.690498
+  type: 'test'
+  ...
+# Subtest: geocoding fills stay protected by the settings queue during a rollback
+ok 355 - geocoding fills stay protected by the settings queue during a rollback
+  ---
+  duration_ms: 7.480665
+  type: 'test'
+  ...
+# Subtest: a save registered during a blocked rollback still lands after the rollback
+ok 356 - a save registered during a blocked rollback still lands after the rollback
+  ---
+  duration_ms: 4.119153
+  type: 'test'
+  ...
+# Subtest: a save waiting on a failed rollback still lands before a successful retry
+ok 357 - a save waiting on a failed rollback still lands before a successful retry
+  ---
+  duration_ms: 4.266709
+  type: 'test'
+  ...
+# Subtest: generation invalidates before cleanup on unload and is idempotent
+ok 358 - generation invalidates before cleanup on unload and is idempotent
+  ---
+  duration_ms: 5.943413
+  type: 'test'
+  ...
+# Subtest: token.sleep clears owned FakeClock timers on cancel and unload
+ok 359 - token.sleep clears owned FakeClock timers on cancel and unload
+  ---
+  duration_ms: 1.759379
+  type: 'test'
+  ...
+# Subtest: child token cancels with parent, while cancelling child leaves parent alive
+ok 360 - child token cancels with parent, while cancelling child leaves parent alive
+  ---
+  duration_ms: 0.58651
+  type: 'test'
+  ...
+# Subtest: file lock preserves TFile identity across rename and stale generation cannot release new lock
+ok 361 - file lock preserves TFile identity across rename and stale generation cannot release new lock
+  ---
+  duration_ms: 0.822562
+  type: 'test'
+  ...
+# Subtest: cancelled token abort listeners do not leak after dispose or cancel
+ok 362 - cancelled token abort listeners do not leak after dispose or cancel
+  ---
+  duration_ms: 11.713952
+  type: 'test'
+  ...
+# Subtest: dangerous location names are rejected before geocoding or caching
+ok 363 - dangerous location names are rejected before geocoding or caching
+  ---
+  duration_ms: 22.240718
+  type: 'test'
+  ...
+# Subtest: invalid settings abort before any request or write
+ok 364 - invalid settings abort before any request or write
+  ---
+  duration_ms: 1.764027
+  type: 'test'
+  ...
+# Subtest: default fill reports success and per-field writes
+ok 365 - default fill reports success and per-field writes
+  ---
+  duration_ms: 11.587255
+  type: 'test'
+  ...
+# Subtest: existing text values are unchanged and preserved
+ok 366 - existing text values are unchanged and preserved
+  ---
+  duration_ms: 1.358818
+  type: 'test'
+  ...
+# Subtest: force overwrites text targets and preserves location
+ok 367 - force overwrites text targets and preserves location
+  ---
+  duration_ms: 5.217883
+  type: 'test'
+  ...
+# Subtest: force does not overwrite a user edit made while the request is in flight
+ok 368 - force does not overwrite a user edit made while the request is in flight
+  ---
+  duration_ms: 14.745115
+  type: 'test'
+  ...
+# Subtest: default mode keeps a user value added while weather is in flight
+ok 369 - default mode keeps a user value added while weather is in flight
+  ---
+  duration_ms: 4.702377
+  type: 'test'
+  ...
+# Subtest: changing the date field during a request aborts all writes
+ok 370 - changing the date field during a request aborts all writes
+  ---
+  duration_ms: 5.105051
+  type: 'test'
+  ...
+# Subtest: adding a location while default city is in use aborts all writes
+ok 371 - adding a location while default city is in use aborts all writes
+  ---
+  duration_ms: 3.806216
+  type: 'test'
+  ...
+# Subtest: settings version is snapshotted before geocoding
+ok 372 - settings version is snapshotted before geocoding
+  ---
+  duration_ms: 1.652177
+  type: 'test'
+  ...
+# Subtest: a settings version change during a request aborts all writes
+ok 373 - a settings version change during a request aborts all writes
+  ---
+  duration_ms: 3.238652
+  type: 'test'
+  ...
+# Subtest: deleting the note during a request aborts with a conflict
+ok 374 - deleting the note during a request aborts with a conflict
+  ---
+  duration_ms: 3.345873
+  type: 'test'
+  ...
+# Subtest: renaming the note during a request aborts with a conflict
+ok 375 - renaming the note during a request aborts with a conflict
+  ---
+  duration_ms: 2.998662
+  type: 'test'
+  ...
+# Subtest: renaming a note that supplies the filename date aborts all writes
+ok 376 - renaming a note that supplies the filename date aborts all writes
+  ---
+  duration_ms: 3.785418
+  type: 'test'
+  ...
+# Subtest: false and zero values are treated as user data, not blanks
+ok 377 - false and zero values are treated as user data, not blanks
+  ---
+  duration_ms: 0.697708
+  type: 'test'
+  ...
+# Subtest: force does not overwrite non-text or complex values
+ok 378 - force does not overwrite non-text or complex values
+  ---
+  duration_ms: 1.450329
+  type: 'test'
+  ...
+# Subtest: both API failures produce failed status and no writes
+ok 379 - both API failures produce failed status and no writes
+  ---
+  duration_ms: 2.369873
+  type: 'test'
+  ...
+# Subtest: one API failure produces partial status and writes the other field
+ok 380 - one API failure produces partial status and writes the other field
+  ---
+  duration_ms: 2.082404
+  type: 'test'
+  ...
+# Subtest: AQI NA is reported as missing, while weather is still written
+ok 381 - AQI NA is reported as missing, while weather is still written
+  ---
+  duration_ms: 2.500688
+  type: 'test'
+  ...
+# Subtest: special characters and body/unrelated fields survive the write
+ok 382 - special characters and body/unrelated fields survive the write
+  ---
+  duration_ms: 2.127329
+  type: 'test'
+  ...
+# Subtest: null and empty-string targets are writable
+ok 383 - null and empty-string targets are writable
+  ---
+  duration_ms: 1.884533
+  type: 'test'
+  ...
+# Subtest: location is completed from the default city and reported as written
+ok 384 - location is completed from the default city and reported as written
+  ---
+  duration_ms: 3.393472
+  type: 'test'
+  ...
+# Subtest: force preserves an in-flight edit to undefined
+ok 385 - force preserves an in-flight edit to undefined
+  ---
+  duration_ms: 6.99799
+  type: 'test'
+  ...
+# Subtest: force preserves an in-flight edit to ""
+ok 386 - force preserves an in-flight edit to ""
+  ---
+  duration_ms: 3.386479
+  type: 'test'
+  ...
+# Subtest: force preserves an in-flight edit to "  手写天气  "
+ok 387 - force preserves an in-flight edit to "  手写天气  "
+  ---
+  duration_ms: 5.093609
+  type: 'test'
+  ...
+# Subtest: blank targets are fillable only while their original value remains unchanged
+ok 388 - blank targets are fillable only while their original value remains unchanged
+  ---
+  duration_ms: 3.590131
+  type: 'test'
+  ...
+# Subtest: a rename inside the frontmatter transaction aborts the write
+ok 389 - a rename inside the frontmatter transaction aborts the write
+  ---
+  duration_ms: 2.956814
+  type: 'test'
+  ...
+# Subtest: a replace inside the frontmatter transaction aborts the write
+ok 390 - a replace inside the frontmatter transaction aborts the write
+  ---
+  duration_ms: 3.341355
+  type: 'test'
+  ...
+# Subtest: two failed API requests still permit the baseline default-city write
+ok 391 - two failed API requests still permit the baseline default-city write
+  ---
+  duration_ms: 2.329828
+  type: 'test'
+  ...
+# Subtest: a representative YAML round-trip preserves fields, special characters and Markdown body
+ok 392 - a representative YAML round-trip preserves fields, special characters and Markdown body
+  ---
+  duration_ms: 13.200308
+  type: 'test'
+  ...
+# Subtest: a field conflict with no writable targets skips YAML serialization
+ok 393 - a field conflict with no writable targets skips YAML serialization
+  ---
+  duration_ms: 5.250885
+  type: 'test'
+  ...
+1..393
+# tests 393
+# suites 0
+# pass 393
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4197.561647
+TAP version 13
+# Subtest: verifyBundleContent accepts valid obsidian-only bundle and rejects Node/dynamic/raw-path leaks
+ok 1 - verifyBundleContent accepts valid obsidian-only bundle and rejects Node/dynamic/raw-path leaks
+  ---
+  duration_ms: 1.489462
+  type: 'test'
+  ...
+# Subtest: verifyRepoRelease fails closed on missing styles.css, metadata mismatch, runtime deps, or constant mismatch
+ok 2 - verifyRepoRelease fails closed on missing styles.css, metadata mismatch, runtime deps, or constant mismatch
+  ---
+  duration_ms: 4.721322
+  type: 'test'
+  ...
+# Subtest: verifyWorkflowSecurity rejects unpinned actions, unsafe triggers/permissions, secrets, and publish commands
+ok 3 - verifyWorkflowSecurity rejects unpinned actions, unsafe triggers/permissions, secrets, and publish commands
+  ---
+  duration_ms: 30.284529
+  type: 'test'
+  ...
+# Subtest: buildCleanRelease fails closed on dirty git tree and expected SHA mismatch
+ok 4 - buildCleanRelease fails closed on dirty git tree and expected SHA mismatch
+  ---
+  duration_ms: 70.961262
+  type: 'test'
+  ...
+# Subtest: verifyReleaseDir rejects private/extra files, tampered checksums, attestation misclaims, and raw paths
+ok 5 - verifyReleaseDir rejects private/extra files, tampered checksums, attestation misclaims, and raw paths
+  ---
+  duration_ms: 4.900688
+  type: 'test'
+  ...
+# Subtest: B1 regression: buildCleanRelease guards unsafe outDir, CLI args, symlinks, non-release user files, and non-toplevel repoDir
+ok 6 - B1 regression: buildCleanRelease guards unsafe outDir, CLI args, symlinks, non-release user files, and non-toplevel repoDir
+  ---
+  duration_ms: 329.162062
+  type: 'test'
+  ...
+# Subtest: B1/B2 regression: buildCleanRelease preserves prior release on failure, atomically replaces valid prior release, and records skips truthfully
+ok 7 - B1/B2 regression: buildCleanRelease preserves prior release on failure, atomically replaces valid prior release, and records skips truthfully
+  ---
+  duration_ms: 21904.773763
+  type: 'test'
+  ...
+# Subtest: B3 regression: verifyReleaseDir rejects duplicate checksums, spoofed provenance fields, and tampered staged assets
+ok 8 - B3 regression: verifyReleaseDir rejects duplicate checksums, spoofed provenance fields, and tampered staged assets
+  ---
+  duration_ms: 7.04095
+  type: 'test'
+  ...
+# Subtest: B4 regression: verifyWorkflowSecurity normalizes triggers, rejects bracket secrets, untrusted run interpolations, and anchor/merge bypasses
+ok 9 - B4 regression: verifyWorkflowSecurity normalizes triggers, rejects bracket secrets, untrusted run interpolations, and anchor/merge bypasses
+  ---
+  duration_ms: 19.450948
+  type: 'test'
+  ...
+# Subtest: F1 regression: verifyReleaseDir and verifyRepoRelease reject JSON null and non-plain-object metadata
+ok 10 - F1 regression: verifyReleaseDir and verifyRepoRelease reject JSON null and non-plain-object metadata
+  ---
+  duration_ms: 10.267741
+  type: 'test'
+  ...
+# Subtest: F2 regression: provenance commands allowlist, deduplication, and bidirectional skip consistency
+ok 11 - F2 regression: provenance commands allowlist, deduplication, and bidirectional skip consistency
+  ---
+  duration_ms: 5.178038
+  type: 'test'
+  ...
+# Subtest: F3 regression: buildCleanRelease revalidates outDir before swap and preserves concurrent user files or symlinks
+ok 12 - F3 regression: buildCleanRelease revalidates outDir before swap and preserves concurrent user files or symlinks
+  ---
+  duration_ms: 22070.438221
+  type: 'test'
+  ...
+# Subtest: F4 regression: verifyWorkflowSecurity rejects all secrets context expressions across fields without prose false positives
+ok 13 - F4 regression: verifyWorkflowSecurity rejects all secrets context expressions across fields without prose false positives
+  ---
+  duration_ms: 15.364496
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44563.530029
+node22_test_la_exit=0

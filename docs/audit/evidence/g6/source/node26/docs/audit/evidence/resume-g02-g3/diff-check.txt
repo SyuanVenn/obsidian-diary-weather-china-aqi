@@ -1,0 +1,2 @@
+command: git diff --check HEAD
+EXIT_CODE=0

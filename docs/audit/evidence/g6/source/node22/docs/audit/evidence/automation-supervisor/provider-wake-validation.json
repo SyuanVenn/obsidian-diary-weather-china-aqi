@@ -1,0 +1,10 @@
+{
+  "command": "node --test /tmp/diary-agy-supervisor/provider-wake.test.mjs",
+  "exit_code": 0,
+  "tests": 3,
+  "pass": 3,
+  "fail": 0,
+  "verification": "Actual command/tool result observed; checks reset wait, replacement/human/release/interrupt cancellation, once-only wake, crash dedup and bounded retry",
+  "scheduler_pid": 339047,
+  "actual_future_wake_observed": false
+}

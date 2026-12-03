@@ -1,0 +1,111 @@
+✔ verifyBundleContent accepts valid obsidian-only bundle and rejects Node/dynamic/raw-path leaks (2.598673ms)
+✔ verifyRepoRelease fails closed on missing styles.css, metadata mismatch, runtime deps, or constant mismatch (19.406305ms)
+✔ verifyWorkflowSecurity rejects unpinned actions, unsafe triggers/permissions, secrets, and publish commands (55.968563ms)
+✔ buildCleanRelease fails closed on dirty git tree and expected SHA mismatch (175.56528ms)
+✔ verifyReleaseDir rejects private/extra files, tampered checksums, attestation misclaims, and raw paths (16.711422ms)
+✔ B1 regression: buildCleanRelease guards unsafe outDir, CLI args, symlinks, non-release user files, and non-toplevel repoDir (708.060093ms)
+✔ B1/B2 regression: buildCleanRelease preserves prior release on failure, atomically replaces valid prior release, and records skips truthfully (18332.230478ms)
+✔ B3 regression: verifyReleaseDir rejects duplicate checksums, spoofed provenance fields, and tampered staged assets (14.435294ms)
+✔ B4 regression: verifyWorkflowSecurity normalizes triggers, rejects bracket secrets, untrusted run interpolations, and anchor/merge bypasses (11.886054ms)
+✖ F1 regression: verifyReleaseDir and verifyRepoRelease reject JSON null and non-plain-object metadata (3.827165ms)
+✖ F2 regression: provenance commands allowlist, deduplication, and bidirectional skip consistency (2.982241ms)
+✖ F3 regression: buildCleanRelease revalidates outDir before swap and preserves concurrent user files or symlinks (5801.502349ms)
+✖ F4 regression: verifyWorkflowSecurity rejects all secrets context expressions across fields without prose false positives (1.650404ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 9
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25318.732776
+
+✖ failing tests:
+
+test at test/release-tooling.test.mjs:603:1
+✖ F1 regression: verifyReleaseDir and verifyRepoRelease reject JSON null and non-plain-object metadata (3.827165ms)
+  AssertionError [ERR_ASSERTION]: Expected provenance rejection for null
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///tmp/diary-p62-r2/test/release-tooling.test.mjs:626:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/release-tooling.test.mjs:658:1
+✖ F2 regression: provenance commands allowlist, deduplication, and bidirectional skip consistency (2.982241ms)
+  AssertionError [ERR_ASSERTION]: Expected rejection for unknown forged command
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///tmp/diary-p62-r2/test/release-tooling.test.mjs:743:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/release-tooling.test.mjs:766:1
+✖ F3 regression: buildCleanRelease revalidates outDir before swap and preserves concurrent user files or symlinks (5801.502349ms)
+  AssertionError [ERR_ASSERTION]: Expected non-zero exit when user file is created in outDir during build
+      at TestContext.<anonymous> (file:///tmp/diary-p62-r2/test/release-tooling.test.mjs:789:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/release-tooling.test.mjs:842:1
+✖ F4 regression: verifyWorkflowSecurity rejects all secrets context expressions across fields without prose false positives (1.650404ms)
+  AssertionError [ERR_ASSERTION]: Expected secrets rejection for:
+  ENSE
+              release/provenance.json
+              release/SHA256SUMS.txt
+  
+        - run: echo "${{ toJSON(secrets) }}"
+  
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///tmp/diary-p62-r2/test/release-tooling.test.mjs:856:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+TEST_EXIT=1

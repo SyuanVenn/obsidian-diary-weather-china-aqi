@@ -1,0 +1,28 @@
+✔ independent SHA-256 vectors match node:crypto and fallback is equivalent (9.553571ms)
+✔ enabled fill writes exact values, actual route source and no coordinate plaintext (19.596361ms)
+✔ actual weather route and state follow the location-local T-5/T-6 boundary (4.660438ms)
+✔ AQI standard boundaries and states come from the actual computed result (6.124573ms)
+✔ legacy and user-edited weather are never auto-claimed (3.818109ms)
+✔ archive success writes one-layer previous, clears pending, and is not repeated (4.344585ms)
+✔ namespace collision and damaged plain-object records block before any request (0.985878ms)
+✔ unknown namespace/record keys and dangerous keys survive without prototype pollution (3.721407ms)
+✔ in-place nested namespace mutation during the hash window is a conflict (1.734321ms)
+✔ settings version change during the fill hash window writes nothing (1.442204ms)
+✔ auto-update snapshots cache identity before the first hash; a same-name cache change is a conflict (2.456526ms)
+✔ archive failure writes only sanitized pending and reports metadata-only truthfully (3.157159ms)
+✔ AQI auto-update remains inert even when its switch is on (2.13899ms)
+✔ a required fetchedAt value that is not a timestamp is not a valid record (1.574893ms)
+✔ an optional valueSha256 of the wrong type is not a valid record (0.17041ms)
+✔ malformed known optional structures (pending/previous/adopted markers) are not valid (0.951043ms)
+✔ incoherent source/coverage/standard on a weather record is not valid (0.457307ms)
+✔ normal fill / force does not silently rewrite a damaged plain-object record (12.014135ms)
+✔ auto-update does not overwrite a weather record with a CAMS/incoherent source (14.046234ms)
+✔ auto-update does not overwrite a damaged matching record (3.601783ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.60075

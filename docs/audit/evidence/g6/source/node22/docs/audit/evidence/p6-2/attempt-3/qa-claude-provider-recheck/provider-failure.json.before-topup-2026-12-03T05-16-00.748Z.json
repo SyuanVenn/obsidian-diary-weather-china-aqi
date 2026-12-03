@@ -1,0 +1,11 @@
+{
+  "task_id": "P6.2",
+  "provider": "claude-code",
+  "session_id": "ac333bdf",
+  "type": "provider_failure",
+  "http_status": 402,
+  "actual_error": "402 Insufficient Balance",
+  "no_qa_verdict": true,
+  "fallback": "agy",
+  "rework_round_unchanged": 2
+}

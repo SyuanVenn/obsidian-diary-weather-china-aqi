@@ -1,0 +1,9 @@
+PROBE_RESULT orig9260790 I1-saveSettings-during-slow-rollback FAIL :: save snapshot started before gate release: calls=3 | edit lost: last defaultCity="上海" [status=conflict version=1->2]
+PROBE_RESULT orig9260790 I1b-weather-resolved-first-then-save PASS :: ok [status=conflict version=1->2]
+PROBE_RESULT orig9260790 I2-saveCityChoice-during-slow-rollback FAIL :: selection snapshot started before gate: calls=3 | selection snapshot not after rollback: v=0 | selection alias missing | non-cache edit lost: defaultCity="上海" [status=conflict version=1->2]
+PROBE_RESULT orig9260790 I3-save-then-rollback-same-turn FAIL :: rollback not last: v=1 | backup present on disk
+PROBE_RESULT orig9260790 I4-rollback-then-save-same-turn FAIL :: last v=1
+PROBE_RESULT orig9260790 I5-failed-rollback-save-retry PASS :: ok
+PROBE_RESULT orig9260790 I6-unknown-keys-and-edits PASS :: ok
+PROBE_RESULT orig9260790 I7-consecutive-concurrent-rollback PASS :: ok
+NODE_EXIT=0

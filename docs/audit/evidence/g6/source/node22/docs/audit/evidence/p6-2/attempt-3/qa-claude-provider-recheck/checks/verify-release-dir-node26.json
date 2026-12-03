@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "metadata": {
+    "id": "diary-weather-china-aqi",
+    "version": "0.1.0",
+    "minAppVersion": "1.5.0",
+    "author": "SyuanVenn",
+    "isDesktopOnly": false
+  },
+  "bundle": {
+    "sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+    "bytes": 367137,
+    "requires": [
+      "obsidian"
+    ]
+  },
+  "errors": []
+}
+verifydir_node26_exit=0

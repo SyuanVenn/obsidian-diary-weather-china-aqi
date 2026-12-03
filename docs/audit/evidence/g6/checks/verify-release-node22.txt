@@ -1,0 +1,6 @@
+
+> diary-weather-china-aqi@0.1.0 verify:release
+> node scripts/verify-release.mjs
+
+PASS: verified diary-weather-china-aqi@0.1.0, main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes), requires=["obsidian"]
+verify_release_exit=0

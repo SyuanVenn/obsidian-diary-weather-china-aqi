@@ -1,0 +1,53 @@
+✔ QA2-1: 4.7.4(e)/T2 newer edit during EACH failure window (s1 and s2) survives in live, disk/lastCommitted stay distinct, retry persists latest (4.226314ms)
+✖ QA2-2: explicit user revert during/after failure clears retry intent and writes committed value (2.333605ms)
+✔ QA2-3: B1 multi-way concurrent saveCityChoice + saveSettings + failed first setAsDefault (15.689195ms)
+✔ QA2-4: B2 mixed valid + invalid live drafts, pre-intent failure, barrier failure, and deferred migration conflicts (9.386438ms)
+✔ QA2-5: NB2 cacheLocation never returns mutable alias to lastCommittedSettings or live (1.608726ms)
+✔ QA2-6: B3 deferred hash/fetch changes, partial selection, untrusted missing markers, and processFrontMatter throw (37.489909ms)
+✔ QA2-7: B4 rollback custom dateFormat, YAMLDate UTC alignment, concurrent lock across adoption/archive/rollback, and throw safety (42.732487ms)
+✔ QA2-8: removal throw safety, simultaneous settings+city migration interleaving, and negative-TZ YAMLDate rollback (11.736464ms)
+✖ QA2-9: concurrent unrelated saveSettings during in-flight pendingRetryPatch retry must NOT revert retry or desync live (0.988874ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194.888668
+
+✖ failing tests:
+
+test at ../diary-p43-r2-evidence/before/.build/p43-qa2-adversarial.cjs:18936:27
+✖ QA2-2: explicit user revert during/after failure clears retry intent and writes committed value (2.333605ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'D1' !== '日期'
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-r2-evidence/before/.build/p43-qa2-adversarial.cjs:18971:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'D1',
+    expected: '日期',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../diary-p43-r2-evidence/before/.build/p43-qa2-adversarial.cjs:19468:27
+✖ QA2-9: concurrent unrelated saveSettings during in-flight pendingRetryPatch retry must NOT revert retry or desync live (0.988874ms)
+  AssertionError [ERR_ASSERTION]: unrelated saveSettings during pending retry must NOT revert D1 to 日期
+  
+  '日期' !== 'D1'
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-r2-evidence/before/.build/p43-qa2-adversarial.cjs:19484:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '日期',
+    expected: 'D1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

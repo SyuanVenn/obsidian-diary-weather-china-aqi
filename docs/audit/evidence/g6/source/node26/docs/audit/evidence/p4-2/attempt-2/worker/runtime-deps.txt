@@ -1,0 +1,4 @@
+diary-weather-china-aqi@0.1.0 /tmp/diary-p42-r1
+└── (empty)
+
+runtime-deps exit=0

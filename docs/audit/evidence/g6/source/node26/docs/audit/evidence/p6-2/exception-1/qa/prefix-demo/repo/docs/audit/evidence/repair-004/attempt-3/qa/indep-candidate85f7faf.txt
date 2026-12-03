@@ -1,0 +1,9 @@
+PROBE_RESULT candidate85f7faf I1-saveSettings-during-slow-rollback PASS :: ok [status=conflict version=1->2]
+PROBE_RESULT candidate85f7faf I1b-weather-resolved-first-then-save PASS :: ok [status=conflict version=1->2]
+PROBE_RESULT candidate85f7faf I2-saveCityChoice-during-slow-rollback PASS :: ok [status=conflict version=1->2]
+PROBE_RESULT candidate85f7faf I3-save-then-rollback-same-turn PASS :: ok
+PROBE_RESULT candidate85f7faf I4-rollback-then-save-same-turn PASS :: ok
+PROBE_RESULT candidate85f7faf I5-failed-rollback-save-retry PASS :: ok
+PROBE_RESULT candidate85f7faf I6-unknown-keys-and-edits PASS :: ok
+PROBE_RESULT candidate85f7faf I7-consecutive-concurrent-rollback PASS :: ok
+NODE_EXIT=0

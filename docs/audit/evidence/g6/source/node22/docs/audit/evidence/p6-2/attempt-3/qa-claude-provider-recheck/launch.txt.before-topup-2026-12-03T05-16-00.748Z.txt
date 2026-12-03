@@ -1,0 +1,5 @@
+backgrounded · ac333bdf
+  claude agents             list sessions
+  claude attach ac333bdf    open in this terminal
+  claude logs ac333bdf      show recent output
+  claude stop ac333bdf      stop this session

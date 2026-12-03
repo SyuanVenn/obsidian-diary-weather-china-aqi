@@ -1,0 +1,45 @@
+{
+  "status": "CANDIDATE_READY_FOR_REVIEW",
+  "daemon_started": false,
+  "daemon_pid": null,
+  "target_thread_id": "01a234b4-cb09-7460-abaa-0b4e059389d8",
+  "watch_config_path": "/tmp/diary-agy-supervisor/returns-config.json",
+  "quota_config_path": "/tmp/diary-agy-supervisor/config.json",
+  "initial_watch": {
+    "watchId": "3828ee48",
+    "sessionId": "3828ee48",
+    "cwd": "/tmp/diary-p43-worker",
+    "evidenceDir": "/tmp/diary-p43-evidence",
+    "role": "worker",
+    "createdAt": "2026-12-02T06:49:36.938Z"
+  },
+  "deliverables": {
+    "monitor": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
+    "tests": "/tmp/diary-agy-supervisor/returns-monitor.test.mjs",
+    "config": "/tmp/diary-agy-supervisor/returns-config.json",
+    "test_log": "/tmp/diary-agy-supervisor/returns-tests.txt",
+    "report": "/tmp/diary-agy-supervisor/returns-report.md",
+    "result": "/tmp/diary-agy-supervisor/returns-result.json",
+    "runtime_paths_configured": {
+      "state": "/tmp/diary-agy-supervisor/returns-state.json",
+      "events": "/tmp/diary-agy-supervisor/returns-events.jsonl",
+      "log": "/tmp/diary-agy-supervisor/returns-daemon.log",
+      "pid": "/tmp/diary-agy-supervisor/returns-daemon.pid"
+    }
+  },
+  "verification": {
+    "command": "node --test --test-reporter=spec /tmp/diary-agy-supervisor/returns-monitor.test.mjs",
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "test_log": "/tmp/diary-agy-supervisor/returns-tests.txt"
+  },
+  "constraints_verified": {
+    "existing_quota_monitor_untouched": true,
+    "no_test_continuation_sent": true,
+    "no_project_code_or_state_modified": true,
+    "no_detached_launch_attempted": true,
+    "no_credentials_or_vault_touched": true,
+    "no_publish_or_push": true
+  }
+}

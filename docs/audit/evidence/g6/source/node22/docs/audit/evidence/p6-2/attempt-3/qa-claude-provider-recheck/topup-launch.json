@@ -1,0 +1,13 @@
+{
+  "sessionId": "16b16e99",
+  "conversation_id": "ac333bdf-ca5f-49af-9ce7-d39192de546c",
+  "startedAt": 1796274960748,
+  "watch": {
+    "watchId": "P6.2-reviewer-claude-topup-1796274960748",
+    "sessionId": "16b16e99",
+    "cwd": "/tmp/diary-p62-qa3",
+    "evidenceDir": "/tmp/diary-p62-qa3-claude-evidence",
+    "role": "reviewer",
+    "createdAt": 1796274960748
+  }
+}

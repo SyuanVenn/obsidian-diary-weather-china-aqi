@@ -1,0 +1,26 @@
+✔ actual fill records survive a YAML round-trip and keep plugin ownership (40.680259ms)
+✔ a YAML-round-tripped note can still receive an automatic archive update (14.060201ms)
+✔ optional fields may be absent without weakening structural validity or ownership (5.697372ms)
+✔ YAML Date objects and explicit UTC offsets are accepted for known timestamps (3.868002ms)
+✔ unknown namespace/record/previous keys stay valid and merge without prototype pollution (4.273311ms)
+✔ a real archive update produces a structurally valid one-layer previous (5.973419ms)
+✔ malformed AQI known fields and cross-field incoherence are invalid (3.711168ms)
+✔ malformed weather location/coverage/previous/pending/namespace fields are invalid (3.092048ms)
+✔ a damaged optional field blocks a normal fill before any request (3.076298ms)
+✔ adopted-match without markers is valid but never trusted or automatically updated (2.908824ms)
+✔ adopted-match with explicit markers remains trusted for ownership (3.457953ms)
+✔ N2: long legacy field keys stay valid; only provenanceKey is capped (0.92294ms)
+✔ A1/D9: provenance disabled keeps baseline shape and never touches an existing namespace (5.2965ms)
+✔ A3: custom field keys and templates flow into values and records (3.532032ms)
+✔ a partial AQI result with missing pollutants still produces a valid record (2.43756ms)
+✔ C2: a disabled weather auto-update switch performs no request and leaves records (2.987421ms)
+✔ C5/C6: user weather edits and location changes skip without any request (5.370088ms)
+✔ N4: whitespace-only location behaves as blank while preserving default-city guards (7.069855ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.110921

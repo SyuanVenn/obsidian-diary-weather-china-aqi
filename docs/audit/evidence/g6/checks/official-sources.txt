@@ -1,0 +1,23 @@
+recorded_at=2026-12-03T06:30:51Z
+openmeteo-terms | HTTP=200 | bytes=39121 | https://open-meteo.com/en/terms
+openmeteo-licence | HTTP=200 | bytes=40951 | https://open-meteo.com/en/licence
+openmeteo-air-quality | HTTP=200 | bytes=231016 | https://open-meteo.com/en/docs/air-quality-api
+openmeteo-historical | HTTP=200 | bytes=395067 | https://open-meteo.com/en/docs/historical-weather-api
+openmeteo-geocoding | HTTP=200 | bytes=72520 | https://open-meteo.com/en/docs/geocoding-api
+cams-global | HTTP=200 | bytes=387828 | https://ads.atmosphere.copernicus.eu/datasets/cams-global-atmospheric-composition-forecasts
+geonames | HTTP=200 | bytes=49238 | https://www.geonames.org/
+obsidian-submit | HTTP=200 | bytes=2746 | https://docs.obsidian.md/plugins/releasing/submit-plugin
+obsidian-release-gh | HTTP=200 | bytes=2826 | https://docs.obsidian.md/plugins/releasing/release-your-plugin-with-github-actions
+obsidian-manifest | HTTP=200 | bytes=2694 | https://docs.obsidian.md/Reference/Manifest
+obsidian-versions | HTTP=200 | bytes=2694 | https://docs.obsidian.md/Reference/Versions
+--- key phrase checks ---
+openmeteo-terms: FOUND /non-commercial|Non-commercial|commercial use/
+openmeteo-licence: FOUND /CC BY 4.0|Creative Commons Attribution 4.0|AGPL/
+openmeteo-air-quality: FOUND /CAMS|Copernicus/
+openmeteo-historical: FOUND /C3S|Copernicus|ERA5/
+openmeteo-geocoding: FOUND /GeoNames/
+cams-global: FOUND /CC-BY|CC BY|Copernicus/
+geonames: FOUND /GeoNames/
+obsidian-submit: NOT_FOUND /main.js|manifest.json|styles.css/
+obsidian-manifest: NOT_FOUND /minAppVersion|isDesktopOnly/
+obsidian-versions: NOT_FOUND /minAppVersion/

@@ -1,0 +1,13 @@
+# RESUME-G02-G3 · 独立前置门禁复核
+- task_id / attempt / role: RESUME-G02-G3 / 1 / independent QA+Reviewer，非实现者。
+- repository / base_sha / branch / worktree: 当前仓库，6a311be3f62c3711257c112b1227779e17c1caf8，detached，/tmp/diary-resume-g02-g3-qa。
+- prerequisites: 历史 G02、P3.1/2/3、G3、REPAIR-003 均记录 PASS；本轮用户要求从 G02 核实前置再调度 Phase 4–7。
+- objective: 核实实际 Git 祖先、前置证据是否真实存在且支持 PASS，当前源码是否仍保有 Phase 0–3 已修复保护；不盲信 STATE.json，不从头重做已完任务。
+- inputs: docs/audit/orchestration/{ORCHESTRATOR.md,QUEUE.md,TASK-CONTRACT.md,STATE.json,TASKS.md,AGENTS-remediation.md} 与 docs/audit/{TASKS.md,AGENTS-remediation.md} 原任务书、reports/g02.md、evidence/g3/report.md、evidence/repair-003/qa/verdict.json。
+- allowed_paths: 仓库 tracked 文件只读；允许 npm 依赖与 ignored 构建产物；所有新反例与日志仅 /tmp/diary-resume-g02-g3-evidence/。
+- forbidden: 修改源码/测试/调度状态、commit/merge/push/publish、真实 Vault、实时 API；不得自行启动下游。Python 仅 uv。
+- steps: 核实 git status/SHA/祖先；逐个检查 STATE 中 G02、P3.1、P3.2、P3.3、G3、REPAIR-001/002/003 的证据路径并标记缺失/临时路径依赖；核对原任务书与调度副本一致。npm ci/typecheck/test/build 全跑并记录退出码、main.js 哈希。查阅关键反例与当前代码（AQI单位/修约/标准切换；force/源字段/文件身份/缓存并发；API范围/DST/队列/城市身份），可复用已有 reviewer 反例源码重新打包在当前候选执行，不能把旧日志当新执行。
+- acceptance: 前置 PASS 可追溯；165 项现有测试和构建应通过；无新 P1 或安全保护回退；证据缺口如仅文档路径失效须与实际代码缺陷分开，记录最小补救。
+- validation commands: npm ci; npm run typecheck; npm test; npm run build; git diff --check，实际退出码不能伪造。
+- deliverables: /tmp/diary-resume-g02-g3-evidence/{verdict.json,report.md,npm-ci.txt,typecheck.txt,tests.txt,build.txt,main.js.sha256}；verdict PASS/FAIL/BLOCKED，reviewed_sha、各前置条目 evidence/acceptance、blocking_findings、nonblocking、missing_evidence，未执行 exit_code=null。
+- stop: 任一阻断仅报告，不修复；完成后停止。不得把产品默认建议当成获用户批准。

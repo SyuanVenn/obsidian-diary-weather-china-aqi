@@ -1,0 +1,18 @@
+PASS manifest.author=SyuanVenn actual="SyuanVenn"
+PASS package.author=SyuanVenn actual="SyuanVenn"
+PASS license.copyright=2026 SyuanVenn actual=["2026","SyuanVenn"]
+PASS LICENSE canonical MIT header actual=true
+PASS package.license=MIT actual="MIT"
+PASS manifest.version=0.1.0 actual="0.1.0"
+PASS package.version=manifest.version actual=["0.1.0","0.1.0"]
+PASS lock root version=manifest.version actual="0.1.0"
+PASS lock root license=package.license actual="MIT"
+PASS lockfileVersion>=2 actual=3
+PASS manifest.minAppVersion=1.5.0 actual="1.5.0"
+PASS versions[0.1.0]=1.5.0 actual="1.5.0"
+PASS types PROVENANCE_WRITER=manifest.id actual="diary-weather-china-aqi"
+PASS types PROVENANCE_WRITER_VERSION=manifest.version actual="0.1.0"
+PASS manifest.isDesktopOnly=false actual=false
+PASS package has no runtime dependencies actual=undefined
+overall=PASS
+metadata_node_exit=0

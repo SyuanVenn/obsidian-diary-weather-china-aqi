@@ -1,0 +1,14 @@
+18	0	PRD.md
+23	0	README.md
+136	0	docs/provenance.md
+92	0	src/core/provenance.ts
+1350	0	src/core/provenanceActions.ts
+131	0	src/core/settingsMigration.ts
+15	0	src/core/settingsValidation.ts
+1169	210	src/main.ts
+6	0	src/settings.ts
+102	0	src/ui/provenancePreviewModal.ts
+1004	0	test/provenance-actions.test.ts
+283	0	test/provenance-migration.test.ts
+126	0	test/provenance.test.ts
+1198	0	test/settings-migration.test.ts

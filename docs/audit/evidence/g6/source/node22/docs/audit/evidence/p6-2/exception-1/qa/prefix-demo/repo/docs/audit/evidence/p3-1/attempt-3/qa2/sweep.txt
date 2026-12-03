@@ -1,0 +1,1 @@
+zones=20 cases=1726 prod-accept=872 prod-reject=854 mismatches=0

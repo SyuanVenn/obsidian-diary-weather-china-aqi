@@ -1,0 +1,13 @@
+{
+  "type": "supervisor_failure_receipt",
+  "role": "process-supervisor",
+  "status": "FAILED",
+  "verdict": null,
+  "task_id": "P6.2",
+  "provider": "agy",
+  "pid": 563728,
+  "observed_at": "2026-12-03T05:06:45.139Z",
+  "reason": "AGY process exited without an independent QA verdict",
+  "checks": [],
+  "notice": "Operational alert only; NOT a reviewer verdict and never evidence of task PASS. Root must reconcile process logs."
+}

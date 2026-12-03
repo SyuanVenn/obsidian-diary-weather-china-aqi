@@ -1,0 +1,25 @@
+npm notice run diary-weather-china-aqi@0.1.0 test
+npm notice run node scripts/build-tests.mjs && node --test .test-dist
+
+  .test-dist/baseline.test.cjs  657.0kb
+
+⚡ Done in 15ms
+✔ default mode preserves existing weather/AQI and sends no requests (3.691832ms)
+✔ default mode fills only the missing field (2.358582ms)
+✔ force refresh overwrites weather/AQI and preserves location (1.133395ms)
+✔ weather failure degrades independently and still writes AQI (3.567379ms)
+✔ AQI failure degrades independently and still writes weather (0.753313ms)
+✔ both upstream failures write nothing and report both notices (0.483907ms)
+✔ custom templates render weather and AQI placeholders (0.580277ms)
+✔ filename date and default city are used, and location is completed (0.524092ms)
+✔ dates more than 15 days ahead are rejected before any request (0.533791ms)
+✔ an unparseable date aborts without requests (0.386855ms)
+✔ present non-string values are treated as user data and preserved (0.247444ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.500843

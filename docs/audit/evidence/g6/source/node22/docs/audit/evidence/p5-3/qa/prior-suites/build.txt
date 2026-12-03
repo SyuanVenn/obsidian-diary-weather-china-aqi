@@ -1,0 +1,16 @@
+
+  ../diary-p53-qa-evidence/prior-suites/.build/g4-e2e-corrected.cjs  2.8mb ⚠️
+
+⚡ Done in 72ms
+
+  ../diary-p53-qa-evidence/prior-suites/.build/p51-independent-qa.cjs  2.1mb ⚠️
+
+⚡ Done in 41ms
+
+  ../diary-p53-qa-evidence/prior-suites/.build/p52-independent-qa.cjs  2.0mb ⚠️
+
+⚡ Done in 43ms
+
+  ../diary-p53-qa-evidence/prior-suites/.build/p52-edge-probes.cjs  1.9mb ⚠️
+
+⚡ Done in 44ms

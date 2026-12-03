@@ -1,0 +1,11 @@
+{
+  "pid": 353215,
+  "startedAt": 1796211031719,
+  "provider": "agy",
+  "cwd": "/tmp/diary-g4-qa",
+  "contract": "/tmp/diary-g4-scheduled-resume-contract.md",
+  "evidenceDir": "/tmp/diary-g4-evidence",
+  "role": "reviewer",
+  "taskId": "G4",
+  "conversationId": "d6e73564-6b78-4929-af24-13547c2f65fb"
+}

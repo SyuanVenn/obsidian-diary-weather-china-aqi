@@ -1,0 +1,62 @@
+{
+  "source_log": "/tmp/diary-p53-qa-evidence/independent/p53-resources-and-stress.txt",
+  "source_log_la": "/tmp/diary-p53-qa-evidence/independent/p53-resources-and-stress-la.txt",
+  "resource_runs": {
+    "concurrency1": {
+      "concurrency": 1,
+      "syntheticNotes": 1000,
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 235,
+      "executionDurationMs": 2113,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 1,
+      "peakQueueConcurrency": 1,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "peakOpenModals": 1,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "concurrency2": {
+      "concurrency": 2,
+      "syntheticNotes": 1000,
+      "committedFiles": 1000,
+      "committedFields": 2000,
+      "planDurationMs": 210,
+      "executionDurationMs": 2018,
+      "planRowsBytes": 1632891,
+      "avgRowBytes": 1633,
+      "peakActiveTasks": 1,
+      "peakPendingTimers": 2,
+      "peakQueueConcurrency": 2,
+      "peakPreviewDomNodes": 175,
+      "peakProgressDomNodes": 11,
+      "peakOpenModals": 1,
+      "httpRequestsExecuted": 2000,
+      "finalActiveTasks": 0,
+      "finalPendingTimers": 0,
+      "finalOpenModals": 0
+    },
+    "midBatchCancel1000": {
+      "committedFiles": 10,
+      "processed": 10,
+      "notStarted": 990
+    }
+  },
+  "bounded_stress_probe": "PROBE_BOUNDED_STRESS sparse10MMs=0.07 wide200kMs=42.64 long20MMs=30.53 proxyUncaught=Error: proxy proto boom",
+  "counter_scope": {
+    "planRowsBytes": "UTF-8 byte length of JSON-serialized array of all 1,000 BatchPlanRow objects (with file/precondition.file mapped to path string), measured on notes carrying 4,000B unrelated frontmatter and 1,200B body to verify O(1) compact metadata invariance.",
+    "peakActiveTasks": "TaskLifecycleManager.activeTaskCount() sampled across FakeClock ticks (root batch token + active row child token).",
+    "peakPendingTimers": "FakeClock.pendingTimers() sampled across execution (RequestQueue/timeout + inter-file sleep timers).",
+    "peakQueueConcurrency": "TestRequests.maxActive peak concurrent physical requestUrl invocations.",
+    "peakPreviewDomNodes": "SyntheticElement.countNodes() peak across BatchPreviewModal page 0, page 1, page 39, and eligible filter.",
+    "peakProgressDomNodes": "SyntheticElement.countNodes() peak for BatchProgressModal."
+  },
+  "verificationMode": "offline-synthetic-harness",
+  "realDeviceOrLiveApiExecuted": false
+}

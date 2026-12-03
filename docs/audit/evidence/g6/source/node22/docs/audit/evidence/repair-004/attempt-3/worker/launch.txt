@@ -1,0 +1,5 @@
+backgrounded · a926f02c
+  claude agents             list sessions
+  claude attach a926f02c    open in this terminal
+  claude logs a926f02c      show recent output
+  claude stop a926f02c      stop this session

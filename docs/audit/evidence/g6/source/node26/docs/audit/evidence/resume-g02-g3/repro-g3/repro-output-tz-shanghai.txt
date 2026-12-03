@@ -1,0 +1,32 @@
+# G3 independent reproduction; TZ=Asia/Shanghai
+# node v26.13.1
+PASS  weather window is local/UTC-bounded at +15 days while AQI stops at +6
+PASS  archive lower bounds: weather 1940-01-01, air quality 2013-01-01
+PASS  HTTP 400 is never retried and reports one attempt
+PASS  HTTP 500 retries up to the configured bound and keeps status/attempts
+PASS  429 Retry-After seconds delays retry and pauses the whole queue
+PASS  429 Retry-After HTTP-date is honoured
+PASS  malformed JSON / upstream error envelope are structural errors without body leakage
+PASS  weather structure/units/date arrays are validated
+PASS  AQI timestamps, lengths and units are validated; missing hours stay allowed
+PASS  geocoding validates integer provider id, coordinates and timezone
+PASS  device TZ does not affect archive routing; location TZ does
+PASS  23h/25h DST days are refused before any network request
+PASS  location date wins over device/UTC date at the +14 boundary
+PASS  queue never exceeds maxConcurrency (2) across five jobs
+PASS  timed-out request keeps its slot until the late response settles
+PASS  identical in-flight requests are deduplicated
+PASS  successful responses cache for TTL and LRU-evict at capacity
+PASS  failed responses are never cached
+PASS  abort cancels only the logical waiter; in-flight slot survives
+PASS  same-name cities keep distinct provider identities and aliases re-point
+PASS  background fill skips multi-candidate geocoding with zero cache/network/writes
+PASS  single background candidate caches provider identity and then reuses it
+PASS  legacy migration is idempotent, writes a backup and keeps old keys readable
+PASS  migration conflict keeps the existing mapping
+PASS  legacy cache without provider id validates and fills offline
+PASS  all requests target the four fixed HTTPS hosts only
+PASS  errors do not leak coordinates, URLs or provider body
+PASS  AQI standard switch and PM2.5 75 boundary are unchanged
+PASS  settings validation still rejects dangerous/duplicate keys
+SUMMARY pass=29 fail=0 observations=0

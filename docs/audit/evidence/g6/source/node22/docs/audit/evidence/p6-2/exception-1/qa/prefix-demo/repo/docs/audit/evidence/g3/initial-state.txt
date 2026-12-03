@@ -1,0 +1,16 @@
+date: 2026-12-02T11:06:49+08:00
+pwd: /tmp/diary-g02.Was4HG/integration
+branch: audit/phase-3-7
+HEAD: d8a5ee003aa4a8487194c0189ac4338f557be613
+expected: d8a5ee003aa4a8487194c0189ac4338f557be613
+node: v26.13.1
+npm: 12.2.3
+--- git status --porcelain ---
+--- git status --ignored (short) ---
+!! .test-dist/
+!! main.js
+!! node_modules/
+--- main.js sha256 prebuild ---
+ebc34259561f12266ac0aa11ee880712cec59274f6f71a2da0ce47e214671dfa  main.js
+--- tracked file count ---
+167

@@ -1,0 +1,21 @@
+✔ [candidate] NB-1 exact sequence: invalid load -> fix+save -> select -> reload -> rollback (17.563289ms)
+✔ [candidate] selection before save also completes the deferred migration (1.703704ms)
+✔ [candidate] failed save is retried in-session without losing the selection (3.147691ms)
+✔ [candidate] failed city write while a settings save is queued publishes no stale city (2.209242ms)
+✔ [candidate] automatic cache write after a deferred save keeps backup and city (0.946965ms)
+✔ [candidate] queued settings save does not lose a newer live edit (0.980379ms)
+✔ [candidate] conflicting existing alias is preserved and reported in the deferred flow (0.865483ms)
+✔ [candidate] rollback then same-session save does not re-migrate (1.195051ms)
+✔ [candidate] unknown and dangerous top-level keys survive save without pollution (0.555392ms)
+✔ [candidate] concurrent selection-first then save both carry the migration snapshot (1.139857ms)
+✔ [candidate] stale automatic cache write is skipped after a settings version bump (0.562304ms)
+✔ [candidate] second write failure neither loses the city nor corrupts the backup (1.158171ms)
+✔ [candidate] unknown keys survive the migration-failure compensation path (0.495759ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.000419

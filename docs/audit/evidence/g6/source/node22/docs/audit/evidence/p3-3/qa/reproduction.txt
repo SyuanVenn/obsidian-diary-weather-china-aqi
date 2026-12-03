@@ -1,0 +1,27 @@
+# P3.3 candidate d8a5ee003aa4a8487194c0189ac4338f557be613 - independent reproduction
+# Baseline: 800d337; worktree /tmp/diary-p33-qa.TTREHp (read-only; no source edits)
+# Method: standalone TS bundled with repo esbuild, obsidian aliased to test/stubs/obsidian.ts.
+#         SyntheticVault + TestRequests only; no real notes or network.
+# Command: TZ=America/Los_Angeles node /tmp/diary-p33-qa-evidence/repro/repro.cjs
+# Every check uses provider-shaped geocoding payloads ({id,name,latitude,longitude,timezone}).
+#
+PASS  same-name cities with distinct provider IDs stay distinct :: 2 records retained (ids 1816670,2038180), alias resolves to the re-pointed one
+PASS  re-pointing an alias keeps the previous provider record :: old 北京市 record byte-identical after alias re-point
+PASS  legacy migration is idempotent, snapshots, and leaves old keys readable :: two loads after the first migration perform no further writes
+PASS  migration conflicts do not overwrite existing alias or record :: conflict reported and existing mapping retained; 1 conflict(s)
+PASS  failed migration write restores settings to the pre-migration state :: in-memory settings equal pre-migration snapshot; cityCache issue reported
+PASS  explicit rollback restores the pre-migration snapshot exactly :: rollback persists version 0 and a reload re-runs migration
+PASS  migration does not touch note frontmatter or body :: frontmatter and Markdown body identical after migration
+PASS  background fill skips multiple candidates without silently choosing the first :: status=skipped, geocode=1, weather=0, air=0, no field writes
+PASS  background fill skips zero results and malformed payloads :: zero-result, bad-id and non-array payloads all skipped with zero fetches
+PASS  geocoding transport errors stay failures instead of silent skips :: HTTP 503 propagates as a failure; no cache, no weather/AQI requests
+PASS  manual selection from multiple candidates works and is used afterwards :: chosen second candidate persisted and used; no re-geocoding
+PASS  candidates missing provider timezone are discarded :: missing-tz candidate filtered; all-missing yields zero candidates and skip
+PASS  date window uses the location timezone, not the device timezone :: provider record tz (Kiritimati) beat both device Los_Angeles and stale Asia/Shanghai mirror; 2024-01-17 accepted
+PASS  legacy providerId 0 records remain usable and are not confused with provider records :: legacy-cache/0 validates, resolves, fills offline; legacy record survives re-point
+[Diary Weather] Diary/2024-01-02.md: 已跳过城市「朝阳」：地理编码返回 2 个候选，请在设置中手动选择城市
+PASS  batch ambiguity is counted as skipped with zero writes :: 批量补全完成：成功 0 篇，部分 0 篇，失败 0 篇，冲突 0 篇，跳过 1 篇，取消 0 篇，无需更新 0 篇。
+OBS   deferred migration after fixing an invalid setting is never retried :: alias not migrated; version=1, backup=null, old key readable=true
+
+SUMMARY pass=15 fail=0 observations=1
+EXIT:0

@@ -1,0 +1,174 @@
+{
+  "task_id": "P6.2",
+  "attempt": 3,
+  "rework_round": 2,
+  "max_reworks": 2,
+  "role": "Worker",
+  "status": "CANDIDATE_READY",
+  "acceptance_gaps": [
+    "G6: Remote GitHub Actions CI (.github/workflows/ci.yml, .github/workflows/release-build.yml) and Sigstore actions/attest NOT_EXECUTED (no push or workflow_dispatch authorized).",
+    "G7: Real Obsidian desktop/iOS/Android devices, real Vault I/O, Obsidian Sync, and live Open-Meteo API calls NOT_EXECUTED (Phase 7 / G7)."
+  ],
+  "branch": "audit/p6-2-r2",
+  "workspace": "/tmp/diary-p62-r2",
+  "evidence_dir": "/tmp/diary-p62-r2-evidence",
+  "phase_base_sha": "93d72232f961d9441c7ba59f50c548e0227625a3",
+  "rework1_base_sha": "0ca03d442090f601199f121b03b396b3017b4583",
+  "base_sha": "81104dfa61706a0fd6bf639307d189547165fc1d",
+  "candidate_sha": "f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea",
+  "tree_sha": "029b91a31026d8086c77a1c17905ffb64d8e1e1e",
+  "changed_paths": {
+    "vs_rework2_base_81104dfa": [
+      "docs/release-provenance.md",
+      "scripts/build-release.mjs",
+      "scripts/verify-release.mjs",
+      "test/release-tooling.test.mjs"
+    ],
+    "vs_phase_base_93d72232": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release-build.yml",
+      ".gitignore",
+      "README.md",
+      "docs/ci.md",
+      "docs/release-checklist.md",
+      "docs/release-provenance.md",
+      "package.json",
+      "scripts/build-release.mjs",
+      "scripts/verify-release.mjs",
+      "test/release-tooling.test.mjs"
+    ],
+    "protected_paths_changed": []
+  },
+  "per_finding_closure": {
+    "P62-QA2-F1": {
+      "severity": "high",
+      "status": "FIXED_AND_VERIFIED",
+      "pre_fix_repro": "N3A-NULL-JSON-BYPASS failed on 81104dfa (accepted 4 cases: prov-null, staged-manifest-null, repo-manifest-null, repo-package-null); F1 permanent regression test failed before fix.",
+      "fix_summary": "Replaced readJson() with fail-closed readJsonObject() in scripts/verify-release.mjs so missing files, parse errors, JSON null, arrays, booleans, numbers, and strings record explicit errors and return null; updated verifyRepoRelease (manifest.json, package.json, package-lock.json, versions.json, plus dependencies/packages[''] plain-object guards) and verifyReleaseDir (provenance.json, staged manifest.json).",
+      "post_fix_verification": "F1 regression test passes on Node v26.13.1 and Node v22.23.5; N3A-NULL-JSON-BYPASS passes (0/7 accepted) on both Node 26 and Node 22."
+    },
+    "P62-QA2-F2": {
+      "severity": "high",
+      "status": "FIXED_AND_VERIFIED",
+      "pre_fix_repro": "N2B-COMMANDS-AND-PARTIAL-CONSISTENCY failed on 81104dfa (accepted 4/7 cases); F2 permanent regression test failed before fix.",
+      "fix_summary": "Added strict CANONICAL_PROVENANCE_COMMANDS allowlist in validateProvenanceSchemaAndCommands, normalized 'npm ci' and 'npm ci --offline' to one 'install' step rejecting duplicates/conflicts, rejected collisions between combined 'verifyRepoRelease + verifyWorkflowsInRepo' and split 'verifyRepoRelease'/'verifyWorkflowsInRepo' (and disallowed skipping combined), and enforced bidirectional consistency among commands, skippedSteps, skips.{tests,workflows}, skippedTests/skippedWorkflows, and verificationComplete in both strict and allowIncomplete modes. Also enforced Number.isInteger(lockfileVersion) >= 2 (NB2).",
+      "post_fix_verification": "F2 regression test passes on Node v26.13.1 and Node v22.23.5; N2A-INDIVIDUAL-SKIPS and N2B-COMMANDS-AND-PARTIAL-CONSISTENCY pass (0/7 accepted) on both Node 26 and Node 22."
+    },
+    "P62-QA2-F3": {
+      "severity": "medium",
+      "status": "FIXED_AND_VERIFIED",
+      "pre_fix_repro": "N1D-TOCTOU-OUTDIR-RACE failed on 81104dfa (exit=0, raceFilePreserved=false); F3 permanent regression test failed before fix.",
+      "fix_summary": "Refactored outDir validation into validateOutDirPath() in scripts/build-release.mjs and re-run full validation (ancestor symlink checks, canonical repoDir check, git/source overlap, and non-empty verifyReleaseDir check) both on entry to stageAndVerifyReleaseDir and immediately before backup/swap. Switched backup naming to collision-free mkdtempSync('.diary-release-backup-') container, snapshotted validated prior files/hashes before rename, and added assertBackupUnchangedAndValidRelease() revalidation before deleting backup content (preserving backup and throwing if changed). Documented portable Node.js userspace race limits in docs/release-provenance.md.",
+      "post_fix_verification": "F3 regression test (concurrent file in new outDir, concurrent file in prior valid outDir, symlink race during npm ci) passes on Node v26.13.1 and Node v22.23.5; N1A-N1D pass on both Node 26 and Node 22."
+    },
+    "P62-QA2-F4": {
+      "severity": "medium",
+      "status": "FIXED_AND_VERIFIED",
+      "pre_fix_repro": "N4-WORKFLOW-SECURITY-BOUNDARIES failed on 81104dfa (missedRejects=['ci-tojson-secrets']); F4 permanent regression test failed before fix.",
+      "fix_summary": "Added extractWorkflowExpressions() (handling single-quoted literals including '}}' safely) and exprReferencesSecrets() in scripts/verify-release.mjs to reject any standalone 'secrets' context identifier (bare secrets, toJSON(secrets), nested functions, dot/bracket/whitespace forms) inside ${{ ... }} across all YAML string scalars/keys (run/env/with/if/nested fields) and bare job/step 'if' expressions, while avoiding false positives on ordinary prose outside expressions or single-quoted string literals and preserving safe env mappings of untrusted github.event context.",
+      "post_fix_verification": "F4 regression test passes on Node v26.13.1 and Node v22.23.5; N4-WORKFLOW-SECURITY-BOUNDARIES passes (falseRejects=[], missedRejects=[]) on both Node 26 and Node 22."
+    }
+  },
+  "semantic_results": {
+    "pre_fix_base_81104dfa": {
+      "orig_probes_22": { "total": 22, "pass": 22, "fail": 0, "file": "/tmp/diary-p62-r2-evidence/adversarial/pre_fix_orig_probe_results.json" },
+      "new_probes_9": { "total": 9, "pass": 5, "fail": 4, "failed_ids": ["N1D-TOCTOU-OUTDIR-RACE", "N2B-COMMANDS-AND-PARTIAL-CONSISTENCY", "N3A-NULL-JSON-BYPASS", "N4-WORKFLOW-SECURITY-BOUNDARIES"], "file": "/tmp/diary-p62-r2-evidence/adversarial/pre_fix_new_probe_results.json" },
+      "regression_tests": { "total": 13, "pass": 9, "fail": 4, "file": "/tmp/diary-p62-r2-evidence/checks/pre-fix-regression-tests.txt" }
+    },
+    "post_fix_node26": {
+      "orig_probes_22": { "total": 22, "pass": 22, "fail": 0, "file": "/tmp/diary-p62-r2-evidence/adversarial/orig_probe_results.json" },
+      "new_probes_9": { "total": 9, "pass": 9, "fail": 0, "file": "/tmp/diary-p62-r2-evidence/adversarial/new_probe_results.json" }
+    },
+    "post_fix_node22": {
+      "orig_probes_22": { "total": 22, "pass": 22, "fail": 0, "file": "/tmp/diary-p62-r2-evidence/adversarial/orig_probe_results_node22.json" },
+      "new_probes_9": { "total": 9, "pass": 9, "fail": 0, "file": "/tmp/diary-p62-r2-evidence/adversarial/new_probe_results_node22.json" }
+    }
+  },
+  "actual_checks": [
+    {
+      "command": "npm run typecheck && npm test (default & TZ=America/Los_Angeles) && npm run build && sha256sum main.js && npm run verify:release [Node v26.13.1]",
+      "exit_code": 0,
+      "result": "PASS: 393/393 TS + 13/13 tooling tests pass in default and LA timezones; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes); verify:release PASS.",
+      "evidence": [
+        "/tmp/diary-p62-r2-evidence/checks/node26-typecheck.txt",
+        "/tmp/diary-p62-r2-evidence/checks/node26-test-default.txt",
+        "/tmp/diary-p62-r2-evidence/checks/node26-test-la.txt",
+        "/tmp/diary-p62-r2-evidence/checks/node26-build.txt",
+        "/tmp/diary-p62-r2-evidence/checks/node26-main.sha256",
+        "/tmp/diary-p62-r2-evidence/checks/node26-verify-release.txt"
+      ]
+    },
+    {
+      "command": "Official Node v22.23.5 / npm 10.9.9: npm ci && npm run typecheck && npm test (default & TZ=America/Los_Angeles) && npm run build && sha256sum main.js && npm run verify:release",
+      "exit_code": 0,
+      "result": "PASS: child node process.version=v22.23.5 verified; 393/393 TS + 13/13 tooling tests pass in both TZs; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6; verify:release PASS.",
+      "evidence": [
+        "/tmp/diary-p62-r2-evidence/checks/node22-run.txt",
+        "/tmp/diary-p62-r2-evidence/checks/node22-test-default.txt",
+        "/tmp/diary-p62-r2-evidence/checks/node22-test-la.txt",
+        "/tmp/diary-p62-r2-evidence/checks/node22-main.sha256"
+      ]
+    },
+    {
+      "command": "node scripts/build-release.mjs --out-dir /tmp/diary-p62-r2-evidence/clean-release-node26 --expected-sha f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea && node scripts/verify-release.mjs --release-dir /tmp/diary-p62-r2-evidence/clean-release-node26 --json",
+      "exit_code": 0,
+      "result": "PASS (Node v26.13.1 / npm 12.2.3): exact candidate f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea clean archive build succeeded; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6.",
+      "evidence": [
+        "/tmp/diary-p62-r2-evidence/checks/build-clean-release-node26.txt",
+        "/tmp/diary-p62-r2-evidence/checks/verify-release-dir-node26.json",
+        "/tmp/diary-p62-r2-evidence/clean-release-node26/provenance.json",
+        "/tmp/diary-p62-r2-evidence/clean-release-node26/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "command": "Official Node v22.23.5: node scripts/build-release.mjs --out-dir /tmp/diary-p62-r2-evidence/clean-release-node22 --expected-sha f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea --offline && node scripts/verify-release.mjs --release-dir /tmp/diary-p62-r2-evidence/clean-release-node22 --json",
+      "exit_code": 0,
+      "result": "PASS (Node v22.23.5 / npm 10.9.9): exact candidate f3fb5d0cda9e15b11ccb059cd19557b5ea4624ea clean archive build succeeded; main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6.",
+      "evidence": [
+        "/tmp/diary-p62-r2-evidence/checks/build-clean-release-node22.txt",
+        "/tmp/diary-p62-r2-evidence/checks/verify-release-dir-node22.json",
+        "/tmp/diary-p62-r2-evidence/clean-release-node22/provenance.json",
+        "/tmp/diary-p62-r2-evidence/clean-release-node22/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "command": "npm audit --omit=dev --json && npm audit --json && npm ls --all",
+      "exit_code": 0,
+      "result": "PASS (online at 2026-12-03T04:51:18Z): 0 vulnerabilities across --omit=dev and all 44 locked dependencies.",
+      "evidence": [
+        "/tmp/diary-p62-r2-evidence/audit/audit-timestamp.txt",
+        "/tmp/diary-p62-r2-evidence/audit/npm-audit-prod.json",
+        "/tmp/diary-p62-r2-evidence/audit/npm-audit-all.json",
+        "/tmp/diary-p62-r2-evidence/audit/npm-ls.txt"
+      ]
+    },
+    {
+      "command": "uv run python doc link & sensitive-path scan + git diff --check 93d72232..f3fb5d0c",
+      "exit_code": 0,
+      "result": "PASS: 13 docs, 72 internal links, 0 broken links, 0 sensitive hits; 0 whitespace/EOF issues; clean worktree.",
+      "evidence": [
+        "/tmp/diary-p62-r2-evidence/checks/doc-links.json",
+        "/tmp/diary-p62-r2-evidence/checks/changed-vs-phase-base.txt",
+        "/tmp/diary-p62-r2-evidence/checks/changed-vs-rework2-base.txt"
+      ]
+    },
+    {
+      "command": "Remote GitHub Actions CI (.github/workflows/ci.yml & .github/workflows/release-build.yml) and actions/attest",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (no push or workflow_dispatch authorized; G6 remains open).",
+      "evidence": null
+    },
+    {
+      "command": "Real Obsidian devices / Vault I/O / Obsidian Sync / live Open-Meteo API",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (deferred to Phase 7 / G7).",
+      "evidence": null
+    }
+  ],
+  "limits": [
+    "provenance.json is unsigned local JSON metadata (cryptographicAttestation: false); cryptographic build provenance requires GitHub Actions actions/attest (G6).",
+    "verifyBundleContent uses static regex scanning and cannot prove absence of arbitrary obfuscated or dynamically computed runtime expressions.",
+    "Portable Node.js userspace filesystem checks (lstatSync/realpathSync/renameSync) close deterministic pre-swap and during-build races (such as files written into outDir during npm ci) and revalidate backups before cleanup, but cannot eliminate arbitrary sub-millisecond kernel TOCTOU races without OS-level directory-fd pinning and renameat2(RENAME_NOREPLACE).",
+    "Remote CI (G6) and real device/Vault/Sync/live API checks (G7) were NOT_EXECUTED."
+  ]
+}

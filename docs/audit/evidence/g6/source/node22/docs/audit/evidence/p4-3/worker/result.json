@@ -1,0 +1,140 @@
+{
+  "task_id": "P4.3",
+  "attempt": 1,
+  "role": "Worker",
+  "repository": "/tmp/diary-p43-worker",
+  "branch": "audit/p4-3",
+  "base_sha": "05f8f96e6d8e0c4b5c64e7dd876e8e35b957980a",
+  "candidate_sha": "ef02bb4918caf546e4ea978ad3fd127475f2e3f3",
+  "status": "CANDIDATE_READY",
+  "changed_files": [
+    "PRD.md",
+    "README.md",
+    "docs/provenance.md",
+    "src/core/provenance.ts",
+    "src/core/provenanceActions.ts",
+    "src/core/settingsMigration.ts",
+    "src/core/settingsValidation.ts",
+    "src/main.ts",
+    "src/settings.ts",
+    "src/ui/provenancePreviewModal.ts",
+    "test/provenance.test.ts",
+    "test/provenance-actions.test.ts",
+    "test/provenance-migration.test.ts",
+    "test/settings-migration.test.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS; esbuild postinstall blocked by environment but build works",
+      "evidence": "/tmp/diary-p43-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p43-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 305 tests, 305 pass, 0 fail, 0 skipped",
+      "evidence": "/tmp/diary-p43-evidence/tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: typecheck + production bundle",
+      "evidence": "/tmp/diary-p43-evidence/build.txt"
+    },
+    {
+      "command": "npm test (clean worktree at base_sha 05f8f96)",
+      "exit_code": 0,
+      "result": "BASELINE PASS: 262 tests, 262 pass",
+      "evidence": "/tmp/diary-p43-evidence/tests-before.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "073cf827ea3428d72f40f4b4d66bad9748264a4e12b4f8a0ed8b56efece9e5ad",
+      "evidence": "/tmp/diary-p43-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p43-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:crypto|from \"crypto\"|require\\(\"crypto\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: no matches",
+      "evidence": "/tmp/diary-p43-evidence/node-crypto-check.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p43-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "git diff --check 05f8f96",
+      "exit_code": 0,
+      "result": "PASS: no whitespace errors",
+      "evidence": "/tmp/diary-p43-evidence/diff-check.txt"
+    },
+    {
+      "command": "independent P4.2 acceptance + adversarial suites (path-adapted) against candidate",
+      "exit_code": 0,
+      "result": "PASS: 20/20",
+      "evidence": "/tmp/diary-p43-evidence/p42-independent-acceptance-adversarial.txt"
+    },
+    {
+      "command": "independent P4.2 rework-verification against candidate",
+      "exit_code": 1,
+      "result": "17/18; sole failure is the reviewer fixture that hardcodes matchedAgainst.identity and therefore asserts the exact NB1 incoherence to be closed. Fixture-corrected copy: 18/18 (p42-independent-nb1-corrected.txt).",
+      "evidence": "/tmp/diary-p43-evidence/p42-independent-tests.txt"
+    },
+    {
+      "command": "real Obsidian desktop/mobile, real Vault, live Open-Meteo/geocoding/AQI endpoints, Obsidian Sync",
+      "exit_code": null,
+      "result": "NOT_EXECUTED; no claim made",
+      "evidence": null
+    }
+  ],
+  "acceptance": {
+    "P4.3-1_settings_schema_migration": "PASS (synthetic): schemaVersion default 0/current 1, independent from cityCacheVersion; pure idempotent plan; combined city+settings load write; reload writes nothing; future/invalid schemas refuse downgrade; unknown and dangerous top-level keys preserved; failed write preserves disk and user drafts; retry succeeds; conflict notices only after committed success.",
+    "P4.3-2_serialized_persistence": "PASS (synthetic + existing P4.2/REPAIR-004 regressions): lastCommitted baseline distinct from live; immutable frozen intents/payloads; synchronous seq and barrier epochs; projected pending intent baseline (including edit reverted to committed value); exact ownedKeys; FIFO replay; explicit settings/city never dropped; only stale auto-cache skips; per-owned-key failure recovery without whole-object rollback; version invalidation before await; D9 reload behavior preserved; 305/305 tests pass.",
+    "P4.3-3_legacy_adoption": "PASS (synthetic): single-file preview/confirm; cache-only city and same date; exact non-empty TEXT match; per-field selection; cancel zero writes; revalidation of file/settings/date/location/value/namespace/template; adopted-match markers coherent and structurally valid; other records/unknown keys preserved; no default/batch adoption; process failure atomic.",
+    "P4.3-4_rollback_removal": "PASS (synthetic): preview+confirm under file lock; rollback requires exact current value/hash, unchanged namespace and valid one-layer previous; restores value+record atomically, removes previous/pending, writes rollbackSuppressedAt and blocks later auto update; races refused; removal only deletes matched records, never field values, other records or unknown keys; no bulk.",
+    "P4.3-5_namespace_migration": "PASS (synthetic): current schema1 no-op; future/foreign/damaged/old versions refused; unknown keys preserved; bare legacy fields untouched; synthetic transaction failure leaves original unchanged and returns explicit failure.",
+    "P4.3-NB1": "CLOSED: weather endpoint/state coherence enforced (archive=>historical-model, forecast=>forecast/provisional); observed records reject adoptedAt/matchedAgainst; adopted-match matchedAgainst must agree on value/date/identity/endpoint/fetchedAt; missing markers remain untrusted without fabrication; actual produced records and adopted->archive transition covered.",
+    "matrix_E1_E11_F3_F5_F8_F14": "PASS as mapped in report.md §3; F6/F7 full regression/offline evidence retained.",
+    "upstream_static_risk_note": "ADDRESSED: real failing regressions recorded before fix (shared-refs-before2.txt: mutable city location payload, unknown object aliased to live baseline); fixed with prototype-safe deep copy and synchronous entry freezing; unknown-key intent boundary tested and documented; no author/independent assertions weakened."
+  },
+  "findings": [
+    {
+      "id": "P4.3-INDEP-1",
+      "severity": "info",
+      "title": "One independent P4.2 rework-verification probe asserts the pre-NB1 incoherence",
+      "detail": "The reviewer fixture hardcodes matchedAgainst.identity instead of using the record's own identity and expects isFieldProvenance=true. NB1 requires this exact mismatch to fail closed. The original evidence was left untouched; a fixture-corrected copy passes 18/18. This is not a production regression."
+    }
+  ],
+  "decisions_required": [
+    "Independent reviewer/QA sign-off and integration by upstream; this result is not a final PASS.",
+    "Real Obsidian desktop/mobile, real Vault, Obsidian Sync and live endpoint validation remain human gates.",
+    "AQI archive availability/automatic-update policy remains unverified and disabled.",
+    "Release, license and public claims remain maintainer decisions."
+  ],
+  "rollback": "git revert ef02bb4918caf546e4ea978ad3fd127475f2e3f3; settingsSchemaVersion is an independent key preserved as unknown by older versions; no automatic note migration was performed. D9 session-scoped city-cache rollback remains the documented boundary.",
+  "evidence_report": "/tmp/diary-p43-evidence/report.md",
+  "unexecuted": [
+    "Real Obsidian desktop/mobile UI/property panel",
+    "Real Vault reads/writes or legacy-note migration",
+    "Live Open-Meteo forecast/archive/AQI/geocoding requests",
+    "Obsidian Sync conflict behavior and byte-level processFrontMatter atomicity",
+    "AQI archive availability/finalization validation",
+    "Remote CI, npm audit, release artifacts"
+  ]
+}

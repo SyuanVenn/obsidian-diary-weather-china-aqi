@@ -1,0 +1,9 @@
+
+> diary-weather-china-aqi@0.1.0 build
+> npm run typecheck && node esbuild.config.mjs production
+
+
+> diary-weather-china-aqi@0.1.0 typecheck
+> tsc -noEmit -skipLibCheck
+
+build_exit=0

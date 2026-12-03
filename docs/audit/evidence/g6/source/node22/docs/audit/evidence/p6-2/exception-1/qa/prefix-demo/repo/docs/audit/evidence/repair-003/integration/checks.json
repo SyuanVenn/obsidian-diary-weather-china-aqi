@@ -1,0 +1,22 @@
+[
+  {
+    "command": "npm ci",
+    "exit_code": 0,
+    "evidence": "/tmp/diary-repair003-integration-evidence/npm-ci.txt"
+  },
+  {
+    "command": "npm run typecheck",
+    "exit_code": 0,
+    "evidence": "/tmp/diary-repair003-integration-evidence/typecheck.txt"
+  },
+  {
+    "command": "npm test",
+    "exit_code": 0,
+    "evidence": "/tmp/diary-repair003-integration-evidence/tests.txt"
+  },
+  {
+    "command": "npm run build",
+    "exit_code": 0,
+    "evidence": "/tmp/diary-repair003-integration-evidence/build.txt"
+  }
+]

@@ -1,0 +1,1495 @@
+diff --git a/PRD.md b/PRD.md
+index 033ee0a..7c120d0 100644
+--- a/PRD.md
++++ b/PRD.md
+@@ -90,9 +90,8 @@ $$IAQI = \left\lfloor \frac{I_{hi} - I_{lo}}{BP_{hi} - BP_{lo}} \times (C - BP_{
+ * **命令 1：填充当前笔记的天气与 AQI**（默认模式：仅写入为空的字段，保留已有值）。
+ * **命令 2：强制刷新当前笔记的天气与 AQI**（覆盖已有天气与 AQI 字段，保留地点字段）。
+ * **命令 3：批量补全日记文件夹缺失的天气与 AQI**
+-* 扫描目标文件夹内所有符合日期格式的 `.md` 文件。
+-* 仅处理天气或 AQI 为空的笔记。
+-* **限流保护：** 必须串行执行，每处理完一篇等待 `500ms` 再发下一次请求，并在右上角动态更新进度（如 `正在补全：3/15...`）。
++* **只读干跑预览：** 先扫描目标文件夹内符合日期格式的 `.md` 文件（留空仅允许手动命令，排除兄弟前缀与非 `.md`），只读展示路径、日期、地点、拟写字段、估算请求数与冲突/跳过原因（零网络、零写入、不读正文）；仅在用户确认后执行。
++* **逐篇复验与进度取消：** 每篇笔记独立事务并在执行前及 `processFrontMatter` 回调内复验预览快照；默认串行执行（间隔 `500ms`），进度弹窗实时展示进度与实际已提交字段/文件，支持仅取消本批次且不回滚已提交写入（详见 [docs/batch-fill.md](docs/batch-fill.md)）。
+ 
+ 
+ * **新建日记自动填充（可开关）：**
+diff --git a/README.md b/README.md
+index 56c1c87..e62a8f0 100644
+--- a/README.md
++++ b/README.md
+@@ -82,7 +82,7 @@ npm run build
+ | --- | --- |
+ | 填充当前笔记的天气与 AQI | 仅写入为空的字段，保留已有值。 |
+ | 强制刷新当前笔记的天气与 AQI | 覆盖天气与 AQI，保留地点字段。 |
+-| 批量补全日记文件夹缺失的天气与 AQI | 递归扫描日记文件夹，处理文件名符合日期格式且天气或 AQI 为空的笔记。 |
++| 批量补全日记文件夹缺失的天气与 AQI | 先执行只读干跑预检并打开预览弹窗，展示路径、日期、地点、拟写字段、估算请求数与冲突/跳过原因；确认后逐篇复验、显示进度并支持取消。 |
+ | 更新当前笔记的归档天气来源 | 单笔记、只在天气来源记录开启且归档资格满足时，重新请求归档端点并更新匹配记录。 |
+ | 采用当前笔记旧字段的来源记录（预览后确认） | 单笔记、逐字段预览；只有新抓取值与旧字段完全相等时才写入 `adopted-match` 记录，不修改用户字段。 |
+ | 回滚当前笔记的来源记录（预览后确认） | 仅在当前值仍匹配、命名空间未变化且存在一层 `previous` 时恢复旧值与旧记录，并抑制后续自动更新。 |
+@@ -109,11 +109,10 @@ npm run build
+ 
+ ### 批量补全
+ 
+-- 仅处理文件名符合 `dateFormat` 的 `.md` 文件；Frontmatter 日期不能替代文件名格式。
+-- 递归包含子目录。
+-- 仅处理天气或 AQI 为空的笔记；两者都已有值时跳过。
+-- 严格串行执行，每篇之间等待 500ms；右上角显示 `正在补全：n/total…`，结束后给出汇总。
+-- 单篇失败不会中断批量任务，失败详情输出到开发者工具控制台。
++- 仅处理目标日记文件夹（或 `/` 根目录）内文件名符合 `dateFormat` 的 `.md` 文件；留空时仅保留手动命令，排除兄弟前缀目录与非 `.md` 文件。
++- **只读干跑预览**：触发命令后先只读扫描缓存元数据，**零网络请求、零笔记/配置写入、不读取正文**；列出可安全补全项及跳过/冲突原因（已有值、`0`/`false`/复杂对象、未解析模板、来源冲突或超出安全快照限制），并区分已缓存城市与需地理编码查询的未知城市，提示请求数为估算值及默认地点/来源元数据副作用。
++- **逐篇复验与独立事务**：仅在用户确认当前选中计划后执行；每篇笔记在各自执行前与 `processFrontMatter` 回调内依据预览快照与 `TFile` 对象身份复验，中途修改/删除/重命名/替换或配置变化均以冲突跳过而不盲写，且限定只写入预览允许的字段。
++- **有界执行与取消控制**：默认串行执行（每篇之间等待 500ms），弹窗实时显示已处理/总数、分类计数与实际已提交文件/字段数，并支持分页预览（每页固定行）与仅取消当前批量任务（不误杀无关手动任务）。已提交写入不会回滚。详见 [docs/batch-fill.md](docs/batch-fill.md)。
+ 
+ ### 边界行为
+ 
+diff --git a/docs/auto-fill-readiness.md b/docs/auto-fill-readiness.md
+index a8d6715..1a6fa82 100644
+--- a/docs/auto-fill-readiness.md
++++ b/docs/auto-fill-readiness.md
+@@ -14,7 +14,7 @@ This document defines the metadata-driven automatic-create readiness contract in
+   - **No guarantee of arbitrary third-party templater completion**: Quiet stability is a bounded observation over `metadataCache` updates. It cannot inspect or predict future writes from external plugins (no Templater API dependency). If a template writes slower than the absolute deadline or leaves placeholders/invalid values, auto-fill skips with a warning and allows manual retry (`fill-current-note`).
+   - **Offline synthetic verification only**: Verified against `SyntheticVault`, `FakeClock`, `TestRequests`, and `test/stubs/obsidian.ts`. Real Obsidian desktop/mobile UI, real Vault I/O, Obsidian Sync, and third-party Templater plugins were not executed.
+ - **Out of Scope**:
+-  - Batch dry-run preview UI, extended progress UI, and 1000-task batch scheduling bounds remain deferred to **Phase 5.3**.
++  - Batch dry-run preview UI, extended progress UI, and 1000-task batch scheduling bounds are documented separately in **Phase 5.3** ([docs/batch-fill.md](batch-fill.md)).
+ 
+ ## Timing Constants & Bounded Semantics
+ 
+@@ -42,8 +42,8 @@ Readiness uses **no network or geocoding** and requires **all** of the following
+    - `weatherKey` and `aqiKey` must not contain unresolved template markers.
+    - If both `weatherKey` and `aqiKey` are already non-blank (and non-template), readiness reports `already-filled` and skips with zero network/writes after quiet stability.
+    - When `provenanceEnabled` is `true`, `provenanceKey` must not contain unresolved template markers or foreign/corrupted/unsupported-version provenance structure.
+-6. **Deep Canonical Stability & Dispatch Revalidation**:
+-   - Frontmatter snapshots are serialized deeply via `canonicalFrontmatterSnapshot()` (not compared by object reference), detecting nested and in-place mutations across events and revalidating `app.metadataCache.getFileCache(file)` at wake time.
++6. **Deep Bounded Canonical Stability & Dispatch Revalidation**:
++   - Frontmatter snapshots are serialized deeply and iteratively via the shared bounded serializer (`src/core/boundedSnapshot.ts`: `SNAPSHOT_MAX_DEPTH = 64`, `SNAPSHOT_MAX_NODES = 4096`, `SNAPSHOT_MAX_CHARS = 262_144`), failing closed without throwing on cycles, deep nesting, `BigInt`, non-finite numbers, invalid `Date`, or unsupported values, detecting nested and in-place mutations across events and revalidating `app.metadataCache.getFileCache(file)` at wake time.
+    - The first post-create `"changed"` event has no pre-event diff in Obsidian. If the note already has valid readiness facts, this first event starts the quiet window even if the edit only changed the body. Later events with identical Frontmatter do not reset that window; events for other files never dispatch the pending note. This remains bounded observation, not proof that a third-party template has finished.
+    - At dispatch, file identity (`TFile` object identity, `initialPath`, `initialBasename`), normalized folder membership, `extension === "md"`, `settingsVersion`, `autoFillOnCreate`, `settingsIssues`, config digest, and `TaskToken` / generation validity are revalidated synchronously right before `runFill()`, preserving existing `NoteSnapshot` and `processFrontMatter` callback guards.
+ 
+diff --git a/docs/task-lifecycle.md b/docs/task-lifecycle.md
+index c492d6f..9d71d62 100644
+--- a/docs/task-lifecycle.md
++++ b/docs/task-lifecycle.md
+@@ -8,14 +8,14 @@ This document defines the unified task lifetime and cancellation contract introd
+   - Centralized `TaskLifecycleManager` and composable `TaskToken` (`src/core/taskLifecycle.ts`) shared across:
+     - Manual single-note fill and force-refresh (`fill-current-note`, `force-refresh-current-note`)
+     - Manual weather archive update (`update-current-note-archived-weather`)
+-    - Batch folder fill (`fill-diary-folder`)
++    - Batch folder dry-run preview/confirm and execution (`fill-diary-folder`, `BatchPreviewModal`, `BatchProgressModal`, `runBatch`, see [docs/batch-fill.md](batch-fill.md))
+     - Automatic note-create fill (`create` event → `metadataCache` `"changed"` readiness + bounded quiet window → `runFill`, see [docs/auto-fill-readiness.md](auto-fill-readiness.md))
+     - Provenance preview/confirm and migration actions (`adopt-legacy-provenance-current-note`, `rollback-provenance-current-note`, `remove-provenance-current-note`, `ProvenancePreviewModal`, `migrateNoteProvenance`)
+-  - Minimal cancellation control: command `cancel-running-tasks` and `DiaryWeatherPlugin.cancelActiveTasks()`.
+-  - Idempotent `onunload()` / `unload()` cleanup: invalidates the active generation **before** cancelling owned tasks, timers, metadata readiness controllers, batch delays, open `ProvenancePreviewModal` sessions/callbacks, `vault`/`metadataCache` listeners, and clearing `RequestQueue` response cache.
+-- **Added in P5.2 / Deferred to P5.3**:
++  - Minimal cancellation control: command `cancel-running-tasks` and `DiaryWeatherPlugin.cancelActiveTasks()`, plus batch-scoped cancel inside `BatchProgressModal` (cancels only the batch token and its children without cancelling unrelated manual tasks).
++  - Idempotent `onunload()` / `unload()` cleanup: invalidates the active generation **before** cancelling owned tasks, timers, metadata readiness controllers, batch delays, open `ProvenancePreviewModal`/`BatchPreviewModal`/`BatchProgressModal` sessions/callbacks, `vault`/`metadataCache` listeners, and clearing `RequestQueue` response cache.
++- **Added in P5.2 / P5.3**:
+   - Metadata-driven automatic-create readiness (`metadataCache.on("changed")` + bounded quiet stability window + bounded absolute deadline + duplicate-event coordination) is implemented in `P5.2` ([docs/auto-fill-readiness.md](auto-fill-readiness.md)).
+-  - Batch dry-run preview UI, extended progress UI, and 1000-task batch resource bounds remain deferred to `P5.3`.
++  - Batch dry-run preview UI, progress/cancel UI, execution-time snapshot revalidation, and bounded 1000-task scheduling + shared bounded snapshot hardening are implemented in `P5.3` ([docs/batch-fill.md](batch-fill.md)).
+ 
+ ## Cancellation & Generation Guarantees
+ 
+diff --git a/src/core/autoFillReadiness.ts b/src/core/autoFillReadiness.ts
+index c43eb07..7e6947f 100644
+--- a/src/core/autoFillReadiness.ts
++++ b/src/core/autoFillReadiness.ts
+@@ -1,6 +1,10 @@
+ import { TFile, normalizePath } from "obsidian";
+ import type { App, CachedMetadata, TAbstractFile } from "obsidian";
+ import type { PluginSettings } from "../settings";
++import {
++	createBoundedFrontmatterSnapshot,
++	createBoundedValueSnapshot,
++} from "./boundedSnapshot";
+ import {
+ 	isFieldBlank,
+ 	parseDateValue,
+@@ -138,78 +142,36 @@ export function hasUnresolvedTemplateMarker(value: unknown): boolean {
+ 	return typeof value === "string" && UNRESOLVED_TEMPLATE_PATTERN.test(value);
+ }
+ 
+-function serializeCanonicalValue(
+-	value: unknown,
+-	seen: WeakSet<object>,
+-): string {
+-	if (value === undefined) {
+-		return "__undefined__";
+-	}
+-	if (value instanceof Date) {
+-		return JSON.stringify(
+-			Number.isNaN(value.getTime()) ? null : value.toISOString(),
+-		);
+-	}
+-	if (typeof value === "object" && value !== null) {
+-		if (seen.has(value)) {
+-			return "\"__circular__\"";
+-		}
+-		seen.add(value);
+-		try {
+-			if (Array.isArray(value)) {
+-				return `[${value
+-					.map((entry) => serializeCanonicalValue(entry, seen))
+-					.join(",")}]`;
+-			}
+-			if (isPlainObject(value)) {
+-				const keys = Object.keys(value).sort();
+-				return `{${keys
+-					.map(
+-						(key) =>
+-							`${JSON.stringify(key)}:${serializeCanonicalValue(value[key], seen)}`,
+-					)
+-					.join(",")}}`;
+-			}
+-			return JSON.stringify(String(value));
+-		} finally {
+-			seen.delete(value);
+-		}
+-	}
+-	return JSON.stringify(value) ?? "null";
+-}
+-
+ /**
+- * 为 Frontmatter 生成深层规范化快照：不依赖对象引用相等，可感知原地/嵌套突变。
++ * 为 Frontmatter 生成有界深层规范化快照：不依赖对象引用相等，可感知原地/嵌套突变。
++ * 对循环引用、超限或不支持的值一律返回 null（fail-closed），绝不抛错。
+  */
+ export function canonicalFrontmatterSnapshot(
+ 	frontmatter: unknown,
+ ): string | null {
+-	if (!isPlainObject(frontmatter)) {
+-		return null;
+-	}
+-	return serializeCanonicalValue(frontmatter, new WeakSet<object>());
++	return createBoundedFrontmatterSnapshot(frontmatter).canonical;
+ }
+ 
+ function autoFillConfigDigest(
+ 	settings: PluginSettings,
+ 	folder: string,
+ ): string {
+-	return serializeCanonicalValue(
+-		{
+-			autoFillOnCreate: settings.autoFillOnCreate,
+-			diaryFolder: folder,
+-			dateFormat: settings.dateFormat,
+-			defaultCity: settings.defaultCity,
+-			dateKey: settings.dateKey,
+-			locationKey: settings.locationKey,
+-			weatherKey: settings.weatherKey,
+-			aqiKey: settings.aqiKey,
+-			provenanceEnabled: settings.provenanceEnabled,
+-			provenanceKey: settings.provenanceKey,
+-			autoFillDelayMs: settings.autoFillDelayMs,
+-		},
+-		new WeakSet<object>(),
+-	);
++	const snap = createBoundedValueSnapshot({
++		autoFillOnCreate: settings.autoFillOnCreate,
++		diaryFolder: folder,
++		dateFormat: settings.dateFormat,
++		defaultCity: settings.defaultCity,
++		dateKey: settings.dateKey,
++		locationKey: settings.locationKey,
++		weatherKey: settings.weatherKey,
++		aqiKey: settings.aqiKey,
++		provenanceEnabled: settings.provenanceEnabled,
++		provenanceKey: settings.provenanceKey,
++		autoFillDelayMs: clampAutoFillQuietWindowMs(settings.autoFillDelayMs),
++	});
++	return snap.ok && snap.canonical !== null
++		? snap.canonical
++		: "__invalid_auto_fill_config__";
+ }
+ 
+ /**
+@@ -227,6 +189,10 @@ export function assessNoteAutoFillReadiness(
+ 	if (!cache || !isPlainObject(cache.frontmatter)) {
+ 		return { status: "not-ready", reason: "missing-frontmatter" };
+ 	}
++	const snap = createBoundedFrontmatterSnapshot(cache.frontmatter);
++	if (!snap.ok) {
++		return { status: "not-ready", reason: "unsafe-frontmatter" };
++	}
+ 	const frontmatter = cache.frontmatter;
+ 
+ 	// 1. 日期事实：若 dateKey 非空，必须本身合法且不含模板标记，绝不静默回退文件名。
+@@ -370,6 +336,8 @@ export function describeAutoFillSkipReason(reason: string): string {
+ 			return "无法确定有效地点，跳过自动填充，请手动重试";
+ 		case "invalid-provenance":
+ 			return "来源命名空间不可用或与现有结构冲突，跳过自动填充";
++		case "unsafe-frontmatter":
++			return "Frontmatter 元数据超出大小/深度限制或包含不支持的值，跳过自动填充，请手动重试";
+ 		case "readiness-unstable-timeout":
+ 			return "元数据在超时上限内未稳定，跳过自动填充，请手动重试";
+ 		case "already-filled":
+@@ -490,7 +458,8 @@ export class AutoFillReadinessCoordinator {
+ 			return;
+ 		}
+ 
+-		const canonical = canonicalFrontmatterSnapshot(cache?.frontmatter);
++		const snap = createBoundedFrontmatterSnapshot(cache?.frontmatter);
++		const canonical = snap.ok ? snap.canonical : null;
+ 		const assessment = assessNoteAutoFillReadiness(
+ 			file,
+ 			cache,
+@@ -498,7 +467,10 @@ export class AutoFillReadinessCoordinator {
+ 		);
+ 		const isFirstEvent = !entry.hasSeenMetadataChanged;
+ 		const factsChanged =
+-			isFirstEvent || canonical !== entry.lastFrontmatterCanonical;
++			isFirstEvent ||
++			canonical === null ||
++			entry.lastFrontmatterCanonical === null ||
++			canonical !== entry.lastFrontmatterCanonical;
+ 
+ 		entry.hasSeenMetadataChanged = true;
+ 		entry.lastStatus = assessment.status;
+@@ -626,17 +598,34 @@ export class AutoFillReadinessCoordinator {
+ 		}
+ 
+ 		const latestCache = this.deps.app.metadataCache.getFileCache(entry.file);
+-		const latestCanonical = canonicalFrontmatterSnapshot(
++		const latestSnap = createBoundedFrontmatterSnapshot(
+ 			latestCache?.frontmatter,
+ 		);
++		const latestCanonical = latestSnap.ok ? latestSnap.canonical : null;
+ 		const latestAssessment = assessNoteAutoFillReadiness(
+ 			entry.file,
+ 			latestCache,
+ 			this.deps.getSettings(),
+ 		);
+ 
++		if (!latestSnap.ok || latestCanonical === null) {
++			entry.lastFrontmatterCanonical = null;
++			entry.lastRelevantChangeAt = now;
++			entry.lastStatus = latestAssessment.status;
++			entry.lastReason = latestAssessment.reason;
++			if (now < entry.deadlineAt) {
++				this.scheduleNextWake(entry, now);
++			} else {
++				this.finishWithSkip(entry, latestAssessment.reason);
++			}
++			return;
++		}
++
+ 		// 捕获隐式原地/嵌套突变（未触发 changed 事件但最新缓存已改变）。
+-		if (latestCanonical !== entry.lastFrontmatterCanonical) {
++		if (
++			entry.lastFrontmatterCanonical === null ||
++			latestCanonical !== entry.lastFrontmatterCanonical
++		) {
+ 			entry.lastFrontmatterCanonical = latestCanonical;
+ 			entry.lastRelevantChangeAt = now;
+ 			entry.lastStatus = latestAssessment.status;
+diff --git a/src/core/noteProcessor.ts b/src/core/noteProcessor.ts
+index 4041fa4..4876469 100644
+--- a/src/core/noteProcessor.ts
++++ b/src/core/noteProcessor.ts
+@@ -56,11 +56,22 @@ import {
+ 	isCancelledError,
+ } from "./taskLifecycle";
+ import type { TaskToken } from "./taskLifecycle";
++import {
++	boundedValueDigest,
++	createBoundedValueSnapshot,
++} from "./boundedSnapshot";
+ import {
+ 	assertValidSettings,
+ 	isForbiddenObjectKey,
+ } from "./settingsValidation";
+ 
++export interface BatchNoteGuard {
++	allowedWriteKeys: ReadonlySet<string>;
++	validatePreRequest: () => string | null;
++	validateCityResolution?: (alias: string, record: CityRecord) => string | null;
++	validateInTransaction: (fm: Record<string, unknown>) => string | null;
++}
++
+ export interface FillDeps {
+ 	app: App;
+ 	settings: PluginSettings;
+@@ -78,6 +89,8 @@ export interface FillDeps {
+ 	hash?: HashText;
+ 	/** 接受响应时的 UTC ISO 时钟；默认使用 window.moment。 */
+ 	now?: () => string;
++	/** 批量执行前置条件与允许写入字段守卫；在请求前和写入回调内同步复验。 */
++	batchGuard?: BatchNoteGuard;
+ }
+ 
+ export type FillStatus =
+@@ -178,11 +191,12 @@ function getFieldState(
+ }
+ 
+ function stableValue(value: unknown): string {
+-	try {
+-		return JSON.stringify(value) ?? String(value);
+-	} catch {
+-		return String(value);
++	const digest = boundedValueDigest(value);
++	if (digest.ok && digest.digest !== null) {
++		return digest.digest;
+ 	}
++	// 不安全/不可序列化值绝不返回常量哨兵；返回唯一标记以阻止误判相等。
++	return `__unsafe_value_${Math.random().toString(36)}__`;
+ }
+ 
+ function sameFieldState(left: FieldState, right: FieldState): boolean {
+@@ -244,11 +258,18 @@ export async function fillNote(
+ 	file: TFile,
+ 	force: boolean,
+ ): Promise<FillResult> {
+-	const { app, settings, token } = deps;
++	const { app, settings, token, batchGuard } = deps;
+ 	assertValidSettings(settings);
+ 	if (token?.isCancelled()) {
+ 		return cancelledResult(settings, []);
+ 	}
++	const notices: string[] = [];
++	if (batchGuard) {
++		const preErr = batchGuard.validatePreRequest();
++		if (preErr !== null) {
++			return conflictResult(settings, notices, preErr);
++		}
++	}
+ 	const hash = deps.hash ?? sha256Hex;
+ 	const now = deps.now ?? (() => window.moment().toISOString());
+ 
+@@ -262,7 +283,6 @@ export async function fillNote(
+ 		);
+ 	}
+ 	const dateISO = dateResolution;
+-	const notices: string[] = [];
+ 
+ 	// 城市未知时也能确定：超出天气和空气质量共同外界限的日期既无法取数，
+ 	// 也不应为了补写默认地点而先提交地理编码。地点级范围仍由各接口独立判定。
+@@ -302,11 +322,20 @@ export async function fillNote(
+ 				`来源属性「${settings.provenanceKey}」${read.reason}`,
+ 			);
+ 		}
++		const initialProvSnap = createBoundedValueSnapshot(
++			frontmatter[settings.provenanceKey],
++		);
++		if (!initialProvSnap.ok || initialProvSnap.canonical === null) {
++			notices.push("来源记录超出安全限制或包含不支持的值");
++			return conflictResult(
++				settings,
++				notices,
++				`来源属性「${settings.provenanceKey}」超出安全限制或包含不支持的值`,
++			);
++		}
+ 		provenanceSnapshot = {
+ 			read,
+-			canonical: canonicalProvenanceJson(
+-				frontmatter[settings.provenanceKey],
+-			),
++			canonical: initialProvSnap.canonical,
+ 		};
+ 	}
+ 
+@@ -343,6 +372,15 @@ export async function fillNote(
+ 		notices.push(`已跳过城市「${locationName}」：${resolution.reason}`);
+ 		return skippedResult(settings, notices, resolution.reason);
+ 	}
++	if (batchGuard?.validateCityResolution) {
++		const cityErr = batchGuard.validateCityResolution(
++			locationName,
++			resolution.record,
++		);
++		if (cityErr !== null) {
++			return conflictResult(settings, notices, cityErr);
++		}
++	}
+ 	const location = resolution.location;
+ 
+ 	const updated: string[] = [];
+@@ -565,6 +603,12 @@ export async function fillNote(
+ 	if (deps.getSettingsVersion() !== snapshot.configVersion) {
+ 		return conflictResult(settings, notices, "插件设置在请求期间已变化，未写入");
+ 	}
++	if (batchGuard) {
++		const preCommitErr = batchGuard.validatePreRequest();
++		if (preCommitErr !== null) {
++			return conflictResult(settings, notices, preCommitErr);
++		}
++	}
+ 
+ 	const fields: Record<string, FieldResult> = buildFields(settings, {
+ 		location: plan.location
+@@ -594,6 +638,12 @@ export async function fillNote(
+ 			if (deps.getSettingsVersion() !== snapshot.configVersion) {
+ 				throw new NoteWriteConflict("插件设置在请求期间已变化，未写入");
+ 			}
++			if (batchGuard) {
++				const txErr = batchGuard.validateInTransaction(fm);
++				if (txErr !== null) {
++					throw new NoteWriteConflict(txErr);
++				}
++			}
+ 
+ 			const currentDate = getFieldState(fm, settings.dateKey);
+ 			const currentLocation = getFieldState(fm, settings.locationKey);
+@@ -603,24 +653,34 @@ export async function fillNote(
+ 			if (!sameFieldState(currentLocation, snapshot.locationField)) {
+ 				throw new NoteWriteConflict("笔记地点属性在请求期间被修改，未写入");
+ 			}
+-			if (
+-				settings.provenanceEnabled &&
+-				provenanceSnapshot !== null &&
+-				canonicalProvenanceJson(fm[settings.provenanceKey]) !==
+-					provenanceSnapshot.canonical
+-			) {
+-				throw new NoteWriteConflict(
+-					"来源属性在请求期间被修改，未写入",
++			if (settings.provenanceEnabled && provenanceSnapshot !== null) {
++				const currentProvSnap = createBoundedValueSnapshot(
++					fm[settings.provenanceKey],
+ 				);
++				if (
++					!currentProvSnap.ok ||
++					currentProvSnap.canonical === null ||
++					currentProvSnap.canonical !== provenanceSnapshot.canonical
++				) {
++					throw new NoteWriteConflict(
++						"来源属性在请求期间被修改，未写入",
++					);
++				}
+ 			}
+ 
+ 			if (plan.location) {
++				if (batchGuard && !batchGuard.allowedWriteKeys.has(plan.location.key)) {
++					throw new NoteWriteConflict("超出预览允许写入的地点字段范围，未写入");
++				}
+ 				fm[plan.location.key] = plan.location.value;
+ 				updated.push(plan.location.key);
+ 				fields[plan.location.key] = createFieldResult(plan.location.key, "written");
+ 			}
+ 
+ 			if (plan.weather) {
++				if (batchGuard && !batchGuard.allowedWriteKeys.has(plan.weather.key)) {
++					throw new NoteWriteConflict("超出预览允许写入的天气字段范围，未写入");
++				}
+ 				const current = getFieldState(fm, plan.weather.key);
+ 				if (!isTextValueWritable(current, plan.weather.original, force)) {
+ 					fields[plan.weather.key] = createFieldResult(
+@@ -649,6 +709,9 @@ export async function fillNote(
+ 			}
+ 
+ 			if (plan.aqi) {
++				if (batchGuard && !batchGuard.allowedWriteKeys.has(plan.aqi.key)) {
++					throw new NoteWriteConflict("超出预览允许写入的 AQI 字段范围，未写入");
++				}
+ 				const current = getFieldState(fm, plan.aqi.key);
+ 				if (!isTextValueWritable(current, plan.aqi.original, force)) {
+ 					fields[plan.aqi.key] = createFieldResult(
+@@ -680,6 +743,9 @@ export async function fillNote(
+ 				(writtenWeatherRecord !== undefined ||
+ 					writtenAqiRecord !== undefined)
+ 			) {
++				if (batchGuard && !batchGuard.allowedWriteKeys.has(settings.provenanceKey)) {
++					throw new NoteWriteConflict("超出预览允许写入的来源字段范围，未写入");
++				}
+ 				const base =
+ 					provenanceSnapshot?.read.kind === "plugin"
+ 						? provenanceSnapshot.read.namespace
+@@ -1208,9 +1274,16 @@ export async function autoUpdateWeatherNote(
+ 		dateField,
+ 		locationField,
+ 	};
+-	const provenanceCanonical = canonicalProvenanceJson(
++	const provSnap = createBoundedValueSnapshot(
+ 		frontmatter[settings.provenanceKey],
+ 	);
++	if (!provSnap.ok || provSnap.canonical === null) {
++		return autoResult(
++			"conflict",
++			`来源属性「${settings.provenanceKey}」超出安全限制或包含不支持的值`,
++		);
++	}
++	const provenanceCanonical = provSnap.canonical;
+ 	const snapshotIsCurrent = (): boolean => {
+ 		if (deps.getSettingsVersion() !== configVersion) {
+ 			return false;
+@@ -1220,9 +1293,11 @@ export async function autoUpdateWeatherNote(
+ 		}
+ 		const current =
+ 			app.metadataCache.getFileCache(file)?.frontmatter ?? {};
++		const curProv = createBoundedValueSnapshot(current[settings.provenanceKey]);
+ 		return (
+-			canonicalProvenanceJson(current[settings.provenanceKey]) ===
+-			provenanceCanonical
++			curProv.ok &&
++			curProv.canonical !== null &&
++			curProv.canonical === provenanceCanonical
+ 		);
+ 	};
+ 
+@@ -1361,9 +1436,11 @@ export async function autoUpdateWeatherNote(
+ 		) {
+ 			throw new NoteWriteConflict("笔记地点属性在请求期间被修改，未写入");
+ 		}
++		const curProv = createBoundedValueSnapshot(fm[settings.provenanceKey]);
+ 		if (
+-			canonicalProvenanceJson(fm[settings.provenanceKey]) !==
+-			provenanceCanonical
++			!curProv.ok ||
++			curProv.canonical === null ||
++			curProv.canonical !== provenanceCanonical
+ 		) {
+ 			throw new NoteWriteConflict("来源属性在请求期间被修改，未写入");
+ 		}
+diff --git a/src/core/taskLifecycle.ts b/src/core/taskLifecycle.ts
+index 6ff3025..478eba5 100644
+--- a/src/core/taskLifecycle.ts
++++ b/src/core/taskLifecycle.ts
+@@ -7,6 +7,8 @@ export type TaskKind =
+ 	| "archive-update"
+ 	| "auto-fill"
+ 	| "batch"
++	| "batch-plan"
++	| "batch-preview"
+ 	| "adopt-preview"
+ 	| "adopt-confirm"
+ 	| "rollback-preview"
+diff --git a/src/main.ts b/src/main.ts
+index b8fc5b7..e9a9a94 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1,13 +1,22 @@
+-import { Notice, Plugin, normalizePath } from "obsidian";
++import { Modal, Notice, Plugin, normalizePath } from "obsidian";
+ import type { App, TFile } from "obsidian";
+ import { clearRequestQueueCache } from "./api/requestQueue";
+ import {
+ 	autoUpdateWeatherNote,
+ 	fillNote,
+-	isFieldBlank,
+ 	toErrorMessage,
+ } from "./core/noteProcessor";
+ import type { AutoUpdateResult, FillStatus } from "./core/noteProcessor";
++import { planBatchFill } from "./core/batchPlanner";
++import type { BatchPlan, BatchPlanRow } from "./core/batchPlanner";
++import {
++	DEFAULT_BATCH_DELAY_MS,
++	emptyBatchResult,
++	runBatchPlan,
++} from "./core/batchRunner";
++import type { BatchProgressSnapshot, BatchResult } from "./core/batchRunner";
++import { BatchPreviewModal } from "./ui/batchPreviewModal";
++import { BatchProgressModal } from "./ui/batchProgressModal";
+ import {
+ 	cityIdentityKey,
+ 	cityLocationFromRecord,
+@@ -62,27 +71,7 @@ import {
+ } from "./core/autoFillReadiness";
+ import type { CityLocation } from "./types";
+ 
+-const BATCH_DELAY_MS = 500;
+-
+-export interface BatchResult {
+-	status: "completed" | "cancelled" | "aborted";
+-	total: number;
+-	success: number;
+-	partial: number;
+-	failed: number;
+-	conflict: number;
+-	skipped: number;
+-	unchanged: number;
+-	cancelled: number;
+-	notStarted: number;
+-}
+-
+-function isPathInFolder(path: string, folder: string): boolean {
+-	if (folder === "/") {
+-		return true;
+-	}
+-	return path.startsWith(`${folder}/`);
+-}
++export type { BatchPlan, BatchPlanRow, BatchProgressSnapshot, BatchResult };
+ 
+ function isPlainObject(value: unknown): value is Record<string, unknown> {
+ 	if (
+@@ -413,12 +402,14 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 
+ 	/** 统一任务生命周期与基于 TFile 对象身份的文件锁（旧世代 finally 绝不解锁新世代）。 */
+ 	private readonly lifecycle = new TaskLifecycleManager();
+-	private readonly openModals = new Set<ProvenancePreviewModal>();
++	private readonly openModals = new Set<Modal>();
+ 	private readonly previewGenerations = new WeakMap<object, number>();
++	private readonly consumedBatchPlans = new WeakSet<BatchPlan>();
+ 	private readonly eventDetachers: Array<() => void> = [];
+ 	private autoFillCoordinator: AutoFillReadinessCoordinator | null = null;
+ 	private settingsWrites: Promise<void> = Promise.resolve();
+ 	private batchRunning = false;
++	private batchPreviewOpen = false;
+ 	private settingsIssues: SettingsValidationIssue[] = [];
+ 	private settingsVersion = 1;
+ 	private cityCacheMigrationConflicts: string[] = [];
+@@ -467,7 +458,7 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 		this.addCommand({
+ 			id: "fill-diary-folder",
+ 			name: "批量补全日记文件夹缺失的天气与 AQI",
+-			callback: () => void this.runBatch(),
++			callback: () => void this.openBatchPreview(),
+ 		});
+ 
+ 		this.addCommand({
+@@ -593,6 +584,7 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 			}
+ 		}
+ 		this.batchRunning = false;
++		this.batchPreviewOpen = false;
+ 		clearRequestQueueCache();
+ 	}
+ 
+@@ -769,7 +761,7 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 		return true;
+ 	}
+ 
+-	private trackModal(modal: ProvenancePreviewModal): void {
++	private trackModal(modal: Modal): void {
+ 		this.openModals.add(modal);
+ 	}
+ 
+@@ -1273,25 +1265,23 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 		}
+ 	}
+ 
+-	async runBatch(parentToken?: TaskToken): Promise<BatchResult> {
+-		const emptyResult = (status: BatchResult["status"]): BatchResult => ({
+-			status,
+-			total: 0,
+-			success: 0,
+-			partial: 0,
+-			failed: 0,
+-			conflict: 0,
+-			skipped: 0,
+-			unchanged: 0,
+-			cancelled: 0,
+-			notStarted: 0,
+-		});
++	/**
++	 * 用户命令入口（fill-diary-folder）：先执行只读干跑规划并打开预览弹窗，
++	 * 仅在用户显式确认当前选中计划后才开启进度弹窗并执行。
++	 */
++	async openBatchPreview(options?: {
++		concurrency?: number;
++		delayMs?: number;
++		pageSize?: number;
++		yieldChunk?: () => Promise<void>;
++		chunkSize?: number;
++	}): Promise<"previewed" | "empty" | "cancelled" | "aborted"> {
+ 		if (!this.lifecycle.isLoaded()) {
+-			return emptyResult("cancelled");
++			return "cancelled";
+ 		}
+ 		if (this.settingsIssues.length > 0) {
+ 			new Notice("配置有误，批量补全已取消。请先在设置页修复。");
+-			return emptyResult("aborted");
++			return "aborted";
+ 		}
+ 		const issues = validateSettings(this.settings);
+ 		if (issues.length > 0) {
+@@ -1301,157 +1291,350 @@ export default class DiaryWeatherPlugin extends Plugin {
+ 					.map((issue) => `${issue.field}：${issue.message}`)
+ 					.join("；")}`,
+ 			);
+-			return emptyResult("aborted");
++			return "aborted";
+ 		}
+-
+ 		const folder = this.getDiaryFolderPath();
+ 		if (!folder) {
+ 			new Notice("请先在插件设置中填写日记文件夹。");
+-			return emptyResult("aborted");
++			return "aborted";
++		}
++		if (this.batchRunning || this.batchPreviewOpen) {
++			new Notice("批量补全或预览正在进行中，请稍候。");
++			return "aborted";
++		}
++
++		const planToken = this.lifecycle.createTask("batch-plan", folder);
++		if (planToken.isCancelled()) {
++			planToken.dispose();
++			return "cancelled";
++		}
++		this.batchPreviewOpen = true;
++
++		let planRes;
++		try {
++			planRes = await planBatchFill({
++				app: this.app,
++				settings: this.settings,
++				getSettingsVersion: () => this.getSettingsVersion(),
++				generation: planToken.generation,
++				token: planToken,
++				isFileBusy: (file) => this.lifecycle.hasFileLock(file),
++				yieldChunk: options?.yieldChunk,
++				chunkSize: options?.chunkSize,
++			});
++		} finally {
++			planToken.dispose();
++		}
++
++		if (
++			planRes.status === "cancelled" ||
++			!this.lifecycle.isGenerationCurrent(planToken.generation)
++		) {
++			this.batchPreviewOpen = false;
++			return "cancelled";
++		}
++		if (planRes.status === "aborted") {
++			this.batchPreviewOpen = false;
++			new Notice(`批量预览已中止：${planRes.reason}`);
++			return "aborted";
++		}
++		const plan = planRes.plan;
++		if (plan.rows.length === 0) {
++			this.batchPreviewOpen = false;
++			new Notice("日记文件夹里没有需要补全的笔记。");
++			return "empty";
++		}
++
++		const previewToken = this.lifecycle.createTask("batch-preview", folder);
++		if (
++			previewToken.isCancelled() ||
++			!this.lifecycle.isGenerationCurrent(plan.generation)
++		) {
++			this.batchPreviewOpen = false;
++			previewToken.dispose();
++			return "cancelled";
++		}
++		this.previewGenerations.set(plan, previewToken.generation);
++
++		const modal = new BatchPreviewModal(this.app, {
++			plan,
++			token: previewToken,
++			pageSize: options?.pageSize,
++			onConfirm: (selectedRowIds) => {
++				if (
++					previewToken.isCancelled() ||
++					!this.lifecycle.isGenerationCurrent(previewToken.generation)
++				) {
++					return;
++				}
++				return this.executeBatchPlan(plan, selectedRowIds, {
++					previewToken,
++					previewGeneration: previewToken.generation,
++					concurrency: options?.concurrency,
++					delayMs: options?.delayMs,
++				}).then(() => undefined);
++			},
++			onCancel: () => {
++				previewToken.cancel("user-cancelled");
++			},
++			onClose: () => {
++				this.openModals.delete(modal);
++				this.batchPreviewOpen = false;
++				previewToken.dispose();
++			},
++		});
++		this.trackModal(modal);
++		modal.open();
++		return "previewed";
++	}
++
++	/**
++	 * 执行已确认的批量预览计划：绑定实时进度/取消弹窗，对每篇选中笔记逐一复验。
++	 * 阻止重复确认、重放旧计划、已取消会话或跨世代复活。
++	 */
++	async executeBatchPlan(
++		plan: BatchPlan,
++		selectedRowIds: readonly number[],
++		options: {
++			previewToken?: TaskToken;
++			previewGeneration?: number;
++			concurrency?: number;
++			delayMs?: number;
++			showProgressModal?: boolean;
++		} = {},
++	): Promise<BatchResult> {
++		const recordedGen =
++			this.previewGenerations.get(plan) ?? options.previewGeneration;
++		if (
++			!this.lifecycle.isLoaded() ||
++			(recordedGen !== undefined &&
++				!this.lifecycle.isGenerationCurrent(recordedGen)) ||
++			!this.lifecycle.isGenerationCurrent(plan.generation) ||
++			options.previewToken?.isCancelled()
++		) {
++			return emptyBatchResult("cancelled");
++		}
++		if (this.consumedBatchPlans.has(plan)) {
++			return emptyBatchResult("aborted");
+ 		}
+ 		if (this.batchRunning) {
+ 			new Notice("批量补全正在进行中，请稍候。");
+-			return emptyResult("aborted");
++			return emptyBatchResult("aborted");
+ 		}
+ 
+-		const files = this.collectBatchFiles(folder);
+-		if (files.length === 0) {
+-			new Notice("日记文件夹里没有需要补全的笔记。");
+-			return emptyResult("completed");
++		const selectedSet = new Set<number>(selectedRowIds);
++		const selectedRows = plan.rows.filter(
++			(row) => row.eligible && selectedSet.has(row.rowId),
++		);
++		if (selectedRows.length === 0) {
++			this.consumedBatchPlans.add(plan);
++			return emptyBatchResult("completed", 0, 0);
+ 		}
+ 
+-		const batchToken = parentToken
+-			? parentToken.createChild("batch", folder)
+-			: this.lifecycle.createTask("batch", folder);
++		const batchToken = this.lifecycle.createTask(
++			"batch",
++			plan.config.diaryFolder,
++		);
+ 		if (batchToken.isCancelled()) {
+ 			batchToken.dispose();
+-			return {
+-				...emptyResult("cancelled"),
+-				total: files.length,
+-				notStarted: files.length,
+-			};
++			return emptyBatchResult(
++				"cancelled",
++				selectedRows.length,
++				selectedRows.length,
++			);
+ 		}
+ 
++		this.consumedBatchPlans.add(plan);
+ 		this.batchRunning = true;
+-		const progress = new Notice(`正在补全：0/${files.length}…`, 0);
+-		let success = 0;
+-		let partial = 0;
+-		let failed = 0;
+-		let conflict = 0;
+-		let skipped = 0;
+-		let unchanged = 0;
+-		let cancelled = 0;
+-		let attempted = 0;
+-		let wasCancelled = false;
+-
+-		try {
+-			for (let i = 0; i < files.length; i++) {
+-				if (batchToken.isCancelled()) {
+-					wasCancelled = true;
+-					break;
+-				}
+-				const file = files[i];
+-				progress.setMessage(`正在补全：${i + 1}/${files.length}…`);
+-				attempted++;
+-
+-				const status = await this.runFill(file, false, true, batchToken);
+-				if (status === "success") {
+-					success++;
+-				} else if (status === "partial") {
+-					partial++;
+-				} else if (status === "failed") {
+-					failed++;
+-				} else if (status === "conflict") {
+-					conflict++;
+-				} else if (status === "busy") {
+-					skipped++;
+-				} else if (status === "unchanged") {
+-					unchanged++;
+-				} else if (status === "cancelled") {
+-					cancelled++;
+-				} else if (status === "skipped") {
+-					skipped++;
+-				}
+ 
+-				if (batchToken.isCancelled()) {
+-					wasCancelled = true;
+-					break;
+-				}
++		const showModal = options.showProgressModal !== false;
++		let progressModal: BatchProgressModal | null = null;
++		if (showModal) {
++			progressModal = new BatchProgressModal(this.app, {
++				total: selectedRows.length,
++				token: batchToken,
++				onClose: () => {
++					if (progressModal) {
++						this.openModals.delete(progressModal);
++					}
++				},
++			});
++			this.trackModal(progressModal);
++			progressModal.open();
++		}
+ 
+-				if (i < files.length - 1) {
+-					try {
+-						await batchToken.sleep(BATCH_DELAY_MS);
+-					} catch (error) {
+-						if (isCancelledError(error) || batchToken.isCancelled()) {
+-							wasCancelled = true;
+-							break;
++		let result: BatchResult;
++		try {
++			result = await runBatchPlan(
++				{
++					app: this.app,
++					lifecycle: this.lifecycle,
++					getSettings: () => this.settings,
++					getSettingsVersion: () => this.getSettingsVersion(),
++					cacheLocation: (name, location, version, cacheToken) =>
++						this.cacheLocation(
++							name,
++							location,
++							version,
++							cacheToken ?? batchToken,
++						),
++				},
++				{
++					plan,
++					selectedRows,
++					batchToken,
++					concurrency: options.concurrency,
++					delayMs: options.delayMs ?? DEFAULT_BATCH_DELAY_MS,
++					onProgress: (snapshot) => {
++						if (
++							progressModal &&
++							this.lifecycle.isGenerationCurrent(batchToken.generation)
++						) {
++							progressModal.updateProgress(snapshot);
+ 						}
+-						throw error;
+-					}
+-				}
+-			}
++					},
++				},
++			);
+ 		} finally {
+ 			this.batchRunning = false;
+-			progress.hide();
+ 			batchToken.dispose();
+ 		}
+ 
+-		const notStarted = files.length - attempted;
+-		const finalStatus: BatchResult["status"] =
+-			wasCancelled || cancelled > 0 || notStarted > 0 ? "cancelled" : "completed";
+-
+ 		if (this.lifecycle.isGenerationCurrent(batchToken.generation)) {
+-			if (finalStatus === "cancelled") {
+-				new Notice(
+-					`批量补全已取消：成功 ${success} 篇，部分 ${partial} 篇，失败 ${failed} 篇，冲突 ${conflict} 篇，跳过 ${skipped} 篇，取消 ${cancelled} 篇，未开始 ${notStarted} 篇，无需更新 ${unchanged} 篇。`,
+-					8000,
+-				);
+-			} else {
+-				new Notice(
+-					`批量补全完成：成功 ${success} 篇，部分 ${partial} 篇，失败 ${failed} 篇，冲突 ${conflict} 篇，跳过 ${skipped} 篇，取消 ${cancelled} 篇，无需更新 ${unchanged} 篇。`,
+-					8000,
+-				);
+-			}
++			this.notifyBatchSummary(result);
+ 		}
+-
+-		return {
+-			status: finalStatus,
+-			total: files.length,
+-			success,
+-			partial,
+-			failed,
+-			conflict,
+-			skipped,
+-			unchanged,
+-			cancelled,
+-			notStarted,
+-		};
++		return result;
+ 	}
+ 
+-	private collectBatchFiles(folder: string): TFile[] {
+-		const { dateFormat, weatherKey, aqiKey } = this.settings;
+-		const files: TFile[] = [];
++	/**
++	 * 显式编程接口（保留供兼容及非 UI 自动化测试）：
++	 * 仍执行完整干跑规划与逐篇复验，但不通过 UI 绕过预览确认要求。
++	 */
++	async runBatch(
++		parentToken?: TaskToken,
++		options?: { concurrency?: number; delayMs?: number },
++	): Promise<BatchResult> {
++		if (!this.lifecycle.isLoaded()) {
++			return emptyBatchResult("cancelled");
++		}
++		if (this.settingsIssues.length > 0) {
++			new Notice("配置有误，批量补全已取消。请先在设置页修复。");
++			return emptyBatchResult("aborted");
++		}
++		const issues = validateSettings(this.settings);
++		if (issues.length > 0) {
++			this.settingsIssues = issues;
++			new Notice(
++				`配置有误，批量补全已取消：${issues
++					.map((issue) => `${issue.field}：${issue.message}`)
++					.join("；")}`,
++			);
++			return emptyBatchResult("aborted");
++		}
+ 
+-		for (const file of this.app.vault.getMarkdownFiles()) {
+-			if (!isPathInFolder(file.path, folder)) {
+-				continue;
+-			}
+-			if (!window.moment(file.basename, dateFormat, true).isValid()) {
+-				continue;
+-			}
++		const folder = this.getDiaryFolderPath();
++		if (!folder) {
++			new Notice("请先在插件设置中填写日记文件夹。");
++			return emptyBatchResult("aborted");
++		}
++		if (this.batchRunning) {
++			new Notice("批量补全正在进行中，请稍候。");
++			return emptyBatchResult("aborted");
++		}
+ 
+-			const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
+-			const weatherBlank = isFieldBlank(frontmatter?.[weatherKey]);
+-			const aqiBlank = isFieldBlank(frontmatter?.[aqiKey]);
+-			if (!weatherBlank && !aqiBlank) {
+-				continue;
+-			}
++		const batchToken = parentToken
++			? parentToken.createChild("batch", folder)
++			: this.lifecycle.createTask("batch", folder);
++		if (batchToken.isCancelled()) {
++			batchToken.dispose();
++			return emptyBatchResult("cancelled");
++		}
+ 
+-			files.push(file);
++		const planRes = await planBatchFill({
++			app: this.app,
++			settings: this.settings,
++			getSettingsVersion: () => this.getSettingsVersion(),
++			generation: batchToken.generation,
++			token: batchToken,
++			isFileBusy: (file) => this.lifecycle.hasFileLock(file),
++		});
++		if (
++			planRes.status === "cancelled" ||
++			batchToken.isCancelled() ||
++			!this.lifecycle.isGenerationCurrent(batchToken.generation)
++		) {
++			batchToken.dispose();
++			return emptyBatchResult("cancelled");
++		}
++		if (planRes.status === "aborted") {
++			batchToken.dispose();
++			new Notice(`批量补全已取消：${planRes.reason}`);
++			return emptyBatchResult("aborted");
++		}
++
++		const eligibleRows = planRes.plan.rows.filter((row) => row.eligible);
++		if (eligibleRows.length === 0) {
++			batchToken.dispose();
++			new Notice("日记文件夹里没有需要补全的笔记。");
++			return emptyBatchResult("completed");
+ 		}
+ 
+-		files.sort((a, b) => a.path.localeCompare(b.path));
+-		return files;
++		this.batchRunning = true;
++		const progress = new Notice(`正在补全：0/${eligibleRows.length}…`, 0);
++		let result: BatchResult;
++		try {
++			result = await runBatchPlan(
++				{
++					app: this.app,
++					lifecycle: this.lifecycle,
++					getSettings: () => this.settings,
++					getSettingsVersion: () => this.getSettingsVersion(),
++					cacheLocation: (name, location, version, cacheToken) =>
++						this.cacheLocation(
++							name,
++							location,
++							version,
++							cacheToken ?? batchToken,
++						),
++				},
++				{
++					plan: planRes.plan,
++					selectedRows: eligibleRows,
++					batchToken,
++					concurrency: options?.concurrency,
++					delayMs: options?.delayMs ?? DEFAULT_BATCH_DELAY_MS,
++					onProgress: (snapshot) => {
++						if (snapshot.currentPath && snapshot.status === "running") {
++							const activeIndex = Math.min(
++								snapshot.total,
++								snapshot.processed + 1,
++							);
++							progress.setMessage(
++								`正在补全：${activeIndex}/${snapshot.total}…`,
++							);
++						}
++					},
++				},
++			);
++		} finally {
++			this.batchRunning = false;
++			progress.hide();
++			batchToken.dispose();
++		}
++
++		if (this.lifecycle.isGenerationCurrent(batchToken.generation)) {
++			this.notifyBatchSummary(result);
++		}
++		return result;
++	}
++
++	private notifyBatchSummary(result: BatchResult): void {
++		const summary = `成功 ${result.success} 篇，部分 ${result.partial} 篇，失败 ${result.failed} 篇，冲突 ${result.conflict} 篇，跳过 ${result.skipped} 篇，取消 ${result.cancelled} 篇，无需更新 ${result.unchanged} 篇，未开始 ${result.notStarted} 篇（实际提交 ${result.committedFiles} 篇 / ${result.committedFields} 字段）。`;
++		if (result.status === "cancelled") {
++			new Notice(`批量补全已取消：${summary}`, 8000);
++		} else {
++			new Notice(`批量补全完成：${summary}`, 8000);
++		}
+ 	}
+ 
+ 	private getDiaryFolderPath(): string | null {
+diff --git a/styles.css b/styles.css
+index 5e3106e..aa925c1 100644
+--- a/styles.css
++++ b/styles.css
+@@ -51,3 +51,70 @@
+ 	margin: 6px 0 0;
+ 	padding-left: 20px;
+ }
++
++.diary-weather-batch-meta,
++.diary-weather-batch-summary,
++.diary-weather-batch-estimate {
++	margin-top: 8px;
++	font-size: var(--font-ui-small);
++}
++
++.diary-weather-batch-disclaimer,
++.diary-weather-batch-side-effects,
++.diary-weather-batch-exclusions,
++.diary-weather-batch-progress-note {
++	margin-top: 4px;
++	color: var(--text-muted);
++	font-size: var(--font-ui-smaller);
++}
++
++.diary-weather-batch-controls,
++.diary-weather-batch-filters,
++.diary-weather-batch-select-actions,
++.diary-weather-batch-pagination,
++.diary-weather-batch-actions {
++	display: flex;
++	flex-wrap: wrap;
++	align-items: center;
++	gap: 8px;
++	margin-top: 10px;
++}
++
++.diary-weather-batch-rows {
++	display: flex;
++	flex-direction: column;
++	gap: 6px;
++	margin-top: 10px;
++	max-height: 360px;
++	overflow-y: auto;
++}
++
++.diary-weather-batch-row {
++	padding: 8px 10px;
++	border: 1px solid var(--background-modifier-border);
++	border-radius: var(--radius-s);
++	background: var(--background-primary);
++}
++
++.diary-weather-batch-row-header {
++	display: flex;
++	align-items: center;
++	gap: 8px;
++	font-weight: 500;
++}
++
++.diary-weather-batch-row-details,
++.diary-weather-batch-row-reason {
++	margin-top: 3px;
++	color: var(--text-muted);
++	font-size: var(--font-ui-smaller);
++}
++
++.diary-weather-batch-progress-status,
++.diary-weather-batch-progress-count,
++.diary-weather-batch-progress-current,
++.diary-weather-batch-progress-breakdown,
++.diary-weather-batch-progress-committed {
++	margin-top: 8px;
++	font-size: var(--font-ui-small);
++}
+diff --git a/test/auto-fill-readiness.test.ts b/test/auto-fill-readiness.test.ts
+index 4d72033..c0e358a 100644
+--- a/test/auto-fill-readiness.test.ts
++++ b/test/auto-fill-readiness.test.ts
+@@ -13,6 +13,14 @@ import {
+ 	isEligibleAutoFillPath,
+ 	normalizeDiaryFolderPath,
+ } from "../src/core/autoFillReadiness";
++import {
++	SNAPSHOT_MAX_CHARS,
++	SNAPSHOT_MAX_DEPTH,
++	SNAPSHOT_MAX_NODES,
++	boundedValueDigest,
++	createBoundedFrontmatterSnapshot,
++	createBoundedValueSnapshot,
++} from "../src/core/boundedSnapshot";
+ import { TaskLifecycleManager } from "../src/core/taskLifecycle";
+ import { FakeClock, installWindow } from "./harness/clock";
+ import { testSettings } from "./harness/fixtures";
+@@ -311,3 +319,115 @@ test("AutoFillReadinessCoordinator catches implicit in-place cache mutation at w
+ 	assert.equal(dispatched.length, 501);
+ 	assert.equal(skipped.length, 500);
+ });
++
++test("boundedSnapshot handles depth/node/size limits, cycles, BigInt, non-finite, invalid Date, and unsupported values without throwing or sentinel collisions", () => {
++	const clock = new FakeClock(Date.UTC(2024, 0, 2, 12, 0, 0));
++	installWindow(clock);
++
++	// 1. Normal canonical form remains unchanged & key-order independent
++	const n1 = {
++		b: "hello",
++		a: [1, true, null, undefined, new Date("2024-01-01T00:00:00.000Z")],
++		c: { y: 2, x: 1 },
++	};
++	const n2 = {
++		c: { x: 1, y: 2 },
++		a: [1, true, null, undefined, new Date("2024-01-01T00:00:00.000Z")],
++		b: "hello",
++	};
++	const s1 = createBoundedFrontmatterSnapshot(n1);
++	const s2 = createBoundedFrontmatterSnapshot(n2);
++	assert.equal(s1.ok, true);
++	assert.equal(s1.status, "ok");
++	assert.equal(s1.canonical, s2.canonical);
++	assert.equal(canonicalFrontmatterSnapshot(n1), s1.canonical);
++
++	// 2. 15,000-level deep nesting fails closed with depth-limit without RangeError
++	let deep: Record<string, unknown> = { leaf: 1 };
++	for (let i = 0; i < 15_000; i++) {
++		deep = { next: deep };
++	}
++	const deepRes = createBoundedFrontmatterSnapshot({ 日期: "2024-01-01", 地点: "上海", deep });
++	assert.equal(deepRes.ok, false);
++	assert.equal(deepRes.status, "depth-limit");
++	assert.equal(deepRes.canonical, null);
++	assert.ok(deepRes.maxDepthObserved <= SNAPSHOT_MAX_DEPTH + 1);
++	assert.equal(canonicalFrontmatterSnapshot({ deep }), null);
++
++	// 3. Node limit fails closed cleanly
++	const wide: Record<string, unknown> = {};
++	for (let i = 0; i < SNAPSHOT_MAX_NODES + 100; i++) {
++		wide[`k${i}`] = i;
++	}
++	const wideRes = createBoundedFrontmatterSnapshot(wide);
++	assert.equal(wideRes.ok, false);
++	assert.equal(wideRes.status, "node-limit");
++	assert.equal(wideRes.canonical, null);
++
++	// 4. Size limit fails closed cleanly
++	const huge = { text: "x".repeat(SNAPSHOT_MAX_CHARS + 100) };
++	const hugeRes = createBoundedFrontmatterSnapshot(huge);
++	assert.equal(hugeRes.ok, false);
++	assert.equal(hugeRes.status, "size-limit");
++	assert.equal(hugeRes.canonical, null);
++
++	// 5. Cycles, BigInt, Symbol, Function, NaN/Infinity/-Infinity, Invalid Date, non-plain objects fail closed
++	const cyclic: Record<string, unknown> = { a: 1 };
++	cyclic.self = cyclic;
++	assert.equal(createBoundedFrontmatterSnapshot(cyclic).status, "cycle");
++
++	const sharedLeaf = { x: 1 };
++	const dag = { first: sharedLeaf, second: sharedLeaf };
++	assert.equal(createBoundedFrontmatterSnapshot(dag).ok, true);
++
++	assert.equal(createBoundedFrontmatterSnapshot({ a: BigInt(9) }).status, "unsupported-value");
++	assert.equal(createBoundedFrontmatterSnapshot({ a: Symbol("s") }).status, "unsupported-value");
++	assert.equal(createBoundedFrontmatterSnapshot({ a: () => 1 }).status, "unsupported-value");
++	assert.equal(createBoundedFrontmatterSnapshot({ a: Number.NaN }).status, "unsupported-value");
++	assert.equal(createBoundedFrontmatterSnapshot({ a: Infinity }).status, "unsupported-value");
++	assert.equal(createBoundedFrontmatterSnapshot({ a: -Infinity }).status, "unsupported-value");
++	assert.equal(createBoundedFrontmatterSnapshot({ a: new Date("invalid") }).status, "unsupported-value");
++	assert.equal(createBoundedFrontmatterSnapshot({ a: new Map() }).status, "unsupported-value");
++	assert.equal(createBoundedFrontmatterSnapshot({ a: /abc/ }).status, "unsupported-value");
++
++	// Prototype-polluting own key is serialized safely without mutating Object.prototype
++	const protoSafe: Record<string, unknown> = {};
++	Object.defineProperty(protoSafe, "__proto__", {
++		value: { polluted: true },
++		enumerable: true,
++		configurable: true,
++		writable: true,
++	});
++	const protoRes = createBoundedFrontmatterSnapshot(protoSafe);
++	assert.equal(protoRes.ok, true);
++	assert.equal(({} as Record<string, unknown>).polluted, undefined);
++
++	// Unsafe value digest never produces a valid digest
++	assert.equal(boundedValueDigest(BigInt(1)).ok, false);
++	assert.equal(boundedValueDigest(BigInt(1)).digest, null);
++	assert.equal(createBoundedValueSnapshot(undefined).ok, true);
++	assert.equal(createBoundedValueSnapshot(undefined).canonical, "__undefined__");
++
++	// Auto-fill readiness & coordinator must fail closed (never dispatch or throw) on unsafe frontmatter
++	const settings = testSettings({ diaryFolder: "日记", autoFillOnCreate: true });
++	const makeFile = (path: string) =>
++		({ path, basename: "2024-01-01", extension: "md" }) as Pick<
++			TFile,
++			"path" | "basename" | "extension"
++		>;
++	for (const badFm of [
++		{ 日期: "2024-01-01", 地点: "上海", deep },
++		{ 日期: "2024-01-01", 地点: "上海", big: BigInt(123) },
++		{ 日期: "2024-01-01", 地点: "上海", nan: Number.NaN },
++		{ 日期: "2024-01-01", 地点: "上海", badDate: new Date("invalid") },
++		cyclic,
++	]) {
++		const res = assessNoteAutoFillReadiness(
++			makeFile("日记/2024-01-01.md"),
++			{ frontmatter: badFm } as CachedMetadata,
++			settings,
++		);
++		assert.equal(res.status, "not-ready");
++		assert.equal(res.reason, "unsafe-frontmatter");
++	}
++});
+diff --git a/test/stubs/obsidian.ts b/test/stubs/obsidian.ts
+index 4b4bed3..89bdef4 100644
+--- a/test/stubs/obsidian.ts
++++ b/test/stubs/obsidian.ts
+@@ -153,6 +153,118 @@ export class Setting {
+ 	}
+ }
+ 
++export interface SyntheticDomCreateOptions {
++	text?: string;
++	cls?: string;
++	type?: string;
++	attr?: Record<string, string>;
++}
++
++export class SyntheticElement {
++	readonly tagName: string;
++	readonly children: SyntheticElement[] = [];
++	readonly listeners = new Map<string, Array<(event?: unknown) => void>>();
++	readonly attrs: Record<string, string> = {};
++	cls = "";
++	type = "";
++	id = "";
++	checked = false;
++	disabled = false;
++	text = "";
++
++	constructor(tagName = "div") {
++		this.tagName = tagName;
++	}
++
++	empty(): void {
++		this.children.length = 0;
++		this.text = "";
++	}
++
++	setText(text: string): this {
++		this.children.length = 0;
++		this.text = String(text);
++		return this;
++	}
++
++	createEl(
++		tagName: string,
++		options?: SyntheticDomCreateOptions | string,
++	): SyntheticElement {
++		const el = new SyntheticElement(tagName);
++		const opts: SyntheticDomCreateOptions =
++			typeof options === "string" ? { cls: options } : (options ?? {});
++		if (opts.text !== undefined) {
++			el.text = String(opts.text);
++		}
++		if (opts.cls !== undefined) {
++			el.cls = opts.cls;
++		}
++		if (opts.type !== undefined) {
++			el.type = opts.type;
++		}
++		if (opts.attr) {
++			Object.assign(el.attrs, opts.attr);
++		}
++		this.children.push(el);
++		return el;
++	}
++
++	createDiv(options?: SyntheticDomCreateOptions | string): SyntheticElement {
++		return this.createEl("div", options);
++	}
++
++	createSpan(options?: SyntheticDomCreateOptions | string): SyntheticElement {
++		return this.createEl("span", options);
++	}
++
++	addEventListener(type: string, listener: (event?: unknown) => void): void {
++		const list = this.listeners.get(type) ?? [];
++		list.push(listener);
++		this.listeners.set(type, list);
++	}
++
++	trigger(type: string, event?: unknown): void {
++		for (const listener of this.listeners.get(type) ?? []) {
++			listener(event);
++		}
++	}
++
++	countNodes(): number {
++		let total = 1;
++		for (const child of this.children) {
++			total += child.countNodes();
++		}
++		return total;
++	}
++
++	allElements(): SyntheticElement[] {
++		const out: SyntheticElement[] = [this];
++		for (const child of this.children) {
++			out.push(...child.allElements());
++		}
++		return out;
++	}
++
++	collectText(): string {
++		const parts: string[] = [];
++		if (this.text) {
++			parts.push(this.text);
++		}
++		for (const child of this.children) {
++			const t = child.collectText();
++			if (t) {
++				parts.push(t);
++			}
++		}
++		return parts.join("\n");
++	}
++}
++
++export function createSyntheticElement(tagName = "div"): SyntheticElement {
++	return new SyntheticElement(tagName);
++}
++
+ export class Modal {
+ 	app: unknown;
+ 	contentEl: HTMLElement | null = null;

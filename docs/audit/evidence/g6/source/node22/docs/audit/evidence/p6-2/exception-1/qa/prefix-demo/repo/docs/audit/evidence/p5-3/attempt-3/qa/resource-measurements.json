@@ -1,0 +1,54 @@
+{
+  "source": "/tmp/diary-p53-qa3-evidence/independent/p53-resources-and-stress.txt",
+  "concurrency1": {
+    "concurrency": 1,
+    "syntheticNotes": 1000,
+    "committedFiles": 1000,
+    "committedFields": 2000,
+    "planDurationMs": 255,
+    "executionDurationMs": 2457,
+    "planRowsBytes": 1632891,
+    "avgRowBytes": 1633,
+    "peakActiveTasks": 1,
+    "peakPendingTimers": 1,
+    "peakQueueConcurrency": 1,
+    "peakPreviewDomNodes": 175,
+    "peakProgressDomNodes": 11,
+    "peakOpenModals": 1,
+    "httpRequestsExecuted": 2000,
+    "finalActiveTasks": 0,
+    "finalPendingTimers": 0,
+    "finalOpenModals": 0
+  },
+  "concurrency2": {
+    "concurrency": 2,
+    "syntheticNotes": 1000,
+    "committedFiles": 1000,
+    "committedFields": 2000,
+    "planDurationMs": 222,
+    "executionDurationMs": 2349,
+    "planRowsBytes": 1632891,
+    "avgRowBytes": 1633,
+    "peakActiveTasks": 1,
+    "peakPendingTimers": 2,
+    "peakQueueConcurrency": 2,
+    "peakPreviewDomNodes": 175,
+    "peakProgressDomNodes": 11,
+    "peakOpenModals": 1,
+    "httpRequestsExecuted": 2000,
+    "finalActiveTasks": 0,
+    "finalPendingTimers": 0,
+    "finalOpenModals": 0
+  },
+  "midBatchCancel1000": {
+    "committedFiles": 10,
+    "processed": 10,
+    "notStarted": 990
+  },
+  "boundedSnapshotStress": {
+    "sparse10MMs": 0.11,
+    "wide200kMs": 27.32,
+    "long20MMs": 0.03,
+    "proxyUncaught": "none"
+  }
+}

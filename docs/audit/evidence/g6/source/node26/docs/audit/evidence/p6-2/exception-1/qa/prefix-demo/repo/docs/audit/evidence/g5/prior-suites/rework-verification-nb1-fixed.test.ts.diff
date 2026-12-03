@@ -1,0 +1,46 @@
+--- /tmp/diary-g5-qa/docs/audit/evidence/g4/prior-independent/rework-verification-nb1-fixed.test.ts	2026-12-03 01:18:02.044317584 +0800
++++ /tmp/diary-g5-evidence/prior-suites/rework-verification-nb1-fixed.test.ts	2026-12-03 01:23:01.147354213 +0800
+@@ -12,8 +12,8 @@
+ import {
+ 	autoUpdateWeatherNote,
+ 	fillNote,
+-} from "/tmp/diary-g4-qa/src/core/noteProcessor";
+-import type { FillDeps } from "/tmp/diary-g4-qa/src/core/noteProcessor";
++} from "/tmp/diary-g5-qa/src/core/noteProcessor";
++import type { FillDeps } from "/tmp/diary-g5-qa/src/core/noteProcessor";
+ import {
+ 	canonicalProvenanceJson,
+ 	isFieldProvenance,
+@@ -22,23 +22,23 @@
+ 	planRollback,
+ 	provenanceOriginIsTrusted,
+ 	readProvenance,
+-} from "/tmp/diary-g4-qa/src/core/provenance";
+-import { sha256HexPure } from "/tmp/diary-g4-qa/src/core/provenanceHash";
+-import { validateSettings } from "/tmp/diary-g4-qa/src/core/settingsValidation";
+-import type { PluginSettings } from "/tmp/diary-g4-qa/src/settings";
++} from "/tmp/diary-g5-qa/src/core/provenance";
++import { sha256HexPure } from "/tmp/diary-g5-qa/src/core/provenanceHash";
++import { validateSettings } from "/tmp/diary-g5-qa/src/core/settingsValidation";
++import type { PluginSettings } from "/tmp/diary-g5-qa/src/settings";
+ import type {
+ 	FieldProvenance,
+ 	ProvenanceNamespace,
+-} from "/tmp/diary-g4-qa/src/types";
+-import { FakeClock, installWindow } from "/tmp/diary-g4-qa/test/harness/clock";
++} from "/tmp/diary-g5-qa/src/types";
++import { FakeClock, installWindow } from "/tmp/diary-g5-qa/test/harness/clock";
+ import {
+ 	TestRequests,
+ 	airQualityResponse,
+ 	testSettings,
+ 	weatherResponse,
+-} from "/tmp/diary-g4-qa/test/harness/fixtures";
+-import type { TestRequestHandler } from "/tmp/diary-g4-qa/test/harness/fixtures";
+-import { SyntheticVault } from "/tmp/diary-g4-qa/test/harness/syntheticVault";
++} from "/tmp/diary-g5-qa/test/harness/fixtures";
++import type { TestRequestHandler } from "/tmp/diary-g5-qa/test/harness/fixtures";
++import { SyntheticVault } from "/tmp/diary-g5-qa/test/harness/syntheticVault";
+ 
+ const DAY_MS = 86_400_000;
+ const CLOCK = Date.UTC(2024, 0, 2, 4, 0, 0);

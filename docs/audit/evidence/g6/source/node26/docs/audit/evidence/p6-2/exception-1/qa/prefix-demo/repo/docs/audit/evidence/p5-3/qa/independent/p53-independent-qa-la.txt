@@ -1,0 +1,34 @@
+✔ QA-M1: fill-diary-folder opens readonly preview with 0 network/queue/saveData/writes across pagination/selection/cancel and honors scope & legacy protection (55.794186ms)
+✔ QA-M2: frozen snapshot isolation, untrusted selection injection blocked, rename/move/replace stale detection, and allowedWriteKeys enforcement (31.879309ms)
+[Diary Weather] 日记/2024-01-03.md: AQI 获取失败：请求失败（HTTP 400）
+[Diary Weather] 日记/2024-01-05.md: 冲突：笔记日期属性在请求期间被修改，未写入
+PROBE_GAP_OBS calls=2 urls=["https://api.open-meteo.com/v1/forecast?latitude=31.22222&longitude=121.45806&daily=weather_code%2Ctemperature_2m_max%2Ctemperature_2m_min&temperature_unit=celsius&timezone=Asia%2FShanghai&start_date=2024-01-06&end_date=2024-01-06","https://air-quality-api.open-meteo.com/v1/air-quality?latitude=31.22222&longitude=121.45806&hourly=pm2_5%2Cpm10%2Csulphur_dioxide%2Cnitrogen_dioxide%2Ccarbon_monoxide%2Cozone&timezone=Asia%2FShanghai&start_date=2024-01-06&end_date=2024-01-06"] conflict=1 committed=0
+✖ QA-M3: per-file turn revalidation, mid-batch edit on 2nd note while 1st blocked, metadata getter & async gaps fail closed without unplanned network/writes (32.878262ms)
+✔ QA-M4: cancel before/in-queue/inflight/between-files/after-commit, close progress modal, global cancelAll, and lock ownership (20.42285ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 267.204591
+
+✖ failing tests:
+
+test at .build/p53-independent-qa.cjs:15550:27
+✖ QA-M3: per-file turn revalidation, mid-batch edit on 2nd note while 1st blocked, metadata getter & async gaps fail closed without unplanned network/writes (32.878262ms)
+  AssertionError [ERR_ASSERTION]: must emit ZERO unplanned network requests when metadata getter drifted before fillNote read
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (/tmp/diary-p53-qa-evidence/independent/.build/p53-independent-qa.cjs:15666:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

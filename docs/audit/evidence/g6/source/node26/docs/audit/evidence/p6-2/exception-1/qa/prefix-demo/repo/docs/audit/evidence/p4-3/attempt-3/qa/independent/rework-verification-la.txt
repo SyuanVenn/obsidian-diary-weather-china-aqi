@@ -1,0 +1,45 @@
+✔ actual fill records survive a YAML round-trip and keep plugin ownership (44.849036ms)
+✔ a YAML-round-tripped note can still receive an automatic archive update (10.510105ms)
+✔ optional fields may be absent without weakening structural validity or ownership (3.258819ms)
+✔ YAML Date objects and explicit UTC offsets are accepted for known timestamps (3.181876ms)
+✔ unknown namespace/record/previous keys stay valid and merge without prototype pollution (3.648931ms)
+✔ a real archive update produces a structurally valid one-layer previous (4.84319ms)
+✔ malformed AQI known fields and cross-field incoherence are invalid (3.568009ms)
+✔ malformed weather location/coverage/previous/pending/namespace fields are invalid (2.924022ms)
+✔ a damaged optional field blocks a normal fill before any request (3.391919ms)
+✔ adopted-match without markers is valid but never trusted or automatically updated (3.14667ms)
+✖ adopted-match with explicit markers remains trusted for ownership (3.183659ms)
+✔ N2: long legacy field keys stay valid; only provenanceKey is capped (1.049007ms)
+✔ A1/D9: provenance disabled keeps baseline shape and never touches an existing namespace (5.918927ms)
+✔ A3: custom field keys and templates flow into values and records (2.722214ms)
+✔ a partial AQI result with missing pollutants still produces a valid record (2.102923ms)
+✔ C2: a disabled weather auto-update switch performs no request and leaves records (2.576531ms)
+✔ C5/C6: user weather edits and location changes skip without any request (5.175945ms)
+✔ N4: whitespace-only location behaves as blank while preserving default-city guards (5.587967ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.241247
+
+✖ failing tests:
+
+test at .build/rework-verification.cjs:16136:27
+✖ adopted-match with explicit markers remains trusted for ownership (3.183659ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/diary-p43-qa3-agy-evidence/independent/.build/rework-verification.cjs:16151:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

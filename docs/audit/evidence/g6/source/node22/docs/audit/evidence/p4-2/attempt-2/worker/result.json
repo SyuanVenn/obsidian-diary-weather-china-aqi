@@ -1,0 +1,164 @@
+{
+  "task_id": "P4.2",
+  "attempt": 2,
+  "rework": 1,
+  "base_sha": "4c3d65a1a239dd6590b0362f87d0a5872463d23f",
+  "candidate_sha": "7b7117fe8b31b984bc3c0e1db6bb314ba11f2573",
+  "branch": "audit/p4-2-r1",
+  "worktree": "/tmp/diary-p42-r1",
+  "evidence_dir": "/tmp/diary-p42-r1-evidence",
+  "status": "CANDIDATE_READY",
+  "changed_files": [
+    "src/core/noteProcessor.ts",
+    "src/core/provenance.ts",
+    "src/core/settingsValidation.ts",
+    "src/settings.ts",
+    "test/note-provenance.test.ts",
+    "test/provenance-lifecycle.test.ts",
+    "test/provenance.test.ts",
+    "test/settings-validation.test.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS: dependencies installed; esbuild postinstall blocked by environment, build still works",
+      "evidence": "/tmp/diary-p42-r1-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-p42-r1-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS: 262 tests, 262 pass, 0 fail",
+      "evidence": "/tmp/diary-p42-r1-evidence/tests.txt"
+    },
+    {
+      "command": "node --test <12 baseline test files>",
+      "exit_code": 0,
+      "result": "PASS: 191 tests, 191 pass (190 pre-existing + 1 new settings-validation assertion)",
+      "evidence": "/tmp/diary-p42-r1-evidence/baseline-12-files.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS: typecheck + production bundle",
+      "evidence": "/tmp/diary-p42-r1-evidence/build.txt"
+    },
+    {
+      "command": "esbuild independent acceptance/adversarial tests against /tmp/diary-p42-r1",
+      "exit_code": 0,
+      "result": "PASS: bundles built without importing author test files; only absolute worktree paths adapted",
+      "evidence": "/tmp/diary-p42-r1-evidence/independent/build.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 independent/acceptance.test.cjs",
+      "exit_code": 0,
+      "result": "PASS: 13/13 independent acceptance probes",
+      "evidence": "/tmp/diary-p42-r1-evidence/independent/acceptance.txt"
+    },
+    {
+      "command": "node --test --test-timeout=5000 independent/adversarial.test.cjs",
+      "exit_code": 0,
+      "result": "PASS: 7/7 independent structural-validity probes (0/7 before fix; see adversarial-before.txt)",
+      "evidence": "/tmp/diary-p42-r1-evidence/independent/adversarial.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS: 7e322b873192d75bb93f2926b27122fcc77f2612090f4e84be4c31c7d69d2304",
+      "evidence": "/tmp/diary-p42-r1-evidence/main.js.sha256"
+    },
+    {
+      "command": "grep -oE 'require\\(\"[^\"]+\"\\)' main.js | sort -u",
+      "exit_code": 0,
+      "result": "PASS: only require(\"obsidian\")",
+      "evidence": "/tmp/diary-p42-r1-evidence/bundle-requires.txt"
+    },
+    {
+      "command": "grep -nE 'node:crypto|from \"crypto\"|require\\(\"crypto\"\\)' main.js",
+      "exit_code": 1,
+      "result": "PASS: no matches; SHA-256 fallback has no Node crypto import",
+      "evidence": "/tmp/diary-p42-r1-evidence/node-crypto-check.txt"
+    },
+    {
+      "command": "npm ls --omit=dev --depth=0",
+      "exit_code": 0,
+      "result": "PASS: empty runtime dependency tree",
+      "evidence": "/tmp/diary-p42-r1-evidence/runtime-deps.txt"
+    },
+    {
+      "command": "git diff --name-only 7720b60 -- package.json package-lock.json manifest.json versions.json",
+      "exit_code": 0,
+      "result": "PASS: empty; no dependency, lockfile or manifest changes",
+      "evidence": "/tmp/diary-p42-r1-evidence/dependency-diff.txt"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS: no whitespace errors",
+      "evidence": "/tmp/diary-p42-r1-evidence/diff-check.txt"
+    },
+    {
+      "command": "real Obsidian desktop/mobile UI, real Vault, real weather/geocoding/AQI endpoints, Obsidian Sync",
+      "exit_code": null,
+      "result": "NOT EXECUTED; no claim made",
+      "evidence": null
+    }
+  ],
+  "acceptance": {
+    "P4.2-QA-B1": "RESOLVED: malformed known fields, invalid timestamps/dates, incoherent source/coverage/standard/stateBasis and multi-layer previous are classified invalid; fill/force/auto-update block before requests and write nothing.",
+    "P4.2-QA-N1": "RESOLVED: AQI auto-archive toggle is disabled and non-enableable in settings; no production path reads the setting.",
+    "P4.2-QA-N2": "RESOLVED: 128-character cap applies only to provenanceKey; pre-existing field keys keep legacy semantics.",
+    "P4.2-QA-N3": "RESOLVED: adopted-match without markers remains structurally valid but untrusted; ownershipOf returns non-plugin and planRollback refuses it.",
+    "P4.2-QA-N4": "RESOLVED: empty/whitespace location uses getFieldState blank semantics; guarded alias/identity checks remain.",
+    "independent_acceptance": "13/13 PASS",
+    "independent_adversarial": "7/7 PASS after fix; 0/7 before fix, reproduced before editing",
+    "full_tests": "262/262 PASS",
+    "baseline_12_files": "191/191 PASS (190 pre-existing + 1 new)",
+    "bundle": "Only require(\"obsidian\"); no Node crypto import; empty runtime dependency tree."
+  },
+  "findings": [
+    {
+      "id": "P4.2-QA-B1",
+      "severity": "blocking",
+      "status": "resolved",
+      "summary": "Strict validation now covers every known optional field, timestamp/date formats, source/coverage/standard/stateBasis coherence, and one-layer previous; damaged records are invalid and block all writes."
+    },
+    {
+      "id": "P4.2-QA-N1",
+      "severity": "minor",
+      "status": "resolved",
+      "summary": "AQI archive toggle is shown disabled and cannot be enabled."
+    },
+    {
+      "id": "P4.2-QA-N2",
+      "severity": "minor",
+      "status": "resolved",
+      "summary": "Length cap scoped to provenanceKey only."
+    },
+    {
+      "id": "P4.2-QA-N3",
+      "severity": "minor",
+      "status": "resolved",
+      "summary": "Untrusted adopted-match records do not authorize ownership or rollback."
+    },
+    {
+      "id": "P4.2-QA-N4",
+      "severity": "minor",
+      "status": "resolved",
+      "summary": "Blank/whitespace location follows getFieldState semantics."
+    }
+  ],
+  "decisions_required": [],
+  "notes": [
+    "Independent QA tests were reproduced against the pre-fix source (0/7 adversarial pass) and then rerun unchanged against the candidate (7/7).",
+    "Only absolute worktree paths in the independent test copies were adapted from /tmp/diary-p42-qa to /tmp/diary-p42-r1; assertions were not weakened.",
+    "No STATE, QUEUE, docs, dependency, lockfile, AQI algorithm, queue, or cache-format changes.",
+    "Author cannot declare final PASS; candidate awaits independent QA review."
+  ]
+}

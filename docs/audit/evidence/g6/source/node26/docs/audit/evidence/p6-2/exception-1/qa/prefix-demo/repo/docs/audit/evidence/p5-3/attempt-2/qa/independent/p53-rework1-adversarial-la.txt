@@ -1,0 +1,93 @@
+[Diary Weather] 日记/2024-01-05.md: 冲突：笔记日期属性自预览后已变化，未写入
+[Diary Weather] 日记/2024-01-05.md: 冲突：来源属性自预览后已变化，未写入
+[Diary Weather] 日记/2024-01-05.md: 冲突：城市解析身份与批内已确立身份不一致，禁止静默重定位
+✔ ADV-B1: exact captured frontmatter drift, mutable reference, cacheLocation/weather/hash async drift, cancelled guard, and nonbatch resolveCityLocation (43.87542ms)
+[Diary Weather] 日记/2024-01-06.md: 冲突：城市解析身份与批内已确立身份不一致，禁止静默重定位
+✔ ADV-B2: validateBatchCityResolution alias/providerId/coords/timezone isolation & timezone-only geocode conflict (6.439223ms)
+✔ ADV-NB1: wide object prefix enumeration budget before sort, UTF-16 vs UTF-8 accounting, and canonical compatibility (2.493505ms)
+✔ ADV-NB2a: boundedSnapshot root/nested Proxy traps fail closed (0.201848ms)
+✖ ADV-NB2b: assessNoteAutoFillReadiness fails closed on root Proxy getPrototypeOf trap (0.308148ms)
+✖ ADV-NB2c: AutoFillReadinessCoordinator handleMetadataChanged fails closed on root Proxy & throwing cache getter (0.590106ms)
+✖ ADV-NB2d: planBatchFill (assessBatchRow) fails closed on throwing cache.frontmatter getter (0.32588ms)
+✔ ADV-NB2e: planBatchFill (assessBatchRow) fails closed on 2nd-call Proxy getPrototypeOf / getter trap (0.365044ms)
+✖ ADV-NB2f: assessNoteAutoFillReadiness fails closed on 2nd-call throwing field getter (0.20244ms)
+✖ ADV-NB2g: planBatchFill (assessBatchRow) fails closed on 2nd-call throwing field getter (0.434685ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 5
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.626828
+
+✖ failing tests:
+
+test at ../diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:10952:27
+✖ ADV-NB2b: assessNoteAutoFillReadiness fails closed on root Proxy getPrototypeOf trap (0.308148ms)
+  Error: root proto boom
+      at Object.getPrototypeOf (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:10957:11)
+      at Object.getPrototypeOf (<anonymous>)
+      at isPlainObject5 (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:8590:28)
+      at assessNoteAutoFillReadiness (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:8660:18)
+      at TestContext.<anonymous> (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:10959:15)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at ../diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:10962:27
+✖ ADV-NB2c: AutoFillReadinessCoordinator handleMetadataChanged fails closed on root Proxy & throwing cache getter (0.590106ms)
+  Error: root proto boom
+      at Object.getPrototypeOf (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:10969:11)
+      at Object.getPrototypeOf (<anonymous>)
+      at isPlainObject5 (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:8590:28)
+      at assessNoteAutoFillReadiness (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:8660:18)
+      at AutoFillReadinessCoordinator.handleMetadataChanged (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:8850:24)
+      at TestContext.<anonymous> (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:10985:15)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+test at ../diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:10990:27
+✖ ADV-NB2d: planBatchFill (assessBatchRow) fails closed on throwing cache.frontmatter getter (0.32588ms)
+  Error: cache.frontmatter getter boom
+      at Object.get [as frontmatter] (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:11001:13)
+      at assessBatchRow (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:9184:31)
+      at planBatchFill (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:9586:17)
+      at TestContext.<anonymous> (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:11006:25)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at ../diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:11052:27
+✖ ADV-NB2f: assessNoteAutoFillReadiness fails closed on 2nd-call throwing field getter (0.20244ms)
+  Error: second date getter boom
+      at Object.get [as 日期] (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:11063:15)
+      at assessNoteAutoFillReadiness (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:8668:71)
+      at TestContext.<anonymous> (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:11068:15)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at ../diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:11071:27
+✖ ADV-NB2g: planBatchFill (assessBatchRow) fails closed on 2nd-call throwing field getter (0.434685ms)
+  Error: planner second date getter boom
+      at Object.get [as 日期] (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:11085:15)
+      at compactFieldSnapshot (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:9096:35)
+      at assessBatchRow (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:9211:21)
+      at planBatchFill (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:9586:17)
+      at TestContext.<anonymous> (/tmp/diary-p53-qa2-evidence/independent/.build/p53-rework1-adversarial.cjs:11092:25)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)

@@ -1,0 +1,13 @@
+{
+  "reviewed_sha": "270cb7000c885ae9f43dc800cf699848a6a39df3",
+  "integrated_sha": "13b6b02dbdd4ff68f4fd39fe84de015392580377",
+  "product_tree_equal": true,
+  "excluded": "docs/audit/**",
+  "main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+  "approval_applied": {
+    "license": "MIT",
+    "copyright": "2026 SyuanVenn",
+    "author": "SyuanVenn"
+  },
+  "future_ci_device_release_gates_not_waived": true
+}

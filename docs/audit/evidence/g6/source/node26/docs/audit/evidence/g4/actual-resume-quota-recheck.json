@@ -1,0 +1,9 @@
+{
+  "time": "2026-12-02T09:41:11.417Z",
+  "probe": "READY",
+  "actualOriginalSession": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h48m46s.",
+  "conversation": "d6e73564-6b78-4929-af24-13547c2f65fb",
+  "resumeAt": "2026-12-02T11:29:29.167Z",
+  "schedulerPid": 342628,
+  "noModelOrAccountChange": true
+}

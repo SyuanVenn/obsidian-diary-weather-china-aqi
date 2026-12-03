@@ -1,0 +1,7 @@
+ PRD.md                       | 36 ++++++++++++++++++------------------
+ README.md                    | 16 ++++++++--------
+ docs/attribution.md          | 12 ++++++------
+ docs/maintainer-decisions.md | 44 ++++++++++++++++++++++++++------------------
+ docs/privacy.md              | 12 ++++++------
+ docs/release-checklist.md    | 39 ++++++++++++++++++++++++++-------------
+ 6 files changed, 90 insertions(+), 69 deletions(-)

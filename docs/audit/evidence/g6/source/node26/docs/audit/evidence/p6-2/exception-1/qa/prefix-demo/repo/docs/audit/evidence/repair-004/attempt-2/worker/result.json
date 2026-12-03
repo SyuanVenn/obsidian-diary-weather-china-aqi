@@ -1,0 +1,87 @@
+{
+  "task_id": "REPAIR-004",
+  "attempt": 2,
+  "role": "worker",
+  "base_sha": "0deeb2b630f7fc4f06bbb1fbbe746ba76f8c81c4",
+  "candidate_sha": "4025c842ad736e3014aeb3598cea9c2e0debe75c",
+  "branch": "audit/repair-004-attempt-2",
+  "worktree": "/tmp/diary-repair004-w2",
+  "status": "CANDIDATE_READY",
+  "changed_files": [
+    "src/main.ts",
+    "test/settings-rollback-race.test.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-w2-evidence/npm-ci.txt",
+      "detail": "19 packages installed; esbuild postinstall blocked by npm allowScripts, tests and build still work"
+    },
+    {
+      "command": "npm test (new regression suite against unfixed base source)",
+      "exit_code": 1,
+      "result": "EXPECTED_FAIL",
+      "evidence": "/tmp/diary-repair004-w2-evidence/tests-before.txt",
+      "detail": "184 tests, 178 pass, 6 fail; failures are assertion failures on the same-turn save/saveCityChoice overtaken by rollback, the version bump timing, queue-busy and failed-rollback variants"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-w2-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-w2-evidence/tests.txt",
+      "detail": "184 tests / 184 pass / 0 fail / 0 skipped / 0 todo; original 176 tests retained"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-w2-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-w2-evidence/main.js.sha256",
+      "detail": "e219c19935efa9fbdc13aeb9fb0f06c06df90ed338412444814f732d5d8e08ac"
+    },
+    {
+      "command": "node --test (independent QA probe suite against fixed source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-w2-evidence/qa-probe/candidate.txt",
+      "detail": "27/27 probes PASS, including P1a, P2a, P0, P0b, P3b, P3d, P4b, P4f"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "findings": [
+    {
+      "id": "QA-R4-1",
+      "status": "FIXED",
+      "summary": "Unconditional awaitPendingSettingsRollback() yielded one microtask even without a pending rollback, so a save issued earlier in the same synchronous turn enqueued its snapshot after a later rollback and persisted the stale migrated state last. Both saveSettings and saveCityChoice now wait only while a rollback barrier actually exists, keeping the no-barrier version bump and snapshot enqueue synchronous. Verified by 6 assertion failures on the unfixed base and 184/184 passing after the fix, plus independent probes P1a/P2a."
+    },
+    {
+      "id": "QA-R4-N1",
+      "status": "RESOLVED",
+      "summary": "The same change removes the one-microtask deferral of settingsVersion for ordinary saves; version increment and queue registration now match baseline timing again. Probe P0 reports immediateAfterCall=2 and P0b no longer commits a stale same-turn automatic cache."
+    }
+  ],
+  "decisions_required": [],
+  "notes": [
+    "Worker does not self-certify final PASS; independent upstream review is required.",
+    "No changes to rollback algorithm, persistence format, provenance, defaults, reload behavior, note writes, scheduling, AQI/API, orchestration, or other tests.",
+    "Working tree clean after commit; only ignored artifacts (main.js, .test-dist, node_modules) were produced.",
+    "Python was not used."
+  ]
+}

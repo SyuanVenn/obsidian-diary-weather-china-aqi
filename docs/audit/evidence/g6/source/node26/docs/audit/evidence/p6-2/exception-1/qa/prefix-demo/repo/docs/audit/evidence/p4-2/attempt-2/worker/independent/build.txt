@@ -1,0 +1,6 @@
+
+  ../diary-p42-r1-evidence/independent/dist/acceptance.test.cjs   298.7kb
+  ../diary-p42-r1-evidence/independent/dist/adversarial.test.cjs  288.0kb
+
+⚡ Done in 18ms
+esbuild exit=0

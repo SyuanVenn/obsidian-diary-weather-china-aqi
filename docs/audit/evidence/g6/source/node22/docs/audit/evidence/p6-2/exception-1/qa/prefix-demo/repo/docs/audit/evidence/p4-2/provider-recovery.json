@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-02",
+  "claude_session": "9c9823d4-1a9f-4dc2-bd0d-6ee97c882e9e",
+  "failure": "402 Insufficient Balance",
+  "recovery": "User topped up and explicitly requested original Claude session continue; session resumed via native attach.",
+  "fallback_agent": {
+    "id": "/root/p42_finish",
+    "status": "STOPPED",
+    "tracked_edits": false,
+    "commits": false,
+    "commands": "Read-only checks and successful npm ci; no running exec sessions after handoff.",
+    "evidence": "/tmp/diary-p42-evidence/completion-npm-ci.txt"
+  },
+  "future_policy": "On a subsequent Claude 402, automatically use agy under the same authorized contract, preserve worktree/logs, and prevent concurrent writers. agy binary and --help were verified."
+}

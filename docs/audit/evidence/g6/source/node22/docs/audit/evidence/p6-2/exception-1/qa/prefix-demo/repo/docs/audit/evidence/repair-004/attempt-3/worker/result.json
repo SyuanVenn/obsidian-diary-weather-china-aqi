@@ -1,0 +1,94 @@
+{
+  "task_id": "REPAIR-004",
+  "attempt": 3,
+  "role": "worker",
+  "base_sha": "4025c842ad736e3014aeb3598cea9c2e0debe75c",
+  "candidate_sha": "85f7faf7cad1d0bc1d11f06a75ec6f42fc45c2ac",
+  "branch": "audit/repair-004-attempt-3",
+  "worktree": "/tmp/diary-repair004-w3",
+  "status": "CANDIDATE_READY",
+  "addressed_findings": ["QA2-R4-1"],
+  "changed_files": [
+    "src/main.ts",
+    "test/settings-version-race.test.ts"
+  ],
+  "checks": [
+    {
+      "command": "npm ci",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "19 packages installed; esbuild postinstall blocked by npm allowScripts; tests and build still work",
+      "evidence": "/tmp/diary-repair004-w3-evidence/npm-ci.txt"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-w3-evidence/typecheck.txt"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "190 tests / 190 pass / 0 fail / 0 skipped / 0 todo; original 184 tests retained plus 6 new regressions",
+      "evidence": "/tmp/diary-repair004-w3-evidence/tests.txt"
+    },
+    {
+      "command": "node --test .test-dist/settings-version-race.test.cjs (baseline 4025c84 source, before fix)",
+      "exit_code": 1,
+      "result": "EXPECTED_FAIL",
+      "detail": "4 fail / 2 pass; settingsVersion stayed 1 after the save call, stale fill wrote 地点=上海 and 天气=晴（1~10℃） with status=success",
+      "evidence": "/tmp/diary-repair004-w3-evidence/tests-before.txt"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "/tmp/diary-repair004-w3-evidence/build.txt"
+    },
+    {
+      "command": "sha256sum main.js (production build, repeated)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "af98c36e32a1f2089e6f08eee887555221a9721cb19a715c692f05bcdc79aec4; repeated build reproduced the same hash",
+      "evidence": "/tmp/diary-repair004-w3-evidence/main.js.sha256"
+    },
+    {
+      "command": "node --test (independent QA2 probe2 suite, candidate source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "Q0/Q1/Q1b/Q2/Q3 all PROBE_RESULT PASS; Q1/Q1b show versionAfterSaveCall=2 and status=conflict",
+      "evidence": "/tmp/diary-repair004-w3-evidence/probe2-candidate-w3.txt"
+    },
+    {
+      "command": "node --test (upstream 27-probe suite, candidate source)",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "27/27 PROBE_RESULT PASS",
+      "evidence": "/tmp/diary-repair004-w3-evidence/probes-candidate-w3.txt"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "findings": [
+    {
+      "id": "QA2-R4-1",
+      "status": "FIXED",
+      "summary": "settingsVersion is now bumped synchronously at saveSettings/saveCityChoice call time, before awaiting the pending rollback barrier; snapshots are still created and enqueued only after the barrier. In-flight cached-city fills now abort with conflict instead of writing stale city/weather.",
+      "evidence": [
+        "/tmp/diary-repair004-w3-evidence/tests-before.txt",
+        "/tmp/diary-repair004-w3-evidence/tests.txt",
+        "/tmp/diary-repair004-w3-evidence/probe2-candidate-w3.txt"
+      ]
+    },
+    {
+      "id": "QA2-R4-1-rollback-timing",
+      "status": "REVIEWED_NO_CHANGE",
+      "summary": "The rollback's own version timing was rechecked. It only mutates city cache fields, which do not feed note content; moving its version bump earlier would change approved concurrency semantics (in-flight cache writes must land before the rollback overwrites them). No change made."
+    }
+  ],
+  "decisions_required": []
+}
