@@ -866,3 +866,112 @@ test("F4 regression: verifyWorkflowSecurity rejects all secrets context expressi
 `;
 	assert.equal(verifyWorkflowSecurity(benignProse, "ci").ok, true);
 });
+
+test("P62-QA3-B1 regression: workflow security treats GitHub expression identifiers case-insensitively", () => {
+	const goodCi = readFileSync(join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8");
+	const pinnedCheckout = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1";
+
+	const secretsInRun = [
+		`\${{ secrets.TOKEN }}`,
+		`\${{ SECRETS.TOKEN }}`,
+		`\${{ Secrets.Token }}`,
+		`\${{ secrets }}`,
+		`\${{ SECRETS }}`,
+		`\${{ Secrets }}`,
+		`\${{ SECRETS['TOKEN'] }}`,
+		`\${{ Secrets["TOKEN"] }}`,
+		`\${{ toJSON(SECRETS) }}`,
+		`\${{ toJson(Secrets) }}`,
+		`\${{ format('{0}', toJSON(SECRETS)) }}`,
+		`\${{ contains(FORMAT('{0}', toJson(Secrets)), 'x') }}`,
+	];
+	for (const expr of secretsInRun) {
+		const wf = `${goodCi}\n      - run: echo "${expr}"\n`;
+		assert.equal(verifyWorkflowSecurity(wf, "ci").ok, false, `Expected case-insensitive secrets rejection for ${expr}`);
+	}
+
+	const secretsInOtherFields = [
+		`${goodCi}\n      - name: Env case\n        env:\n          S: \${{ SECRETS.TOKEN }}\n        run: echo ok\n`,
+		`${goodCi}\n      - name: With case\n        uses: ${pinnedCheckout}\n        with:\n          token: \${{ Secrets.Token }}\n`,
+		goodCi.replace("    steps:", "    if: SECRETS.DEPLOY == '1'\n    steps:"),
+		goodCi.replace("    steps:", "    if: \${{ Secrets.DEPLOY == '1' }}\n    steps:"),
+		`${goodCi}\n      - name: If bare case\n        if: SECRETS.DEPLOY == '1'\n        run: echo ok\n`,
+		`${goodCi}\n      - name: If expr case\n        if: \${{ Secrets.DEPLOY == '1' }}\n        run: echo ok\n`,
+	];
+	for (const wf of secretsInOtherFields) {
+		assert.equal(verifyWorkflowSecurity(wf, "ci").ok, false, "Expected case-insensitive secrets rejection in env/with/job-if/step-if");
+	}
+
+	const untrustedRun = [
+		`\${{ github.event.issue.title }}`,
+		`\${{ GITHUB.EVENT.ISSUE.TITLE }}`,
+		`\${{ Github.Event.Issue.Title }}`,
+		`\${{ github['event']['issue']['title'] }}`,
+		`\${{ GITHUB['EVENT'] }}`,
+		`\${{ toJSON(github.event) }}`,
+		`\${{ format('{0}', toJSON(GITHUB.EVENT)) }}`,
+		`\${{ github.head_ref }}`,
+		`\${{ GITHUB.HEAD_REF }}`,
+		`\${{ Github.Head_Ref }}`,
+		`\${{ github.ref_name }}`,
+		`\${{ GITHUB.REF_NAME }}`,
+		`\${{ inputs.expected_sha }}`,
+		`\${{ INPUTS.expected_sha }}`,
+		`\${{ Inputs['expected_sha'] }}`,
+		`\${{ format('{0}', toJSON(INPUTS.expected_sha)) }}`,
+	];
+	for (const expr of untrustedRun) {
+		const wf = `${goodCi}\n      - run: echo "${expr}"\n`;
+		assert.equal(verifyWorkflowSecurity(wf, "ci").ok, false, `Expected case-insensitive untrusted-context rejection for ${expr}`);
+	}
+
+	// Safe env mapping, prose, quoted literals, and property names on other contexts must not false-positive.
+	const safeCaseVariants = `${goodCi}
+      - name: Safe env case
+        env:
+          PR_TITLE: \${{ GITHUB.EVENT.PULL_REQUEST.TITLE }}
+          INPUT_VALUE: \${{ Inputs.expected_sha }}
+        run: node -e "console.log(Boolean(process.env.PR_TITLE))"
+
+      - name: Quoted literal case
+        env:
+          A: \${{ 'SECRETS' }}
+          B: \${{ 'foo''Secrets''bar' }}
+          C: \${{ github.event.SECRETS }}
+        run: echo "SECRETS check passed"
+`;
+	assert.equal(verifyWorkflowSecurity(safeCaseVariants, "ci").ok, true);
+});
+
+test("P62-QA3-B1 end-to-end: verifyWorkflowsInRepo rejects case-variant context references in real workflow YAML", () => {
+	const tmp = makeTempDir("diary-b1-workflows-");
+	try {
+		const wfDir = join(tmp, ".github", "workflows");
+		mkdirSync(wfDir, { recursive: true });
+		for (const file of ["ci.yml", "release-build.yml"]) {
+			cpSync(join(REPO_ROOT, ".github", "workflows", file), join(wfDir, file));
+		}
+		assert.equal(verifyWorkflowsInRepo(tmp).ok, true);
+
+		const ciPath = join(wfDir, "ci.yml");
+		const original = readFileSync(ciPath, "utf8");
+		const injections = [
+			`      - name: Bypass\n        run: echo "\${{ SECRETS.TOKEN }}"\n\n`,
+			`      - name: Bypass\n        run: echo "\${{ GITHUB.EVENT.PULL_REQUEST.TITLE }}"\n\n`,
+			`      - name: Bypass\n        if: \${{ Secrets.DEPLOY == '1' }}\n        run: echo ok\n\n`,
+		];
+		for (const injection of injections) {
+			const mutated = original.replace(
+				"      - name: Install dependencies cleanly",
+				`${injection}      - name: Install dependencies cleanly`,
+			);
+			assert.notEqual(mutated, original);
+			writeFileSync(ciPath, mutated, "utf8");
+			const res = verifyWorkflowsInRepo(tmp);
+			assert.equal(res.ok, false, `Expected end-to-end rejection for injection:\n${injection}`);
+			assert.ok(res.errors.length > 0);
+		}
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+});

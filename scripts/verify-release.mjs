@@ -11,8 +11,9 @@ const SHA_40_RE = /^[0-9a-f]{40}$/;
 const PINNED_ACTION_RE = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)?@[0-9a-f]{40}$/;
 const RAW_HOST_PATH_RE = /(?:\/home\/|\/Users\/|\/tmp\/|[A-Za-z]:\\\\Users\\\\)/;
 const ALLOWED_CI_TRIGGERS = new Set(["push", "pull_request", "workflow_dispatch"]);
+// GitHub expression identifiers (context names and their properties) are case-insensitive.
 const UNTRUSTED_RUN_EXPR_RE =
-	/\b(?:inputs\s*(?:\.|\[)|github\s*(?:\.\s*event(?:\s*(?:\.|\[)|\b)|\[\s*['"]event['"]\s*\]|\.\s*head_ref\b|\[\s*['"]head_ref['"]\s*\]|\.\s*ref_name\b|\[\s*['"]ref_name['"]\s*\]))/;
+	/\b(?:inputs\s*(?:\.|\[)|github\s*(?:\.\s*event(?:\s*(?:\.|\[)|\b)|\[\s*['"]event['"]\s*\]|\.\s*head_ref\b|\[\s*['"]head_ref['"]\s*\]|\.\s*ref_name\b|\[\s*['"]ref_name['"]\s*\]))/i;
 const ALLOWED_SKIPPABLE_STEPS = new Set(["npm test", "verifyWorkflowsInRepo"]);
 const CANONICAL_PROVENANCE_COMMANDS = new Map([
 	["npm ci", { step: "install", skippable: false }],
@@ -428,7 +429,7 @@ function extractWorkflowExpressions(text) {
 
 function exprReferencesSecrets(expr) {
 	const withoutSingleQuoted = expr.replace(/'(?:[^']|'')*'/g, "''");
-	for (const match of withoutSingleQuoted.matchAll(/\bsecrets\b/g)) {
+	for (const match of withoutSingleQuoted.matchAll(/\bsecrets\b/gi)) {
 		const before = withoutSingleQuoted.slice(0, match.index);
 		if (!/\.\s*$/.test(before)) {
 			return true;
