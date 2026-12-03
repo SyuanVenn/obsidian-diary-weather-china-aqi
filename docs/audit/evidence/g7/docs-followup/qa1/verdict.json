@@ -1,0 +1,366 @@
+{
+  "task_id": "G7-DOCS",
+  "attempt": 1,
+  "role": "independent QA + reviewer (not root, not implementer; read-only worktree)",
+  "generated_at": "2026-12-03T07:17:03Z",
+  "reviewed_sha": "cff170b141d58b2685ce6c383e2b69658acb1a9e",
+  "reviewed_parent_sha": "ee3b4f7b221bef7aef928f9959c1699bb29b10de",
+  "repository": "/tmp/diary-g7-docs-qa",
+  "worktree": "detached, read-only; no tracked edits, no commits, no self-repair, no STATE update, no downstream dispatch",
+  "evidence_dir": "/tmp/diary-g7-docs-qa-evidence",
+  "baseline": {
+    "g6_reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "g6_reviewed_tree": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+    "g6_remote_run": 47052895744,
+    "g6_remote_merge_checkout": "4b3160704b54f42746dae2437f8bd9e57b2d4004",
+    "g6_remote_merge_tree": "abee9256c8a22b6e9ebc09820b1bba5cac38125d"
+  },
+  "overall_verdict": "FAIL",
+  "overall_verdict_scope": "G7-DOCS documentation acceptance only. The evidence/status reconciliation is correct, but the new manual-validation kit contains a substantive executability defect in D1 (and several smaller accuracy defects in D4/D9/step 5). This is not a product/runtime failure and not a device-signature failure.",
+  "g7_docs_verdict": "FAIL",
+  "g7_technical_verdict": "PASS",
+  "g7_overall_verdict": "BLOCKED",
+  "g7_overall_verdict_reason": "Original Phase 7 gate still requires signed desktop + iOS + Android real-device execution. Missing device signatures remain BLOCKED in the original G7 gate and are not counted as a G7-DOCS failure.",
+  "g6_verdict": "PASS",
+  "release_status": "NOT_READY",
+  "changed_paths": {
+    "count": 8,
+    "expected": [
+      "README.md",
+      "docs/ci.md",
+      "docs/release-checklist.md",
+      "docs/maintainer-decisions.md",
+      "docs/audit/issue-register.md",
+      "docs/manual-validation-kit.md",
+      "docs/platform-signoff.json",
+      "docs/rollback-runbook.md"
+    ],
+    "actual": [
+      "M README.md",
+      "M docs/audit/issue-register.md",
+      "M docs/ci.md",
+      "M docs/maintainer-decisions.md",
+      "A docs/manual-validation-kit.md",
+      "A docs/platform-signoff.json",
+      "M docs/release-checklist.md",
+      "A docs/rollback-runbook.md"
+    ],
+    "exact_match": true,
+    "source_test_lock_manifest_workflow_runtime_changes": 0,
+    "product_tree_equals_5d459ef_excluding_docs_audit": true
+  },
+  "acceptance": [
+    {
+      "requirement": "Diff is exactly the eight named paths and contains no source/test/lock/manifest/workflow/runtime changes",
+      "result": "PASS",
+      "evidence": "git diff --name-status ee3b4f7..cff170b returns exactly 8 paths; git diff 5d459ef..cff170b -- manifest.json package.json versions.json package-lock.json src test scripts .github is empty"
+    },
+    {
+      "requirement": "Parent product equals G6-reviewed 5d459ef except prior audit evidence",
+      "result": "PASS",
+      "evidence": "git diff --name-only 5d459ef..ee3b4f7 outside docs/audit/** returns 0 paths; parent cff170b^ = ee3b4f7"
+    },
+    {
+      "requirement": "Diff check, JSON parse, local link targets",
+      "result": "PASS",
+      "evidence": "git diff --check clean; docs/platform-signoff.json parses; all relative links in the 8 changed docs resolve"
+    },
+    {
+      "requirement": "Manual kit matches actual source command names, template keys, provenance format, config keys, and rollback limits",
+      "result": "PASS",
+      "evidence": "src/main.ts:446-497; src/settings.ts:24-29,60-65; src/core/noteProcessor.ts:1271-1295; src/core/provenance.ts:180-265; src/core/settingsMigration.ts; src/core/cityCache.ts:276-375; src/core/provenanceActions.ts:850-982"
+    },
+    {
+      "requirement": "Cross-check actual CI artifact/log archive and exact numbers/tree-vs-commit distinction",
+      "result": "PASS",
+      "evidence": "docs/audit/evidence/g6/remote-continuation/run/run-view-final.json, logs/test-counts.txt, logs/audit-results.txt, logs/key-lines.txt, artifacts/artifacts-list.json, artifacts/zip/plugin-ci-artifacts.zip; zip sha256 2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8 matches API digest and all four documented file hashes"
+    },
+    {
+      "requirement": "G6 PASS claim supported; release-build.yml/actions/attest remain NOT_EXECUTED and are not turned into a hard gate; no fabricated attestation",
+      "result": "PASS",
+      "evidence": "remote-continuation/verdict.json overall PASS; run 47052995744 success; workflows.json/all-runs.json show ci.yml only; docs state NOT_EXECUTED and unclaimed"
+    },
+    {
+      "requirement": "G7 technical PASS only, overall BLOCKED on unsigned desktop/iOS/Android; no fabricated signatures or overall PASS",
+      "result": "PASS",
+      "evidence": "/tmp/diary-g7-evidence/verdict.json technical_verdict PASS, overall_verdict BLOCKED, 268 probes 0 failures, no P1; docs/platform-signoff.json all platforms UNSIGNED_BLOCKED; README/release-checklist state overall BLOCKED"
+    },
+    {
+      "requirement": "No approval requested for real Vault, use, merge, tag, release, or publish; forbidden actions remain forbidden",
+      "result": "PASS",
+      "evidence": "manual kit and platform-signoff forbid real Vault; authorization object marks real_user_vault_use FORBIDDEN and release_tag_or_publish NOT_AUTHORIZED; no merge/tag/publish claim"
+    },
+    {
+      "requirement": "Historical audit entries remain distinguishable and are not erased",
+      "result": "PASS",
+      "evidence": "issue-register.md:296 explicitly records prior G6-RCI-1 closure; original BLOCKED docs/audit/evidence/g6/verdict.json and PASS remote-continuation verdict both remain archived. Minor link-label issue reported as G7-DOCS-F7."
+    },
+    {
+      "requirement": "Manual kit is concretely executable and accurate (dates, metadata, force semantics, offline semantics, background/unload, authorization, no signing of unexecuted steps)",
+      "result": "FAIL",
+      "evidence": "D1 (line 54) expected command visibility is false in the kit's own sequence; D4 (line 57), D9 (line 62), and step 5 (line 43) have accuracy/executability defects. Details in findings."
+    },
+    {
+      "requirement": "Hashes/artifact download correct; optional Sigstore distinct",
+      "result": "PASS",
+      "evidence": "manual kit lines 12-16 hashes match archived zip; Sigstore remains NOT_EXECUTED and unclaimed in README/release-checklist/ci.md"
+    },
+    {
+      "requirement": "isDesktopOnly false unchanged; no platform waiver",
+      "result": "PASS",
+      "evidence": "manifest.json unchanged; platform-signoff artifact.is_desktop_only false; release-checklist §4.3 keeps desktop test mandatory and forbids using isDesktopOnly:true to skip it"
+    },
+    {
+      "requirement": "Rollback runbook matches actual conditional rollback, current-equals-plugin-written-value rule, no one-click city rollback, and session limits",
+      "result": "PASS",
+      "evidence": "src/core/provenance.ts:663-700; src/core/provenanceActions.ts:850-982; src/core/noteProcessor.ts:1446-1447,1530-1532; src/core/cityCache.ts:355-375; src/main.ts:1759-1848"
+    },
+    {
+      "requirement": "Private real Vault is FORBIDDEN in this audit and is not presented as a required G7 test",
+      "result": "PASS",
+      "evidence": "manual-validation-kit.md:3,27; rollback-runbook.md:4; platform-signoff.json authorization.real_user_vault_use = FORBIDDEN"
+    },
+    {
+      "requirement": "Network authorization is one bounded authorization for the agreed plan, not artificial per-request repeated approval",
+      "result": "PASS",
+      "evidence": "manual kit top note plus §5 '在获得明确授权后执行一次最小请求'; platform-signoff authorization note requires explicit authorization before [NET] execution. Minor D9 labeling issue reported as G7-DOCS-F2."
+    },
+    {
+      "requirement": "No mandate to sign unexecuted steps; unexecuted steps stay NOT_EXECUTED",
+      "result": "PASS",
+      "evidence": "manual-validation-kit.md:100; platform-signoff.json signature_rules and all scenarios NOT_EXECUTED; overall BLOCKED"
+    }
+  ],
+  "checks": [
+    {
+      "id": "git-identity",
+      "command": "git rev-parse HEAD; git status --porcelain",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "HEAD=cff170b141d58b2685ce6c383e2b69658acb1a9e; 0 tracked/untracked changes"
+    },
+    {
+      "id": "diff-scope",
+      "command": "git diff --name-status ee3b4f7..cff170b",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "exactly 8 paths, all documentation; no src/test/scripts/.github/manifest/lock changes"
+    },
+    {
+      "id": "product-tree-equality",
+      "command": "git diff --name-only 5d459ef..ee3b4f7 outside docs/audit/**; git diff 5d459ef..cff170b -- product paths",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "0 product-path changes; candidate changes 8 docs only"
+    },
+    {
+      "id": "diff-check",
+      "command": "git diff --check ee3b4f7..cff170b",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "no whitespace errors"
+    },
+    {
+      "id": "json-parse",
+      "command": "python3 -I -c 'json.load(open(\"docs/platform-signoff.json\"))'",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "valid JSON; schema g7-platform-signoff/v1; overall_status BLOCKED; all platforms UNSIGNED_BLOCKED"
+    },
+    {
+      "id": "local-links",
+      "command": "regex link scan over the 8 changed docs",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "all relative targets exist"
+    },
+    {
+      "id": "source-command-names",
+      "command": "read src/main.ts:446-497",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "eight commands match kit D1 names; command availability conditions checked separately in finding F1"
+    },
+    {
+      "id": "source-template-keys",
+      "command": "read src/settings.ts:24-29,60-65 and src/core/noteProcessor.ts:1271-1295",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "dateKey/locationKey/weatherKey/aqiKey and {{condition}}/{{tmin}}/{{tmax}}/{{aqi}}/{{category}}/{{primary}} match D3/D5"
+    },
+    {
+      "id": "provenance-format",
+      "command": "read src/core/provenance.ts and src/types.ts:131-215",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "writer/schemaVersion/valueSha256/date/location.identity present; location has no lat/lon fields; rollbackSuppressedAt exists"
+    },
+    {
+      "id": "rollback-conditions",
+      "command": "read src/core/provenanceActions.ts:850-982",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "exact current value, one-layer previous, date/location/template identity, cache identity digest, namespace canonical recheck in confirm"
+    },
+    {
+      "id": "city-cache-migration",
+      "command": "read src/core/cityCache.ts:276-375 and src/main.ts:1759-1848",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "one-time migration, cityCacheBackup snapshot, rollbackCityCache with no UI command, session-scoped suppression"
+    },
+    {
+      "id": "archive-eligibility",
+      "command": "read src/core/noteProcessor.ts:1530-1532",
+      "exit_code": 0,
+      "result": "PASS (runbook accurate; kit D9 test-validity issue)",
+      "evidence": "archive eligible only when targetDate <= localToday - 6 days; today's-dated note is skipped before the user-edit guard"
+    },
+    {
+      "id": "artifact-zip",
+      "command": "sha256sum archived zip; hash each member with python3 -I zipfile",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "zip 2f8814e7...7ad8; main.js 16cf06b4...56b6 (367137); manifest 32395b50...c4df (314); styles 7b6e4779...98e1 (2507); LICENSE 20879a24...7788 (1066); plus provenance.json and SHA256SUMS.txt"
+    },
+    {
+      "id": "ci-run-evidence",
+      "command": "read run-view-final.json, test-counts.txt, audit-results.txt, key-lines.txt",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "run 47052895744 success; head 5d459ef; 393 TS + 15 tooling pass in default and America/Los_Angeles; npm audit 0 vulnerabilities; main.js hash matches"
+    },
+    {
+      "id": "tree-commit-distinction",
+      "command": "read provenance/commit-5d459ef*.json, commit-4b31607*.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "head commit 5d459ef tree abee9256; PR merge 4b31607 tree abee9256; docs distinguish commit and tree correctly"
+    },
+    {
+      "id": "g7-original-evidence",
+      "command": "read /tmp/diary-g7-evidence/verdict.json and probes",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "technical PASS, overall BLOCKED, 268 = 102 AQI + 149 drills + 17 adversarial, 0 failures, no P1; two minor doc findings only"
+    },
+    {
+      "id": "manual-kit-executability",
+      "command": "trace D0-D9/M0-M7 against source; read src/main.ts:615-653,744-751,1290-1296; src/core/noteProcessor.ts:405-520,1530-1532",
+      "exit_code": 0,
+      "result": "FAIL",
+      "evidence": "D1 command-visibility expectation is false without an active Markdown note and a running task; D4 one-sided-vs-offline ambiguity; D9 archive-update scenario does not exercise the claimed user-edit guard; step 5 optional/required mismatch for batch scenarios"
+    }
+  ],
+  "findings": [
+    {
+      "id": "G7-DOCS-F1",
+      "severity": "major",
+      "blocking": true,
+      "category": "manual-kit-executability",
+      "file": "docs/manual-validation-kit.md",
+      "line": 54,
+      "summary": "D1 expects fill, force-refresh, cancel, archive, adopt, rollback and remove commands to be visible from a bare synthetic vault, but the kit's own sequence has no active Markdown note and no running task. Obsidian hides checkCallback commands that return false.",
+      "repro": "After D0 (install only), with no Markdown note open and no task running, open the command palette. handleCommand returns false without an active md file (src/main.ts:633-641), handleArchiveCommand returns false without an active md file (src/main.ts:644-653), handleProvenanceCommand returns false without an active md file (src/main.ts:744-751), and handleCancelCommand returns false when activeTaskCount() === 0 (src/main.ts:615-623). Only fill-diary-folder is guaranteed visible.",
+      "proposed_fix": "Rewrite D1 as: first open 2026-12-03.md (active file must be Markdown). Expected: fill/force-refresh/batch/archive/adopt/rollback/remove visible; the cancel command appears only while a task is running (start one fill, then search); single-note commands are not visible without an active Markdown note; batch-fill is always visible."
+    },
+    {
+      "id": "G7-DOCS-F2",
+      "severity": "medium",
+      "blocking": false,
+      "category": "manual-kit-test-validity-and-auth-labeling",
+      "file": "docs/manual-validation-kit.md",
+      "line": 62,
+      "summary": "D9's archive-update portion cannot validate the claimed user-edit protection when the note is dated today: archive eligibility is targetDate <= localToday - 6 days, so the command returns '尚未达到天气归档资格' before any user-edit check. The subsequent rollback preview then returns '没有可回滚的一层 previous' (skipped), not a value-mismatch refusal. In addition, D9's initial 填充 is a network step but the 网络 column only marks 归档更新 [NET].",
+      "repro": "Fill a today-dated note with provenance enabled, edit 天气 by hand, run 更新当前笔记的归档天气来源: src/core/noteProcessor.ts:1530-1532 returns skipped '尚未达到天气归档资格'. Run 回滚预览: src/core/provenanceActions.ts:975-982 returns skipped '没有可回滚的一层 previous' because no previous was ever created. The observed skip is not evidence that the user-edit guard works.",
+      "proposed_fix": "Mark the whole D9 scenario [NET] (the initial fill is a real Open-Meteo request). State that for a today-dated note the archive update is expected to be skipped for date ineligibility ('尚未达到天气归档资格') and that this does not verify user-edit protection. Either (a) say that user-edit protection for archive updates is covered by the local probe evidence and D9 only verifies the provenance shape/no-plaintext-coordinates and rollback no-overwrite behavior, or (b) provide a fixture with an eligible forecast record (not feasible in a fresh synthetic vault)."
+    },
+    {
+      "id": "G7-DOCS-F3",
+      "severity": "medium",
+      "blocking": false,
+      "category": "manual-kit-offline-semantics",
+      "file": "docs/manual-validation-kit.md",
+      "line": 57,
+      "summary": "D4 '屏蔽 Open-Meteo' is ambiguous between total offline (all Open-Meteo hosts) and one-sided endpoint failure. Weather and AQI are fetched independently and degraded independently, so blocking only one endpoint lets the other field be written; the expected '正文与其它属性不变' would then be false.",
+      "repro": "Block only api.open-meteo.com but leave air-quality-api.open-meteo.com reachable: fetchWeather throws, fetchAirQuality succeeds, and the AQI field is written (src/core/noteProcessor.ts:405-520 builds independent weather/aqi plans). The 'no other property changes' expectation only holds when all Open-Meteo hosts (geocoding, forecast, archive, air-quality) are unreachable.",
+      "proposed_fix": "For D4, say explicitly: disconnect all networking or simultaneously block api.open-meteo.com, archive-api.open-meteo.com, air-quality-api.open-meteo.com and geocoding-api.open-meteo.com, then expect zero writes. Optionally add a separate one-sided-failure scenario with the expected partial write of the successful field and no 0/undefined/NaN/empty-string for the failed field."
+    },
+    {
+      "id": "G7-DOCS-F4",
+      "severity": "medium",
+      "blocking": false,
+      "category": "manual-kit-prerequisite",
+      "file": "docs/manual-validation-kit.md",
+      "line": 43,
+      "summary": "Step 5 labels setting the diary folder as optional, but D7/D8/M5 batch scenarios require it. Without a configured diaryFolder, the batch command aborts before any preview.",
+      "repro": "Skip step 5, create notes under 日记/, and run 批量补全日记文件夹缺失的天气与 AQI: src/main.ts:1290-1296 aborts with '请先在插件设置中填写日记文件夹。'",
+      "proposed_fix": "Mark step 5 as required for the batch scenarios: set 日记文件夹 = 日记 before D7/D8/M5; it may remain optional only for the single-note scenarios."
+    },
+    {
+      "id": "G7-DOCS-F5",
+      "severity": "minor",
+      "blocking": false,
+      "category": "manual-kit-expected-result",
+      "file": "docs/manual-validation-kit.md",
+      "line": 58,
+      "summary": "D5 expects force-refresh to overwrite '目标天气/AQI', but AQI may have no valid daily value (as D2 correctly warns), in which case the AQI field is not written. The expected result should be conditional on valid data.",
+      "repro": "Run D5 while the AQI endpoint returns insufficient samples: computeDailyAqi returns value null, aqiText stays null, and no AQI write occurs (src/core/noteProcessor.ts:470-500). The weather overwrite can still succeed.",
+      "proposed_fix": "Change D5 expected to: force-refresh overwrites the weather/AQI fields that have valid data; when AQI is missing, record it per D2 and do not treat the absence of an AQI write as a failure."
+    },
+    {
+      "id": "G7-DOCS-F6",
+      "severity": "minor",
+      "blocking": false,
+      "category": "status-consistency",
+      "file": "docs/maintainer-decisions.md",
+      "line": 33,
+      "summary": "The line says '仍需完成 Phase 7 独立终审', while README/release-checklist correctly state that the G7 local independent technical review has already passed (268 checks, no new P1) and only the device sign-offs remain.",
+      "repro": "Compare docs/maintainer-decisions.md:33 with README.md:243 and docs/release-checklist.md:61 and /tmp/diary-g7-evidence/verdict.json (technical_verdict PASS). D-P6-4 remains OPEN; overall G7 is BLOCKED on unsigned devices.",
+      "proposed_fix": "Rewrite to: 'G7 本地独立技术终审已通过（268 项检查，无新 P1）；仍需完成 D-P6-4 桌面/iOS/Android 实机签字，Phase 7 整体仍 BLOCKED；流水线在 G7 通过后停止于 READY_FOR_RELEASE。'"
+    },
+    {
+      "id": "G7-DOCS-F7",
+      "severity": "minor",
+      "blocking": false,
+      "category": "historical-link-labeling",
+      "file": "docs/audit/issue-register.md",
+      "line": 296,
+      "summary": "The G6 final PASS entry labels evidence/g6/verdict.json as 'Gate verdict', but that archived file's overall_verdict is BLOCKED (G6-RCI-1). The PASS closure is in evidence/g6/remote-continuation/verdict.json. Keeping the historical BLOCKED evidence is correct, but the link label is misleading.",
+      "repro": "Open docs/audit/evidence/g6/verdict.json: overall_verdict = 'BLOCKED'; open docs/audit/evidence/g6/remote-continuation/verdict.json: overall_verdict = 'PASS'. Both are linked from issue-register.md:296, but only the second is the closing PASS verdict.",
+      "proposed_fix": "Relabel the first link as 'original G6 gate verdict (historical BLOCKED, G6-RCI-1)' and the second as 'remote-continuation PASS verdict'; preserve both files and the explicit prior-blocker sentence."
+    }
+  ],
+  "blocking_findings": [
+    "G7-DOCS-F1"
+  ],
+  "nonblocking_findings": [
+    "G7-DOCS-F2",
+    "G7-DOCS-F3",
+    "G7-DOCS-F4",
+    "G7-DOCS-F5",
+    "G7-DOCS-F6",
+    "G7-DOCS-F7"
+  ],
+  "proposed_doc_rework": {
+    "scope": "documentation only; no source/test/lock/manifest/workflow/runtime changes",
+    "max_rounds": 2,
+    "items": [
+      "Fix D1 command visibility (G7-DOCS-F1).",
+      "Fix D4 all-endpoint offline wording (G7-DOCS-F3).",
+      "Fix D9 [NET] marking and archive-eligibility expectation, or explicitly scope D9 to provenance shape + rollback no-overwrite (G7-DOCS-F2).",
+      "Mark step 5 diary folder required for batch scenarios (G7-DOCS-F4).",
+      "Make D5 AQI overwrite expectation conditional (G7-DOCS-F5).",
+      "Reconcile maintainer-decisions.md:33 with G7 technical PASS (G7-DOCS-F6).",
+      "Relabel historical G6 verdict links without deleting evidence (G7-DOCS-F7)."
+    ]
+  },
+  "limits": [
+    "This review did not rerun the 393 TypeScript + 15 tooling tests; the change is prose-only and the product tree is identical to the G6-reviewed 5d459ef tree, so the prior independent test/CI evidence is retained by reference.",
+    "No real Vault, real location, credential, device, Obsidian instance, live Open-Meteo API, Sync, merge, tag, release, publish, login, or workflow dispatch was used or performed.",
+    "Missing desktop/iOS/Android signatures remain the original G7 gate blocker; they are not a G7-DOCS documentation failure and are not waived here.",
+    "The G6 evidence archive was read from the repository; the G7 268-probe evidence was read from /tmp/diary-g7-evidence. Both were treated as evidence, not re-executed."
+  ],
+  "state_actions": "none; no tracked edits, commits, STATE.json update, downstream dispatch, or self-repair",
+  "stop_after_delivery": true
+}

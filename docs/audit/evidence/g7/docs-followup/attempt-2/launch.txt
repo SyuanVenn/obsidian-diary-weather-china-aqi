@@ -1,0 +1,5 @@
+backgrounded · cec6af77
+  claude agents             list sessions
+  claude attach cec6af77    open in this terminal
+  claude logs cec6af77      show recent output
+  claude stop cec6af77      stop this session

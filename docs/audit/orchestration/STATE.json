@@ -888,22 +888,32 @@
       "depends_on": [
         "G6"
       ],
-      "attempts": 1,
-      "rework_round": 0,
+      "attempts": 2,
+      "rework_round": 1,
       "base_sha": "ee3b4f7b221bef7aef928f9959c1699bb29b10de",
-      "candidate_sha": "cff170b141d58b2685ce6c383e2b69658acb1a9e",
+      "candidate_sha": "f4f8da61d134abc76242e1e2d18076fe35871239",
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/g7/docs-followup/contract.md",
-        "docs/audit/evidence/g7/docs-followup/launch.txt"
+        "docs/audit/evidence/g7/docs-followup/launch.txt",
+        "docs/audit/evidence/g7/docs-followup/qa1/verdict.json",
+        "docs/audit/evidence/g7/docs-followup/qa1/report.md",
+        "docs/audit/evidence/g7/docs-followup/attempt-2/contract.md",
+        "docs/audit/evidence/g7/docs-followup/attempt-2/launch.txt"
       ],
-      "blockers": [],
+      "blockers": [
+        "G7-DOCS-F1 command visibility instructions must be independently verified after correction"
+      ],
       "objective": "Reconcile factual CI status and independently validate unsigned device test kit; no runtime changes",
-      "qa_session": "726d03a6",
-      "qa_conversation_id": "726d03a6-163b-4cf4-857e-f450866359d0",
-      "qa_worktree": "/tmp/diary-g7-docs-qa",
-      "qa_evidence_dir": "/tmp/diary-g7-docs-qa-evidence",
-      "qa_provider": "claude-code"
+      "qa_session": "cec6af77",
+      "qa_conversation_id": "cec6af77-b5dd-464a-8867-67a37478adf5",
+      "qa_worktree": "/tmp/diary-g7-docs-qa2",
+      "qa_evidence_dir": "/tmp/diary-g7-docs-qa2-evidence",
+      "qa_provider": "claude-code",
+      "notes": [
+        "QA1 FAIL on manual-kit executability only; no product defect. Root rework1/2 corrects all F1-F7 and related scope consistency in three docs; eight total documentation paths remain. Original source/tests/lock/manifest/workflows untouched.",
+        "QA1 check log recorded direct python3 stdlib JSON parsing contrary to user uv-only rule; no packages installed. Raw evidence retained; QA2 explicitly requires Node checks or uv run for every Python command."
+      ]
     }
   },
   "product_decisions": {
@@ -990,7 +1000,7 @@
       "daemon_pid": 716973,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "726d03a6",
+      "watch_id": "cec6af77",
       "tests": "11/11 PASS after overall_verdict precedence correction",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",

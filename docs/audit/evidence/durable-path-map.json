@@ -75,6 +75,7 @@
     "/tmp/diary-p62-integrated-clean-release": "docs/audit/evidence/p6-2/integration (provenance/checksums archived; ignored binaries regenerable)",
     "/tmp/diary-g6-evidence": "docs/audit/evidence/g6",
     "/tmp/diary-g6-remote-evidence": "docs/audit/evidence/g6/remote-continuation",
-    "/tmp/diary-g7-evidence": "docs/audit/evidence/g7/attempt-1"
+    "/tmp/diary-g7-evidence": "docs/audit/evidence/g7/attempt-1",
+    "/tmp/diary-g7-docs-qa-evidence": "docs/audit/evidence/g7/docs-followup/qa1"
   }
 }
