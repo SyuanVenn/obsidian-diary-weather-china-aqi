@@ -223,5 +223,5 @@ export interface ProvenanceNamespace {
 }
 
 export const PROVENANCE_WRITER = "diary-weather-china-aqi";
-export const PROVENANCE_WRITER_VERSION = "0.2.0";
+export const PROVENANCE_WRITER_VERSION = "0.2.1";
 export const CURRENT_PROVENANCE_SCHEMA = 1;

@@ -1,4 +1,4 @@
-# Diary Weather & China AQI
+# Diary Weather with China AQI
 
 [![Latest release](https://img.shields.io/github/v/release/SyuanVenn/obsidian-diary-weather-china-aqi?style=flat-square)](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases)
 [![Obsidian](https://img.shields.io/badge/Obsidian-1.5.0%2B-7C3AED?style=flat-square)](https://obsidian.md)
@@ -22,9 +22,9 @@
 
 插件还没有上架 Obsidian 社区插件目录，目前需要手动安装。
 
-1. 从 [0.2.0 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.0) 下载 `main.js`、`manifest.json` 和 `styles.css`。
+1. 从 [0.2.1 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.1) 下载 `main.js`、`manifest.json` 和 `styles.css`。
 2. 在 Vault 中创建 `.obsidian/plugins/diary-weather-china-aqi/`，把三个文件直接放进去。
-3. 重启 Obsidian，进入 **设置 → 第三方插件**，关闭受限模式并启用 **Diary Weather & China AQI**。
+3. 重启 Obsidian，进入 **设置 → 第三方插件**，关闭受限模式并启用 **Diary Weather with China AQI**。
 
 > [!IMPORTANT]
 > 升级时同样替换这三个文件即可，`data.json` 里保存的插件设置和城市缓存不用动。

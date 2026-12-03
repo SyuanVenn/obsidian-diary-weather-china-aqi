@@ -1,4 +1,4 @@
-# Obsidian 插件需求文档（PRD）：Diary Weather & China AQI
+# Obsidian 插件需求文档（PRD）：Diary Weather with China AQI
 
 ## 1. 项目概述与技术约束
 

@@ -1,6 +1,6 @@
 # 发布检查清单
 
-当前正式版本：[0.2.0](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.0)。已发布的标签与附件不随仓库文档整理而改写。
+当前正式版本：[0.2.1](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.1)。已发布的标签与附件不随仓库文档整理而改写。
 
 发布新版本前：
 

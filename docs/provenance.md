@@ -1,6 +1,6 @@
 # 字段来源与生命周期（Provenance）
 
-本文说明 Diary Weather & China AQI 如何记录天气/AQI 字段的来源、如何判断字段是否仍归插件所有，以及采用、回滚、移除和配置迁移的边界。实现与验收基于合成 Vault 与离线测试；本文不声称已在真实桌面端、移动端、真实 Vault、Obsidian Sync 或实时 Open-Meteo 端点上完成验证。
+本文说明 Diary Weather with China AQI 如何记录天气/AQI 字段的来源、如何判断字段是否仍归插件所有，以及采用、回滚、移除和配置迁移的边界。实现与验收基于合成 Vault 与离线测试；本文不声称已在真实桌面端、移动端、真实 Vault、Obsidian Sync 或实时 Open-Meteo 端点上完成验证。
 
 ## 1. 默认值
 

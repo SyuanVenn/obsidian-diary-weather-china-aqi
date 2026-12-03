@@ -136,7 +136,7 @@ function createCompleteValidStage(dir) {
 		},
 		pluginMetadata: {
 			id: "diary-weather-china-aqi",
-			name: "Diary Weather & China AQI",
+			name: "Diary Weather with China AQI",
 			version: manifest.version,
 			minAppVersion: "1.5.0",
 			author: "SyuanVenn",

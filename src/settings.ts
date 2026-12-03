@@ -90,7 +90,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		containerEl.createEl("h2", { text: "Diary Weather & China AQI" });
+		containerEl.createEl("h2", { text: "Diary Weather with China AQI" });
 
 		const issues = this.plugin.getSettingsIssues();
 		if (issues.length > 0) {

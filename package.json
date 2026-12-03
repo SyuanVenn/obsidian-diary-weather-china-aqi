@@ -1,6 +1,6 @@
 {
   "name": "diary-weather-china-aqi",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Fill diary notes with daily weather and China AQI (HJ 633-2026 / HJ 633-2012) from Open-Meteo. No API key required.",
   "main": "main.js",
   "scripts": {

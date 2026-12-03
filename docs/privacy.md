@@ -1,6 +1,6 @@
 # 隐私与数据流说明
 
-本文档依据当前插件源码（基线核验于 `src/` 与离线测试）如实说明 **Diary Weather & China AQI** 在网络请求、本地处理、持久化存储、内存缓存与日志中的实际数据边界。本文的隐私结论来自源码审查与离线合成测试；维护者已回传 Linux 桌面、Android、iOS 实机清单通过，未提供具体设备、系统/Obsidian 版本或截图。本文不声称 Windows/macOS、Obsidian Sync 或实时外部端点已获独立验证。
+本文档依据当前插件源码（基线核验于 `src/` 与离线测试）如实说明 **Diary Weather with China AQI** 在网络请求、本地处理、持久化存储、内存缓存与日志中的实际数据边界。本文的隐私结论来自源码审查与离线合成测试；维护者已回传 Linux 桌面、Android、iOS 实机清单通过，未提供具体设备、系统/Obsidian 版本或截图。本文不声称 Windows/macOS、Obsidian Sync 或实时外部端点已获独立验证。
 
 ## 1. 核心隐私原则（已核实源码范围）
 
@@ -78,7 +78,7 @@
 
 以下仅列出当前代码中**真实存在**的清除方式（UI 中没有一键“清空全部城市缓存”或管理 `cityCacheBackup` 的按钮）：
 
-1. **删除单个已缓存城市（UI 操作）**：打开 Obsidian「设置 → 第三方插件 → Diary Weather & China AQI → 已缓存的城市」，点击目标城市右侧的删除按钮（垃圾桶图标）。该操作会从 `savedLocations` 与 `cityAliases` 移除该别名；若没有其他别名引用同一 `cityRecords` 记录，则一并删除该记录；若该别名恰为当前 `defaultCity`，`defaultCity` 会同步清空。
+1. **删除单个已缓存城市（UI 操作）**：打开 Obsidian「设置 → 第三方插件 → Diary Weather with China AQI → 已缓存的城市」，点击目标城市右侧的删除按钮（垃圾桶图标）。该操作会从 `savedLocations` 与 `cityAliases` 移除该别名；若没有其他别名引用同一 `cityRecords` 记录，则一并删除该记录；若该别名恰为当前 `defaultCity`，`defaultCity` 会同步清空。
 2. **手工清除全部插件设置与城市缓存**：先在 Obsidian 中停用本插件（或关闭 Obsidian），再删除或编辑 `<vault>/.obsidian/plugins/diary-weather-china-aqi/data.json`。**注意**：直接删除 `data.json` 会清除全部插件设置、默认城市、全部城市缓存以及 `cityCacheBackup` 迁移快照。
 3. **清除内存 API 响应缓存**：当前无独立清空按钮；可通过在设置中停用再重新启用插件（触发 `onunload()` 清空 `RequestQueue` 内存缓存），或等待 `5` 分钟 TTL 自动过期。
 4. **清除笔记中的来源记录**：关闭「记录字段来源」开关**不会**删除既有来源元数据。如需清除，请打开对应笔记执行命令「移除当前笔记的来源记录（预览后确认）」，或手工编辑该笔记 Frontmatter YAML。
