@@ -1,0 +1,288 @@
+{
+  "task_id": "RELEASE-010-EVIDENCE-EXPORT",
+  "reviewed_sha": "fa8e8e28aee0cf16db8d3e2122f9c8d1966a3bf6",
+  "parent_sha": "1d4cf5c1a13eede90e1c7f0553c340e333c2f2ee",
+  "reviewed_commit_tree": "a401087731b3ebf86e38769ee2a38237fd63bade",
+  "reviewed_ref": "detached HEAD at audit/phase-3-7 in readonly worktree /tmp/diary-release-010-export-qa",
+  "overall_verdict": "PASS",
+  "verdict_rationale": "The reviewed commit is exactly one added two-line file, docs/audit/evidence/.gitattributes, with scoped '** export-ignore'. Outside that subtree the git trees of parent 1d4cf5c and reviewed fa8 are identical (0 changes, 0 deletions), the working tree is clean, and no product source, test, fixture, script, workflow, license, manifest, or lockfile changed. The real parent git-archive reproduces the exact reported failing size (106,373,120 bytes) and the reviewed archive is 1,689,600 bytes (1.61 MiB), well below the script's 64 MiB spawnSync maxBuffer. Archive set comparison shows the only entries removed are under docs/audit/evidence/ (15,618 parent entries: 14,363 files plus 1,255 subdirectories); all 114 non-evidence tracked files remain, byte-identical to the clean checkout and to verified product source 5d459ef. All 14,364 evidence files remain tracked, present in the working tree, and byte-identical; only archive export is suppressed. No nested .gitattributes, info/attributes, or core.attributesFile could re-enable export. No script, test assertion, dependency, or CI workflow was modified or bypassed. No blocking or non-blocking defect was found; residual items are verification limits owned by root's pre-publish build/remote CI.",
+  "scope": {
+    "read_only_worktree": "/tmp/diary-release-010-export-qa",
+    "evidence_dir": "/tmp/diary-release-010-export-qa-evidence",
+    "change_under_review": "docs/audit/evidence/.gitattributes (+2 lines, -0)",
+    "authorized_by_user": "source push / GitHub Release 0.1.0 only after completed G7 READY; root controls publication",
+    "reviewer_actions_taken": [
+      "git diff / ls-tree / archive / extract / attribute inspection only",
+      "no repository writes, no commit, no state change",
+      "no push, merge, tag, publish, release, workflow dispatch, network API, real vault, device, or model-account action"
+    ]
+  },
+  "diff_proof": {
+    "changed_files": ["docs/audit/evidence/.gitattributes"],
+    "name_status": "A docs/audit/evidence/.gitattributes",
+    "added_lines": 2,
+    "deleted_lines": 0,
+    "added_content": [
+      "# Keep audit evidence tracked, but omit it from git archive build/source exports.",
+      "** export-ignore"
+    ],
+    "deletions_total": 0,
+    "changes_outside_docs_audit_evidence": 0,
+    "working_tree_clean_porcelain_uall": true,
+    "parent_count": 1,
+    "commit_message": "audit: keep retained evidence out of build source archives"
+  },
+  "archive_proof": {
+    "command": "git archive --format=tar <sha> (streamed to file; no in-memory buffer)",
+    "parent_1d4cf5c": {
+      "bytes": 106373120,
+      "entries": 15748,
+      "evidence_scope_entries": 15619,
+      "evidence_files": 14363,
+      "evidence_directories": 1256,
+      "non_evidence_entries": 129,
+      "non_evidence_files": 114,
+      "non_evidence_directories": 15
+    },
+    "reviewed_fa8": {
+      "bytes": 1689600,
+      "entries": 130,
+      "files": 114,
+      "directories": 16,
+      "evidence_scope_entries": 1,
+      "evidence_files": 0,
+      "non_evidence_entries": 129,
+      "note": "The single evidence-scope entry is the empty directory entry docs/audit/evidence/; no evidence file content is present."
+    },
+    "excluded_entries_parent_minus_reviewed": {
+      "total": 15618,
+      "files": 14363,
+      "directories": 1255,
+      "all_under_docs_audit_evidence": true,
+      "non_evidence_excluded": 0,
+      "new_gitattributes_itself_excluded": true
+    },
+    "non_evidence_name_sets_identical": true,
+    "parent_archive_extract_vs_reviewed_worktree_evidence": "identical except the one new .gitattributes file (diff reported only: 'Only in docs/audit/evidence: .gitattributes')",
+    "reviewed_archive_extract_vs_clean_checkout": "diff -rq excluding .git and evidence: identical (exit 0)",
+    "zip_reproduction": {
+      "command": "git archive --format=zip fa8e8e28aee0cf16db8d3e2122f9c8d1966a3bf6",
+      "bytes": 509893,
+      "entries": 130,
+      "files": 114,
+      "evidence_files": 0,
+      "crc_test": "ok"
+    },
+    "failure_reproduction": {
+      "reported_failing_archive_bytes": 106373120,
+      "measured_parent_archive_bytes": 106373120,
+      "exact_match": true,
+      "script_max_buffer_bytes": 67108864,
+      "reviewed_archive_bytes": 1689600,
+      "headroom_factor_vs_64MiB": 39.72,
+      "shrink_factor_vs_failing_archive": 62.96
+    }
+  },
+  "size": {
+    "parent_tar_bytes": 106373120,
+    "reviewed_tar_bytes": 1689600,
+    "reviewed_zip_bytes": 509893,
+    "tracked_evidence_content_bytes_reviewed": 92345358,
+    "tracked_evidence_content_bytes_parent": 92345259,
+    "max_buffer_bytes": 67108864,
+    "under_max_buffer": true
+  },
+  "remaining_required_paths": {
+    "all_non_evidence_tracked_files_present_in_reviewed_archive": true,
+    "non_evidence_files_total": 114,
+    "product_source": "src/ (25 files)",
+    "tests_and_fixtures": "test/ (35 files: 29 *.test.ts, release-tooling.test.mjs, 4 harness files, 1 obsidian stub)",
+    "scripts": "scripts/build-release.mjs, scripts/build-tests.mjs, scripts/verify-release.mjs",
+    "workflows": ".github/workflows/ci.yml, .github/workflows/release-build.yml",
+    "docs_outside_evidence": "docs/ (38 files, all retained)",
+    "root_metadata": ".gitignore, LICENSE, PRD.md, README.md, esbuild.config.mjs, manifest.json, package-lock.json, package.json, styles.css, tsconfig.json, versions.json",
+    "archive_top_level_file_counts": {
+      "docs": 38,
+      "test": 35,
+      "src": 25,
+      "scripts": 3,
+      ".github": 2,
+      "root_files": 11
+    },
+    "lockfile": "package-lock.json present and parses (lockfileVersion 3, name diary-weather-china-aqi, 45 packages)"
+  },
+  "tracked_preservation": {
+    "evidence_files_tracked_at_reviewed": 14364,
+    "evidence_files_tracked_at_parent": 14363,
+    "evidence_content_bytes_reviewed": 92345358,
+    "evidence_content_bytes_parent": 92345259,
+    "added_evidence_file": "docs/audit/evidence/.gitattributes (99 bytes)",
+    "deleted_evidence_paths": 0,
+    "modified_existing_evidence_blobs": 0,
+    "evidence_files_checked_out_in_worktree": 14364,
+    "evidence_is_gitignored": false,
+    "sample_blob_hash_match": {
+      "path": "docs/audit/evidence/g7/attempt-1/documentation-update.diff",
+      "tree_blob": "1b54075c5a0fe13cc9d4561684e477ecd8aaab32",
+      "worktree_hash_object": "1b54075c5a0fe13cc9d4561684e477ecd8aaab32",
+      "match": true
+    },
+    "history_and_clone_intact": true,
+    "preserved_only_suppressed_from_git_archive_export": true
+  },
+  "attribute_semantics": {
+    "gitattributes_files_in_reviewed_tree": 1,
+    "nested_gitattributes_under_evidence": 0,
+    "git_dir_info_attributes_present": false,
+    "core_attributesFile_configured": false,
+    "pattern": "** export-ignore",
+    "pattern_scope": "relative to docs/audit/evidence/",
+    "recursive_exclusion_verified": true,
+    "excludes_itself_from_archive": true,
+    "archive_attributes_source": "commit tree, not current worktree (parent archive still contains evidence while worktree holds the new .gitattributes)",
+    "empty_evidence_directory_entry_retained_in_export": true,
+    "no_other_path_affected": true
+  },
+  "product_equivalence": {
+    "verified_g7_product_source": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "paths_compared": [
+      "src",
+      "test",
+      "scripts",
+      ".github",
+      "package.json",
+      "package-lock.json",
+      "manifest.json",
+      "versions.json",
+      "esbuild.config.mjs",
+      "tsconfig.json",
+      "styles.css",
+      "LICENSE"
+    ],
+    "all_tree_shas_equal_to_5d459ef": true,
+    "diff_5d_to_fa8_outside_evidence": [
+      "README.md",
+      "docs/audit/issue-register.md",
+      "docs/audit/orchestration/STATE.json",
+      "docs/audit/reports/g6-remote-ci-gate.md",
+      "docs/audit/reports/g7-handoff.md",
+      "docs/audit/reports/ready-for-release.md",
+      "docs/ci.md",
+      "docs/maintainer-decisions.md",
+      "docs/manual-validation-kit.md",
+      "docs/platform-signoff.json",
+      "docs/release-checklist.md",
+      "docs/rollback-runbook.md"
+    ],
+    "non_evidence_diff_is_documentation_only": true,
+    "expected_main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+    "expected_main_js_bytes": 367137,
+    "main_js_rebuilt_in_this_review": false,
+    "runtime_equivalence_basis": "byte-identical product trees between verified 5d459ef and fa8; deterministic-build hash was independently recorded at 5d459ef in G6/G7 evidence"
+  },
+  "checks": [
+    {
+      "check": "exact reviewed commit identity and single parent",
+      "command": "git cat-file -p fa8e8e28...; git rev-list --parents -n1 fa8",
+      "result": "PASS: tree a4010877..., parent 1d4cf5c1..., no other parents"
+    },
+    {
+      "check": "single-path diff and zero deletions",
+      "command": "git diff --name-status 1d4cf5c fa8; git diff --diff-filter=D --name-only 1d4cf5c fa8",
+      "result": "PASS: only A docs/audit/evidence/.gitattributes (+2/-0); deletions 0"
+    },
+    {
+      "check": "working tree clean",
+      "command": "git status --porcelain=v1 -uall",
+      "result": "PASS: empty output"
+    },
+    {
+      "check": "diff outside evidence",
+      "command": "git diff --stat 1d4cf5c fa8 -- . ':(exclude)docs/audit/evidence'",
+      "result": "PASS: empty (identical trees)"
+    },
+    {
+      "check": "real failing archive size reproduced",
+      "command": "git archive --format=tar -o parent.tar 1d4cf5c",
+      "result": "PASS: 106,373,120 bytes, exact reported failure size"
+    },
+    {
+      "check": "reviewed archive size under script budget",
+      "command": "git archive --format=tar -o fa8.tar fa8",
+      "result": "PASS: 1,689,600 bytes, 39.72x under 64 MiB maxBuffer"
+    },
+    {
+      "check": "archive entry set comparison",
+      "command": "comm on sorted tar -tf lists",
+      "result": "PASS: 15,618 parent-only entries, all under docs/audit/evidence/; 0 non-evidence entries removed; no child-only paths"
+    },
+    {
+      "check": "zip export semantics",
+      "command": "git archive --format=zip fa8; zipfile listing",
+      "result": "PASS: 509,893 bytes, 130 entries/114 files, 0 evidence files, CRC ok"
+    },
+    {
+      "check": "archive content fidelity",
+      "command": "tar -xf both archives; diff -rq non-evidence; diff -rq extracted parent evidence vs worktree",
+      "result": "PASS: non-evidence trees identical; parent evidence identical except new .gitattributes"
+    },
+    {
+      "check": "all required non-evidence paths retained",
+      "command": "compare fa8 tree names (114 non-evidence files) against archive names",
+      "result": "PASS: missing = none"
+    },
+    {
+      "check": "tracked evidence preservation",
+      "command": "git ls-tree -r; git ls-files; find; git hash-object sample",
+      "result": "PASS: 14,364 files / 92,345,358 bytes tracked and checked out; 0 deletions; sample blob hash matches; not ignored"
+    },
+    {
+      "check": "nested attribute / override risk",
+      "command": "git ls-tree -r | grep gitattributes; check $GIT_DIR/info/attributes; git config core.attributesFile; git check-attr -a",
+      "result": "PASS: only one .gitattributes in tree; no info/attributes; no core.attributesFile; export-ignore resolves set for evidence paths"
+    },
+    {
+      "check": "product runtime equality to verified G7 source",
+      "command": "git diff and git rev-parse tree hashes for 12 product paths at 5d459ef vs fa8",
+      "result": "PASS: all tree hashes identical; 5d..fa8 non-evidence diff is documentation only"
+    },
+    {
+      "check": "no test/dependency/CI trimming or bypass",
+      "command": "git diff outside evidence; inspect package.json/test tree/workflows",
+      "result": "PASS: 35 test files retained; no package/script/workflow changes; no test assertions or dependencies touched"
+    },
+    {
+      "check": "source package usability (static)",
+      "command": "package-lock parse; required build/test paths present; no references to docs/audit/evidence in scripts/tests/workflows",
+      "result": "PASS: npm ci inputs, typecheck/build scripts, tests, fixtures, workflows all present; no evidence path dependency; README present for verifyRepoRelease"
+    }
+  ],
+  "gates_mapping": {
+    "original_p6_2_contract_resource_bound": "The original contract required a 64 MiB-safe archive under full audit growth. Before this commit the real archive was 106,373,120 bytes (>64 MiB). After this scoped packaging attribute the archive is 1,689,600 bytes. No script or budget change was made, matching the constraint that P6.2 code budgets remain exhausted.",
+    "original_p6_2_clean_archive_build": "Unchanged: build-release.mjs still builds from `git archive HEAD` with npm ci/typecheck/tests/build/verify. Only audit evidence is omitted from that archive; all build inputs remain.",
+    "original_phase7_gates": "No new gate invented and none removed. Release artifacts remain main.js/manifest.json/styles.css/LICENSE with SHA256SUMS and unsigned local provenance; no Sigstore/remote claim is made here.",
+    "traceability": "Evidence remains in Git history and in the tagged commit tree; provenance still records the exact source commit/tree. Omitting raw audit evidence from source exports does not break product-to-source traceability."
+  },
+  "findings": [],
+  "observations_non_blocking": [
+    "Exported tar/zip still contain an empty directory entry docs/audit/evidence/ (zero files). Cosmetic; no build, test, or packaging effect.",
+    "Documentation files inside the exported source retain relative links to ../evidence/... that will be dangling in the source archive. No automated link check runs on the exported tree (verified: scripts/tests do not scan docs links), so this is cosmetic only.",
+    "GitHub's server-side source zip is expected to honor export-ignore (the same git archive semantics reproduced locally, 509,893-byte zip with zero evidence files); the actual GitHub-generated archive was not fetched because no network action is authorized in this review."
+  ],
+  "finding_limits": [
+    "Full Node 22 clean release build (npm ci/typecheck/tests/build/verify) was not re-run here; root is running it, and duplicate full tests were explicitly out of scope.",
+    "Actual new remote CI run, GitHub-generated source zip inspection, tag, and Release remain NOT_EXECUTED and are root-owned pre-publish steps.",
+    "Expected main.js sha256 16cf06b4...56b6 is verified statically via byte-identical product trees to independently verified 5d459ef; no main.js was rebuilt or hashed in this review.",
+    "The 64 MiB maxBuffer in scripts/build-release.mjs remains unchanged (script edits are out of authorized scope). The current non-evidence archive is 1.61 MiB, but future growth of non-evidence source would require a separate authorized change.",
+    "No Sigstore, cryptographic attestation, or remote build-provenance result is claimed or implied."
+  ],
+  "not_executed": {
+    "full_build_or_tests": null,
+    "remote_ci": null,
+    "github_source_zip_fetch": null,
+    "push_merge_tag_release_publish": null,
+    "sigstore_attestation": null
+  },
+  "publish_authorization": "NONE - this reviewer makes no publish/tag/push decision; publication remains under root and maintainer control.",
+  "signature_attestation": "NONE - no Sigstore or other cryptographic attestation claimed."
+}

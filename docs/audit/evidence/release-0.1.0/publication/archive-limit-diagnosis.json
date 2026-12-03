@@ -1,0 +1,10 @@
+{
+  "observed_at": "2026-12-03T08:31:25.373Z",
+  "failed_source_sha": "1d4cf5c1a13eede90e1c7f0553c340e333c2f2ee",
+  "failure": "git archive spawnSync ENOBUFS",
+  "archive_bytes": 106373120,
+  "script_buffer_limit_bytes": 67108864,
+  "root_cause": "Orchestration evidence snapshots are tracked and included in source archive; product runtime unchanged",
+  "resolution_scope": "Add evidence-directory export-ignore attribute only; retain all tracked evidence and original build safety checks",
+  "implementation_scripts_modified": false
+}

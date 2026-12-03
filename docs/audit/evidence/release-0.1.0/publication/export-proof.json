@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-03T08:32:39.110Z",
+  "final_source_sha": "fa8e8e28aee0cf16db8d3e2122f9c8d1966a3bf6",
+  "archive_bytes": 1689600,
+  "required_source_present": [
+    "src/main.ts",
+    "test/release-tooling.test.mjs",
+    "scripts/build-release.mjs",
+    "scripts/verify-release.mjs",
+    ".github/workflows/ci.yml",
+    "manifest.json",
+    "package.json",
+    "package-lock.json",
+    "LICENSE"
+  ],
+  "scoped_evidence_files_in_export": 0,
+  "tracked_evidence_files_preserved": 14364,
+  "git_archive_paths": 130
+}

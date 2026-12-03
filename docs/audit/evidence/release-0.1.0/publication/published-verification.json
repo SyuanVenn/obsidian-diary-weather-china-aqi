@@ -1,0 +1,46 @@
+{
+  "verified_at": "2026-12-03T08:42:43.565Z",
+  "url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.1.0",
+  "published_at": "2026-12-03T08:41:25Z",
+  "version": "0.1.0",
+  "target_sha": "fa8e8e28aee0cf16db8d3e2122f9c8d1966a3bf6",
+  "release_id": 467456084,
+  "draft": false,
+  "prerelease": false,
+  "downloaded_assets_verified": [
+    {
+      "file": "main.js",
+      "sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+      "match": true
+    },
+    {
+      "file": "manifest.json",
+      "sha256": "32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df",
+      "match": true
+    },
+    {
+      "file": "styles.css",
+      "sha256": "7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1",
+      "match": true
+    },
+    {
+      "file": "LICENSE",
+      "sha256": "20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788",
+      "match": true
+    },
+    {
+      "file": "provenance.json",
+      "sha256": "9e818a76c0293bfd8d43482721d2e59b35aafc0dbb13875ccf2ce09132a3bec6",
+      "match": true
+    },
+    {
+      "file": "SHA256SUMS.txt",
+      "sha256": "aaae59f3525a48a7b59143d44065fd62f6e0a565c9055d52003b1cdd463a5b04",
+      "match": true
+    }
+  ],
+  "verify_release_dir": {
+    "ok": true,
+    "errors": []
+  }
+}

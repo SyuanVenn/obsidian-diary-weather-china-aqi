@@ -6,7 +6,7 @@
     "2": "REPORTED_COMPLETE",
     "3": "REPORTED_COMPLETE"
   },
-  "release_status": "READY_FOR_RELEASE",
+  "release_status": "RELEASED",
   "tasks": {
     "G02": {
       "status": "PASS",
@@ -1022,7 +1022,7 @@
     }
   },
   "automation_supervisor": {
-    "status": "STOPPED_READY_FOR_RELEASE",
+    "status": "STOPPED_RELEASED",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -1041,7 +1041,7 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "STOPPED_READY_FOR_RELEASE",
+      "status": "STOPPED_RELEASED",
       "daemon_pid": 759072,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
@@ -1115,12 +1115,14 @@
     "source_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
     "final_reviewed_sha": "4848192aa1406a70e63f3299a30a2f1ae44e50d7",
     "report": "docs/audit/reports/ready-for-release.md",
-    "published": false,
-    "pushed_after_ci_candidate": false,
-    "main_merged": false
+    "published": true,
+    "pushed_after_ci_candidate": true,
+    "main_merged": false,
+    "published_under_separate_post_ready_authorization": true,
+    "release_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.1.0"
   },
   "publication": {
-    "status": "AUTHORIZED_PREPARING",
+    "status": "PUBLISHED",
     "version": "0.1.0",
     "tag": "0.1.0",
     "user_reply": "源代码push,发布0.1.0 release",
@@ -1128,6 +1130,26 @@
     "scope": "Push verified source to existing audit/g6-ci-candidate branch and publish GitHub Release0.1.0 with exact matching source tag/assets; no main merge/force/userVault/community submission",
     "source_branch": "audit/g6-ci-candidate",
     "candidate_runtime_source": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
-    "release_url": null
+    "release_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.1.0",
+    "release_source_sha": "fa8e8e28aee0cf16db8d3e2122f9c8d1966a3bf6",
+    "ci_run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47067931705",
+    "evidence_dir": "/tmp/diary-release-010-evidence",
+    "previous_source_sha": "1d4cf5c1a13eede90e1c7f0553c340e333c2f2ee",
+    "initial_clean_build": "FAIL_ENOBUFS_ARCHIVE_OVER_64MIB",
+    "export_qa_session": "298eb7f1",
+    "export_qa_worktree": "/tmp/diary-release-010-export-qa",
+    "export_qa_evidence": "/tmp/diary-release-010-export-qa-evidence",
+    "export_qa_verdict": "PASS",
+    "local_clean_build": "PASS",
+    "main_js_sha256": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+    "published_at": "2026-12-03T08:41:25Z",
+    "release_id": 467456084,
+    "draft": false,
+    "prerelease": false,
+    "assets_verified": true,
+    "evidence": "docs/audit/evidence/release-0.1.0/publication/published-verification.json",
+    "ci_conclusion": "success",
+    "main_merged": false,
+    "community_submission": false
   }
 }

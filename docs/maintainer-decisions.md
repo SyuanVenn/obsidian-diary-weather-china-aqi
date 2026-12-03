@@ -1,5 +1,7 @@
 # 维护者决策与门禁记录（Phase 6 / Phase 7）
 
+> 发布更新：维护者已在 READY_FOR_RELEASE 后另行授权并完成 [0.1.0 正式 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.1.0)，源码标签对应 fa8e8e2，六附件发布后下载核验一致；[发布记录](audit/reports/release-0.1.0.md)。下方 READY_FOR_RELEASE 段为此前验收阶段记录。
+
 > 当前状态：**READY_FOR_RELEASE**。G7 本地技术终审及 Linux D0–D9、iOS/Android M0–M7 维护者实测回传均已通过最终独立闭环。设备版本/截图/设备侧哈希未提供，不补造。流水线已停止，尚未正式发布；后续发布需单独授权。详情见 [最终交付报告](audit/reports/ready-for-release.md)。
 
 
@@ -16,7 +18,7 @@
 | **D-P6-2** | **公开作者署名**（A15，P6.1 人工门禁） | `manifest.json` 与 `package.json` 的 `author` 均已更新为 `"SyuanVenn"`；按批准未添加 `authorUrl` 或 `fundingUrl`。 | **已批准、落地并通过独立 QA 与集成** | 批准记录见 [approval.md](audit/evidence/p6-1/metadata/approval.md)。 |
 | **D-P6-3** | **发布版本号与最低 Obsidian 版本**（A15/A17，仅未来升版时决策） | `manifest.json`：`version: "0.1.0"`、`minAppVersion: "1.5.0"`；`versions.json`：`{"0.1.0": "1.5.0"}`；`package.json`：`version: "0.1.0"`；`src/types.ts`：`PROVENANCE_WRITER_VERSION = "0.1.0"`。 | **沿用现值（无需新增审批门禁）；未来升版时待决** | 保持现有 `0.1.0` / `1.5.0` 不变，无需发明新的审批门禁；仅当维护者未来决定变更版本号或最低版本时才需显式指定目标 `version`（须与 Release Tag 完全一致）及 `minAppVersion`，并同步核查 `versions.json` 与 `src/types.ts` 中的 `PROVENANCE_WRITER_VERSION`。 |
 | **D-P6-4** | **实机设备验证与平台支持范围**（A17 / Phase 7 G7，阻塞对应平台发布） | Linux D0–D9、iOS/Android M0–M7 已由维护者直接回传通过，并经最终独立闭环；`manifest.json` 保持 `isDesktopOnly: false`，设备版本/截图/设备侧哈希未提供。 | **已完成（PASS_USER_REPORTED，最终独立闭环 PASS）** | **桌面端实机测试始终为桌面发布的必选项，绝不可通过设置 `isDesktopOnly: true` 来替代桌面实测。** 完成桌面端 + iOS + Android 实机签字后可保留 `isDesktopOnly: false` 跨平台发布；仅当维护者明确决定放弃移动端支持与实测时，才改为 `isDesktopOnly: true` 并同步文档声明。 |
-| **D-P6-5** | **Post-READY 最终发布授权**（G7 达成 `READY_FOR_RELEASE` 之后，**非**准备 `READY_FOR_RELEASE` 的前置阻塞） | 自动化审计与交付流水线在 G7 通过后停止于 `READY_FOR_RELEASE`；未获维护者明确授权前，任何自动化工具不得擅自推送、打 Tag、创建 GitHub Release 或提交社区目录。 | **待决（OPEN，Post-READY）** | 在 G7 `READY_FOR_RELEASE` 达成后，由维护者手动执行或显式授权自动化工作流创建 Git Tag、发布 GitHub Release 与提交 `community.obsidian.md`。 |
+| **D-P6-5** | **Post-READY 最终发布授权**（G7 达成 `READY_FOR_RELEASE` 之后，**非**准备 `READY_FOR_RELEASE` 的前置阻塞） | 自动化审计与交付流水线在 G7 通过后停止于 `READY_FOR_RELEASE`；未获维护者明确授权前，任何自动化工具不得擅自推送、打 Tag、创建 GitHub Release 或提交社区目录。 | **已明确授权并完成 Git tag/GitHub Release；社区提交未授权** | 在 G7 `READY_FOR_RELEASE` 达成后，由维护者手动执行或显式授权自动化工作流创建 Git Tag、发布 GitHub Release 与提交 `community.obsidian.md`。 |
 
 ## 2. 常规事实性清理与披露记录
 

@@ -1,0 +1,5 @@
+
+> diary-weather-china-aqi@0.1.0 build:release
+> node scripts/build-release.mjs --expected-sha fa8e8e28aee0cf16db8d3e2122f9c8d1966a3bf6
+
+PASS: clean release built from fa8e8e28aee0cf16db8d3e2122f9c8d1966a3bf6 -> main.js sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 (367137 bytes)

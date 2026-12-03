@@ -1,0 +1,5 @@
+
+> diary-weather-china-aqi@0.1.0 build:release
+> node scripts/build-release.mjs --expected-sha 1d4cf5c1a13eede90e1c7f0553c340e333c2f2ee
+
+FAIL: git archive 1d4cf5c1a13eede90e1c7f0553c340e333c2f2ee failed: spawnSync git ENOBUFS

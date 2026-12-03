@@ -79,6 +79,8 @@
     "/tmp/diary-g7-docs-qa-evidence": "docs/audit/evidence/g7/docs-followup/qa1",
     "/tmp/diary-g7-docs-qa2-evidence": "docs/audit/evidence/g7/docs-followup/qa2",
     "/tmp/diary-g7-docs-qa3-evidence": "docs/audit/evidence/g7/docs-followup/qa3",
-    "/tmp/diary-g7-final-evidence": "docs/audit/evidence/g7/final-closure/reviewer"
+    "/tmp/diary-g7-final-evidence": "docs/audit/evidence/g7/final-closure/reviewer",
+    "/tmp/diary-release-010-evidence": "docs/audit/evidence/release-0.1.0/publication",
+    "/tmp/diary-release-010-export-qa-evidence": "docs/audit/evidence/release-0.1.0/export-qa"
   }
 }

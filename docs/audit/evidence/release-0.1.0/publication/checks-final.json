@@ -1,0 +1,12 @@
+[
+  {
+    "command": "npm ci",
+    "exit_code": 0,
+    "evidence": "npm-ci-final.txt"
+  },
+  {
+    "command": "npm run build:release -- --expected-sha fa8e8e28aee0cf16db8d3e2122f9c8d1966a3bf6",
+    "exit_code": 0,
+    "evidence": "build-release-final.txt"
+  }
+]

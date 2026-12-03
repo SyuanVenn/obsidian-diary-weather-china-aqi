@@ -1,5 +1,7 @@
 # 发布检查清单（Obsidian 社区提交与产物可追溯）
 
+> 发布更新：维护者已在 READY_FOR_RELEASE 后另行授权并完成 [0.1.0 正式 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.1.0)，源码标签对应 fa8e8e2，六附件发布后下载核验一致；[发布记录](audit/reports/release-0.1.0.md)。下方 READY_FOR_RELEASE 段为此前验收阶段记录。
+
 > 当前状态：**READY_FOR_RELEASE**。G7 本地技术终审及 Linux D0–D9、iOS/Android M0–M7 维护者实测回传均已通过最终独立闭环。设备版本/截图/设备侧哈希未提供，不补造。流水线已停止，尚未正式发布；后续发布需单独授权。详情见 [最终交付报告](audit/reports/ready-for-release.md)。
 
 
@@ -70,6 +72,6 @@ Obsidian 从对应版本的 GitHub Release 下载二进制附件，并在提交�
 
 ### 4.4 Post-READY 最终发布执行（非 `READY_FOR_RELEASE` 前置阻塞）
 
-- [ ] **维护者明确批准后发布**：仅在达成 `READY_FOR_RELEASE` 后，再由维护者显式授权创建与 `manifest.json` `version` 完全一致的 Git tag（不带 `v` 前缀，当前为 `0.1.0`）与 GitHub Release（上传 `main.js`、`manifest.json`、`styles.css`），并提交至 [community.obsidian.md](https://community.obsidian.md)。发布可由维护者手动执行，也可由维护者在授权后交由明确授权的自动化流程执行；**未获维护者明确授权前，任何自动化工具或 Agent 均不得自动执行推送、打 Tag、创建 Release 或社区提交**。
+- [x] **维护者明确批准后发布（Git tag 与 GitHub Release 已完成；社区目录提交不在本次授权范围，未执行）**：仅在达成 `READY_FOR_RELEASE` 后，再由维护者显式授权创建与 `manifest.json` `version` 完全一致的 Git tag（不带 `v` 前缀，当前为 `0.1.0`）与 GitHub Release（上传 `main.js`、`manifest.json`、`styles.css`），并提交至 [community.obsidian.md](https://community.obsidian.md)。发布可由维护者手动执行，也可由维护者在授权后交由明确授权的自动化流程执行；**未获维护者明确授权前，任何自动化工具或 Agent 均不得自动执行推送、打 Tag、创建 Release 或社区提交**。
 
 实机验收步骤与未签字记录见 [实机验收手册](manual-validation-kit.md)、[签字模板](platform-signoff.json)；仅使用新建合成 Vault。恢复能力与限制见 [回滚手册](rollback-runbook.md)。

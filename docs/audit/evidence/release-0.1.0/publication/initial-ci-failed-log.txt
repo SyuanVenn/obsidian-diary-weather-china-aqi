@@ -1,0 +1,6 @@
+Build, Test, Verify & Audit	Clean archive build and stage CI artifacts	﻿2026-12-03T08:30:05.4106394Z ##[group]Run node scripts/build-release.mjs --out-dir release
+Build, Test, Verify & Audit	Clean archive build and stage CI artifacts	2026-12-03T08:30:05.4107340Z ^[[36;1mnode scripts/build-release.mjs --out-dir release^[[0m
+Build, Test, Verify & Audit	Clean archive build and stage CI artifacts	2026-12-03T08:30:05.4137594Z shell: /usr/bin/bash -e {0}
+Build, Test, Verify & Audit	Clean archive build and stage CI artifacts	2026-12-03T08:30:05.4137818Z ##[endgroup]
+Build, Test, Verify & Audit	Clean archive build and stage CI artifacts	2026-12-03T08:30:06.1828248Z FAIL: git archive 6e998299eb50223abfe8015af7d70312902d4326 failed: spawnSync git ENOBUFS
+Build, Test, Verify & Audit	Clean archive build and stage CI artifacts	2026-12-03T08:30:06.1945232Z ##[error]Process completed with exit code 1.

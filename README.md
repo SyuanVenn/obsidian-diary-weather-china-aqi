@@ -240,7 +240,7 @@ Python 维护策略：插件本体与测试均不使用 Python，早期 `weather
 ## 许可与发布门禁
 
 - **插件代码许可证与作者**：本插件源码依据 [MIT 许可证](LICENSE)（`Copyright (c) 2026 SyuanVenn`）发布，公开作者署名为 `SyuanVenn`（见 `manifest.json` 与 `package.json`）。
-- **发布门禁状态**：**READY_FOR_RELEASE**：G02–G7 已通过独立闭环，Linux 桌面 D0–D9 及 iOS/Android M0–M7 已由维护者实测回传通过；设备版本、截图与设备侧哈希未提供。代码保持已审查候选 `5d459ef`，流水线已停止，尚未正式发布；发布需另行明确授权。详情见[最终交付报告](docs/audit/reports/ready-for-release.md)。
+- **发布门禁状态**：**0.1.0 已正式发布**：[下载 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.1.0)。G02–G7 已完成独立闭环，Linux 桌面 D0–D9 与 iOS/Android M0–M7 由维护者实测回传通过；设备版本、截图与设备侧哈希未提供。发布源码标签 `0.1.0` 指向 `fa8e8e2`，附件下载哈希已核验；详情见[发布记录](docs/audit/reports/release-0.1.0.md)。
 - **上游数据许可**：天气、空气质量与地名数据依赖 Open-Meteo（CC BY 4.0，免费端点限非商业用途）、Copernicus CAMS/C3S 与 GeoNames，详见 [docs/attribution.md](docs/attribution.md)。
 - **发布检查清单**：见 [docs/release-checklist.md](docs/release-checklist.md)。
 

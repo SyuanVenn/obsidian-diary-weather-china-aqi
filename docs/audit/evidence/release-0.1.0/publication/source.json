@@ -1,0 +1,8 @@
+{
+  "release_sha": "1d4cf5c1a13eede90e1c7f0553c340e333c2f2ee",
+  "source_branch": "audit/g6-ci-candidate",
+  "runtime_equal_to": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "worktree": "/tmp/diary-release-010",
+  "protected_paths_unchanged": true,
+  "pushed_at": "2026-12-03T08:28:47.338Z"
+}
