@@ -1,0 +1,11 @@
+checked=87 unresolved=0
+JSON_VALID overall_status=BLOCKED release_status=NOT_READY
+desktop_status=UNSIGNED_BLOCKED ios_status=UNSIGNED_BLOCKED android_status=UNSIGNED_BLOCKED
+all_scenarios_NOT_EXECUTED=true
+is_desktop_only=false
+artifact main.js bytes=367137 sha256=16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6 kit_match=true
+artifact manifest.json bytes=314 sha256=32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df kit_match=true
+artifact styles.css bytes=2507 sha256=7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1 kit_match=true
+artifact LICENSE bytes=1066 sha256=20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788 kit_match=true
+artifact_hash_crosscheck_ok=true
+checks_exit=0

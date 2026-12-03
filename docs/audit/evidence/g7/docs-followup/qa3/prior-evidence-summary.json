@@ -1,0 +1,156 @@
+{
+  "qa1": {
+    "path": "/tmp/diary-g7-docs-qa-evidence/verdict.json",
+    "reviewed_sha": "cff170b141d58b2685ce6c383e2b69658acb1a9e",
+    "overall_verdict": "FAIL",
+    "findings": [
+      {
+        "id": "G7-DOCS-F1",
+        "severity": "major",
+        "blocking": true,
+        "file": "docs/manual-validation-kit.md",
+        "line": 54,
+        "summary": "D1 expects fill, force-refresh, cancel, archive, adopt, rollback and remove commands to be visible from a bare synthetic vault, but the kit's own sequence has no active Markdown note and no running task. Obsidian hides checkCallback commands that return false."
+      },
+      {
+        "id": "G7-DOCS-F2",
+        "severity": "medium",
+        "blocking": false,
+        "file": "docs/manual-validation-kit.md",
+        "line": 62,
+        "summary": "D9's archive-update portion cannot validate the claimed user-edit protection when the note is dated today: archive eligibility is targetDate <= localToday - 6 days, so the command returns '尚未达到天气归档资格' before any user-edit check. The subsequent rollback preview then returns '没有可回滚的一层 previous' (skipped), not a value-mismatch refusal. In addition, D9's initial 填充 is a network step but the 网络 column only marks 归档更新 [NET]."
+      },
+      {
+        "id": "G7-DOCS-F3",
+        "severity": "medium",
+        "blocking": false,
+        "file": "docs/manual-validation-kit.md",
+        "line": 57,
+        "summary": "D4 '屏蔽 Open-Meteo' is ambiguous between total offline (all Open-Meteo hosts) and one-sided endpoint failure. Weather and AQI are fetched independently and degraded independently, so blocking only one endpoint lets the other field be written; the expected '正文与其它属性不变' would then be false."
+      },
+      {
+        "id": "G7-DOCS-F4",
+        "severity": "medium",
+        "blocking": false,
+        "file": "docs/manual-validation-kit.md",
+        "line": 43,
+        "summary": "Step 5 labels setting the diary folder as optional, but D7/D8/M5 batch scenarios require it. Without a configured diaryFolder, the batch command aborts before any preview."
+      },
+      {
+        "id": "G7-DOCS-F5",
+        "severity": "minor",
+        "blocking": false,
+        "file": "docs/manual-validation-kit.md",
+        "line": 58,
+        "summary": "D5 expects force-refresh to overwrite '目标天气/AQI', but AQI may have no valid daily value (as D2 correctly warns), in which case the AQI field is not written. The expected result should be conditional on valid data."
+      },
+      {
+        "id": "G7-DOCS-F6",
+        "severity": "minor",
+        "blocking": false,
+        "file": "docs/maintainer-decisions.md",
+        "line": 33,
+        "summary": "The line says '仍需完成 Phase 7 独立终审', while README/release-checklist correctly state that the G7 local independent technical review has already passed (268 checks, no new P1) and only the device sign-offs remain."
+      },
+      {
+        "id": "G7-DOCS-F7",
+        "severity": "minor",
+        "blocking": false,
+        "file": "docs/audit/issue-register.md",
+        "line": 296,
+        "summary": "The G6 final PASS entry labels evidence/g6/verdict.json as 'Gate verdict', but that archived file's overall_verdict is BLOCKED (G6-RCI-1). The PASS closure is in evidence/g6/remote-continuation/verdict.json. Keeping the historical BLOCKED evidence is correct, but the link label is misleading."
+      }
+    ]
+  },
+  "qa2": {
+    "path": "/tmp/diary-g7-docs-qa2-evidence/verdict.json",
+    "reviewed_sha": "f4f8da61d134abc76242e1e2d18076fe35871239",
+    "overall_verdict": "FAIL",
+    "findings": [
+      {
+        "id": "G7-DOCS-R1",
+        "severity": "major",
+        "blocking": true,
+        "file": "docs/manual-validation-kit.md",
+        "line": 43,
+        "summary": "Step 5 suggests batch filenames such as 测试1.md, but the batch planner strictly requires a date-formatted basename and rejects non-date names before reading Frontmatter. D7/D8/M5 would have zero eligible rows and cannot be executed as written."
+      },
+      {
+        "id": "G7-DOCS-R2",
+        "severity": "major",
+        "blocking": true,
+        "file": "docs/manual-validation-kit.md",
+        "line": 62,
+        "summary": "D9 omits the 天气归档自动更新 prerequisite, does not guarantee a provenance-writing fill, and runs the archive command after the hand edit. The stated date-ineligible skip (尚未达到天气归档资格) is not observable as written."
+      },
+      {
+        "id": "G7-DOCS-R3",
+        "severity": "minor",
+        "blocking": false,
+        "file": "docs/manual-validation-kit.md",
+        "line": 58,
+        "summary": "D5 says the new note already has 天气: 用户手写, but does not state that the note must also have a parseable current-day 日期 and a 地点. A note with only the weather field cannot be filled."
+      },
+      {
+        "id": "G7-DOCS-R4",
+        "severity": "minor",
+        "blocking": false,
+        "file": "docs/platform-signoff.json",
+        "line": 53,
+        "summary": "The signoff scenario key D9_provenance_user_protection no longer matches the corrected D9, which explicitly says it does not prove user-edit protection. A signer could read the key as certifying that protection."
+      }
+    ]
+  },
+  "g7_original": {
+    "path": "/tmp/diary-g7-evidence/verdict.json",
+    "reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+    "technical_verdict": "PASS",
+    "overall_verdict": "BLOCKED",
+    "independent_probe_totals": {
+      "aqi_checks": 102,
+      "synthetic_vault_drill_checks": 149,
+      "adversarial_checks": 17,
+      "total": 268,
+      "failures": 0
+    },
+    "blocking_gates": [
+      {
+        "id": "G7-PLAT-1",
+        "platform": "desktop",
+        "status": "BLOCKED",
+        "reason": "No signed real-device desktop execution (D0-D9).",
+        "owning_task": "device holder + maintainer",
+        "new_vs_repeat": "expected original gate"
+      },
+      {
+        "id": "G7-PLAT-2",
+        "platform": "ios",
+        "status": "BLOCKED",
+        "reason": "No signed real-device iOS execution (M0-M7).",
+        "owning_task": "device holder + maintainer",
+        "new_vs_repeat": "expected original gate"
+      },
+      {
+        "id": "G7-PLAT-3",
+        "platform": "android",
+        "status": "BLOCKED",
+        "reason": "No signed real-device Android execution (M0-M7).",
+        "owning_task": "device holder + maintainer",
+        "new_vs_repeat": "expected original gate"
+      }
+    ]
+  },
+  "closure": {
+    "F1": "CLOSED in docs/manual-validation-kit.md:54 (D1 now opens the example Markdown note first, states single-note commands need an active Markdown file, batch stays visible, cancel visible only with active tasks).",
+    "F2": "CLOSED in docs/manual-validation-kit.md:62 (D9 now enables archive auto-update, guarantees the initial fill/provenance write, runs archive update before the hand edit, states the date-ineligible skip and no-previous rollback result, and marks the whole D9 network scope).",
+    "F3": "CLOSED in docs/manual-validation-kit.md:57 and :74 (total offline/all four hosts vs one-sided partial failure distinguished).",
+    "F4": "CLOSED in docs/manual-validation-kit.md:43 (diary folder is a required prerequisite for D7/D8/M5).",
+    "F5": "CLOSED in docs/manual-validation-kit.md:58 (force refresh overwrites only fields with valid data; missing AQI is recorded and not a failure).",
+    "F6": "CLOSED in docs/maintainer-decisions.md:33 (G7 local independent technical review PASS at 268 checks/no new P1; only D-P6-4 device sign-offs remain; Phase 7 overall BLOCKED).",
+    "F7": "CLOSED in docs/audit/issue-register.md:296 (original G6 BLOCKED verdict relabeled historical, remote-continuation PASS verdict linked separately; both evidence files preserved).",
+    "R1": "CLOSED in docs/manual-validation-kit.md:43 (date-formatted batch filenames; Frontmatter date is the effective query date; 测试N.md explicitly forbidden).",
+    "R2": "CLOSED in docs/manual-validation-kit.md:62 (ordered D9: enable 天气归档自动更新 -> fresh current-day note with empty weather/AQI and provenance write -> archive update before edit -> date-ineligible skip -> hand edit -> no-previous rollback skip -> post-edit archive ownership skip; 149-drill evidence cited).",
+    "R3": "CLOSED in docs/manual-validation-kit.md:58 (D5 note now specifies current-day 日期, public-city 地点, 心情, and 天气: 用户手写).",
+    "R4": "CLOSED in docs/platform-signoff.json:53 (neutral key D9_provenance_shape_rollback_no_overwrite, still NOT_EXECUTED)."
+  }
+}

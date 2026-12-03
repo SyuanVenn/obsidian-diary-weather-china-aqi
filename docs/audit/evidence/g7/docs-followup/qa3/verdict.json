@@ -1,0 +1,356 @@
+{
+  "task_id": "G7-DOCS",
+  "attempt": 3,
+  "role": "independent QA/reviewer attempt 3 (not root, not the original G7 reviewer)",
+  "generated_at": "2026-12-03T07:32:06Z",
+  "repository": "SyuanVenn/obsidian-diary-weather-china-aqi",
+  "worktree": "/tmp/diary-g7-docs-qa3 (detached HEAD 5677baa, read-only; no tracked edits, commits, self-repair, or STATE updates)",
+  "evidence_dir": "/tmp/diary-g7-docs-qa3-evidence",
+  "reviewed_sha": "5677baa6fa3ac97bc91ab52a24d76906d23f4f41",
+  "reviewed_tree_sha": "d3ef2024d9f57bd6a4b75474ad435a59f0ea0eba",
+  "reviewed_parent_sha": "f4f8da61d134abc76242e1e2d18076fe35871239",
+  "full_candidate_diff_base_sha": "ee3b4f7b221bef7aef928f9959c1699bb29b10de",
+  "final_rework_diff_base_sha": "f4f8da61d134abc76242e1e2d18076fe35871239",
+  "g6_reviewed_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+  "g6_reviewed_tree_sha": "abee9256c8a22b6e9ebc09820b1bba5cac38125d",
+  "overall_verdict": "PASS",
+  "overall_verdict_scope": "G7-DOCS documentation QA only: exact 8-path prose diff ee3b4f7..5677baa and final rework 2/2 f4f8da6..5677baa. Not a G7 release verdict and not a re-review of unchanged product code.",
+  "overall_verdict_reason": "The full diff is exactly the 8 allowed documentation paths; the final rework changes only docs/manual-validation-kit.md and docs/platform-signoff.json. All prior QA1 F1-F7 and QA2 R1-R4 findings are closed. The kit is executable against the actual source check order: date-formatted batch filenames with Frontmatter date as the effective query date, ordered D9 archive/provenance prerequisites, conditional AQI, force-without-dialog, total-offline vs one-sided failure, realistic cancel/unload and background semantics. Artifact hashes and the G6 actual CI record match the archived evidence; optional Sigstore remains NOT_EXECUTED and unclaimed. G7 technical PASS / overall BLOCKED on unsigned desktop/iOS/Android is preserved and is not a G7-DOCS failure. No blocking findings.",
+  "g7_docs_verdict": "PASS",
+  "g7_technical_verdict": "PASS (retained by reference from /tmp/diary-g7-evidence: 268/268 independent probes, 0 failures, no new P1)",
+  "g7_overall_verdict": "BLOCKED (original mandatory desktop/iOS/Android real-device signatures absent; intentionally not a G7-DOCS code failure)",
+  "g6_verdict": "PASS (actual ci.yml run 47052895744, head 5d459ef, tree abee9256; 393+15 tests in two timezones; audit 0; six-file artifact digest matches)",
+  "release_status": "NOT_READY",
+  "changed_paths": [
+    "README.md",
+    "docs/ci.md",
+    "docs/release-checklist.md",
+    "docs/maintainer-decisions.md",
+    "docs/audit/issue-register.md",
+    "docs/manual-validation-kit.md",
+    "docs/platform-signoff.json",
+    "docs/rollback-runbook.md"
+  ],
+  "changed_paths_count": 8,
+  "final_rework_changed_paths": [
+    "docs/manual-validation-kit.md",
+    "docs/platform-signoff.json"
+  ],
+  "diff_scope": {
+    "full_diff_is_exactly_the_8_allowed_docs": true,
+    "final_rework_is_exactly_2_allowed_docs": true,
+    "changed_paths_outside_allowlist": 0,
+    "source_test_lock_manifest_workflow_runtime_paths_changed": 0,
+    "parent_product_paths_changed_vs_g6_reviewed_5d459ef_excluding_docs_and_readme": 0,
+    "git_diff_check_exit": 0,
+    "worktree_status_clean_before_and_after": true
+  },
+  "acceptance": {
+    "exact_8_path_documentation_scope": "PASS",
+    "prose_only_no_runtime_manifest_lock_workflow_or_metadata_changes": "PASS",
+    "parent_product_equals_g6_reviewed_5d459ef_except_audit_docs": "PASS",
+    "prior_F1_F7_closed": "PASS",
+    "prior_R1_R4_closed": "PASS",
+    "final_rework_closes_R1_R2_R3_R4": "PASS",
+    "manual_kit_concretely_executable": "PASS",
+    "d9_ordered_archive_provenance_sequence": "PASS",
+    "batch_filename_gate_and_effective_frontmatter_date": "PASS",
+    "current_local_day_literal_dates_not_templates": "PASS",
+    "missing_aqi_not_faked_as_zero": "PASS",
+    "force_refresh_no_extra_confirmation_dialog": "PASS",
+    "total_offline_vs_one_sided_partial_failure": "PASS",
+    "background_does_not_imply_automatic_cancel": "PASS",
+    "explicit_cancel_unload_does_not_undo_committed_writes": "PASS",
+    "no_net_calls_until_authorization_and_no_signing_unexecuted_steps": "PASS",
+    "artifact_hashes_and_download_paths_correct": "PASS",
+    "optional_sigstore_distinct_and_unclaimed": "PASS",
+    "isDesktopOnly_false_unchanged_no_platform_waiver": "PASS",
+    "rollback_runbook_limits_truthful": "PASS (one non-blocking preview-wording nit)",
+    "g6_actual_remote_ci_recorded_correctly": "PASS",
+    "g7_technical_pass_overall_blocked_preserved": "PASS",
+    "historical_audit_entries_distinguishable_and_preserved": "PASS",
+    "real_user_vault_forbidden_and_not_required": "PASS",
+    "bounded_single_network_authorization_not_per_request": "PASS"
+  },
+  "prior_findings_status": [
+    {
+      "id": "G7-DOCS-F1",
+      "status": "CLOSED",
+      "file": "docs/manual-validation-kit.md",
+      "line": 54,
+      "closure": "D1 now opens the example Markdown note first, states that single-note commands require an active Markdown file, that batch remains visible, and that cancel is visible only while a task is active."
+    },
+    {
+      "id": "G7-DOCS-F2",
+      "status": "CLOSED",
+      "file": "docs/manual-validation-kit.md",
+      "line": 62,
+      "closure": "D9 now enables 天气归档自动更新, guarantees a provenance-writing fill, runs archive update before the hand edit, states the date-ineligible skip and no-previous rollback result, and marks the whole D9 network scope."
+    },
+    {
+      "id": "G7-DOCS-F3",
+      "status": "CLOSED",
+      "file": "docs/manual-validation-kit.md",
+      "line": 57,
+      "closure": "D4 requires total offline or blocking all four Open-Meteo hosts and explicitly separates one-sided partial failure; M4 repeats the total-offline condition."
+    },
+    {
+      "id": "G7-DOCS-F4",
+      "status": "CLOSED",
+      "file": "docs/manual-validation-kit.md",
+      "line": 43,
+      "closure": "The diary folder is a required prerequisite for D7/D8/M5; single-note scenarios may omit it."
+    },
+    {
+      "id": "G7-DOCS-F5",
+      "status": "CLOSED",
+      "file": "docs/manual-validation-kit.md",
+      "line": 58,
+      "closure": "D5 now says force refresh overwrites only fields with valid data; missing AQI is recorded per D2 and is not a failure."
+    },
+    {
+      "id": "G7-DOCS-F6",
+      "status": "CLOSED",
+      "file": "docs/maintainer-decisions.md",
+      "line": 33,
+      "closure": "States G7 local independent technical review PASS (268 checks, no new P1); only D-P6-4 desktop/iOS/Android device sign-offs remain; Phase 7 overall BLOCKED."
+    },
+    {
+      "id": "G7-DOCS-F7",
+      "status": "CLOSED",
+      "file": "docs/audit/issue-register.md",
+      "line": 296,
+      "closure": "The original G6 BLOCKED verdict is labeled historical (G6-RCI-1); the remote-continuation PASS verdict is linked separately; both archived evidence files are preserved."
+    },
+    {
+      "id": "G7-DOCS-R1",
+      "status": "CLOSED",
+      "file": "docs/manual-validation-kit.md",
+      "line": 43,
+      "closure": "Batch filenames must be date-formatted (e.g. 2026-12-01.md..2026-12-10.md); Frontmatter 日期 is the effective query date; 测试N.md is explicitly forbidden."
+    },
+    {
+      "id": "G7-DOCS-R2",
+      "status": "CLOSED",
+      "file": "docs/manual-validation-kit.md",
+      "line": 62,
+      "closure": "D9 follows the actual code order: enable archive auto-update (also enables provenance) -> fresh current-day note with empty weather/AQI -> successful provenance write -> archive update before edit -> date-ineligible skip with no previous -> hand edit -> no-previous rollback skip -> post-edit archive gives the ownership skip; the 149-drill local evidence is cited."
+    },
+    {
+      "id": "G7-DOCS-R3",
+      "status": "CLOSED",
+      "file": "docs/manual-validation-kit.md",
+      "line": 58,
+      "closure": "D5 now specifies current-day 日期, public-city 地点, 心情, and 天气: 用户手写."
+    },
+    {
+      "id": "G7-DOCS-R4",
+      "status": "CLOSED",
+      "file": "docs/platform-signoff.json",
+      "line": 53,
+      "closure": "Scenario key renamed to the neutral D9_provenance_shape_rollback_no_overwrite and remains NOT_EXECUTED."
+    }
+  ],
+  "kit_executability": {
+    "dates_current_target_local_day": "PASS: the example 2026-12-03 is the current Asia/Shanghai day at review time; the kit instructs replacing filename and 日期 with the actual local day and uses literal filled dates, not date templates.",
+    "batch_filename_and_effective_date": "PASS: batchPlanner.ts:384 checks the strict date-formatted basename first; batchPlanner.ts:520-537 then uses the Frontmatter date as the effective query date; the kit states this order and forbids 测试1.md.",
+    "d9_ordered_sequence": "PASS: noteProcessor.ts:1354-1358 checks provenanceEnabled then autoUpdateWeatherArchive; :1446-1462 checks suppression and ownership before :1530-1531 date eligibility; the kit's observed messages and order match.",
+    "missing_aqi_no_fake_zero": "PASS: noteProcessor.ts:513-517 reports AQI unavailable and does not write 0; D2/D3/D5/M1 record this.",
+    "force_no_extra_confirmation": "PASS: main.ts:633-641 dispatches force-refresh directly to runFill; no confirmation modal exists.",
+    "offline_vs_one_sided_failure": "PASS: D4 and M4 require total offline or all four hosts blocked and explicitly allow a one-sided partial write as a different scenario.",
+    "background_and_cancel_semantics": "PASS: M6 does not assume background cancels; D7/D8/M6 align with TaskToken cancellation and onunload cleanup; committed processFrontMatter writes are not rolled back.",
+    "no_net_until_authorization": "PASS: D0/D1 are network-free; [NET] steps require explicit maintainer authorization; unexecuted steps stay NOT_EXECUTED.",
+    "hashes_and_artifact_download": "PASS: zip 2f8814e7... and all four installed-file hashes match the archived six-file artifact; the alternative clean build from 5d459ef is given.",
+    "optional_sigstore_distinct": "PASS: release-build.yml/actions/attest are NOT_EXECUTED and unclaimed; no attestation hard gate is invented.",
+    "isDesktopOnly_false": "PASS: manifest and signoff artifact keep false; no platform waiver is made.",
+    "private_vault": "PASS: synthetic Vault only; real user Vault is FORBIDDEN and never presented as a required G7 test.",
+    "network_authorization_scope": "PASS: one bounded authorization for the agreed [NET] plan, not a per-request approval loop."
+  },
+  "rollback_runbook": {
+    "verdict": "PASS",
+    "checks": [
+      "Settings schema migration to 1, unknown top-level key preservation, and higher-version fail-closed behavior match settingsMigration.ts/settingsValidation.ts.",
+      "City-cache migration snapshot in cityCacheBackup and rollbackCityCacheMigration() with no command/settings entry; suppression is session-scoped.",
+      "No batch note migration; migration writes data.json only.",
+      "Field rollback is single-note, single-field, one-layer previous, exact current value including whitespace and SHA-256, date/location/template identity, city identity digest, namespace canonical recheck, and rollbackSuppressedAt.",
+      "Ordinary force refresh does not save history; cancel/unload does not undo committed processFrontMatter writes; no automatic downgrade; main.js untracked; no telemetry/cloud backup.",
+      "requestUrl cannot be aborted; cancellation affects logical waiters only.",
+      "No one-click city rollback and session-scoped suppression are documented truthfully."
+    ],
+    "nonblocking_note": "The step at docs/rollback-runbook.md:93 says the preview lets the operator confirm date and location, but the rollback preview modal renders only field/current/previous values; date/location are validated internally and are visible in the note Frontmatter. See G7-DOCS-N1."
+  },
+  "status_authorization_audit": {
+    "g6_recorded_as_actual_remote_ci_pass": "PASS (run 47052895744; head 5d459ef; tree abee9256; 393+15 tests in two timezones; audit 0; artifact hashes verified)",
+    "release_build_and_sigstore": "NOT_EXECUTED and unclaimed; not turned into a hard gate",
+    "g7_technical_vs_overall": "technical PASS; overall BLOCKED; release NOT_READY",
+    "device_signatures": "none; desktop/iOS/Android UNSIGNED_BLOCKED; no fabricated signatures",
+    "historical_g6_blocker": "preserved in docs/audit/evidence/g6/verdict.json and clearly labeled historical in issue-register.md:296",
+    "historical_audit_entries": "P6.2 failed/blocked entries and the original G6 BLOCKED verdict remain present and distinguishable",
+    "real_vault": "FORBIDDEN; no real Vault used or required",
+    "merge_tag_publish_login_workflow_dispatch": "not requested, not authorized, not performed",
+    "network_authorization": "bounded plan authorization only; no per-request repeated approval",
+    "missing_device_signatures": "intentionally remain the original G7 BLOCKED gate; not a G7-DOCS code failure"
+  },
+  "evidence": {
+    "prior_qa1_verdict": "/tmp/diary-g7-docs-qa-evidence/verdict.json",
+    "prior_qa2_verdict": "/tmp/diary-g7-docs-qa2-evidence/verdict.json",
+    "g7_original_evidence": "/tmp/diary-g7-evidence",
+    "g6_remote_continuation": "docs/audit/evidence/g6/remote-continuation/",
+    "g6_ci_run_id": 47052895744,
+    "g6_ci_run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744",
+    "g6_artifact_zip_sha256": "2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8",
+    "g6_artifact_files": {
+      "main.js": "16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6",
+      "manifest.json": "32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df",
+      "styles.css": "7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1",
+      "LICENSE": "20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788"
+    },
+    "g7_probe_totals": {
+      "aqi_checks": 102,
+      "synthetic_vault_drill_checks": 149,
+      "adversarial_checks": 17,
+      "total": 268,
+      "failures": 0
+    },
+    "local_evidence_files": [
+      "/tmp/diary-g7-docs-qa3-evidence/verdict.json",
+      "/tmp/diary-g7-docs-qa3-evidence/report.md",
+      "/tmp/diary-g7-docs-qa3-evidence/checks.txt",
+      "/tmp/diary-g7-docs-qa3-evidence/git-diff-scope.txt",
+      "/tmp/diary-g7-docs-qa3-evidence/source-crosscheck.txt",
+      "/tmp/diary-g7-docs-qa3-evidence/artifact-sha256.txt",
+      "/tmp/diary-g7-docs-qa3-evidence/prior-evidence-summary.json",
+      "/tmp/diary-g7-docs-qa3-evidence/linkcheck.mjs"
+    ]
+  },
+  "checks": [
+    {
+      "id": "C1",
+      "method": "git diff --name-status ee3b4f7..5677baa",
+      "result": "PASS",
+      "detail": "Exactly 8 changed paths, all in the allowed documentation set; 0 paths outside it."
+    },
+    {
+      "id": "C2",
+      "method": "git diff --name-status f4f8da6..5677baa",
+      "result": "PASS",
+      "detail": "Final rework 2/2 is exactly docs/manual-validation-kit.md and docs/platform-signoff.json."
+    },
+    {
+      "id": "C3",
+      "method": "git diff --name-status ee3b4f7..5677baa -- src test scripts .github package.json package-lock.json manifest.json versions.json tsconfig.json",
+      "result": "PASS",
+      "detail": "0 runtime, test, lock, manifest, workflow, or metadata paths changed."
+    },
+    {
+      "id": "C4",
+      "method": "git diff --name-status 5d459ef..f4f8da6 and 5d459ef..5677baa excluding docs and README",
+      "result": "PASS",
+      "detail": "Parent and candidate product trees are identical to the G6-reviewed 5d459ef product; only documentation/audit evidence differs."
+    },
+    {
+      "id": "C5",
+      "method": "git diff --check ee3b4f7..5677baa",
+      "result": "PASS",
+      "detail": "exit 0; no whitespace/conflict markers."
+    },
+    {
+      "id": "C6",
+      "method": "node JSON.parse(docs/platform-signoff.json)",
+      "result": "PASS",
+      "detail": "Valid JSON; overall_status=BLOCKED; release_status=NOT_READY; all three platforms UNSIGNED_BLOCKED; all scenarios NOT_EXECUTED; is_desktop_only=false."
+    },
+    {
+      "id": "C7",
+      "method": "node linkcheck.mjs over the 8 changed docs",
+      "result": "PASS",
+      "detail": "checked=87 unresolved=0."
+    },
+    {
+      "id": "C8",
+      "method": "sha256sum archived zip and independently extracted artifact files; compare to kit",
+      "result": "PASS",
+      "detail": "zip 2f8814e7.../80116 bytes; main.js 367137/16cf06b4...; manifest.json 314/32395b50...; styles.css 2507/7b6e4779...; LICENSE 1066/20879a24...; all match the kit and platform-signoff.json."
+    },
+    {
+      "id": "C9",
+      "method": "source inspection of command visibility and dispatch",
+      "result": "PASS",
+      "detail": "main.ts:446-497 registers fill/force/archive/adopt/rollback/remove with active-Markdown checkCallback, batch with unconditional callback, and cancel with activeTaskCount guard; D1 matches."
+    },
+    {
+      "id": "C10",
+      "method": "source inspection of D9 check order and messages",
+      "result": "PASS",
+      "detail": "noteProcessor.ts:1354-1358 prerequisites; :1446-1462 suppression/ownership; :1530-1531 date eligibility; messages match D9 exactly; settings.ts:208-220 enables provenance with archive auto-update."
+    },
+    {
+      "id": "C11",
+      "method": "source inspection of batch planning",
+      "result": "PASS",
+      "detail": "batchPlanner.ts:384 rejects non-date filenames before Frontmatter; :520-537 uses Frontmatter date as effective date; no requestUrl/fetch in batchPlanner (preview is zero-network)."
+    },
+    {
+      "id": "C12",
+      "method": "source inspection of offline/cancel/background behavior",
+      "result": "PASS",
+      "detail": "onunload invalidates tasks and clears request cache; batch progress cancel stops future writes and states committed writes are not rolled back; no visibility/background handler exists, so M6 correctly records rather than assumes background cancellation."
+    },
+    {
+      "id": "C13",
+      "method": "source inspection of rollback limits",
+      "result": "PASS",
+      "detail": "settingsMigration.ts preserves unknown top-level keys and fails closed on higher schemas; cityCache.ts stores a migration snapshot and exposes rollbackCityCacheMigration() with no UI entry; provenance.ts planRollback restores one previous layer with rollbackSuppressedAt; removeProvenanceFields rechecks ownership; requestUrl cannot abort."
+    },
+    {
+      "id": "C14",
+      "method": "cross-check archived G6/G7 evidence",
+      "result": "PASS",
+      "detail": "docs/audit/evidence/g6/remote-continuation/verdict.json records run 47052895744 PASS, tree abee9256, 393+15 tests in two timezones, audit 0, artifact digest match, release-build/attest NOT_EXECUTED; /tmp/diary-g7-evidence records technical PASS, overall BLOCKED, 268/0 probes."
+    },
+    {
+      "id": "C15",
+      "method": "closure review of QA1 F1-F7 and QA2 R1-R4",
+      "result": "PASS",
+      "detail": "All 11 prior findings are closed with the exact current lines recorded in prior_findings_status."
+    },
+    {
+      "id": "C16",
+      "method": "test rerun decision",
+      "result": "NOT_RUN_BY_DESIGN",
+      "detail": "Prose-only docs diff; product code is unchanged from G6-reviewed 5d459ef. Per instruction, the 393+15 tests were not rerun; G6 CI and G7 local evidence are referenced."
+    }
+  ],
+  "findings": [
+    {
+      "id": "G7-DOCS-N1",
+      "severity": "nit",
+      "blocking": false,
+      "category": "documentation-clarity",
+      "file": "docs/rollback-runbook.md",
+      "line": 93,
+      "summary": "The runbook says the rollback preview lets the operator confirm date and location, but the preview modal renders only field/current/previous values; date and location are validated internally and are visible in the note Frontmatter, not in the preview.",
+      "repro": "Open a note with a rollbackable one-layer previous record and run 「回滚当前笔记的来源记录（预览后确认）」. src/main.ts:949-958 builds the modal lines as two static paragraphs plus `${field.fieldKey}：当前「…」→ 恢复「…」`; no date or location appears. The plugin still validates both in src/core/provenanceActions.ts:855-891 before the preview is offered.",
+      "source_evidence": [
+        "docs/rollback-runbook.md:93",
+        "src/main.ts:949-958",
+        "src/core/provenanceActions.ts:855-891"
+      ],
+      "proposed_fix": "Reword line 93 to: 预览显示字段、当前值与将恢复的旧值；日期、地点与模板身份由插件按来源记录复核，可在笔记 Frontmatter 中核对。",
+      "acceptance_impact": "None: non-blocking wording nit, no rework requested under the final 2/2 rule, and the rollback safety behavior remains accurate."
+    }
+  ],
+  "blocking_findings": [],
+  "nonblocking_findings": [
+    "G7-DOCS-N1"
+  ],
+  "limits": [
+    "Read-only detached worktree; no tracked edits, commits, self-repair, STATE updates, or downstream dispatch.",
+    "No live API, real Vault, device, remote action, login, workflow dispatch, merge, tag, or publish was executed or requested.",
+    "No business tests or builds were rerun for this prose-only diff; the G6 actual CI and G7 local probe evidence are referenced.",
+    "G7 overall remains BLOCKED on the original mandatory desktop/iOS/Android device signatures; this is intentionally not a G7-DOCS failure.",
+    "The sole nit (G7-DOCS-N1) is non-blocking and is not a request for another automatic documentation rework."
+  ],
+  "state_actions": "none",
+  "stop_after_delivery": true
+}

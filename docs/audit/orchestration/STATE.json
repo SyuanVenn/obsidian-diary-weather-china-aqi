@@ -695,7 +695,11 @@
         "docs/audit/evidence/g7/attempt-1/report.md",
         "docs/audit/evidence/g7/attempt-1/manual-validation-kit.md",
         "docs/audit/evidence/g7/attempt-1/platform-signoff.json",
-        "docs/audit/evidence/g7/root-reconciliation.json"
+        "docs/audit/evidence/g7/root-reconciliation.json",
+        "docs/manual-validation-kit.md",
+        "docs/platform-signoff.json",
+        "docs/rollback-runbook.md",
+        "docs/audit/reports/g7-handoff.md"
       ],
       "blockers": [
         "G7-PLAT-1: No signed real-device desktop execution (D0-D9).",
@@ -711,9 +715,23 @@
       "rework_round": 0,
       "notes": [
         "Independent final review launched after actual G6 local+remote PASS; exact reviewed candidate5d459ef, later integration changes audit evidence only. Full A01-A17 and fresh tests/build/syntheticVault upgrade/cancel/downgrade drills required before human device handoff. Desktop/iOS/Android unsigned, no realVault/liveAPI/networksmoke permission. No waiver or READY claim.",
-        "Independent local technical PASS:393TS+15toolingNode22twoTZ/Node26,268independentchecks(102AQI+149drills+17adversarial)allPASS. OriginalsigneddevicegateBLOCKEDdesktop/iOS/Android. No runtimefixneeded; staleCIstatus/unsignedmanualkit documentation being reviewed as separate ordinary doc scope. No liveAPI/realVault/signeddeviceclaims."
+        "Independent local technical PASS:393TS+15toolingNode22twoTZ/Node26,268independentchecks(102AQI+149drills+17adversarial)allPASS. OriginalsigneddevicegateBLOCKEDdesktop/iOS/Android. No runtimefixneeded; staleCIstatus/unsignedmanualkit documentation being reviewed as separate ordinary doc scope. No liveAPI/realVault/signeddeviceclaims.",
+        "Documentation follow-up PASS and safely integrated; all authorized local work finished. Signed Desktop/iOS/Android device gate remains mandatory and missing. Ready for concrete human device handoff only; no real user Vault required or authorized."
       ],
-      "overall_verdict": "BLOCKED"
+      "overall_verdict": "BLOCKED",
+      "manual_validation": {
+        "status": "AWAITING_DEVICE_HOLDERS",
+        "artifact_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+        "platforms": {
+          "desktop": "UNSIGNED_BLOCKED",
+          "ios": "UNSIGNED_BLOCKED",
+          "android": "UNSIGNED_BLOCKED"
+        },
+        "live_network_authorization": "NOT_GRANTED",
+        "vault_scope": "FRESH_SYNTHETIC_ONLY; REAL_USER_VAULT_FORBIDDEN",
+        "kit": "docs/manual-validation-kit.md",
+        "signoff": "docs/platform-signoff.json"
+      }
     },
     "REPAIR-001": {
       "status": "PASS",
@@ -884,7 +902,7 @@
       "qa_worktree": "/tmp/diary-repair004-qa3"
     },
     "G7-DOCS": {
-      "status": "VERIFYING",
+      "status": "PASS",
       "depends_on": [
         "G6"
       ],
@@ -892,7 +910,7 @@
       "rework_round": 2,
       "base_sha": "ee3b4f7b221bef7aef928f9959c1699bb29b10de",
       "candidate_sha": "5677baa6fa3ac97bc91ab52a24d76906d23f4f41",
-      "integrated_sha": null,
+      "integrated_sha": "f02c6ff0546203d36e0bf5443fa687fb36c028fa",
       "evidence": [
         "docs/audit/evidence/g7/docs-followup/contract.md",
         "docs/audit/evidence/g7/docs-followup/launch.txt",
@@ -903,11 +921,12 @@
         "docs/audit/evidence/g7/docs-followup/qa2/verdict.json",
         "docs/audit/evidence/g7/docs-followup/qa2/report.md",
         "docs/audit/evidence/g7/docs-followup/attempt-3/contract.md",
-        "docs/audit/evidence/g7/docs-followup/attempt-3/launch.txt"
+        "docs/audit/evidence/g7/docs-followup/attempt-3/launch.txt",
+        "docs/audit/evidence/g7/docs-followup/qa3/verdict.json",
+        "docs/audit/evidence/g7/docs-followup/qa3/report.md",
+        "docs/audit/evidence/g7/docs-followup/integration-acceptance.json"
       ],
-      "blockers": [
-        "G7-DOCS-R1 date-formatted batch filename prerequisite and R2 ordered archive/provenance test require final independent closure"
-      ],
+      "blockers": [],
       "objective": "Reconcile factual CI status and independently validate unsigned device test kit; no runtime changes",
       "qa_session": "0434aaaf",
       "qa_conversation_id": "0434aaaf-b067-4368-8ba1-735e97349a8c",
@@ -917,8 +936,10 @@
       "notes": [
         "QA1 FAIL on manual-kit executability only; no product defect. Root rework1/2 corrects all F1-F7 and related scope consistency in three docs; eight total documentation paths remain. Original source/tests/lock/manifest/workflows untouched.",
         "QA1 check log recorded direct python3 stdlib JSON parsing contrary to user uv-only rule; no packages installed. Raw evidence retained; QA2 explicitly requires Node checks or uv run for every Python command.",
-        "QA2 FAIL on R1 batch filename gate/R2 prerequisite+checkorder; R3/R4 minor kit/signoff consistency. Final doc rework2/2 changes only kit+unsigned JSON, full eight-doc scope unchanged. If actual final FAIL: BLOCKED, no third automatic rework."
-      ]
+        "QA2 FAIL on R1 batch filename gate/R2 prerequisite+checkorder; R3/R4 minor kit/signoff consistency. Final doc rework2/2 changes only kit+unsigned JSON, full eight-doc scope unchanged. If actual final FAIL: BLOCKED, no third automatic rework.",
+        "Final independent PASS closes all F1-F7/R1-R4. Integrated all three focused commits with exact eight-doc equality to reviewed5677baa;87links0missing/validunsignedJSON/protectedruntimepaths unchanged. N1nonblockingpreviewwording retained as residual, no third rework."
+      ],
+      "overall_verdict": "PASS"
     }
   },
   "product_decisions": {
@@ -982,7 +1003,7 @@
     }
   },
   "automation_supervisor": {
-    "status": "RUNNING",
+    "status": "WAITING_HUMAN",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -1001,7 +1022,7 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "RUNNING",
+      "status": "WAITING_HUMAN",
       "daemon_pid": 716973,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
@@ -1027,15 +1048,13 @@
     }
   },
   "human_gate": {
-    "active": false,
-    "id": "G6-REMOTE-CI-AUTHORIZATION",
-    "reason": "Original Phase6 acceptance requires actual CI execution; user instructions prohibit push/workflow_dispatch, candidate not on GitHub.",
-    "required_action": "Authorize pushing exact reviewed SHA5d459ef to new non-main branch audit/g6-ci-candidate and creating a draft PR to main to run CI; no merge/tag/release/publish. Remote release-build/attestation only if available without default-branch changes.",
-    "scope": "G6 actualremoteCI only; G7 remainsPENDING, finalreleaseunauthorized.",
-    "evidence": "docs/audit/reports/g6-remote-ci-gate.md",
-    "requested_at": "2026-12-03T06:40:41.326Z",
-    "resolved_by": "User approved bounded new branch push in response to draft PR/CI proposal: 可以，推送到新建分支。",
-    "resolved_on": "2026-12-03T06:44:25.309Z"
+    "active": true,
+    "id": "G7-PLATFORM-SIGNOFF",
+    "reason": "Original TASKS Phase7 requires signed real-device Desktop/iOS/Android execution; all automated/local technical and documentation work now complete.",
+    "required_action": "Arrange device holders to execute reviewed kit in fresh synthetic Vault and return actual signatures/evidence; authorize bounded public-city NET scenarios before execution. No platform waiver, real user Vault access, merge/tag/release/publication.",
+    "scope": "G7 platform acceptance only; use reviewed exact CI artifact5d459ef with unchanged runtime. Final publication authorization remains post-READY.",
+    "evidence": "docs/audit/reports/g7-handoff.md",
+    "requested_at": "2026-12-03T07:35:17.567Z"
   },
   "remote_ci_authorization": {
     "status": "CI_VERIFIED",
@@ -1051,5 +1070,18 @@
     "pr_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/pull/1",
     "api_authenticated": true,
     "run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744"
-  }
+  },
+  "human_gate_history": [
+    {
+      "active": false,
+      "id": "G6-REMOTE-CI-AUTHORIZATION",
+      "reason": "Original Phase6 acceptance requires actual CI execution; user instructions prohibit push/workflow_dispatch, candidate not on GitHub.",
+      "required_action": "Authorize pushing exact reviewed SHA5d459ef to new non-main branch audit/g6-ci-candidate and creating a draft PR to main to run CI; no merge/tag/release/publish. Remote release-build/attestation only if available without default-branch changes.",
+      "scope": "G6 actualremoteCI only; G7 remainsPENDING, finalreleaseunauthorized.",
+      "evidence": "docs/audit/reports/g6-remote-ci-gate.md",
+      "requested_at": "2026-12-03T06:40:41.326Z",
+      "resolved_by": "User approved bounded new branch push in response to draft PR/CI proposal: 可以，推送到新建分支。",
+      "resolved_on": "2026-12-03T06:44:25.309Z"
+    }
+  ]
 }

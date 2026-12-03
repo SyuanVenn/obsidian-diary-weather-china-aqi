@@ -1,0 +1,47 @@
+{
+  "checked_at": "2026-12-03T07:34:11.683Z",
+  "independent_reviewed_sha": "5677baa6fa3ac97bc91ab52a24d76906d23f4f41",
+  "integrated_sha": "f02c6ff0546203d36e0bf5443fa687fb36c028fa",
+  "full_documentation_allowlist": [
+    "README.md",
+    "docs/ci.md",
+    "docs/release-checklist.md",
+    "docs/maintainer-decisions.md",
+    "docs/audit/issue-register.md",
+    "docs/manual-validation-kit.md",
+    "docs/platform-signoff.json",
+    "docs/rollback-runbook.md"
+  ],
+  "integrated_documentation_equals_reviewed": true,
+  "runtime_test_lock_workflow_metadata_changes": [],
+  "local_links": {
+    "checked": 87,
+    "missing": []
+  },
+  "platform_template_json_valid": true,
+  "all_platforms_unsigned": true,
+  "documentation_rework_round": 2,
+  "documentation_verdict": "PASS",
+  "overall_G7": "BLOCKED",
+  "release_status": "NOT_READY",
+  "nonblocking_notes": [
+    {
+      "id": "G7-DOCS-N1",
+      "severity": "nit",
+      "blocking": false,
+      "category": "documentation-clarity",
+      "file": "docs/rollback-runbook.md",
+      "line": 93,
+      "summary": "The runbook says the rollback preview lets the operator confirm date and location, but the preview modal renders only field/current/previous values; date and location are validated internally and are visible in the note Frontmatter, not in the preview.",
+      "repro": "Open a note with a rollbackable one-layer previous record and run 「回滚当前笔记的来源记录（预览后确认）」. src/main.ts:949-958 builds the modal lines as two static paragraphs plus `${field.fieldKey}：当前「…」→ 恢复「…」`; no date or location appears. The plugin still validates both in src/core/provenanceActions.ts:855-891 before the preview is offered.",
+      "source_evidence": [
+        "docs/rollback-runbook.md:93",
+        "src/main.ts:949-958",
+        "src/core/provenanceActions.ts:855-891"
+      ],
+      "proposed_fix": "Reword line 93 to: 预览显示字段、当前值与将恢复的旧值；日期、地点与模板身份由插件按来源记录复核，可在笔记 Frontmatter 中核对。",
+      "acceptance_impact": "None: non-blocking wording nit, no rework requested under the final 2/2 rule, and the rollback safety behavior remains accurate."
+    }
+  ],
+  "tests_not_repeated_reason": "Only prose and unsigned signoff template changed; G6 actual CI and G7 fresh full technical tests/probes retained by reference"
+}

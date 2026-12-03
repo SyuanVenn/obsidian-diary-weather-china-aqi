@@ -1,0 +1,23 @@
+=== reviewed candidate artifact (from archived G6 remote-continuation zip) ===
+zip: 2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8  80116 bytes
+
+=== extracted six files (independent QA2 extract) size sha256 ===
+main.js            367137  16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6
+manifest.json         314  32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df
+styles.css           2507  7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1
+LICENSE              1066  20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788
+provenance.json      2701  cffbd4bd8717ed23d15c46b8e239f2206f5c2f912bc4a21fdb79eead71633d66
+SHA256SUMS.txt        305  aaae59f3525a48a7b59143d44065fd62f6e0a565c9055d52003b1cdd463a5b04
+
+=== kit expected (docs/manual-validation-kit.md section 1) ===
+| CI 产物归档摘要 | `2f8814e72b67c81dd44e893aeaad5fb7f886f2ed8f79e5646c17cebfe2237ad8`（六文件 zip） |
+| `main.js` | 367,137 字节；SHA-256 `16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6` |
+| `manifest.json` | 314 字节；SHA-256 `32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df`（version `0.1.0`，minAppVersion `1.5.0`，`isDesktopOnly: false`） |
+| `styles.css` | 2,507 字节；SHA-256 `7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1` |
+| `LICENSE` | 1,066 字节；SHA-256 `20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788` |
+
+=== SHA256SUMS.txt content ===
+20879a247fcba2954c79a19a8d528d52ede357307ed847e43cdd740b076d7788  LICENSE
+16cf06b4221de3e8ce315e4bb8fe6ff7b7d2c06670d959e0401b633635ee56b6  main.js
+32395b50d6e41a2a1ad3ab3b615b1f41e4f892b05819cf016e25ee079ecac4df  manifest.json
+7b6e4779619338548ee7a3f2bb07b27080c26316d9421e85a2edf35a0a9298e1  styles.css

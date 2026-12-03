@@ -1,0 +1,6 @@
+Task: G7-DOCS independent QA/reviewer attempt 3 (final documentation rework 2/2)
+Worktree: /tmp/diary-g7-docs-qa3 (detached HEAD 5677baa6fa3ac97bc91ab52a24d76906d23f4f41, read-only)
+Evidence: /tmp/diary-g7-docs-qa3-evidence
+Scope: docs-only diff ee3b4f7..5677baa (8 paths); final rework f4f8da6..5677baa (2 paths)
+Constraints observed: no tracked edits/commits/self-repair/STATE updates/downstream dispatch; no live API, device, real Vault, remote action, login, workflow dispatch, merge/tag/publish; Python unused (Node only for JSON/link/hash checks); business tests not rerun because product code is unchanged from G6-reviewed 5d459ef.
+Result: G7-DOCS PASS; G7 technical PASS; G7 overall BLOCKED on original unsigned desktop/iOS/Android device gate; release NOT_READY.

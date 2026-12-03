@@ -1,0 +1,293 @@
+=== kit batch filename gate (batchPlanner.ts) ===
+384:	const filenameDate = resolveFilenameDate(file.basename, settings.dateFormat);
+390:			reasonCode: "non-date-filename",
+
+=== batch frontmatter date overrides filename ===
+
+		// 5. 日期事实解析（dateKey 非空但无效时阻断，不回退文件名）。
+		let dateISO: string;
+		let dateSource: "frontmatter" | "filename";
+		if (!isFieldBlank(rawDate)) {
+			const parsed = parseDateValue(rawDate);
+			if (!parsed) {
+				return makeNonEligibleRow({
+					rowId,
+					file,
+					disposition: "conflict",
+					reasonCode: "invalid-date",
+					reasonText: `日期属性「${settings.dateKey}」无效`,
+				});
+			}
+			dateISO = parsed;
+			dateSource = "frontmatter";
+		} else {
+			dateISO = filenameDate;
+			dateSource = "filename";
+		}
+
+		// 6. 检查目标字段（默认非强刷：保留已填写/0/false/复杂/用户旧值）。
+
+=== batch planner has no network calls (requestUrl/fetch absent) ===
+none
+
+=== kit D9 archive prerequisites/order (noteProcessor.ts) ===
+	const now = deps.now ?? (() => window.moment().toISOString());
+
+	if (!settings.provenanceEnabled) {
+		return autoResult("skipped", "未开启来源记录，未执行天气归档更新");
+	}
+	if (!settings.autoUpdateWeatherArchive) {
+		return autoResult("skipped", "天气自动归档更新未开启");
+	}
+
+		return autoResult("skipped", "来源记录不可信，不自动更新");
+	}
+	if (record.rollbackSuppressedAt !== undefined) {
+		return autoResult("skipped", "回滚后已抑制自动更新");
+	}
+	if (record.source.endpoint !== "forecast") {
+		return autoResult("skipped", "来源不是预报端点，不自动更新");
+	}
+	if (record.state === "historical-model") {
+		return autoResult("skipped", "已是归档记录，不重复更新");
+	}
+	if (record.state !== "forecast" && record.state !== "provisional") {
+		return autoResult("skipped", "来源状态不可自动更新");
+	}
+	if (normalizeDateOnly(record.date) !== dateISO) {
+		return autoResult("skipped", "日期与来源记录不一致，不自动更新");
+	}
+	if (!matchesOwnedValue(record, weatherField.raw)) {
+		return autoResult("skipped", "当前天气值已改变，归用户所有");
+	}
+
+		return autoResult("skipped", "地点时区无法核实，不自动更新");
+	}
+	if (!isWeatherArchiveEligible(dateISO, localToday)) {
+		return autoResult("skipped", "尚未达到天气归档资格");
+	}
+	if (!snapshotIsCurrent()) {
+		) {
+			throw new NoteWriteConflict("来源属性在请求期间被修改，未写入");
+		}
+	};
+
+	if (token?.isCancelled()) {
+		return autoResult("cancelled");
+	}
+
+
+=== settings toggle: enabling archive also enables provenance ===
+		);
+
+		new Setting(containerEl)
+			.setName("天气归档自动更新")
+			.setDesc(
+				"默认关闭。开启后，仅更新确属插件、当前值/日期/地点/模板仍匹配的天气记录；需要先开启「记录字段来源」。",
+			)
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.autoUpdateWeatherArchive === true)
+					.onChange(async (value) => {
+						this.plugin.settings.autoUpdateWeatherArchive = value;
+						if (value) {
+							this.plugin.settings.provenanceEnabled = true;
+						}
+						await this.plugin.saveSettings();
+						this.display();
+
+=== force refresh has no confirmation modal ===
+	private handleCancelCommand(checking: boolean): boolean {
+		if (this.lifecycle.activeTaskCount() === 0) {
+			return false;
+		}
+		if (!checking) {
+			this.cancelActiveTasks("user-cancelled");
+		}
+		return true;
+	}
+
+	getSettingsIssues(): SettingsValidationIssue[] {
+		return this.settingsIssues.map((issue) => ({ ...issue }));
+	}
+
+	getSettingsVersion(): number {
+		return this.settingsVersion;
+	}
+
+	private handleCommand(checking: boolean, force: boolean): boolean {
+		const file = this.app.workspace.getActiveFile();
+		if (!file || file.extension !== "md") {
+			return false;
+		}
+		if (!checking) {
+			void this.runFill(file, force);
+		}
+		return true;
+	}
+
+
+=== command visibility: batch always visible; single-note requires active md; cancel requires active tasks ===
+		this.addCommand({
+			id: "fill-current-note",
+			name: "填充当前笔记的天气与 AQI",
+			checkCallback: (checking: boolean) => this.handleCommand(checking, false),
+		});
+
+		this.addCommand({
+			id: "force-refresh-current-note",
+			name: "强制刷新当前笔记的天气与 AQI",
+			checkCallback: (checking: boolean) => this.handleCommand(checking, true),
+		});
+
+		this.addCommand({
+			id: "fill-diary-folder",
+			name: "批量补全日记文件夹缺失的天气与 AQI",
+			callback: () => void this.openBatchPreview(),
+		});
+
+		this.addCommand({
+			id: "cancel-running-tasks",
+			name: "取消正在进行的天气与 AQI 任务",
+			checkCallback: (checking: boolean) => this.handleCancelCommand(checking),
+		});
+
+		// P4.2 最小可操作触发：只处理当前笔记、只评估一次、复用文件对象锁。
+		// 不添加定时器、批量扫描或打开笔记触发。
+		this.addCommand({
+			id: "update-current-note-archived-weather",
+			name: "更新当前笔记的归档天气来源",
+			checkCallback: (checking: boolean) => this.handleArchiveCommand(checking),
+		});
+
+		// P4.3 显式单文件命令：预览 → 用户确认 → 同一文件锁内重新校验后写入。
+		// 没有批量入口，也不会在自动流程中隐式采用旧字段。
+		this.addCommand({
+			id: "adopt-legacy-provenance-current-note",
+			name: "采用当前笔记旧字段的来源记录（预览后确认）",
+			checkCallback: (checking: boolean) =>
+				this.handleProvenanceCommand(checking, "adopt"),
+		});
+		this.addCommand({
+			id: "rollback-provenance-current-note",
+			name: "回滚当前笔记的来源记录（预览后确认）",
+			checkCallback: (checking: boolean) =>
+				this.handleProvenanceCommand(checking, "rollback"),
+		});
+		this.addCommand({
+			id: "remove-provenance-current-note",
+			name: "移除当前笔记的来源记录（预览后确认）",
+			checkCallback: (checking: boolean) =>
+				this.handleProvenanceCommand(checking, "remove"),
+		});
+	private handleCancelCommand(checking: boolean): boolean {
+		if (this.lifecycle.activeTaskCount() === 0) {
+			return false;
+		}
+		if (!checking) {
+			this.cancelActiveTasks("user-cancelled");
+		}
+		return true;
+	}
+
+=== provenance shape (writer/schema/value digest/date/location identity; no lat/lon) ===
+src/types.ts:131:export interface ProvenanceLocation {
+src/types.ts:141:	identity: string;
+src/types.ts:188:	identity: string;
+src/types.ts:195:	valueSha256?: string;
+src/types.ts:218:	writer: typeof PROVENANCE_WRITER;
+src/types.ts:225:export const PROVENANCE_WRITER = "diary-weather-china-aqi";
+src/types.ts:226:export const PROVENANCE_WRITER_VERSION = "0.1.0";
+src/types.ts:227:export const CURRENT_PROVENANCE_SCHEMA = 1;
+src/core/provenance.ts:3:	CURRENT_PROVENANCE_SCHEMA,
+src/core/provenance.ts:4:	PROVENANCE_WRITER,
+src/core/provenance.ts:5:	PROVENANCE_WRITER_VERSION,
+src/core/provenance.ts:38:	"valueSha256",
+src/core/provenance.ts:270:	const valueSha256 = value.valueSha256;
+src/core/provenance.ts:271:	if (valueSha256 !== undefined) {
+src/core/provenance.ts:272:		if (!isValidIdentity(valueSha256)) {
+src/core/provenance.ts:275:		if (sha256HexPure(text) !== valueSha256) {
+src/core/provenance.ts:515:	if (raw.writer !== PROVENANCE_WRITER) {
+src/core/provenance.ts:525:	if (version > CURRENT_PROVENANCE_SCHEMA) {
+src/core/provenance.ts:531:	if (version < CURRENT_PROVENANCE_SCHEMA) {
+src/core/provenance.ts:568:	if (value.writer !== PROVENANCE_WRITER) {
+
+=== rollback one-layer previous and suppression ===
+export function planRollback(
+	record: FieldProvenance | undefined,
+	currentRaw: unknown,
+	suppressedAt: string,
+): { record: FieldProvenance } | null {
+	if (record === undefined || !isFieldProvenance(record)) {
+		return null;
+	}
+	if (!provenanceOriginIsTrusted(record)) {
+		return null;
+	}
+	if (!matchesOwnedValue(record, currentRaw)) {
+		return null;
+	}
+	const previous = record.previous;
+	if (!isFieldProvenance(previous)) {
+		return null;
+	}
+	if (!provenanceOriginIsTrusted(previous)) {
+		return null;
+	}
+	return {
+		record: {
+			...previous,
+			rollbackSuppressedAt: suppressedAt,
+		} as FieldProvenance,
+	};
+}
+
+=== remove only matching fields and leaves values ===
+			for (const field of selectedFields) {
+				const fieldKey =
+					field === "weather" ? settings.weatherKey : settings.aqiKey;
+				const record = read.namespace[field];
+				if (
+					record === undefined ||
+					ownershipOf(record, fm[fieldKey], fieldKey).kind !== "plugin"
+				) {
+					throw new ProvenanceActionConflict(
+						`「${fieldKey}」当前值或来源记录已变化，拒绝移除`,
+					);
+				}
+				delete namespace[field];
+				written.push(fieldKey);
+			}
+			// 不删除命名空间属性，保留其它字段记录与未知键；绝不触碰字段值。
+			setFrontmatterEntry(fm, settings.provenanceKey, namespace);
+			committed = true;
+		});
+	} catch (error) {
+
+=== settings schema migration preserves unknown keys and refuses future ===
+32: * 只复制已知的设置外壳并规范化版本字段；未知顶层键原样保留。
+58: * - 旧版本（0）：升级到当前版本；保留未知顶层键与未知嵌套值。
+93:	if (raw > CURRENT_SETTINGS_SCHEMA) {
+99:			reason: "设置来自更新版本的插件，拒绝降级覆盖",
+
+=== city cache one-time migration and backup ===
+283:	if (state.cityCacheVersion >= 1) {
+345:			cityCacheBackup: snapshot,
+
+=== rollbackCityCacheMigration has no command/settings entry ===
+src/main.ts:1759:	async rollbackCityCacheMigration(): Promise<boolean> {
+
+=== requestUrl cannot abort; cancellation is logical ===
+/**
+ * 全局请求队列：有限并发、按配额暂停、有限重试/退避、熔断、去重与有界缓存。
+ *
+ * 底层 Obsidian 的 requestUrl 不支持 AbortController，因此取消只针对逻辑等待者；
+ * 网络请求本身会继续，并在真正结束前继续占用并发槽位。
+ */
+
+export interface Scheduler {
+
+=== no telemetry/cloud backup (source scan) ===
+src/core/autoFillReadiness.ts:491:		if (!this.isEntryEnvironmentValid(entry)) {
+src/core/autoFillReadiness.ts:586:	private isEntryEnvironmentValid(entry: PendingAutoFillEntry): boolean {
+src/core/autoFillReadiness.ts:647:		if (!this.isEntryEnvironmentValid(entry)) {
