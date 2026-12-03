@@ -64,6 +64,7 @@
     "/tmp/diary-p61-metadata-integration-evidence": "docs/audit/evidence/p6-1/metadata/integration",
     "/tmp/diary-p62-evidence": "docs/audit/evidence/p6-2/worker",
     "/tmp/diary-p62-qa-evidence": "docs/audit/evidence/p6-2/qa",
-    "/tmp/diary-p62-r1-evidence": "docs/audit/evidence/p6-2/attempt-2/worker"
+    "/tmp/diary-p62-r1-evidence": "docs/audit/evidence/p6-2/attempt-2/worker",
+    "/tmp/diary-p62-qa2-evidence": "docs/audit/evidence/p6-2/attempt-2/qa"
   }
 }
