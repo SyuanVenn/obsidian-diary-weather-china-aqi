@@ -1,0 +1,164 @@
+PASS [S1-migration] migration wrote data.json once
+PASS [S1-migration] settingsSchemaVersion -> 1
+PASS [S1-migration] cityCacheVersion -> 1
+PASS [S1-migration] unknown top object preserved
+PASS [S1-migration] unknown scalar preserved
+PASS [S1-migration] backup keeps original version 0
+PASS [S1-migration] backup keeps savedLocations
+PASS [S1-migration] alias points at record
+PASS [S1-migration] record provider legacy-cache
+PASS [S1-migration] note frontmatter untouched
+PASS [S1-migration] note content untouched
+PASS [S1-migration] settings live migrated
+PASS [S1-migration] second load does not rewrite
+PASS [S1-migration] second load keeps unknown keys
+PASS [S2-migration-failure] save attempted once
+PASS [S2-migration-failure] live schema remains 0
+PASS [S2-migration-failure] live cache remains 0
+PASS [S2-migration-failure] migration failure surfaced
+PASS [S2-migration-failure] fill refused while migration failed
+PASS [S2-migration-failure] no field written
+PASS [S2-migration-failure] no network request
+PASS [S3-invalid-config] invalid config is not rewritten
+PASS [S3-invalid-config] duplicate key reported
+PASS [S3-invalid-config] fill refused
+PASS [S3-invalid-config] note untouched
+PASS [S3-invalid-config] no request
+PASS [S4-fill-provenance] status success
+PASS [S4-fill-provenance] weather custom template
+PASS [S4-fill-provenance] aqi custom template
+PASS [S4-fill-provenance] content untouched
+PASS [S4-fill-provenance] namespace is plugin
+PASS [S4-fill-provenance] writer
+PASS [S4-fill-provenance] schemaVersion
+PASS [S4-fill-provenance] weather record valid
+PASS [S4-fill-provenance] aqi record valid
+PASS [S4-fill-provenance] weather value snapshot
+PASS [S4-fill-provenance] aqi value snapshot
+PASS [S4-fill-provenance] weather ownership plugin
+PASS [S4-fill-provenance] aqi ownership plugin
+PASS [S4-fill-provenance] no plaintext coords in namespace JSON
+PASS [S4-fill-provenance] no O3-1h leakage in 2026 coverage
+PASS [S4-fill-provenance] only open-meteo hosts
+PASS [S4-fill-provenance] weather fixed path
+PASS [S4-fill-provenance] weather sends date
+PASS [S4-fill-provenance] weather sends timezone only as IANA
+PASS [S4-fill-provenance] weather does not send note text
+PASS [S4-fill-provenance] aqi fixed path
+PASS [S4-fill-provenance] aqi hourly list
+[Diary Weather] 日记/2026-03-02.md: 冲突：「天气」在请求期间被修改，未覆盖
+PASS [S5-useredit] force does not overwrite mid-flight user edit
+PASS [S5-useredit] partial result reported
+PASS [S5-useredit] AQI still written independently
+PASS [S5-useredit] no weather provenance for user value
+PASS [S5-useredit] aqi provenance written
+[Diary Weather] 日记/2026-03-02.md: 冲突：笔记已被删除或重命名，未写入
+PASS [S6-identity] deleted file -> conflict
+[Diary Weather] 日记/2026-03-02-renamed.md: 冲突：笔记已被删除或重命名，未写入
+PASS [S6-identity] renamed file -> conflict
+PASS [S6-identity] renamed file not written
+[Diary Weather] 日记/2026-03-02.md: 冲突：笔记日期属性在请求期间被修改，未写入
+PASS [S6-identity] date change -> conflict
+PASS [S6-identity] date change preserves user value
+PASS [S6-identity] weather not written
+[Diary Weather] 日记/2026-03-02.md: 冲突：笔记地点属性在请求期间被修改，未写入
+PASS [S6-identity] location change -> conflict
+PASS [S6-identity] location change preserved
+[Diary Weather] 日记/2026-03-02.md: 冲突：插件设置在请求期间已变化，未写入
+PASS [S6-identity] config change -> conflict
+PASS [S6-identity] config change no write
+[Diary Weather] 日记/2026-03-02.md: 冲突：来源属性在请求期间被修改，未写入
+PASS [S6-identity] namespace sync change -> conflict
+PASS [S6-identity] namespace sync change preserved
+PASS [S7-cancel] cancel before -> cancelled
+PASS [S7-cancel] cancel before -> no request
+PASS [S7-cancel] cancel before -> no write
+PASS [S7-cancel] cancel during reports active task
+PASS [S7-cancel] cancel during -> cancelled
+PASS [S7-cancel] cancel during -> no write
+PASS [S7-cancel] fill completes
+PASS [S7-cancel] cancel after commit finds no active task
+PASS [S7-cancel] completed write retained
+PASS [S7-cancel] unload during -> cancelled
+PASS [S7-cancel] unload during -> no write
+PASS [S7-cancel] unload detaches listeners
+PASS [S8-archive-rollback] initial fill
+PASS [S8-archive-rollback] initial state provisional
+PASS [S8-archive-rollback] initial endpoint forecast
+PASS [S8-archive-rollback] archive update applied
+PASS [S8-archive-rollback] weather value changed
+PASS [S8-archive-rollback] state historical-model
+PASS [S8-archive-rollback] endpoint archive
+PASS [S8-archive-rollback] previous keeps old value
+PASS [S8-archive-rollback] previous endpoint forecast
+PASS [S8-archive-rollback] previous has no nested previous
+PASS [S8-archive-rollback] rollback preview ready
+PASS [S8-archive-rollback] rollback applied
+PASS [S8-archive-rollback] previous value restored
+PASS [S8-archive-rollback] rollback suppression recorded
+PASS [S8-archive-rollback] no previous after rollback
+PASS [S8-archive-rollback] auto update suppressed after rollback
+PASS [S8-archive-rollback] suppression reason
+PASS [S8-archive-rollback] rollback preview after user edit is not ready
+PASS [S8-archive-rollback] auto update skips user-edited value
+PASS [S8-archive-rollback] user value preserved
+[Diary Weather] 日记/2026-03-02.md: 来源记录不可用：来源属性来自更高版本，不降级覆盖
+[Diary Weather] 日记/2026-03-02.md: 冲突：来源属性「diary_weather_meta」来源属性来自更高版本，不降级覆盖
+PASS [S9-guards] newer namespace -> conflict
+PASS [S9-guards] newer namespace untouched
+PASS [S9-guards] newer namespace no weather write
+PASS [S9-guards] no request on provenance refusal
+[Diary Weather] 日记/2026-03-02.md: 来源记录不可用：来源属性不属于本插件，不覆盖
+[Diary Weather] 日记/2026-03-02.md: 冲突：来源属性「diary_weather_meta」来源属性不属于本插件，不覆盖
+PASS [S9-guards] foreign writer -> conflict
+PASS [S9-guards] foreign namespace untouched
+PASS [S9-guards] force refresh success
+PASS [S9-guards] unknown namespace key preserved
+PASS [S9-guards] unknown field subkey preserved
+PASS [S9-guards] weather value refreshed
+PASS [S9-guards] adoption preview ready
+PASS [S9-guards] adoption applied
+PASS [S9-guards] adoption changes no field values
+PASS [S9-guards] adoption origin
+PASS [S9-guards] adoption match value
+PASS [S9-guards] adoption trusted ownership
+PASS [S10-city-rollback] migration wrote once
+PASS [S10-city-rollback] note untouched before rollback
+PASS [S10-city-rollback] rollback returns true
+PASS [S10-city-rollback] rolled back version 0
+PASS [S10-city-rollback] rolled back aliases empty
+PASS [S10-city-rollback] rolled back records empty
+PASS [S10-city-rollback] rolled back backup null
+PASS [S10-city-rollback] rolled back savedLocations kept
+PASS [S10-city-rollback] note untouched after rollback
+PASS [S10-city-rollback] second rollback is a no-op
+PASS [S11-custom-keys] custom-key fill success
+PASS [S11-custom-keys] custom weather key
+PASS [S11-custom-keys] custom aqi key
+PASS [S11-custom-keys] custom provenance key
+PASS [S11-custom-keys] does not write default keys
+PASS [S12-downgrade] future settings not saved
+PASS [S12-downgrade] future settings issue
+PASS [S12-downgrade] future settings fill refused
+PASS [S12-downgrade] future settings note untouched
+[Diary Weather] 日记/2026-03-02.md: 已跳过城市「未知城」：地理编码没有返回候选
+PASS [S13-geocode] zero candidates -> skipped
+PASS [S13-geocode] only geocoding requested
+PASS [S13-geocode] geocoding sends name
+PASS [S13-geocode] no cache write on ambiguity
+PASS [S13-geocode] note untouched
+[Diary Weather] 日记/2026-03-02.md: 已跳过城市「同名」：地理编码返回 2 个候选，请在设置中手动选择城市
+PASS [S13-geocode] two candidates -> skipped
+PASS [S13-geocode] no weather after ambiguity
+PASS [S13-geocode] no auto cache on ambiguity
+PASS [S13-geocode] one candidate write success
+PASS [S13-geocode] cache write recorded
+PASS [S13-geocode] cached provider id
+PASS [S13-geocode] cached provider
+PASS [S14-template] placeholder spacing
+PASS [S14-template] unknown placeholder kept
+PASS [S14-template] chinese literal
+PASS [S14-template] number values
+PASS [S14-template] braces in value not re-expanded
+
+TOTAL 149 checks, failures=0

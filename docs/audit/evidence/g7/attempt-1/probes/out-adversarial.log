@@ -1,0 +1,24 @@
+[Diary Weather] 日记/2026-03-02.md: 天气获取失败：请求超时（15 秒）
+PASS [A1-timeout] hung weather times out but AQI still writes
+PASS [A1-timeout] weather not written on timeout
+PASS [A1-timeout] AQI written independently
+PASS [A1-timeout] no NaN/0 weather placeholder
+[Diary Weather] 日记/2026-03-02.md: 来源记录超出安全限制或包含不支持的值
+[Diary Weather] 日记/2026-03-02.md: 冲突：来源属性「diary_weather_meta」超出安全限制或包含不支持的值
+PASS [A2-bounded] deep namespace -> conflict (no crash)
+PASS [A2-bounded] deep namespace untouched
+PASS [A2-bounded] deep namespace no request
+[Diary Weather] 日记/2026-03-02.md: 来源记录超出安全限制或包含不支持的值
+[Diary Weather] 日记/2026-03-02.md: 冲突：来源属性「diary_weather_meta」超出安全限制或包含不支持的值
+PASS [A2-bounded] cyclic namespace -> conflict
+PASS [A2-bounded] bounded helper rejects depth 100
+PASS [A3-value-types] complex/false values -> unchanged
+PASS [A3-value-types] complex object preserved
+PASS [A3-value-types] false preserved
+PASS [A3-value-types] 0 preserved
+PASS [A3-value-types] no network when nothing fetchable
+PASS [A3-value-types] force does not coerce complex values
+PASS [A3-value-types] force does not overwrite false
+PASS [A3-value-types] force status unchanged
+
+TOTAL 17 checks, failures=0

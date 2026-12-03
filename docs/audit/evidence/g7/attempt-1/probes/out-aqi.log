@@ -1,0 +1,104 @@
+PASS standard 2015-12-31 unsupported actual="unsupported" expected="unsupported"
+PASS standard 2016-01-01 old actual="HJ 633-2012" expected="HJ 633-2012"
+PASS standard 2026-02-28 old actual="HJ 633-2012" expected="HJ 633-2012"
+PASS standard 2026-03-01 new actual="HJ 633-2026" expected="HJ 633-2026"
+PASS 2026 PM2.5 35 -> 50 actual=50 expected=50
+PASS 2026 PM2.5 60 -> 100 actual=100 expected=100
+PASS 2026 PM2.5 75 -> 114 actual=114 expected=114
+PASS 2026 PM2.5 115 -> 150 actual=150 expected=150
+PASS 2026 PM2.5 501 -> cap 500 actual=500 expected=500
+PASS 2026 PM10 120 -> 100 actual=100 expected=100
+PASS 2026 SO2 475 -> 150 actual=150 expected=150
+PASS 2026 NO2 80 -> 100 actual=100 expected=100
+PASS 2026 CO 2 -> 50 actual=50 expected=50
+PASS 2026 O3 160 -> 100 actual=100 expected=100
+PASS 2026 O3 800 -> 300 cap actual=300 expected=300
+PASS 2026 O3 1000 -> still cap 300 actual=300 expected=300
+PASS calcIaqi PM2.5 75 actual=114 expected=114
+PASS calcIaqi CO 2 actual=50 expected=50
+PASS calcIaqi O3 265 actual=200 expected=200
+PASS roundHalfEven 34.5 actual=34 expected=34
+PASS roundHalfEven 35.5 actual=36 expected=36
+PASS roundHalfEven CO 2.25 actual=2.2 expected=2.2
+PASS roundHalfEven CO 2.35 actual=2.4 expected=2.4
+PASS all zero: value 0 actual=0 expected=0
+PASS all zero: category 优 actual="优" expected="优"
+PASS all zero: six indicators actual=6 expected=6
+PASS all zero: no O3-1h in 2026 actual=false expected=false
+PASS PM2.5 35: AQI 50 actual=50 expected=50
+PASS PM2.5 35: PM2.5 IAQI 50 actual=50 expected=50
+PASS PM2.5 35: no primary at 50 actual=[] expected=[]
+PASS PM2.5 60: AQI 100 actual=100 expected=100
+PASS PM2.5 60: category 良 actual="良" expected="良"
+PASS PM2.5 60: primary PM2.5 actual=["PM2.5"] expected=["PM2.5"]
+PASS 2026 PM2.5 75: IAQI 114 actual=114 expected=114
+PASS 2026 PM2.5 75: concentration rounded 75 actual=75 expected=75
+PASS 2012 PM2.5 75: IAQI 100 actual=100 expected=100
+PASS 2012 includes O3-1h actual=true expected=true
+PASS CO 2 mg/m3: IAQI 50 actual=50 expected=50
+PASS CO 2 mg/m3: AQI 50 actual=50 expected=50
+PASS CO 2000 ug/m3 -> 2 mg/m3 IAQI 50 actual=50 expected=50
+PASS CO 2000 ug/m3 concentration 2 actual=2 expected=2
+PASS CO unknown unit missing actual="missing" expected="missing"
+PASS CO unknown unit recorded actual=1 expected=1
+PASS O3 all 100: IAQI 50 actual=50 expected=50
+PASS O3 all 100: 17 windows actual=17 expected=17
+PASS O3 all 100: no exception note actual=false expected=false
+PASS O3 all 160: IAQI 100 actual=100 expected=100
+PASS O3 all 160: 17 windows actual=17 expected=17
+PASS O3 all 160: no exception note actual=false expected=false
+PASS O3 all 215: IAQI 150 actual=150 expected=150
+PASS O3 all 215: 17 windows actual=17 expected=17
+PASS O3 all 215: no exception note actual=false expected=false
+PASS O3 all 265: IAQI 200 actual=200 expected=200
+PASS O3 all 265: 17 windows actual=17 expected=17
+PASS O3 all 265: no exception note actual=false expected=false
+PASS O3 all 800: IAQI 300 actual=300 expected=300
+PASS O3 all 800: 17 windows actual=17 expected=17
+PASS O3 all 800: no exception note actual=false expected=false
+PASS 19h PM2.5 missing actual="missing" expected="missing"
+PASS 19h PM2.5 value NA actual=null expected=null
+PASS 19h PM2.5 missing listed actual=["PM2.5"] expected=["PM2.5"]
+PASS 20h PM2.5 valid actual="valid" expected="valid"
+PASS missing + max 100 -> AQI NA actual=null expected=null
+PASS missing + max 100 note actual=true expected=true
+PASS missing + max 101 -> AQI 101 partial actual=101 expected=101
+PASS missing + max 101 missing list actual=["PM2.5"] expected=["PM2.5"]
+PASS negative PM2.5 missing actual="missing" expected="missing"
+PASS negative counted actual=24 expected=24
+PASS NaN excluded actual=12 expected=12
+PASS NaN counted invalid actual=12 expected=12
+PASS Infinity excluded actual="missing" expected="missing"
+PASS 0 is valid actual=24 expected=24
+PASS 0 IAQI 0 actual=0 expected=0
+PASS duplicate hour counted actual=1 expected=1
+PASS duplicate uses first index: mean 36 actual=36 expected=36
+PASS out-of-order detected actual=true expected=true
+PASS out-of-order still valid actual=24 expected=24
+PASS cross-day counted actual=1 expected=1
+PASS cross-day ignored actual=35 expected=35
+PASS invalid timestamp counted actual=1 expected=1
+PASS invalid timestamp hour missing actual=23 expected=23
+PASS invalid timestamp: 23 valid still valid actual="valid" expected="valid"
+PASS length mismatch detected actual=true expected=true
+PASS O3 13 windows missing actual="missing" expected="missing"
+PASS O3 13 windows count actual=13 expected=13
+PASS O3 14 windows valid actual="valid" expected="valid"
+PASS O3 14 windows count actual=14 expected=14
+PASS O3 exception accepted IAQI 137 actual=137 expected=137
+PASS O3 exception note actual=true expected=true
+PASS O3 1 window <=160 missing actual="missing" expected="missing"
+PASS 2012 O3-1h 160 -> 50 actual=50 expected=50
+PASS 2012 O3-1h 1000 -> 400 actual=400 expected=400
+PASS 2012 O3-1h 1200 -> 500 actual=500 expected=500
+PASS 2012 8h >800 missing actual="missing" expected="missing"
+PASS 2012 8h >800 note actual=true expected=true
+PASS tie primary PM2.5+PM10 actual=["PM2.5","PM10"] expected=["PM2.5","PM10"]
+PASS tie value 100 actual=100 expected=100
+PASS mean 34.5 rounds to 34 actual=34 expected=34
+PASS mean 34.5 IAQI 49 actual=49 expected=49
+PASS unsupported value null actual=null expected=null
+PASS unsupported standard actual="unsupported" expected="unsupported"
+PASS unsupported missing 6 actual=6 expected=6
+
+TOTAL 102 checks, failures=0
