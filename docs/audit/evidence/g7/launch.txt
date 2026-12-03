@@ -1,0 +1,5 @@
+backgrounded · e4796640
+  claude agents             list sessions
+  claude attach e4796640    open in this terminal
+  claude logs e4796640      show recent output
+  claude stop e4796640      stop this session

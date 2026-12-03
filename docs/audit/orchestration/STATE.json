@@ -680,16 +680,29 @@
       "remote_ci_run_url": "https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/actions/runs/47052895744"
     },
     "G7": {
-      "status": "PENDING",
+      "status": "VERIFYING",
       "depends_on": [
         "G6"
       ],
-      "attempts": 0,
-      "base_sha": null,
-      "candidate_sha": null,
+      "attempts": 1,
+      "base_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
+      "candidate_sha": "5d459ef31a10af62d3ec6f19d3823dc2911dc17b",
       "integrated_sha": null,
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "docs/audit/evidence/g7/contract.md",
+        "docs/audit/evidence/g7/launch.txt"
+      ],
+      "blockers": [],
+      "qa_session": "e4796640",
+      "qa_conversation_id": "e4796640-e8d8-49b6-92e5-87f660b88493",
+      "qa_provider": "claude-code",
+      "qa_worktree": "/tmp/diary-g7-qa",
+      "qa_evidence_dir": "/tmp/diary-g7-evidence",
+      "technical_status": "PENDING",
+      "rework_round": 0,
+      "notes": [
+        "Independent final review launched after actual G6 local+remote PASS; exact reviewed candidate5d459ef, later integration changes audit evidence only. Full A01-A17 and fresh tests/build/syntheticVault upgrade/cancel/downgrade drills required before human device handoff. Desktop/iOS/Android unsigned, no realVault/liveAPI/networksmoke permission. No waiver or READY claim."
+      ]
     },
     "REPAIR-001": {
       "status": "PASS",
