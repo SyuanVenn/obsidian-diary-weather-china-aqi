@@ -472,9 +472,9 @@
       "depends_on": [
         "G5"
       ],
-      "attempts": 2,
-      "base_sha": "d1c38e2c1236219a85ca0ca52355fee39defedcb",
-      "candidate_sha": "dfa9c3ec8c539b7dd9ed410339979ec54c7a2028",
+      "attempts": 3,
+      "base_sha": "07de908770b3d5ee586c2566e20c4983c15facca",
+      "candidate_sha": null,
       "integrated_sha": null,
       "evidence": [
         "docs/audit/evidence/p6-1/contract.md",
@@ -495,14 +495,16 @@
         "docs/audit/evidence/p6-1/attempt-2/qa/report.md",
         "docs/audit/evidence/p6-1/integration/checks.json",
         "docs/audit/evidence/p6-1/integration/reviewed-tree-comparison.json",
-        "docs/audit/reports/p6-1-human-gate.md"
+        "docs/audit/reports/p6-1-human-gate.md",
+        "docs/audit/evidence/p6-1/metadata/approval.md",
+        "docs/audit/evidence/p6-1/metadata/contract.md"
       ],
       "blockers": [],
       "rework_round": 1,
       "worker_provider": "agy",
-      "worker_session": "agy:433867",
-      "worktree": "/tmp/diary-p61-r1",
-      "worker_evidence_dir": "/tmp/diary-p61-r1-evidence",
+      "worker_session": "agy:447771",
+      "worktree": "/tmp/diary-p61-metadata",
+      "worker_evidence_dir": "/tmp/diary-p61-metadata-evidence",
       "notes": [
         "Docs-only P6.1 preparation authorized; all license/author/version human decisions remain unmade. Worker must prepare concrete reviewable docs/source tables/decision brief before root asks necessary decisions; no taskPASS implied by candidate delivery.",
         "Candidate d1c38e2 docs-only7paths/clean/diffcheck0;393tests/buildhash unchanged perworker. Fresh independent QA416014 audits all sourceclaims/officialsources/decisiongate scope. Separatetechnicalverdict and humanacceptancegaps; no prematuretaskPASS/dependentP6.2/nointegration.",
@@ -510,9 +512,10 @@
         "Worker418450 exited actual provider429 Individualquota/reset3h28m57s before edits; operational FAILED receipt not taskFAIL. Sameconversation quota recovery scheduled, attempts2/rework1 unchanged. No candidate or docs integrated.",
         "Scheduled reset actually queued root21:29:51Z; root reconciled no old actor and unchanged cleanworktree, renamed operational receipt/launch/exitwatch withtimestamps before resuming SAMEworkerconversation atPID433867. Attempt2/rework1 unchanged; waiting actual continuedtools/delivery.",
         "Rework1 delivereddfa9c3e, six scoped docchanges/clean/diffcheck0; protectedsource/tests/metadata unchanged. Author393tests/buildhash retained and sixfindings fixed; fresh independent QA435179 will distinguish technicalPASS vs unresolvedhumanBLOCKED. No integration/taskPASS/P6.2yet.",
-        "IndependentQA2 technicalPASS/overallhumanBLOCKED; six findings closed. Reviewed partial docs integratedf2e46f7 with identical product/doc tree and full clean integration checks/hash match. NOT full P6.1PASS: mandatoryLICENSE/author pending, P6.2/G6/G7 remainPENDING. Humanblock doesnotconsume rework round1/2. Existingversion0.1.0/min1.5.0 preserved; no extra approval sought for routinecleanup; postREADYpublish approval not requested."
+        "IndependentQA2 technicalPASS/overallhumanBLOCKED; six findings closed. Reviewed partial docs integratedf2e46f7 with identical product/doc tree and full clean integration checks/hash match. NOT full P6.1PASS: mandatoryLICENSE/author pending, P6.2/G6/G7 remainPENDING. Humanblock doesnotconsume rework round1/2. Existingversion0.1.0/min1.5.0 preserved; no extra approval sought for routinecleanup; postREADYpublish approval not requested.",
+        "UserexplicitlyapprovedMIT/Copyright(c)2026SyuanVenn/publicauthorSyuanVenn. HD1/HD2resolved; approvedmetadataapplicationstageattempt3, priorcode/doc reworkround1 unchanged. AGY447771 isolatedworker, no finaltaskPASSuntilfreshreview/integration. Existing0.1.0/min1.5.0/platform retained."
       ],
-      "worker_conversation_id": "beb9406a-5cdd-4d1f-ba0a-65e811cd9d2f",
+      "worker_conversation_id": null,
       "qa_provider": "agy",
       "qa_session": "agy:435179",
       "qa_worktree": "/tmp/diary-p61-qa2",
@@ -525,7 +528,8 @@
       "wait_reason": null,
       "technical_status": "PASS",
       "documentation_integrated_sha": "f2e46f745266708e8d44cadd682cb9033b7d86b8",
-      "metadata_status": "APPROVED_PENDING_APPLICATION_AND_INDEPENDENT_REVIEW"
+      "metadata_status": "APPROVED_PENDING_APPLICATION_AND_INDEPENDENT_REVIEW",
+      "stage": "APPROVED_METADATA_APPLICATION"
     },
     "P6.2": {
       "status": "PENDING",
@@ -780,7 +784,7 @@
     "last_primary_failure": "Claude independent reviewer007da02a HTTP402; AGY authenticated fallback active"
   },
   "automation_supervisor": {
-    "status": "STARTING",
+    "status": "RUNNING",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -788,8 +792,8 @@
     "target_thread": "01a234b4-cb09-7460-abaa-0b4e059389d8",
     "purpose": "Monitor actual Codex five-hour usage limit, resume same thread after exhausted window resets; do not duplicate workers",
     "authorization": "User: 我去睡觉了 交给你了 弄个小agy监控一下五小时限制 重置了就继续工作。",
-    "daemon_pid": 311723,
-    "inhibitor_pid": 311712,
+    "daemon_pid": 447825,
+    "inhibitor_pid": 447812,
     "interval_seconds": 45,
     "reset_buffer_seconds": 60,
     "reset_timestamp": 1796215299,
@@ -799,16 +803,16 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "WAITING_HUMAN",
-      "daemon_pid": 311713,
+      "status": "RUNNING",
+      "daemon_pid": 447813,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "P6.1-reviewer-agy-1796247416857",
+      "watch_id": "P6.1-worker-agy-1796268595641",
       "tests": "10/10 independently rerun PASS",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
       "last_wake": "Detected actual native reviewer failure and resumed same root thread; HTTP402 independently verified",
-      "agy_exit_watch_pid": 435180
+      "agy_exit_watch_pid": 447772
     },
     "provider_reset": {
       "status": "COMPLETED",
