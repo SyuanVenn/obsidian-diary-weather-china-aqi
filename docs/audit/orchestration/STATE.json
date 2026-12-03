@@ -656,16 +656,17 @@
         "docs/audit/evidence/g6/remote/ls-remote.txt",
         "docs/audit/reports/g6-remote-ci-gate.md",
         "docs/audit/evidence/g6/remote-authorized/pr.json",
-        "docs/audit/evidence/g6/remote-authorized/runs.json"
+        "docs/audit/evidence/g6/remote-authorized/runs.json",
+        "docs/audit/evidence/g6/remote-continuation-contract.md"
       ],
       "blockers": [
         "G6-RCI-1: actual remote GitHub Actions CI has not run for reviewed SHA5d459ef; no authorized push or workflow dispatch"
       ],
       "qa_provider": "claude-code",
-      "qa_session": "aebafec8",
-      "qa_conversation_id": "aebafec8-df97-41f2-a961-ed80ba6c3e94",
+      "qa_session": "978e0862",
+      "qa_conversation_id": "978e0862-d577-48e8-a349-7c56b582ba6a",
       "qa_worktree": "/tmp/diary-g6-qa",
-      "qa_evidence_dir": "/tmp/diary-g6-evidence",
+      "qa_evidence_dir": "/tmp/diary-g6-remote-evidence",
       "notes": [
         "OriginalPhase6fullgate afterP61/P62PASS; actualremoteCI/Sigstore notclaimed, read-only existingrun lookup only/no pushdispatch. Must finishalllocalgateworkbeforeconcretehumanrequest; absentactualCI=>G6BLOCKED eventechnicalPASS.",
         "ReceipttechnicalPASS butoverallBLOCKED authoritative; rootdidNOTacceptautomatedalertPASSsummary. AlllocalPhase6clauses passNode22/26/393TS+15tests/cleanSHA/audit0. Read-onlyremoteonlymain0721ae9/no workflows/no candidate=>noCI run. Needexplicituserexceptiontonopushfornonmainbranch+draftPR/CI, no actualremoteactions taken. G7PENDINGdepG6. Returnmonitoroverallverdictpriorityfixed/testregressionbeforeFAILafter11/11PASS; nextrestartloadsfix.",
@@ -917,7 +918,7 @@
     }
   },
   "automation_supervisor": {
-    "status": "WAITING_HUMAN",
+    "status": "RUNNING",
     "provider": "agy",
     "pid": 280880,
     "conversation_id": "31fe0584-f2ee-4c86-899f-665ea2bad004",
@@ -925,8 +926,8 @@
     "target_thread": "01a234b4-cb09-7460-abaa-0b4e059389d8",
     "purpose": "Monitor actual Codex five-hour usage limit, resume same thread after exhausted window resets; do not duplicate workers",
     "authorization": "User: 我去睡觉了 交给你了 弄个小agy监控一下五小时限制 重置了就继续工作。",
-    "daemon_pid": 623954,
-    "inhibitor_pid": 623945,
+    "daemon_pid": 716982,
+    "inhibitor_pid": 716972,
     "interval_seconds": 45,
     "reset_buffer_seconds": 60,
     "reset_timestamp": 1796215299,
@@ -936,11 +937,11 @@
     "actual_reset_resume_observed": false,
     "handoff": "docs/audit/evidence/automation-supervisor/resume-checkpoint.md",
     "worker_return_watch": {
-      "status": "WAITING_HUMAN",
-      "daemon_pid": 623946,
+      "status": "RUNNING",
+      "daemon_pid": 716973,
       "runtime": "/tmp/diary-agy-supervisor/returns-monitor.mjs",
       "config": "/tmp/diary-agy-supervisor/returns-config.json",
-      "watch_id": "aebafec8",
+      "watch_id": "978e0862",
       "tests": "11/11 PASS after overall_verdict precedence correction",
       "live_wakeup_observed": true,
       "evidence": "docs/audit/evidence/automation-supervisor/returns-root-deployment.md",
