@@ -18,6 +18,10 @@ export async function requestUrl(options: { url: string }): Promise<{ json: unkn
 	return handler(options);
 }
 
+export function requireApiVersion(_version: string): boolean {
+	return false;
+}
+
 export class TFile {
 	path: string;
 	name: string;

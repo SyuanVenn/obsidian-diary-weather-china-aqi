@@ -84,13 +84,13 @@ export class ProvenancePreviewModal extends Modal {
 				attr: { for: checkbox.id },
 			});
 			if (choice.disabled) {
-				label.createEl("span", {
+				label.createSpan({
 					text: "（不可用）",
 					cls: "diary-weather-provenance-disabled",
 				});
 			}
 			if (choice.description) {
-				row.createEl("div", {
+				row.createDiv({
 					text: choice.description,
 					cls: "diary-weather-provenance-choice-desc",
 				});

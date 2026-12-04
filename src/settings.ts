@@ -1,4 +1,4 @@
-import { PluginSettingTab, Setting } from "obsidian";
+import { PluginSettingTab, Setting, requireApiVersion } from "obsidian";
 import type { App, SettingDefinitionItem, SettingGroupItem } from "obsidian";
 import type DiaryWeatherPlugin from "./main";
 import type { CityCacheSnapshot, CityLocation, CityRecord } from "./types";
@@ -320,7 +320,7 @@ export class DiaryWeatherSettingTab extends PluginSettingTab {
 	}
 
 	private refreshSettings(): void {
-		if (typeof this.update === "function") {
+		if (requireApiVersion("1.13.0")) {
 			this.update();
 		} else {
 			this.display();

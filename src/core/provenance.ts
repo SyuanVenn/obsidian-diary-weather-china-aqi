@@ -895,7 +895,7 @@ export function stripForPrevious(
 		}
 		setEntry(copy, key, value);
 	}
-	return copy as Omit<FieldProvenance, "previous" | "pending">;
+	return copy;
 }
 
 /**
