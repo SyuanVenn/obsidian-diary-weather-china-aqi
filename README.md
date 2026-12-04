@@ -32,13 +32,13 @@ Building from source additionally requires **Node.js 22** and npm; the plugin it
 
 ## Installation
 
-The plugin is not yet listed in Obsidian's Community Plugins directory, so install it manually:
+Install [Diary Weather with China AQI from the Obsidian Community Plugins directory](https://community.obsidian.md/plugins/diary-weather-china-aqi):
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [0.2.4 release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.4).
-2. In your vault, create `.obsidian/plugins/diary-weather-china-aqi/` and place the three files directly in that folder.
-3. Restart Obsidian, open **Settings → Community plugins**, turn off Restricted mode if necessary, and enable **Diary Weather with China AQI**.
+1. Open **Settings → Community plugins** and turn on community plugins if needed.
+2. Select **Browse**, search for **Diary Weather with China AQI**, then select **Install**.
+3. Select **Enable** to start using the plugin.
 
-To upgrade, replace the same three files. Your plugin settings and city cache in `data.json` are left untouched.
+To install manually instead, download `main.js`, `manifest.json`, and `styles.css` from the [0.2.4 release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.4), place them in your vault's `.obsidian/plugins/diary-weather-china-aqi/` folder, then restart Obsidian and enable the plugin. For a manual upgrade, replace those three files; your settings and city cache in `data.json` are left untouched.
 
 On Linux file managers, press `Ctrl+H` to show the hidden `.obsidian` folder. Mobile vaults use the same plugin directory layout. Only these three files are plugin install assets; the repository's `LICENSE`, `provenance.json`, and `SHA256SUMS.txt` are not part of the plugin installation.
 
@@ -190,14 +190,13 @@ Commit source, tests, lockfiles, and necessary documentation. Keep build outputs
 
 ### 🚀 安装
 
-插件还没有上架 Obsidian 社区插件目录，目前需要手动安装。
+插件已上架 [Obsidian 社区插件目录](https://community.obsidian.md/plugins/diary-weather-china-aqi)，可以直接安装：
 
-1. 从 [0.2.4 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.4) 下载 `main.js`、`manifest.json` 和 `styles.css`。
-2. 在 Vault 中创建 `.obsidian/plugins/diary-weather-china-aqi/`，把三个文件直接放进去。
-3. 重启 Obsidian，进入 **设置 → 第三方插件**，关闭受限模式并启用 **Diary Weather with China AQI**。
+1. 打开 **设置 → 第三方插件**，按提示启用社区插件。
+2. 点击 **浏览**，搜索 **Diary Weather with China AQI**，然后点击 **安装**。
+3. 点击 **启用**，即可在插件设置中选择城市。
 
-> [!IMPORTANT]
-> 升级时同样替换这三个文件即可，`data.json` 里保存的插件设置和城市缓存不用动。
+也可以手动安装：从 [0.2.4 Release](https://github.com/SyuanVenn/obsidian-diary-weather-china-aqi/releases/tag/0.2.4) 下载 `main.js`、`manifest.json` 和 `styles.css`，放入 Vault 的 `.obsidian/plugins/diary-weather-china-aqi/` 文件夹，重启 Obsidian 后启用插件。手动升级时替换这三个文件即可，`data.json` 中的设置和城市缓存不用动。
 
 Linux 文件管理器可按 `Ctrl+H` 显示 `.obsidian` 隐藏文件夹；移动端使用相同的插件目录结构。
 
